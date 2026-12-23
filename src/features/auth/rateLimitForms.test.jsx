@@ -30,7 +30,7 @@ import { AUTH_COPY } from "./authCopy";
 /**
  * The forms when the request limit refuses them (S8, 26 Oct 2026): each shows
  * "Too many attempts. Please wait a minute and try again." on a 429, whether
- * the body is the JSON deploy/nginx.conf sends or nginx's own HTML page.
+ * the body is the JSON deploy/coolify/nginx.conf sends or nginx's own HTML page.
  */
 const TOO_MANY = AUTH_COPY.tooManyAttempts;
 const NGINX_JSON = JSON.stringify({ message: TOO_MANY, url: "http://localhost/login?error=TooManyAttempts" });

@@ -30,5 +30,4 @@ yarn-error.log*
 skills-lock.json
 
 *.tsbuildinfo
-outdated.txt
 README.md

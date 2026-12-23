@@ -59,10 +59,10 @@ const nextConfig = {
 /**
  * Corpus images in development.
  *
- * On the VM, nginx serves /corpus-images/ straight from disk before a request
- * ever reaches Next (deploy/nginx.conf). `yarn dev` on a laptop has no such
+ * On the server, nginx serves /corpus-images/ straight from disk before a request
+ * ever reaches Next (deploy/coolify/nginx.conf). `yarn dev` on a laptop has no such
  * folder, so when CORPUS_IMAGES_ORIGIN is set (for example
- * http://127.0.0.1:8080, an SSH tunnel to the VM's nginx) the dev server
+ * http://127.0.0.1:8080, an SSH tunnel to the server's nginx) the dev server
  * proxies /corpus-images/ there. The rewrite exists only in the development
  * server: `next build` never sees it, so production builds are unchanged even
  * when the variable is set in the laptop's .env.

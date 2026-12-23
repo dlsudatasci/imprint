@@ -110,10 +110,6 @@ export interface IShapeData extends IShapeBase {
   type: string;
 }
 
-export interface IRectShapeData extends IShapeData {
-  type: "RECT";
-}
-
 /**
  * Where a box's name goes on the photo, given the names already placed (17 Oct
  * 2026, apple-design check). The first free spot of three:

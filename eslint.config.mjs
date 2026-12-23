@@ -1,10 +1,6 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactPlugin from "eslint-plugin-react";
-// import reactHooksPlugin from "eslint-plugin-react-hooks"; // CommonJS issue potential, try import * or use compat for this one if needed, but let's try direct first.
-// Actually handling CJS plugins in ESM config can be tricky.
-// Let's use a simpler setup first.
-
 import globals from "globals";
 import nextPlugin from "@next/eslint-plugin-next";
 

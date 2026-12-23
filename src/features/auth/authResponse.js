@@ -4,7 +4,7 @@ import { AUTH_COPY } from "./authCopy";
  * Reading the answers of the auth routes in the browser (S8, 26 Oct 2026).
  *
  * Sign-in, sign-up and the password reset routes sit behind a request limit in
- * nginx (deploy/nginx.conf), which answers 429 itself, before the app. So a
+ * nginx (deploy/coolify/nginx.conf), which answers 429 itself, before the app. So a
  * form checks the status first and never relies on the body being the app's
  * JSON: readJson gives {} for anything that is not JSON.
  */

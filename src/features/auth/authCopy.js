@@ -17,7 +17,7 @@ export { RESEARCHER_EMAIL };
  */
 export const AUTH_COPY = Object.freeze({
   // Shown on a 429 from the request limit on sign-in, sign-up and password
-  // reset (S8, deploy/nginx.conf, which sends the same words)
+  // reset (S8, deploy/coolify/nginx.conf, which sends the same words)
   tooManyAttempts: "Too many attempts. Please wait a minute and try again.",
   google: "Continue with Google",
   or: "or",

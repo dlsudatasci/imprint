@@ -1,4 +1,4 @@
-# IMPRINT on Coolify (9 Nov 2026): the app, MongoDB 8 and nginx, as on the VM.
+# IMPRINT on Coolify: the app, MongoDB 8 and nginx. Steps are in DEPLOYMENT.md.
 # In Coolify: build pack "Docker Compose", compose location
 # /deploy/coolify/docker-compose.yml, the domain on the `web` service (port 80).
 # Values come from Coolify's environment variables; nothing secret is in git.
@@ -30,7 +30,7 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
-      # Only so the one-time createUser command can read it (see the runbook)
+      # Only so the one-time createUser command can read it (see DEPLOYMENT.md)
       MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD}
     volumes:
       - mongo-data:/data/db

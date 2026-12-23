@@ -4,7 +4,6 @@ Reconstructed from `src/` at commit `ebf9e4c`, then applied. The library lives i
 [`src/ui`](../../src/ui) and is the single source of every button, field, card and
 heading in the app.
 
-- **Build the library:** `npm run build:ui` → `src/ui/dist/`
 - **Check the tokens agree:** `npm run lint:tokens`
 - **Guardrails:** ESLint forbids raw `<button>` outside `src/ui` and hex colours in `className`
 

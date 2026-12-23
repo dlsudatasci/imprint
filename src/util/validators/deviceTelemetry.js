@@ -13,7 +13,6 @@
 export const INPUT_TYPES = Object.freeze(["mouse", "touch", "pen", "mixed", "none"]);
 export const LAYOUTS = Object.freeze(["desktop", "sheet"]);
 export const DEVICE_CLASSES = Object.freeze(["phone", "tablet", "desktop"]);
-export const BROWSER_FAMILIES = Object.freeze(["safari", "chrome", "firefox", "edge", "samsung", "other"]);
 
 /** A coarse pointer on a screen whose shorter side is under this many CSS px is a phone. */
 export const PHONE_MAX_SIDE_PX = 600;

@@ -8,7 +8,7 @@ import crypto from "crypto";
  * 1. The request comes from inside the container (fromInsideContainer
  *    below). Requests through the public site arrive from Coolify's proxy,
  *    never from loopback. The header check also covers a proxy on the same
- *    machine (deploy/nginx.conf on a VM forwards from 127.0.0.1 and adds
+ *    machine (nginx on the host forwards from 127.0.0.1 and adds
  *    X-Forwarded-For with the visitor's address, and X-Real-IP).
  * 2. `Authorization: Bearer <CAMPAIGN_SECRET>`, compared in constant time.
  *    With no CAMPAIGN_SECRET set, every request is refused.

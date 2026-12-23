@@ -4,14 +4,14 @@ import { AUTH_COPY } from "@/features/auth/authCopy";
 import { TOO_MANY_ATTEMPTS_ERROR } from "@/features/auth/authResponse";
 
 /**
- * deploy/nginx.conf's request limit for sign-in, sign-up and password reset
+ * deploy/coolify/nginx.conf's request limit for sign-in, sign-up and password reset
  * (S8, 26 Oct 2026), read from the file. nginx itself is checked by hand on
  * staging (`nginx -t` and a curl loop, see "Rate limiting" in DEPLOYMENT.md);
  * this keeps the file saying what S8 decided: which paths are limited, which
  * never are, and what the forms are sent on a 429.
  */
 const root = process.cwd();
-const conf = readFileSync(`${root}/deploy/nginx.conf`, "utf8");
+const conf = readFileSync(`${root}/deploy/coolify/nginx.conf`, "utf8");
 
 /** Directives and blocks, with comments dropped and quoted strings kept whole. */
 function parse(text) {
@@ -88,7 +88,7 @@ const NEVER = [
   "/",
 ];
 
-describe("deploy/nginx.conf request limit (S8)", () => {
+describe("deploy/coolify/nginx.conf request limit (S8)", () => {
   it("declares the zone and the 429 status in the http context, before the server block", () => {
     const before = top.slice(0, top.findIndex((d) => d.words[0] === "server")).map((d) => d.words.join(" "));
     expect(before).toContain("limit_req_zone $binary_remote_addr zone=imprint_auth:10m rate=10r/m");
@@ -123,7 +123,7 @@ describe("deploy/nginx.conf request limit (S8)", () => {
       const own = directives(match(path)).filter((d) => !d.startsWith("limit_req ") && !d.startsWith("error_page "));
       expect(own, path).toEqual(base);
     }
-    expect(base).toContain("proxy_pass http://127.0.0.1:3000");
+    expect(base).toContain("proxy_pass http://app:3000");
     expect(base).toContain("proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for");
   });
 

@@ -67,7 +67,7 @@ export default function Login() {
   // refusal above, shown as one wrapping alert (a Badge stays on one line, so
   // the Google sentence ran past the card on a phone before S23).
   // TooManyAttempts in the address is where NextAuth sends a sign-in the limit
-  // refused while redirecting (the url in deploy/nginx.conf's 429), as after
+  // refused while redirecting (the url in deploy/coolify/nginx.conf's 429), as after
   // creating an account.
   const tooMany = router.query.error === TOO_MANY_ATTEMPTS_ERROR ? AUTH_COPY.tooManyAttempts : null;
   const notice = formNotice || tooMany || providerNotice;

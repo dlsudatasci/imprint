@@ -16,7 +16,7 @@ import { checkUnsubscribe } from "@/util/emailLinks.mjs";
  *
  * It sets or unsets `users.emailOptOutAt`. Account emails (confirmation,
  * password reset) never read that field. The answer holds no account
- * details, and no request limit applies here (deploy/nginx.conf limits only
+ * details, and no request limit applies here (deploy/coolify/nginx.conf limits only
  * the sign-in routes), so a valid link always works.
  */
 export default async function handler(req, res) {

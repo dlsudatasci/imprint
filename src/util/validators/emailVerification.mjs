@@ -3,16 +3,14 @@
  * before it can annotate, and there is one account per verified address
  * (chapter_5.tex line 53, chapter_4.tex line 302).
  *
- * The rules, kept free of Node and database imports so the API routes, the
- * pages and the one-off scripts (scripts/normalize-emails.mjs,
- * scripts/verify-existing-emails.mjs) share them and tests can check them:
+ * The rules, kept free of Node and database imports so the API routes and the
+ * pages share them and tests can check them:
  *
  *   normalizeEmail           trim and lowercase, everywhere an address is
  *                            compared or stored, so the unique index on
  *                            users.email holds one account per address
  *   needsEmailVerification   the gate: a contributor whose emailVerifiedAt is
  *                            not set. Annotators and admins are never gated
- *                            (existing ones are verified by the script)
  *   checkVerifyLink          whether an emailed link confirms the address
  *   resendWaitSeconds        at most one mail per RESEND_INTERVAL_MS per account
  *

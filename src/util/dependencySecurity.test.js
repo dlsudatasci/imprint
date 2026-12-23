@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
  *
  * Next.js 16.4.5 (18 Nov 2026), the November 2026 security release
  * (nextjs.org/blog/november-2026-security-release), pinned exactly, with its
- * two lint packages: a caret range would resolve to a later 16.4 release.
+ * lint package: a caret range would resolve to a later 16.4 release.
  *
  * "Reaches" is the same scope as `yarn audit --groups dependencies`: the
  * dependencies in package.json and everything they pull in, not the
@@ -104,8 +104,7 @@ describe("package.json (S7)", () => {
     expect(pkg.dependencies.nodemailer).toBe("^10.2.1");
   });
 
-  it("keeps the Next.js lint packages on the same version as Next.js", () => {
-    expect(pkg.devDependencies["eslint-config-next"]).toBe(pkg.dependencies.next);
+  it("keeps the Next.js lint package on the same version as Next.js", () => {
     expect(pkg.devDependencies["@next/eslint-plugin-next"]).toBe(pkg.dependencies.next);
   });
 

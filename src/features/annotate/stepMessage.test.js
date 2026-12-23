@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { messageVisibleMs, MESSAGE_MIN_MS } from "./stepMessage";
 
-describe("messageVisibleMs (21 Oct 2026)", () => {
+describe("messageVisibleMs", () => {
   it("keeps a short message at least 5 s", () => {
     expect(messageVisibleMs("Finish or cancel the shape you are drawing.")).toBe(MESSAGE_MIN_MS);
     // 11 words

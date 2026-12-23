@@ -28,7 +28,7 @@ export default class TransformationState implements IAnnotationState {
 
     // Resizing past the opposite edge flips the sign of the width or height.
     // The shape edits the original data object, so normalize that mark in
-    // place (4 Oct 2026, both roles).
+    // place (both roles).
     const shape = shapes.find((s) => s.getAnnotationData().id === selectedId);
     if (shape) {
       const { mark } = shape.getAnnotationData();

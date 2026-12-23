@@ -11,12 +11,11 @@ import { capPosition, completedCount, sessionTotal } from "@/util/validators/ses
  * through, come back later or on another device, and resume on the same image
  * rather than starting the batch again.
  *
- * The position is capped (S20, 7 Nov 2026): never past the next unfinished
- * photo of the active session (validators/sessionPosition.js), so a
- * hand-made request cannot open the strip to photos never seen. A request
- * over the cap is clamped, not refused, so a page with an old cache keeps
- * working, and the stored value is returned as `currentCount`. With no
- * active session nothing is stored, as before.
+ * The position is capped: never past the next unfinished photo of the active
+ * session (validators/sessionPosition.js), so a hand-made request cannot open
+ * the strip to photos never seen. A request over the cap is clamped, not
+ * refused, so a page with an old cache keeps working, and the stored value is
+ * returned as `currentCount`. With no active session nothing is stored.
  */
 const handler = async (req, res) => {
     if (req.method !== "POST") {

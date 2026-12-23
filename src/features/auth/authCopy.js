@@ -4,20 +4,20 @@ import { RESEARCHER_EMAIL } from "@/features/footerMain/footerCopy";
 export { RESEARCHER_EMAIL };
 
 /**
- * Every string the sign-in and onboarding screens show (16 Oct 2026), so tests
- * can check them: no em dashes and no semicolons in user-facing copy.
+ * Every string the sign-in and onboarding screens show, so tests can check
+ * them: no em dashes and no semicolons in user-facing copy.
  *
- * Labels say what happens (apple-design, specific labels): "Log in" is the
- * verb (the button said "Login"), "Create account" says what Submit did, and
- * both pages say "Continue with Google", which Google's branding allows and
- * which is true whether or not the person already has an account.
+ * Labels say what happens (specific labels): "Log in" is the verb (the button
+ * said "Login"), "Create account" says what Submit did, and both pages say
+ * "Continue with Google", which Google's branding allows and which is true
+ * whether or not the person already has an account.
  *
- * The consent and age lines are not here. They repeat appendix_C.tex word for
- * word and stay in the pages that ask them.
+ * The consent and age lines are not here. They repeat the consent form word
+ * for word and stay in the pages that ask them.
  */
 export const AUTH_COPY = Object.freeze({
   // Shown on a 429 from the request limit on sign-in, sign-up and password
-  // reset (S8, deploy/coolify/nginx.conf, which sends the same words)
+  // reset (deploy/coolify/nginx.conf, which sends the same words)
   tooManyAttempts: "Too many attempts. Please wait a minute and try again.",
   google: "Continue with Google",
   or: "or",
@@ -77,10 +77,10 @@ export const AUTH_COPY = Object.freeze({
     submit: "Save new password",
     submitting: "Saving...",
     toLogin: "Go to log in",
-    // The link check refused by the request limit (S8)
+    // The link check refused by the request limit
     tryAgain: "Try again",
   }),
-  // Email verification (S9): /check-email, where a new account lands, and
+  // Email verification: /check-email, where a new account lands, and
   // /verify-email, which the emailed link opens
   checkEmail: Object.freeze({
     title: "Check your inbox",
@@ -112,7 +112,7 @@ export const AUTH_COPY = Object.freeze({
     toDashboard: "Go to dashboard",
     toLogin: "Go to log in",
   }),
-  // The old wording, kept (Rans, 16 Oct 2026)
+  // The old wording, kept
   username: Object.freeze({
     title: "Welcome to Imprint!",
     subtitle: "Please choose a username to continue.",
@@ -121,7 +121,7 @@ export const AUTH_COPY = Object.freeze({
     submit: "Continue to Dashboard",
     submitting: "Saving...",
   }),
-  // The old wording, kept (Rans, 16 Oct 2026: no need to describe the research here)
+  // The old wording, kept (no need to describe the research here)
   profile: Object.freeze({
     title: "Almost there!",
     subtitle: "We just need a few more details to set up your Imprint profile so you can start mapping with us.",

@@ -7,7 +7,7 @@ import {
   type SidewalkTouchState,
 } from "./sidewalkTouch";
 
-/** Touch in the annotators' Sidewalk step (12 Oct 2026). */
+/** Touch in the annotators' Sidewalk step. */
 const hit = (over: Partial<SidewalkHit> = {}): SidewalkHit => ({
   drafting: false,
   nearFirstPoint: false,

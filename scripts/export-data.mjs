@@ -5,8 +5,8 @@
  *   --retraining   Obstruction judgments with demographic features, excluding
  *                  custom categories, reference-image annotations and boxes
  *                  smaller than about 20 by 20 pixels (under 400 square pixels in
- *                  the 640 by 640 model copy, 6 Oct 2026). One row per judgment
- *                  in the per-judgment format the classifier expects.
+ *                  the 640 by 640 model copy). One row per judgment in the
+ *                  per-judgment format the classifier expects.
  *   --full         All collections as JSON files, pseudonymized (no emails/passwords).
  *   --quality      Paired reference/contributor annotations for agreement computation.
  *   --masks        Annotators' sidewalk outlines (polygons), one JSON object per
@@ -19,45 +19,45 @@
  *   --output <dir> Output directory (default: ./exports/)
  *
  * Annotator rows (source "annotator") have sceneLevel: null and severity: null
- * on every box from 3 Oct 2026. From 4 Oct 2026 annotators do Objects, then
- * Obstructions, so every real box (kept or drawn) carries obstructs true or
- * false and Not an object boxes carry obstructs: null. --retraining skips any
- * box with no Yes/No. From 6 Oct 2026 annotator rows on model-development
- * images also carry sidewalkMask ({ noSidewalk, polygons }), null on reference
- * images. Contributor rows have no sidewalkMask.
+ * on every box. Annotators do Objects, then Obstructions, so every real box
+ * (kept or drawn) carries obstructs true or false and Not an object boxes
+ * carry obstructs: null. --retraining skips any box with no Yes/No. Annotator
+ * rows on model-development images also carry sidewalkMask ({ noSidewalk,
+ * polygons }), null on reference images. Contributor rows have no
+ * sidewalkMask.
  *
- * From 2 Nov 2026 (S12) every real contributor box carries onSidewalk, the
- * contributor's answer to "Is it on the sidewalk or the path people walk on?".
- * A box answered No has obstructs: false and stays in every mode (--full
- * exports the boxes as stored, --quality and --retraining add an onSidewalk
- * field and column next to obstructs). Annotator boxes and Not an object boxes
- * have none. From S15 (9 Nov 2026) a contributor whose Step 1 says there is
- * only a path (hasSidewalk: false) is never asked it, so a path's boxes have
- * no onSidewalk either, and --retraining adds a hasSidewalk column after it.
+ * Every real contributor box carries onSidewalk, the contributor's answer to
+ * "Is it on the sidewalk or the path people walk on?". A box answered No has
+ * obstructs: false and stays in every mode (--full exports the boxes as
+ * stored, --quality and --retraining add an onSidewalk field and column next
+ * to obstructs). Annotator boxes and Not an object boxes have none. A
+ * contributor whose Step 1 says there is only a path (hasSidewalk: false) is
+ * never asked it, so a path's boxes have no onSidewalk either, and
+ * --retraining adds a hasSidewalk column after it.
  *
- * From 6 Nov 2026 (S3) each suggestion is stored with the classifier's
- * proposal it was served with, `initialState.proposedObstructs` and
- * `initialState.obstructionProbability` (absent when it had none), and
- * `proposalShown`, true only when that proposal was on screen (Question 2).
- * Drawn boxes carry `proposalShown: false`. --full exports them as stored,
- * --quality adds the three to each box (null when absent), and --retraining
- * adds a proposalShown column after servedModelVersion, filtering no row by it.
+ * Each suggestion is stored with the classifier's proposal it was served with,
+ * `initialState.proposedObstructs` and `initialState.obstructionProbability`
+ * (absent when it had none), and `proposalShown`, true only when that proposal
+ * was on screen (Question 2). Drawn boxes carry `proposalShown: false`. --full
+ * exports them as stored, --quality adds the three to each box (null when
+ * absent), and --retraining adds a proposalShown column after
+ * servedModelVersion, filtering no row by it.
  *
  * Scene answers are exported on the scale where higher is better, in every
- * mode (22 Oct 2026, src/util/validators/sceneScale.mjs). Answers saved before
- * then ran the other way and are turned round here, so every exported row
- * with answers says sceneScale: 2.
+ * mode (src/util/validators/sceneScale.mjs). Answers saved before then ran the
+ * other way and are turned round here, so every exported row with answers says
+ * sceneScale: 2.
  *
- * From S15 (9 Nov 2026, src/util/validators/sceneQuestions.mjs) a contributor
- * row carries hasSidewalk (Step 1: true a sidewalk, false only a path) beside
- * a sceneLevel of exactly six keys: sidewalkWidth (one_person, two_people,
- * three_or_more), overallAccessibility (Ease of Navigation, 1 Fully obstructed
- * to 5 Unobstructed), surfaceEvenness (1 Uneven, 2 Sloped,
- * 3 Flat), surfaceType (concrete, tiles, pavers, unpaved),
- * surfaceCondition (1 Broken, 2 Cracked, 3 Intact) and roadBarrier (true or
- * false). For a path only overallAccessibility and surfaceEvenness are
- * answered and the other four are null. --full spreads the whole row, so
- * hasSidewalk passes through, and --quality adds it to each pair.
+ * A contributor row carries hasSidewalk (Step 1: true a sidewalk, false only a
+ * path) beside a sceneLevel of exactly six keys
+ * (src/util/validators/sceneQuestions.mjs): sidewalkWidth (one_person,
+ * two_people, three_or_more), overallAccessibility (Ease of Navigation, 1
+ * Fully obstructed to 5 Unobstructed), surfaceEvenness (1 Uneven, 2 Sloped, 3
+ * Flat), surfaceType (concrete, tiles, pavers, unpaved), surfaceCondition (1
+ * Broken, 2 Cracked, 3 Intact) and roadBarrier (true or false). For a path
+ * only overallAccessibility and surfaceEvenness are answered and the other
+ * four are null. --full spreads the whole row, so hasSidewalk passes through,
+ * and --quality adds it to each pair.
  *
  * Usage:
  *   node --env-file=.env scripts/export-data.mjs --retraining
@@ -78,8 +78,8 @@ import { SCENE_SCALE, sceneAnswersOf } from "../src/util/validators/sceneScale.m
 
 /**
  * A row, or a reference entry, with its scene answers on the scale where
- * higher is better and marked so (22 Oct 2026). Rows with no answers keep
- * sceneLevel: null and get no mark.
+ * higher is better and marked so. Rows with no answers keep sceneLevel: null
+ * and get no mark.
  */
 function onCurrentScale(record) {
   if (!record || !record.sceneLevel) return record;
@@ -262,7 +262,7 @@ try {
         groundTruth: groundTruthMap.get(ann.imageID),
         contributorBoxes: realBoxes.map(qualityBox),
         notAnObjectCount,
-        // Contributors' Step 1 (S15), null for a row without one
+        // Contributors' Step 1, null for a row without one
         hasSidewalk: ann.hasSidewalk ?? null,
         sceneLevel: sceneAnswersOf(ann),
       };

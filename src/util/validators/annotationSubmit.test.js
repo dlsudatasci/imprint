@@ -17,7 +17,7 @@ import {
 } from "./annotationSubmit.js";
 import { SCENE_KEYS, SIDEWALK_ONLY_KEYS, SURFACE_TYPE_OPTIONS, SIDEWALK_WIDTH_OPTIONS as SHARED_WIDTHS } from "./sceneQuestions.mjs";
 
-// Step 3 (S15, 9 Nov 2026): six questions for a sidewalk, two for a path
+// Step 3: six questions for a sidewalk, two for a path
 describe("validateSceneLevel", () => {
   const validScene = {
     sidewalkWidth: "two_people",
@@ -94,7 +94,7 @@ describe("validateSceneLevel", () => {
     }
   });
 
-  // S27 (13 Nov 2026): Evenness offers Sloped (2) and Flat (3) only. 1 (Uneven) stays in stored rows only.
+  // Evenness offers Sloped (2) and Flat (3) only. 1 (Uneven) stays in stored rows only.
   it("accepts Evenness 2 (Sloped) and 3 (Flat), and refuses 1 (Uneven) with its own message", () => {
     for (const v of [2, 3]) expect(validateSceneLevel({ ...validScene, surfaceEvenness: v }, true)).toEqual({ valid: true, sceneLevel: { ...validScene, surfaceEvenness: v } });
     expect(validateSceneLevel({ ...validScene, surfaceEvenness: 1 }, true)).toEqual({ valid: false, message: "sceneLevel.surfaceEvenness must be 2 (Sloped) or 3 (Flat)." });
@@ -124,7 +124,7 @@ describe("validateSceneLevel", () => {
   });
 });
 
-describe("isPresenceAnswer and the reload message (S15)", () => {
+describe("isPresenceAnswer and the reload message", () => {
   it("takes exactly true or false", () => {
     expect(isPresenceAnswer(true)).toBe(true);
     expect(isPresenceAnswer(false)).toBe(true);
@@ -133,7 +133,7 @@ describe("isPresenceAnswer and the reload message (S15)", () => {
   });
 });
 
-// Only a path (S15): no box is asked whether it is on the sidewalk
+// Only a path: no box is asked whether it is on the sidewalk
 describe("validateBoxes with only a path", () => {
   const path = { requireSeverity: true, hasSidewalk: false };
   it("accepts real boxes with no onSidewalk, answered Yes with a severity or No", () => {
@@ -194,7 +194,7 @@ describe("validateBoxes", () => {
     expect(validateBoxes([{ onSidewalk: true, severity: 3 }], []).valid).toBe(false);
   });
 
-  // S12 (2 Nov 2026): every real contributor box says whether it is on the sidewalk
+  // Every real contributor box says whether it is on the sidewalk
   describe("the sidewalk answer", () => {
     const NO_ANSWER = "Every object must say whether it is on the sidewalk (onSidewalk: true/false).";
     const OFF_SIDEWALK = "An object not on the sidewalk must have obstructs: false and no severity.";
@@ -270,7 +270,7 @@ describe("validateBoxes", () => {
   });
 });
 
-// Annotators give no severity (3 Oct 2026)
+// Annotators give no severity
 describe("validateBoxes with requireSeverity false", () => {
   const noSeverity = { requireSeverity: false };
 
@@ -313,14 +313,14 @@ describe("normalizeAnnotatorSubmission", () => {
     for (const box of [...out.selectedObjectsID, ...out.newObjects]) expect(box.severity).toBeNull();
   });
 
-  it("keeps the obstruction answer on real boxes and nulls it on Not an object boxes (Obstructions step, 4 Oct 2026)", () => {
+  it("keeps the obstruction answer on real boxes and nulls it on Not an object boxes (Obstructions step)", () => {
     const out = normalizeAnnotatorSubmission(input());
     expect(out.selectedObjectsID[0]).toEqual({ id: "s1", comment: "tree", obstructs: true, severity: null });
     expect(out.selectedObjectsID[1]).toEqual({ id: "s2", comment: "not_an_object", obstructs: null, severity: null });
     expect(out.newObjects[0]).toEqual({ id: "n1", comment: "car", obstructs: false, severity: null });
   });
 
-  it("returns the sidewalk outline unchanged for the route to check (6 Oct 2026)", () => {
+  it("returns the sidewalk outline unchanged for the route to check", () => {
     const sidewalkMask = { noSidewalk: false, polygons: [{ id: "w1", kind: "walk", points: [{ x: -1, y: 0 }, { x: 5, y: 0 }, { x: 0, y: 5 }] }] };
     expect(normalizeAnnotatorSubmission({ ...input(), sidewalkMask }).sidewalkMask).toBe(sidewalkMask);
     expect(normalizeAnnotatorSubmission(input()).sidewalkMask).toBeUndefined();
@@ -341,7 +341,7 @@ describe("normalizeAnnotatorSubmission", () => {
   });
 });
 
-// Annotators, Objects then Obstructions (4 Oct 2026)
+// Annotators, Objects then Obstructions
 describe("validateAnnotatorBoxes", () => {
   const mark = { type: "RECT", x: 10, y: 10, width: 50, height: 50 };
   const kept = { id: "s1", editable: false, selected: true, isRejected: false, comment: "tree", obstructs: false, severity: null, mark };
@@ -402,7 +402,7 @@ describe("validateAnnotatorBoxes", () => {
   });
 });
 
-// Both roles (4 Oct 2026): boxes drawn up or to the left had negative sizes
+// Both roles: boxes drawn up or to the left had negative sizes
 describe("normalizeSubmittedMarks", () => {
   const box = (m, extra = {}) => ({ id: "b", comment: "tree", mark: m, ...extra });
 
@@ -453,7 +453,7 @@ describe("hasEmptyBox", () => {
   });
 });
 
-// The model's own values from the image record (S5, 29 Oct 2026)
+// The model's own values from the image record
 describe("applyRecordSuggestions", () => {
   const mark = (x) => ({ type: "RECT", x, y: 10, width: 20, height: 30 });
   const list = [
@@ -470,7 +470,7 @@ describe("applyRecordSuggestions", () => {
     );
     expect(result).toEqual({
       valid: true,
-      // No proposal on the record (S3): none stored, and none shown
+      // No proposal on the record: none stored, and none shown
       boxes: [{ id: "a", editable: false, comment: "bollard", obstructs: true, severity: 2, confidence: 0.8, initialState: { comment: "tree", mark: mark(1) }, mark: mark(5), proposalShown: false }],
     });
   });
@@ -507,7 +507,7 @@ describe("applyRecordSuggestions", () => {
 describe("clearDrawnModelFields", () => {
   it("gives every drawn box a null confidence and no initialState, keeping the rest", () => {
     const boxes = [{ id: "d1", comment: "tree", confidence: 0.7, initialState: { comment: "car" }, obstructs: true }, { id: "d2" }];
-    // A drawn box has no proposal, so none was shown (S3)
+    // A drawn box has no proposal, so none was shown
     expect(clearDrawnModelFields(boxes)).toEqual([
       { id: "d1", comment: "tree", confidence: null, obstructs: true, proposalShown: false },
       { id: "d2", confidence: null, proposalShown: false },
@@ -537,7 +537,7 @@ describe("withRecordConfidences", () => {
     };
     expect(withRecordConfidences(telemetry, list)).toEqual({
       imageDurationMs: 4000,
-      // No proposals on this record, and no submitted boxes (S3)
+      // No proposals on this record, and no submitted boxes
       suggestionConfidences: [
         { id: "a", confidence: 0.8, disposition: "accepted", proposedObstructs: null, proposalShown: false },
         { id: "2", confidence: 0.1, disposition: "hidden_below_tau", proposedObstructs: null, proposalShown: false },
@@ -558,8 +558,8 @@ describe("withRecordConfidences", () => {
   });
 });
 
-// S3 (6 Nov 2026): the classifier's proposal, copied from the image record
-describe("the classifier's proposal from the record (S3)", () => {
+// The classifier's proposal, copied from the image record
+describe("the classifier's proposal from the record", () => {
   const mark = (x) => ({ type: "RECT", x, y: 10, width: 20, height: 30 });
   const list = [
     { id: "yes", comment: "tree", confidence: 0.8, mark: mark(1), proposedObstructs: true, obstructionProbability: 0.71 },
@@ -579,7 +579,7 @@ describe("the classifier's proposal from the record (S3)", () => {
         initialState: { comment: "tree", mark: mark(1), proposedObstructs: true, obstructionProbability: 0.71 },
         proposalShown: true,
       });
-      // A proposal of false is stored but never shown (6 Nov 2026)
+      // A proposal of false is stored but never shown
       const no = one(on("no", { obstructs: true, severity: 3 }));
       expect(no.initialState).toEqual({ comment: "car", mark: mark(2), proposedObstructs: false, obstructionProbability: 0.08 });
       expect(no.proposalShown).toBe(false);
@@ -633,8 +633,8 @@ describe("the classifier's proposal from the record (S3)", () => {
       one(on("yes"));
       expect(list).toEqual(before);
     });
-    // Only a path (S15): the one question carries the hint, so it was shown
-    // for every real box whose record proposes that it obstructs
+    // Only a path: the one question carries the hint, so it was shown for
+    // every real box whose record proposes that it obstructs
     it("gives proposalShown true for a path's box proposed to obstruct, without a sidewalk answer", () => {
       const pathBox = (id, extra = {}) => ({ id, comment: "tree", mark: mark(9), obstructs: false, ...extra });
       const path = { hasSidewalk: false };
@@ -709,7 +709,7 @@ describe("constants", () => {
     expect(MAX_BOXES_PER_IMAGE).toBe(300);
   });
 
-  it("SIDEWALK_WIDTH_OPTIONS has 3 entries, from sceneQuestions.mjs, with no no_sidewalk (S15)", () => {
+  it("SIDEWALK_WIDTH_OPTIONS has 3 entries, from sceneQuestions.mjs, with no no_sidewalk", () => {
     expect(SIDEWALK_WIDTH_OPTIONS).toEqual(["one_person", "two_people", "three_or_more"]);
     expect(SIDEWALK_WIDTH_OPTIONS).toBe(SHARED_WIDTHS);
   });

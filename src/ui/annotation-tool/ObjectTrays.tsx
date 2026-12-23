@@ -5,7 +5,7 @@ import { BOX_VISIBILITY_COPY } from "@/features/annotate/boxVisibility";
 import { EyeIcon, EyeOffIcon } from "../icons";
 
 /**
- * Contributor Step 2 (Step 1 until S15): the answers under the photo (7 Oct 2026).
+ * Contributor Step 2: the answers under the photo.
  *
  * The objects still to decide, then two lists side by side, Not obstructions
  * and Obstructions, then any boxes marked Not an object. Each object is a chip
@@ -15,26 +15,25 @@ import { EyeIcon, EyeOffIcon } from "../icons";
  *
  * Chips in the lists are plain white. Still-to-decide chips are dashed like
  * their boxes on the canvas: amber for a suggestion, green for a box the
- * contributor drew (blue until S18, 4 Nov 2026). A drawn box has a small
- * green pencil before its name, green like its box on the canvas.
+ * contributor drew. A drawn box has a small green pencil before its name,
+ * green like its box on the canvas.
  *
- * Each chip also has an eye that hides its box on the photo (8 Oct 2026), so
- * crowded boxes can be drawn and fitted. A line at the top counts the hidden
- * boxes, with Show all.
+ * Each chip also has an eye that hides its box on the photo, so crowded boxes
+ * can be drawn and fitted. A line at the top counts the hidden boxes, with
+ * Show all.
  *
- * On a touch screen (9 Oct 2026) chips and their eyes are 40 px tall with
- * 8 px between them, so a finger can hit them. On a phone or tablet the lists
- * sit in the answers sheet, stacked in one column, and ObjectTraysPeek shows
- * them at a glance in the sheet's top part, which is always in view.
+ * On a touch screen chips and their eyes are 40 px tall with 8 px between
+ * them, so a finger can hit them. On a phone or tablet the lists sit in the
+ * answers sheet, stacked in one column, and ObjectTraysPeek shows them at a
+ * glance in the sheet's top part, which is always in view.
  *
- * From 2 Nov 2026 (S12) a box answered not on the sidewalk is listed under
- * Not obstructions. Its box is off the photo, so its chip has no eye and is
- * never shown as hidden. The chip still opens the box's panel, which shows
- * the box again, so the answer can be changed. The same for a suggestion
- * marked Not an object (S17, 4 Nov 2026), listed under Not an object, where
- * its panel's Restore brings it back.
+ * A box answered not on the sidewalk is listed under Not obstructions. Its
+ * box is off the photo, so its chip has no eye and is never shown as hidden.
+ * The chip still opens the box's panel, which shows the box again, so the
+ * answer can be changed. The same for a suggestion marked Not an object,
+ * listed under Not an object, where its panel's Restore brings it back.
  *
- * With only a path (S15, `pathOnly`) the empty-image line says "on the path".
+ * With only a path (`pathOnly`) the empty-image line says "on the path".
  *
  * Presentational: ReactPictureAnnotation passes the lists from buildTrays.
  * Keeps the box-review-section id, which the tutorial points at.
@@ -46,7 +45,7 @@ type Tone = "toDecide" | "notObstructions" | "obstructions" | "removed";
 export interface ObjectTraysProps {
   trays: Trays;
   selectedId: string | null;
-  /** Ids of boxes hidden on the photo (8 Oct 2026) */
+  /** Ids of boxes hidden on the photo */
   hiddenIds?: string[];
   /** Select the box and open its panel */
   onOpen(id: string): void;
@@ -54,13 +53,13 @@ export interface ObjectTraysProps {
   onToggleHidden?(id: string): void;
   /** Show every hidden box again */
   onShowAll?(): void;
-  /** Hide every box on the photo (10 Oct 2026) */
+  /** Hide every box on the photo */
   onHideAll?(): void;
-  /** One list under the other, for the answers sheet on a phone (9 Oct 2026) */
+  /** One list under the other, for the answers sheet on a phone */
   stacked?: boolean;
   /** The ids the touch tour points at, when there is no answers sheet to carry them (a tablet held sideways) */
   tourIds?: boolean;
-  /** Step 1 answered Only a path (S15) */
+  /** Step 1 answered Only a path */
   pathOnly?: boolean;
 }
 
@@ -72,12 +71,12 @@ const LIST_IDS = {
 } as const;
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50";
-// Touch screens (9 Oct 2026): chips and eyes 40 px tall, 8 px apart. A mouse keeps the 28 px chips.
+// Touch screens: chips and eyes 40 px tall, 8 px apart. A mouse keeps the 28 px chips.
 const CHIP_HEIGHT = "h-7 [@media(pointer:coarse)]:h-10";
 const CHIP_GAP = "gap-1.5 [@media(pointer:coarse)]:gap-2";
 
-// The open box's chip (10 Oct 2026): filled and outlined in blue, so it is
-// clear which object the panel is about
+// The open box's chip: filled and outlined in blue, so it is clear which
+// object the panel is about
 const SELECTED_CHIP = "border-primary bg-primary-50 text-ink ring-2 ring-primary/40";
 
 const toneClass = (tone: Tone, drawn: boolean) => {
@@ -94,9 +93,8 @@ const toneClass = (tone: Tone, drawn: boolean) => {
 };
 
 /**
- * A pencil: this box was drawn by the contributor, or from 17 Oct 2026 by the
- * annotator (their chips use it too). Green like its box from 5 Nov 2026
- * (blue before).
+ * A pencil: this box was drawn by the contributor, or by the annotator (their
+ * chips use it too). Green like its box.
  */
 export function DrawnMark() {
   return (
@@ -127,7 +125,7 @@ const stopPress = (e: React.SyntheticEvent) => e.stopPropagation();
  */
 function Chip({ item, tone, actions }: { item: TrayItem; tone: Tone; actions: ChipActions }) {
   const { selectedId, onOpen, hidden } = actions;
-  // Off the photo already (S12, and Not an object from S17), so nothing to hide or show
+  // Off the photo already (and Not an object), so nothing to hide or show
   const offPhoto = item.offSidewalk || tone === "removed";
   const onToggleHidden = offPhoto ? undefined : actions.onToggleHidden;
   const isHidden = !offPhoto && hidden.has(item.id);
@@ -242,7 +240,7 @@ export default function ObjectTrays({ trays, selectedId, hiddenIds = [], onOpen,
   const hidden = new Set(hiddenIds);
   const actions: ChipActions = { selectedId, onOpen, onToggleHidden, hidden };
   // Only boxes that can be on the photo count as hidden (not one off the
-  // sidewalk, S12, nor one marked Not an object, S17)
+  // sidewalk, nor one marked Not an object)
   const everyItem = [...toDecide, ...notObstructions, ...obstructions].filter((item) => !item.offSidewalk);
   const hiddenCount = everyItem.filter((item) => hidden.has(item.id)).length;
   const showHideAll = Boolean(onHideAll) && hiddenCount < everyItem.length;
@@ -250,7 +248,7 @@ export default function ObjectTrays({ trays, selectedId, hiddenIds = [], onOpen,
   return (
     <div id="box-review-section" className="px-4 pt-3.5 pb-4">
       {/* Still to decide down to the Obstructions card, with no padding, for
-          the phone tour's Your Answers step to light exactly that (S16b) */}
+          the phone tour's Your Answers step to light exactly that */}
       <div id="box-review-lists">
         <div id={tourIds ? "box-review-section-peek" : undefined} className={cn("flex flex-wrap items-center min-h-[28px]", CHIP_GAP)}>
           {toDecide.length > 0 ? (
@@ -314,15 +312,15 @@ export interface SheetStepHeadingProps {
   hiddenCount: number;
   boxCount: number;
   onShowAll(): void;
-  /** Absent: no Hide all, as in the tutorial's practice, where no box can be hidden (13 Nov 2026) */
+  /** Absent: no Hide all, as in the tutorial's practice, where no box can be hidden */
   onHideAll?(): void;
 }
 
 /**
  * The first row of the answers sheet in Step 1 on a phone or tablet, for both
- * roles (14 Oct 2026): the step's name, with Show all and Hide all on the
- * right, so a hidden box is a tap away without pulling the sheet up. Show all
- * says how many are hidden. 40 px, the height of a chip.
+ * roles: the step's name, with Show all and Hide all on the right, so a
+ * hidden box is a tap away without pulling the sheet up. Show all says how
+ * many are hidden. 40 px, the height of a chip.
  */
 export function SheetStepHeading({ heading, hiddenCount, boxCount, onShowAll, onHideAll }: SheetStepHeadingProps) {
   const button = cn("h-10 px-2 text-xs font-semibold text-primary rounded-control whitespace-nowrap", FOCUS);
@@ -351,12 +349,12 @@ type Peek = ReturnType<typeof buildPeekChips>;
 
 /**
  * Next beside "Still to decide" and "To decide" at the top of the sheet, both
- * roles (21 Oct 2026, apple-design). It was a 44 px filled button, as loud as
- * Next Image in the footer and touching the chips under it. Now it is plain
- * tinted text with a chevron, as a secondary action is in an iOS sheet: Next
- * Image stays the one filled button, and there is room above the chips. It
- * dims the moment it is pressed and comes back as the finger lifts. The
- * button keeps the 44 px a finger needs.
+ * roles. It was a 44 px filled button, as loud as Next Image in the footer
+ * and touching the chips under it. Now it is plain tinted text with a
+ * chevron, as a secondary action is in an iOS sheet: Next Image stays the one
+ * filled button, and there is room above the chips. It dims the moment it is
+ * pressed and comes back as the finger lifts. The button keeps the 44 px a
+ * finger needs.
  */
 export function SheetNextButton({ onPress }: { onPress(): void }) {
   return (
@@ -379,23 +377,23 @@ export function SheetNextButton({ onPress }: { onPress(): void }) {
 
 export interface ObjectTraysPeekProps {
   trays: Trays;
-  /** Every object in one row with what is left first (buildPeekChips, 21 Oct 2026) */
+  /** Every object in one row with what is left first (buildPeekChips) */
   peek: Peek;
   selectedId: string | null;
   /** Select the box and open its panel */
   onOpen(id: string): void;
   /** Open the first object still to decide */
   onNext(): void;
-  /** "Step 3: Rate the Sidewalk, 1 of 6 answered" (S15) */
+  /** "Step 3: Rate the Sidewalk, 1 of 6 answered" */
   sceneLine: string;
   /** Show Step 3 */
   onShowScene(): void;
-  /** Ids of boxes hidden on the photo, for the first row's Show all (14 Oct 2026) */
+  /** Ids of boxes hidden on the photo, for the first row's Show all */
   hiddenIds?: string[];
-  /** With onShowAll, the first row: the step's name with Show all and, with onHideAll, Hide all (14 Oct 2026) */
+  /** With onShowAll, the first row: the step's name with Show all and, with onHideAll, Hide all */
   onShowAll?(): void;
   onHideAll?(): void;
-  /** Step 1 answered Only a path (S15) */
+  /** Step 1 answered Only a path */
   pathOnly?: boolean;
 }
 
@@ -410,9 +408,9 @@ const PEEK_TAG_CLASS: Record<string, string> = {
 };
 
 /**
- * Every object as a chip in one row that scrolls sideways (21 Oct 2026), what
- * is left first, each with the pencil if it was drawn and a tag saying what
- * it is. A chip opens its box. The tour's Severity step points at it.
+ * Every object as a chip in one row that scrolls sideways, what is left
+ * first, each with the pencil if it was drawn and a tag saying what it is. A
+ * chip opens its box. The tour's Severity step points at it.
  */
 function PeekChips({ peek, selectedId, onOpen }: { peek: Peek; selectedId: string | null; onOpen(id: string): void }) {
   return (
@@ -450,17 +448,15 @@ function PeekChips({ peek, selectedId, onOpen }: { peek: Peek; selectedId: strin
 }
 
 /**
- * The top of the answers sheet on a phone or tablet (9 Oct 2026), always in
- * view, like the driver card in Grab: how many objects are still to decide with
- * Next, every object as a chip in one row with what is left first (21 Oct
- * 2026; before, the Not obstructions and Obstructions lists as two rows), and
- * a line saying Step 3 is further up (Step 2 until S15). Every row has a fixed height, so the
- * sheet's collapsed height, and with it the photo's, does not change as
- * objects are answered. The touch tour points at it (box-review-section-peek).
+ * The top of the answers sheet on a phone or tablet, always in view: how many objects are
+ * still to decide with Next, every object as a chip in one row with what is left first, and a
+ * line saying Step 3 is further up. Every row has a fixed height, so the sheet's collapsed
+ * height, and with it the photo's, does not change as objects are answered. The touch tour
+ * points at it (box-review-section-peek).
  */
 export function ObjectTraysPeek({ trays, peek, selectedId, onOpen, onNext, sceneLine, onShowScene, hiddenIds = [], onShowAll, onHideAll, pathOnly = false }: ObjectTraysPeekProps) {
   const { toDecide, total, removed } = trays;
-  // As in ObjectTrays: no box off the photo (S12, S17)
+  // As in ObjectTrays: no box off the photo
   const everyItem = [...toDecide, ...trays.notObstructions, ...trays.obstructions].filter((item) => !item.offSidewalk);
   const hidden = new Set(hiddenIds);
   return (

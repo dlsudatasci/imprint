@@ -8,7 +8,7 @@ const HEADER = "imageID,imageName,source,city,group,difficulty,role";
 const csv = (...lines) => [HEADER, ...lines].join("\n");
 
 describe("ROLE_FIELDS", () => {
-  it("has exactly the four Step 5 roles", () => {
+  it("has exactly the four roles", () => {
     expect(ROLES).toEqual(["model_dev", "reference", "deployment", "reserve"]);
   });
 

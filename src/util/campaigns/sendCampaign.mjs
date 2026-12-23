@@ -2,10 +2,10 @@ import { unsubscribeUrl, oneClickUnsubscribeUrl } from "../emailLinks.mjs";
 import { findCampaign, findFamily, idText, AUTO_ORDER, CAMPAIGNS, STALE_CLAIM_MS } from "./campaigns.mjs";
 
 /**
- * Sends a participant email campaign (S29, 16 Nov 2026). Plain Node: the
- * database and the mail transport are passed in, so tests inject fakes and
- * no test ever sends a real email. Called by POST /api/internal/campaigns,
- * which Rans reaches from the Coolify terminal and a Coolify scheduled task.
+ * Sends a participant email campaign. Plain Node: the database and the mail
+ * transport are passed in, so tests inject fakes and no test ever sends a
+ * real email. Called by POST /api/internal/campaigns, reached from the
+ * Coolify terminal and a Coolify scheduled task.
  *
  * Modes:
  * - `preview`: every variant to one admin account (`previewTo`, a username),
@@ -19,8 +19,8 @@ import { findCampaign, findFamily, idText, AUTO_ORDER, CAMPAIGNS, STALE_CLAIM_MS
  *   campaign named in CAMPAIGN_AUTOSEND, and for `welcome-nudge` only after
  *   a manual send.
  *
- * `campaign` (S33, 17 Nov 2026) is a campaign id, a family name
- * ("milestone", "inactivity": its rounds) or "all":
+ * `campaign` is a campaign id, a family name ("milestone", "inactivity": its
+ * rounds) or "all":
  * - `preview` takes an id or a family (the family's chosen examples).
  * - `apply` and `retry-failed` take one id.
  * - `dry` and `auto` take any of the three. "all" is every campaign
@@ -33,13 +33,13 @@ import { findCampaign, findFamily, idText, AUTO_ORDER, CAMPAIGNS, STALE_CLAIM_MS
  * campaign, is left out of the run and counted as `sentToday`. Nothing is
  * queued, a later run takes them if they still qualify. A manual `apply` is
  * not held back, and its sends count for the next automatic run. A campaign
- * marked `holdSameDay` (the leaderboard announcement, 18 Nov 2026) is held
- * back the same way in `apply`, `retry-failed` and `dry` too.
+ * marked `holdSameDay` (the leaderboard announcement) is held back the same
+ * way in `apply`, `retry-failed` and `dry` too.
  *
- * 20 hours, not 24 (Rans, 18 Nov 2026): the daily task runs at the same time
- * each day and its emails go out a moment after the run begins, so the next
- * day's run starts just under 24 hours after them. A 24-hour window held
- * those people back for a second day. 20 hours still allows one a day.
+ * 20 hours, not 24: the daily task runs at the same time each day and its
+ * emails go out a moment after the run begins, so the next day's run starts
+ * just under 24 hours after them. A 24-hour window held those people back for
+ * a second day. 20 hours still allows one a day.
  *
  * One send per person and campaign: the unique index on `{ campaign, userId }`
  * makes a second claim fail with a duplicate key, so two runs at once, or a
@@ -411,7 +411,7 @@ async function runCampaign({ db, transport, sends, campaign, sorted, mode, trigg
   };
 }
 
-/** The bell's feed entry for a campaign email. `href` (S33) is the page it opens, when it has one. */
+/** The bell's feed entry for a campaign email. `href` is the page it opens, when it has one. */
 function bellEntry(bell, campaign, date, titlePrefix = "") {
   return {
     tag: "message",

@@ -23,9 +23,9 @@ import { MODEL_VERSION_PATTERN as IMPORT_VERSION_PATTERN } from "./imageImport.m
 
 /**
  * update-predictions.mjs writes only the classifier's proposals onto the
- * suggestions images already have (16 Oct 2026). The detector's boxes, ids and
- * categories never change (chapter_4.tex and chapter_5.tex), the whole served
- * pool is covered, and nothing is written while any check fails.
+ * suggestions images already have. The detector's boxes, ids and categories
+ * never change, the whole served pool is covered, and nothing is written while
+ * any check fails.
  */
 const rect = (x) => ({ type: "RECT", x, y: 10, width: 20, height: 40 });
 const box = (id, comment, extra = {}) => ({ id, comment, mark: rect(10), selected: false, editable: false, isRejected: false, ...extra });
@@ -181,14 +181,14 @@ describe("updateOperation", () => {
   });
 });
 
-// S34 (19 Nov 2026): only sessions with activity in the last 12 hours hold
-// back an update. Older ones are left open and ignored.
+// Only sessions with activity in the last 12 hours hold back an update. Older
+// ones are left open and ignored.
 const NOW = new Date("2026-11-19T12:00:00Z");
 const hoursAgo = (h, m = 0) => new Date(NOW.getTime() - (h * 60 + m) * 60 * 1000);
 const USER = "aaaaaaaaaaaaaaaaaaaaaaaa";
 const OTHER = "bbbbbbbbbbbbbbbbbbbbbbbb";
 
-describe("the 12 hour rule (S34)", () => {
+describe("the 12 hour rule", () => {
   it("is 12 hours", () => {
     expect(INACTIVE_SESSION_HOURS).toBe(12);
   });
@@ -236,7 +236,7 @@ describe("the 12 hour rule (S34)", () => {
   });
 });
 
-describe("countBlockingSessions (S34)", () => {
+describe("countBlockingSessions", () => {
   const session = (id, userId, createdAt) => ({ _id: id, userId, createdAt, status: "active" });
 
   it("reads only the active sessions, and changes none", async () => {

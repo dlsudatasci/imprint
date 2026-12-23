@@ -9,15 +9,14 @@ import { SIDEWALK_QUESTION_COPY } from "@/features/annotate/sidewalkQuestionCopy
 import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
 
 /**
- * The guide after the first two pilot sessions (S16, 3 Nov 2026): a box is
- * only the model's guess, what counts as the path is listed under the path
- * question (only the sidewalk nearest you counts), and Step 2 rates that
- * same sidewalk.
+ * The guide after the first two pilot sessions: a box is only the model's
+ * guess, what counts as the path is listed under the path question (only the
+ * sidewalk nearest you counts), and Step 2 rates that same sidewalk.
  */
 const decode = (html) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 const step = (id) => GUIDE_COPY.steps.find((s) => s.id === id);
 
-describe("the guide on the path (S16)", () => {
+describe("the guide on the path", () => {
   it("lists the three path lines under the path question, the nearest sidewalk last", () => {
     const answer = step("answer");
     expect(answer.pathPoints).toEqual(SIDEWALK_QUESTION_COPY.pathPoints);
@@ -33,18 +32,18 @@ describe("the guide on the path (S16)", () => {
     expect(html.match(/data-path-points/g)).toHaveLength(1);
   });
 
-  // Rans's wording (5 Nov 2026), with no "model"
+  // The wording, with no "model"
   it("says a box is only a suggested object, beside the dashed yellow boxes", () => {
     expect(step("answer").paragraphs[0]).toBe("Dashed yellow boxes are suggested objects. A box is only a suggested object, it doesn't necessarily mean it's on the sidewalk or an obstruction. Click one, or tap it on a phone, to open its panel.");
   });
 
-  it("rates the sidewalk nearest you in Step 3, the same one as in Step 2, or two questions for a path (S15)", () => {
+  it("rates the sidewalk nearest you in Step 3, the same one as in Step 2, or two questions for a path", () => {
     expect(step("rate").paragraphs).toEqual([
       "Step 3 asks six questions about the sidewalk nearest you as a whole, the same one as in Step 2, or two if there is only a path. On a phone or tablet, tap the Step 3 line in the answers sheet to bring them up.",
     ]);
   });
 
-  // S15 (9 Nov 2026): Step 1 before the objects
+  // Step 1 before the objects
   it("says whether there is a sidewalk first, before Answer each suggestion", () => {
     const ids = GUIDE_COPY.steps.map((s) => s.id);
     expect(ids.indexOf("presence")).toBe(ids.indexOf("answer") - 1);
@@ -54,8 +53,8 @@ describe("the guide on the path (S16)", () => {
     ]);
   });
 
-  // S16 follow-up (3 Nov 2026): the questions named as the box panel names them
-  it("names Question 1 then Question 2 in Answer each suggestion, and that a path has no Question 1 (S15)", () => {
+  // The questions named as the box panel names them
+  it("names Question 1 then Question 2 in Answer each suggestion, and that a path has no Question 1", () => {
     const [, first, path, second] = step("answer").paragraphs;
     expect(first).toBe(`Check the category, then answer Question 1, “${SIDEWALK_QUESTION_COPY.question}”, with Yes or No.`);
     expect(path).toBe("With only a path, there is no Question 1. Each object asks only whether it obstructs the path.");
@@ -66,7 +65,7 @@ describe("the guide on the path (S16)", () => {
     expect(step("answer").pathPointsAfter).toBe(2);
   });
 
-  // S3 (6 Nov 2026): shown whether or not proposals are loaded yet
+  // Shown whether or not proposals are loaded yet
   it("says the model's proposal can be wrong, right after the paragraph on Question 2, and on the guide page", () => {
     const { paragraphs } = step("answer");
     expect(paragraphs).toHaveLength(5);
@@ -104,9 +103,8 @@ describe("the guide on the path (S16)", () => {
   });
 });
 
-// S17 (4 Nov 2026), from pilot participant 3, then Rans's wording after S18
-// (5 Nov 2026): the guide no longer explains the lists or the ways back
-describe("the guide after Rans's review of S18 (5 Nov 2026)", () => {
+// The guide does not explain the lists or the ways back
+describe("the guide's wording", () => {
   const text = () => GUIDE_COPY.steps.flatMap((s) => s.paragraphs).join(" ");
 
   it("starts with one paragraph, the session picker, with no tutorial, Pause or Stop", () => {
@@ -130,7 +128,7 @@ describe("the guide after Rans's review of S18 (5 Nov 2026)", () => {
     expect(step("next").paragraphs[0]).toBe("Click Next Image once every object has an answer. Previous takes you back to a photo you already did, to change it.");
   });
 
-  // But for the sentence on the model's proposal (S3, 6 Nov 2026), in Answer each suggestion only
+  // But for the sentence on the model's proposal, in Answer each suggestion only
   it("never says model, Change or Go back, and has no em dash or semicolon", () => {
     for (const s of GUIDE_COPY.steps) {
       for (const p of [s.title, ...s.paragraphs]) {

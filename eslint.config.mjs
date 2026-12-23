@@ -45,8 +45,7 @@ export default [
      *
      * These exist because an unenforced convention doesn't survive: the app
      * previously had a `baseButton` string copy-pasted into three files that
-     * had already drifted apart by the third copy. See
-     * docs/design-system/AUDIT.md F3.
+     * had already drifted apart by the third copy.
      */
     {
         files: ["src/**/*.{js,jsx,ts,tsx}"],
@@ -102,7 +101,7 @@ export default [
                 {
                     // A raw checkbox or radio in a flex row shrinks when its label
                     // wraps, so two boxes with the same classes render at different
-                    // sizes (the sign-up consent boxes, fixed 1 Oct 2026).
+                    // sizes (the sign-up consent boxes).
                     selector: "JSXOpeningElement[name.name='input'] > JSXAttribute[name.name='type'][value.value=/^(checkbox|radio)$/]",
                     message:
                         "Use <Checkbox> or <Radio> from @/ui instead of a raw checkbox or radio input. They keep a fixed size and never shrink — see docs/design-system/README.md §8a.",

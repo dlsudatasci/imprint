@@ -140,7 +140,7 @@ describe("GET /api/admin/annotator-reference-progress", () => {
     expect(res._json.annotators[1].percentage).toBe(30);
   });
 
-  it("counts each reference image once per annotator, however many rows they have for it (8 Oct 2026)", async () => {
+  it("counts each reference image once per annotator, however many rows they have for it", async () => {
     const { annotationsCol } = setupAdminMocks({
       refImageIDs: [1, 2, 3],
       annotators: [{ _id: new ObjectId(ANNOTATOR_ID_1), username: "annotator1" }],

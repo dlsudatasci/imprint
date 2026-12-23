@@ -1,13 +1,13 @@
 /**
  * The words under each annotator step's heading, and the Sidewalk Outline
- * card's hint (12 Oct 2026).
+ * card's hint.
  *
- * Two versions of each. "pointer" is the desktop copy, word for word as it
- * was. "touch" says "tap" and names what a finger does instead: Add box, since
- * a finger's drag never draws a box, and Finish shape, since there is no hover
- * to show the first point can be closed. The tool uses the touch version on
- * the sheet layout, and on the desktop layout when a finger is the primary
- * pointer (an iPad held sideways), the same rule as the tours' wording.
+ * Two versions of each. "pointer" is the desktop copy. "touch" says "tap" and
+ * names what a finger does instead: Add box, since a finger's drag never draws
+ * a box, and Finish shape, since there is no hover to show the first point can
+ * be closed. The tool uses the touch version on the sheet layout, and on the
+ * desktop layout when a finger is the primary pointer (an iPad held sideways),
+ * the same rule as the tours' wording.
  */
 
 export const ANNOTATOR_STEP_COPY = Object.freeze({

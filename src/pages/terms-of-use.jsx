@@ -4,11 +4,10 @@
  * Shares its layout with /privacy through LegalShell, so the two read as a
  * pair. Section content is written inline here rather than fetched.
  *
- * The text is appendix_C.tex's. Three lines changed on 16 Oct 2026 (Rans),
- * and appendix_C.tex changes with them: who may participate (any device,
- * "digital literacy", pipeline_methodology.md §7u and §7w), the study period
- * (no length, was "approximately eight weeks"), and the data collected (the
- * device, browser and screen size recorded since 11 Oct 2026, §7u).
+ * The text is the consent form's. Three lines differ from the form's first
+ * version: who may participate (any device), the study period (no length
+ * given), and the data collected (the device, browser and screen size
+ * recorded).
  */
 import Page from '@/ui/page';
 import Link from 'next/link';

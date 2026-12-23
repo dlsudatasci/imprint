@@ -1,7 +1,7 @@
 import { setConsoleFunction, getConsoleFunction } from "three";
 
 /**
- * Keeps one known warning out of the browser console (26 Oct 2026).
+ * Keeps one known warning out of the browser console.
  *
  * three.js 0.183 deprecated THREE.Clock in favour of THREE.Timer and warns
  * every time one is made. @react-three/fiber makes one for every <Canvas>, the

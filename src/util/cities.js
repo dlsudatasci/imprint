@@ -19,7 +19,7 @@ export function normalizeCityName(displayName) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-/** The twelve study cities as people write them (chapter_4.tex, Study Area) */
+/** The twelve study cities as people write them (Study Area) */
 export const STUDY_CITIES = Object.freeze([
   "Caloocan", "Las Piñas", "Makati", "Mandaluyong", "Manila", "Marikina",
   "Muntinlupa", "Parañaque", "Pasay", "Pasig", "Quezon City", "San Juan",
@@ -28,8 +28,8 @@ export const STUDY_CITIES = Object.freeze([
 const DISPLAY_BY_SLUG = new Map(STUDY_CITIES.map((name) => [normalizeCityName(name), name]));
 
 /**
- * A stored slug back to the name people know ("quezoncity" to "Quezon City",
- * 17 Oct 2026). A slug that is not a study city comes back unchanged.
+ * A stored slug back to the name people know ("quezoncity" to "Quezon City").
+ * A slug that is not a study city comes back unchanged.
  */
 export function cityDisplayName(slug) {
   if (typeof slug !== "string" || !slug) return "";

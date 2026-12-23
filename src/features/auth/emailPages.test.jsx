@@ -26,8 +26,8 @@ import CheckEmail, { getServerSideProps } from "@/pages/check-email";
 import { AUTH_COPY } from "./authCopy";
 
 /**
- * The two email verification pages (S9, decided 21 Oct 2026): /verify-email,
- * which the emailed link opens, and /check-email, "Check your inbox".
+ * The two email verification pages: /verify-email, which the emailed link
+ * opens, and /check-email, "Check your inbox".
  */
 const USER_ID = "6ac4cfd8d52b60835699bbc4";
 let root;

@@ -28,9 +28,9 @@ import CheckEmail from "@/pages/check-email";
 import { AUTH_COPY } from "./authCopy";
 
 /**
- * The forms when the request limit refuses them (S8, 26 Oct 2026): each shows
- * "Too many attempts. Please wait a minute and try again." on a 429, whether
- * the body is the JSON deploy/coolify/nginx.conf sends or nginx's own HTML page.
+ * The forms when the request limit refuses them: each shows "Too many attempts.
+ * Please wait a minute and try again." on a 429, whether the body is the JSON
+ * deploy/coolify/nginx.conf sends or nginx's own HTML page.
  */
 const TOO_MANY = AUTH_COPY.tooManyAttempts;
 const NGINX_JSON = JSON.stringify({ message: TOO_MANY, url: "http://localhost/login?error=TooManyAttempts" });
@@ -83,10 +83,10 @@ async function submit(form) {
 const alerts = () => [...host.querySelectorAll('[role="alert"]')].map((n) => n.textContent.trim());
 const field = (name) => host.querySelector(`input[name="${name}"]`);
 
-describe("log in (S8)", () => {
+describe("log in", () => {
   async function logIn() {
     await mount(<Login />);
-    type(field("username"), "rans_test");
+    type(field("username"), "ana_test");
     type(field("password"), "a-password");
     await submit(host.querySelector("form"));
   }
@@ -125,11 +125,11 @@ describe("log in (S8)", () => {
 });
 
 /**
- * S23 A (12 Nov 2026): the Google refusal at /login?error=UsePassword was a
- * Badge, which stays on one line (whitespace-nowrap) and ran past the card on
- * a phone. It is now the same wrapping alert as the other notices.
+ * The Google refusal at /login?error=UsePassword is the same wrapping alert
+ * as the other notices. A Badge stays on one line (whitespace-nowrap) and
+ * would run past the card on a phone.
  */
-describe("log in, Google on a password account's email (S23 A)", () => {
+describe("log in, Google on a password account's email", () => {
   const USE_PASSWORD = AUTH_COPY.login.usePassword;
   const badges = () => [...host.querySelectorAll("span.whitespace-nowrap")];
 
@@ -161,7 +161,7 @@ describe("log in, Google on a password account's email (S23 A)", () => {
   });
 });
 
-describe("create account (S8)", () => {
+describe("create account", () => {
   async function register() {
     await mount(<Register />);
     type(field("username"), "new_person");
@@ -184,7 +184,7 @@ describe("create account (S8)", () => {
   }
 });
 
-describe("forgot password (S8)", () => {
+describe("forgot password", () => {
   it("shows the message on a 429, even as nginx's HTML", async () => {
     globalThis.fetch = vi.fn(() => reply(429, NGINX_HTML, "text/html"));
     await mount(<ForgotPassword />);
@@ -195,7 +195,7 @@ describe("forgot password (S8)", () => {
   });
 });
 
-describe("reset password (S8)", () => {
+describe("reset password", () => {
   beforeEach(() => { router.query = { token: "t".repeat(64), email: "user@example.com" }; });
 
   it("says to wait, not that the link expired, when the link check is refused, and checks again on Try again", async () => {
@@ -227,7 +227,7 @@ describe("reset password (S8)", () => {
   });
 });
 
-describe("check your inbox (S8 with S9)", () => {
+describe("check your inbox", () => {
   async function resend() {
     await mount(<CheckEmail email="new@example.com" confirmed={false} />);
     const button = [...host.querySelectorAll("button")].find((b) => b.textContent.trim() === AUTH_COPY.checkEmail.resend);

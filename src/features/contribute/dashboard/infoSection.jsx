@@ -15,31 +15,27 @@ const SESSIONS_PAGE = 5;
  * very different amounts to compute, and a slow telemetry aggregation shouldn't
  * hold up the session list.
  *
- * For both roles. Annotators saw none of this section from 6 Oct 2026 (and no
- * Recent sessions from 4 Oct); from 21 Oct 2026 they see all of it again.
+ * For both roles. Annotators see all of this section, as contributors do.
  * Their sessions have no accessibility average, which the rows leave empty.
  *
- * Audited 17 Oct 2026 (IMPRINT_dashboard_audit.md). Total contributions
- * counts photos (users.totalAnnotations grows by one per finished photo), not
- * obstructions as it said. The distance no longer says "safe" sidewalks, and
- * the ladder is reachable (util/milestones.js). The next landmark used to
- * read "the length of the length of ...". Headings run h2 under the page's h1.
+ * Total contributions counts photos (users.totalAnnotations grows by one per
+ * finished photo), not obstructions. The distance does not say "safe"
+ * sidewalks, and the ladder is reachable (util/milestones.js). Headings run
+ * h2 under the page's h1.
  *
- * Laid out again the same day (apple-design pass): "Recent sessions" first
- * (Rans: the more important of the two), then "Your progress", the distance
- * and the three figures in one bordered card, since they answer the same
- * question. The distance was a full-width solid
- * blue block, the loudest thing on the page and louder than the one action
- * that matters (Let's Annotate!). It is now a number on a card, with the
+ * "Recent sessions" comes first (the more important of the two), then "Your
+ * progress", the distance and the three figures in one bordered card, since
+ * they answer the same question. The distance is a number on a card, so it is
+ * not louder than the one action that matters (Let's Annotate!), with the
  * brand blue kept for the bar. The bar runs from the last landmark passed to
- * the next, so it moves visibly with each session. The session list no
- * longer scrolls inside the page.
+ * the next, so it moves visibly with each session. The session list does not
+ * scroll inside the page.
  */
 export default class DashboardInfo extends React.Component {
   state = {
     recentSessions: [],
-    // Show more and Show fewer (22 Oct 2026): whether older sessions are left,
-    // how many rows the first page had, and the request for more
+    // Show more and Show fewer: whether older sessions are left, how many rows
+    // the first page had, and the request for more
     hasMoreSessions: false,
     firstPageCount: 0,
     loadingMore: false,
@@ -80,9 +76,9 @@ export default class DashboardInfo extends React.Component {
         fetch("/api/recentSessions")
       ]);
 
-      // A failed request reads as null, not as an empty answer (17 Oct 2026).
-      // Before, a failed /api/extractUser left Total contributions blank and a
-      // failed list read as "no sessions yet".
+      // A failed request reads as null, not as an empty answer. Otherwise a
+      // failed /api/extractUser would leave Total contributions blank and a
+      // failed list would read as "no sessions yet".
       const read = (res) => (res.ok ? res.json().catch(() => null) : null);
       const [extractUser, telemetryStats, recentSessionsData] = await Promise.all([
         read(extractUserRes),
@@ -108,8 +104,8 @@ export default class DashboardInfo extends React.Component {
   }
 
   /**
-   * The next five finished sessions under those shown (22 Oct 2026). Show more
-   * stays where it is, under the rows it added, for the next five.
+   * The next five finished sessions under those shown. Show more stays where
+   * it is, under the rows it added, for the next five.
    */
   loadMoreSessions = async () => {
     if (this.state.loadingMore) return;
@@ -130,7 +126,7 @@ export default class DashboardInfo extends React.Component {
     }
   };
 
-  /** Back to the first five; Show more is kept in view, where the finger was (22 Oct 2026). */
+  /** Back to the first five; Show more is kept in view, where the finger was. */
   showFewerSessions = () => {
     this.setState(
       (state) => ({ recentSessions: state.recentSessions.slice(0, state.firstPageCount), hasMoreSessions: true, moreFailed: false }),
@@ -142,9 +138,9 @@ export default class DashboardInfo extends React.Component {
 
   render() {
     const { totalAnnotation, recentSessions, sessionsFailed, telemetryStats, loading, hasMoreSessions, firstPageCount, loadingMore, moreFailed } = this.state;
-    // Ease of navigation is a contributor's Step 3 answer (S15). Annotators give none,
-    // so their list has no such column, and the chart takes its space
-    // (22 Oct 2026). One session with it brings the column to every row.
+    // Ease of navigation is a contributor's Step 3 answer. Annotators give none, so
+    // their list has no such column, and the chart takes its space. One session with
+    // it brings the column to every row.
     const showAccess = recentSessions.some((session) => !session.isActive && parseFloat(session.averageScore) > 0);
     const canShowFewer = recentSessions.length > firstPageCount;
     // null when its request failed: shown as "–" with the reason, never as 0
@@ -196,9 +192,9 @@ export default class DashboardInfo extends React.Component {
                     ))}
                   </ul>
                   {/* Five at a time: Show more adds the next five in place, Show
-                      fewer goes back to the first (22 Oct 2026). Not endless
-                      scrolling, which would keep pushing Your progress and the
-                      footer away, and not numbered pages, heavy for a summary. */}
+                      fewer goes back to the first. Not endless scrolling, which
+                      would keep pushing Your progress and the footer away, and
+                      not numbered pages, heavy for a summary. */}
                   {(hasMoreSessions || canShowFewer || moreFailed) && (
                     <div className="-mx-6 sm:-mx-8 border-t border-line-card px-6 sm:px-8 py-1">
                       {moreFailed && <p role="status" className="pt-2 text-center text-sm text-muted">{COPY.moreFailed}</p>}
@@ -224,7 +220,7 @@ export default class DashboardInfo extends React.Component {
               )}
             </div>
           </section>
-          {/* Your progress: the distance ladder and the three figures (chapter_5.tex) */}
+          {/* Your progress: the distance ladder and the three figures */}
           <section aria-labelledby="progress-title">
             <h2 id="progress-title" className={heading}>{COPY.progressTitle}</h2>
             <div className="mt-5 rounded-card border border-line bg-surface">

@@ -28,12 +28,12 @@ import {
 } from "@/util/sessionCache";
 import { cachedSessionCheck } from "@/util/validators/sessionSync";
 
-// How long the one-time line saying where the tour is stays up (S30), as the
+// How long the one-time line saying where the tour is stays up, as the
 // practice's reminder on tutorial photo 2 did
 export const TOUR_REMINDER_MS = 8000;
 // How long the line waits before it shows: a phone that reopens a photo in
 // full screen says so a moment after the page is drawn, and the line waits
-// for full screen to be left (S30)
+// for full screen to be left
 export const TOUR_REMINDER_SETTLE_MS = 300;
 
 /**
@@ -50,24 +50,21 @@ export const TOUR_REMINDER_SETTLE_MS = 300;
  * server when nothing is cached. That is what lets the flow survive a page
  * reload, which matters because the annotation tool reloads the page between
  * every image. On a cold visit the cached copy is then checked against the
- * server's, in case the session changed elsewhere (23 Oct 2026).
+ * server's, in case the session changed elsewhere.
  *
- * Starting a session from the picker no longer reloads the page (S16, 3 Nov
- * 2026): the picker writes the cache as before and hands the batch to
- * startSession, which shows image 1 in place. Moving between images still
- * reloads.
+ * Starting a session from the picker does not reload the page: the picker
+ * writes the cache and hands the batch to startSession, which shows image 1
+ * in place. Moving between images still reloads.
  *
- * Everyone can annotate on any device: contributors from 9 Oct 2026, and
- * annotators from 12 Oct 2026, when their three steps got the phone and tablet
- * layout. There is no device check any more. AnnotateForm picks the layout by
- * the screen's width (hooks/useAnnotateLayout) and shows its own skeleton
- * until that is known.
+ * Everyone can annotate on any device: contributors and annotators. There is
+ * no device check. AnnotateForm picks the layout by the screen's width
+ * (hooks/useAnnotateLayout) and shows its own skeleton until that is known.
  *
- * Contributors have the tour on every photo (S30, 14 Nov 2026), from the ?
- * button in the progress strip on a laptop and in the top bar on a phone: the
- * contributor tour of the tutorial (useTour), which opens only from the
- * button. A card whose target is not on the screen is left out. The first
- * photo of the first session after S30 says once where the button is, while
+ * Contributors have the tour on every photo, from the ? button in the
+ * progress strip on a laptop and in the top bar on a phone: the contributor
+ * tour of the tutorial (useTour), which opens only from the button. A card
+ * whose target is not on the screen is left out. The first photo of a
+ * contributor's first session says once where the button is, while
  * annotationGet sends `showTourHint`; tourHintSeen records it on the account.
  * Each photo's telemetry says how often the tour was opened and for how long.
  * Annotators' sessions have no tour.
@@ -80,7 +77,7 @@ export default function AnnotatePage() {
     annotationTotalCount: null,
     annotationCurrentCount: null,
     annotationSetData: null,
-    // The furthest image reached (6 Nov 2026), for the progress strip
+    // The furthest image reached, for the progress strip
     annotationReachedCount: null,
   });
 
@@ -93,8 +90,8 @@ export default function AnnotatePage() {
   // as the session settles, by when the moving-between-images flag is gone
   const sessionCheckedRef = React.useRef(false);
 
-  // The tour on a contributor's photos (S30). An annotator's has none, nor a
-  // cached batch whose role is not known yet.
+  // The tour on a contributor's photos. An annotator's has none, nor a cached
+  // batch whose role is not known yet.
   const contributor = state.annotationSetData?.isAnnotator === false;
   const layout = useAnnotateLayout();
   const phone = useIsPhone();
@@ -119,9 +116,9 @@ export default function AnnotatePage() {
     resetTourStats();
   }, [state.annotationCurrentCount, resetTourStats]);
 
-  // The one-time line saying where the tour is (S30): once per account, on
-  // the first photo shown while the batch says showTourHint. The cached batch
-  // is told too, so the next photo, which reads it, does not show it again.
+  // The one-time line saying where the tour is: once per account, on the
+  // first photo shown while the batch says showTourHint. The cached batch is
+  // told too, so the next photo, which reads it, does not show it again.
   const [tourHintOn, setTourHintOn] = React.useState(false);
   const tourHintDoneRef = React.useRef(false);
   const tourHintTimerRef = React.useRef(null);
@@ -158,8 +155,8 @@ export default function AnnotatePage() {
     const localCurrent = readCurrentCount();
     const localData = readSessionData();
 
-    // The tutorial's practice photos are kept in the same place, but they
-    // are not a session here: the server is asked instead (23 Oct 2026)
+    // The tutorial's practice photos are kept in the same place, but they are
+    // not a session here: the server is asked instead
     const hasLocalSession = localTotal !== null && localCurrent !== null && localData && !readTutorialFlag();
 
     if (hasLocalSession) {
@@ -175,9 +172,9 @@ export default function AnnotatePage() {
       // On a cold visit (back to a tab left open, a new tab, a reload) make
       // sure the saved copy is still the account's current session: it may
       // have been stopped, finished or replaced in another tab or on another
-      // device since, and Next would then be refused (sessionSync.js, 23 Oct
-      // 2026). Moving between images follows a save that just succeeded, and
-      // the finished screen is finalising the session itself, so neither asks.
+      // device since, and Next would then be refused (sessionSync.js). Moving
+      // between images follows a save that just succeeded, and the finished
+      // screen is finalising the session itself, so neither asks.
       const firstRun = !sessionCheckedRef.current;
       sessionCheckedRef.current = true;
       if (firstRun && !isNavigating && localCurrent <= localTotal) {
@@ -190,7 +187,7 @@ export default function AnnotatePage() {
           .then((server) => {
             const decision = cachedSessionCheck(localData, server);
             if (decision === "keep") {
-              // The server may know of images reached on another device (6 Nov 2026)
+              // The server may know of images reached on another device
               const local = readReachedCount() ?? localCurrent;
               if (Number.isInteger(server.reachedCount) && server.reachedCount > local) {
                 const reached = Math.min(server.reachedCount, localTotal);
@@ -265,13 +262,13 @@ export default function AnnotatePage() {
     }
   }, [status, session]);
 
-  // Sessions cached before 3 Oct 2026 have no isAnnotator, and the tool needs
-  // it to hide the scene step and severity for annotators. Ask the server once
-  // (an empty body only reports the active session) and add the role to the
-  // cache. Only the role is merged in, so edits cached for the current image
-  // survive. If the request fails the form falls back to the contributor view
-  // without caching that, so the next load tries again. The server drops scene
-  // answers and severities from annotators either way.
+  // An older cached session has no isAnnotator, and the tool needs it to hide
+  // the scene step and severity for annotators. Ask the server once (an empty
+  // body only reports the active session) and add the role to the cache. Only
+  // the role is merged in, so edits cached for the current image survive. If
+  // the request fails the form falls back to the contributor view without
+  // caching that, so the next load tries again. The server drops scene answers
+  // and severities from annotators either way.
   const needsRole =
     state.annotationSetData != null && typeof state.annotationSetData.isAnnotator !== "boolean";
 
@@ -308,10 +305,10 @@ export default function AnnotatePage() {
     };
   }, [needsRole]);
 
-  // The picker started a session (S16): image 1 of the batch, without the
-  // reload. The batch was just made, so there is nothing to check it against,
-  // and the cache is already written. The same state as a restore from the
-  // server, which mounts the form this way too.
+  // The picker started a session: image 1 of the batch, without the reload.
+  // The batch was just made, so there is nothing to check it against, and the
+  // cache is already written. The same state as a restore from the server,
+  // which mounts the form this way too.
   const startSession = React.useCallback((json) => {
     sessionCheckedRef.current = true;
     window.scrollTo(0, 0);
@@ -370,7 +367,7 @@ export default function AnnotatePage() {
           allImages={data.imgRecords}
           isAnnotator={data.isAnnotator === true}
           tau={data.tau}
-          // The tour, contributors only (S30)
+          // The tour, contributors only
           onShowTour={contributor ? showTour : undefined}
           tourTelemetry={contributor ? tourStats : undefined}
           onFocusChange={setFullScreen}

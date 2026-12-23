@@ -69,9 +69,9 @@ const INDEXES = [
   // annotationGet matches on city, then sorts a random field.
   ['Image', { city: 1 }, { name: 'city' },
     'the city-first draw when starting a batch'],
-  // Unique since Step 4 (30 Sep 2026): the old Atlas records reused frame
-  // numbers as imageIDs in two cities, so two images shared each ID and
-  // annotations (keyed by imageID + userId) could overwrite each other.
+  // Unique: the first image records reused frame numbers as imageIDs in two
+  // cities, so two images shared each ID and annotations (keyed by imageID +
+  // userId) could overwrite each other.
   ['Image', { imageID: 1 }, { unique: true, name: 'uniq_imageID' },
     'annotationSubmit and getAnnotation look images up by this, and it must be unique'],
   ['Image', { poolStatus: 1, isReference: 1 }, { name: 'pool_reference' },
@@ -92,10 +92,10 @@ const INDEXES = [
   ['exit_surveys', { userId: 1 }, { unique: true, name: 'uniq_user' },
     'one exit survey per user'],
 
-  // S29: one participant email per person and campaign. The sender claims a
-  // send by inserting its row first, so this is what stops a second send. The
-  // sender also creates it before its first send (the production image has
-  // no scripts/), with the same name and shape (SENDS_INDEX in
+  // One participant email per person and campaign. The sender claims a send
+  // by inserting its row first, so this is what stops a second send. The
+  // sender also creates it before its first send (the production image has no
+  // scripts/), with the same name and shape (SENDS_INDEX in
   // src/util/campaigns/sendCampaign.mjs).
   ['email_sends', { campaign: 1, userId: 1 }, { unique: true, name: 'uniq_campaign_user' },
     'one email per person per campaign'],

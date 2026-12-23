@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { roomBeside, fitBesideTarget, whenStill, CARD_MIN_PX, CARD_GAP_PX, SCREEN_EDGE_PX, STILL_FRAMES, STILL_MAX_MS } from "./tourFit";
 
-/** A tour card no taller than the room beside its target (S16b, 3 Nov 2026) */
+/** A tour card no taller than the room beside its target */
 describe("roomBeside", () => {
   it("is the room above or below the target, less the gaps", () => {
     const target = { top: 400, bottom: 450 };
@@ -38,7 +38,7 @@ describe("fitBesideTarget", () => {
   });
 });
 
-// S16b (3 Nov 2026): on a slower phone the highlight was measured while the sheet still slid
+// On a slower phone the highlight was measured while the sheet still slid
 describe("whenStill", () => {
   afterEach(() => {
     delete globalThis.document;

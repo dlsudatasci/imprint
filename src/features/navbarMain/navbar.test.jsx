@@ -22,8 +22,7 @@ import { NAV_COPY, LEADERBOARD_LINK, showsLeaderboardLink, annotateShortcut, not
 import { isUnreadMessage, hasUnreadMessage } from "@/util/notifications.mjs";
 
 /**
- * The navbar after the public-pages redesign (16 Oct 2026,
- * IMPRINT_public_redesign.md).
+ * The navbar after the public-pages redesign.
  */
 let root;
 let host;
@@ -53,7 +52,7 @@ function render({ sticky = false, session = null } = {}) {
   return host;
 }
 
-const user = (extra = {}) => ({ user: { username: "rans", email: "rans@example.com", hasCompletedTutorial: true, isProfileIncomplete: false, ...extra } });
+const user = (extra = {}) => ({ user: { username: "ana", email: "ana@example.com", hasCompletedTutorial: true, isProfileIncomplete: false, ...extra } });
 
 describe("navbar", () => {
   it("floats as a sticky translucent bar only when asked (the public layout), in the page otherwise", () => {
@@ -116,7 +115,7 @@ describe("navbar", () => {
     // Once only: closing and opening again does not ask again
     await act(async () => { bell.click(); });
     await act(async () => { bell.click(); });
-    // (The load's own call asks only whether a message is unread, S29)
+    // (The load's own call asks only whether a message is unread)
     expect(globalThis.fetch.mock.calls.filter(([u, init]) => u === "/api/extractUser" && !JSON.parse(init.body).unread)).toHaveLength(1);
   });
 
@@ -172,7 +171,7 @@ describe("notificationHistory", () => {
     expect(notificationHistory(undefined)).toEqual([]);
   });
 
-  // Email verification (S9): written by /api/auth/verify-email
+  // Email verification: written by /api/auth/verify-email
   it("words the email confirmation", () => {
     const out = notificationHistory([{ activity: "Confirmed your email", tag: "email", date: "2026-10-25T00:00:00Z" }]);
     expect(out.map(({ title, text }) => ({ title, text }))).toEqual([
@@ -187,9 +186,9 @@ describe("notificationHistory", () => {
 });
 
 /**
- * Messages in the bell (S29, 16 Nov 2026): a campaign email's copy in the
- * feed, `{ tag: "message", title, activity, date, campaign }`, with a dot
- * until the tray is opened.
+ * Messages in the bell: a campaign email's copy in the feed, `{ tag:
+ * "message", title, activity, date, campaign }`, with a dot until the tray is
+ * opened.
  */
 const SEEN = "2026-11-16T01:00:00Z";
 const message = (date, extra = {}) => ({ tag: "message", title: "Your first session is waiting", activity: "Start with 5 photos, about 5 minutes.", date, campaign: "welcome-nudge", ...extra });
@@ -217,7 +216,7 @@ describe("ACTIVITY_VIEWS.message, through notificationHistory and trayEntries", 
   });
 });
 
-describe("a bell message that opens a page (S33)", () => {
+describe("a bell message that opens a page", () => {
   const linked = (date, extra = {}) => ({ tag: "message", title: "Tell us about your experience", activity: "The optional exit questionnaire takes a few minutes.", date, campaign: "exit-questionnaire", href: "/contribute/exit-survey", ...extra });
 
   it("passes a path on this site on, and ignores any other href", () => {
@@ -228,7 +227,7 @@ describe("a bell message that opens a page (S33)", () => {
       message("2026-11-16T00:00:00Z"),
     ], 4);
     expect(out.map((m) => m.href)).toEqual(["/contribute/exit-survey", undefined, undefined, undefined]);
-    // An old message renders as before
+    // An old message renders
     expect(out[3]).toEqual({ title: "Your first session is waiting", text: "Start with 5 photos, about 5 minutes.", time: out[3].time });
   });
 
@@ -362,7 +361,7 @@ describe("the bell's dot for messages", () => {
   describe("on a phone, in the menu", () => {
     const menuButton = (el) => el.querySelector('[aria-controls="nav-mobile"]');
     const menuPart = (el) => el.querySelector("#nav-mobile [data-menu-notifications]");
-    // The Notifications row, which opens and shuts the lists (17 Nov 2026)
+    // The Notifications row, which opens and shuts the lists
     const row = (el) => menuPart(el).querySelector("button[aria-controls='nav-mobile-notifications']");
     const lists = (el) => el.querySelector("#nav-mobile-notifications");
     const feedReads = () => globalThis.fetch.mock.calls.filter(([u, init]) => u === "/api/extractUser" && !JSON.parse(init.body).unread);
@@ -432,7 +431,7 @@ describe("the bell's dot for messages", () => {
       expect(menuButton(el).querySelector("[data-menu-dot]")).not.toBeNull();
     });
 
-    // Rans, 17 Nov 2026: the lists open and shut from the Notifications row
+    // The lists open and shut from the Notifications row
     it("keeps the lists shut when the menu opens: nothing listed, the feed not read, nothing marked seen", async () => {
       serve({ unread: true, activities: [message("2026-11-16T02:00:00Z")] });
       let el;
@@ -542,7 +541,7 @@ describe("annotateShortcut", () => {
     expect(annotateShortcut(base)).toEqual({ href: "/contribute/annotate", label: "Let's Annotate!" });
   });
 
-  // Email verification (S9): a session cannot start yet, the tutorial can
+  // Email verification: a session cannot start yet, the tutorial can
   it("offers only Resume Tutorial while the email address is not confirmed", () => {
     expect(annotateShortcut({ ...base, needsEmailVerification: true })).toBeNull();
     expect(annotateShortcut({ ...base, needsEmailVerification: true, hasActiveSession: true })).toBeNull();
@@ -553,7 +552,7 @@ describe("annotateShortcut", () => {
   });
 });
 
-// S32 (17 Nov 2026): the leaderboard's link, in the bar and the phone menu, for signed-in contributors only
+// The leaderboard's link, in the bar and the phone menu, for signed-in contributors only
 describe("the navbar's Leaderboard link", () => {
   const links = (el) => [...el.querySelectorAll('a[href="/contribute/leaderboard"]')];
 

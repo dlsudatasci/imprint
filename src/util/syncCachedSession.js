@@ -2,10 +2,10 @@ import { readSessionData, readCurrentCount, writeSession, writeTutorialFlag, cle
 import { cachedSessionCheck } from "@/util/validators/sessionSync";
 
 /**
- * Brings the browser's saved copy of a session into step with the server's
- * (27 Oct 2026). The dashboard and the navbar trusted the saved copy, so a
- * session finished on a phone still read Resume Session on the laptop until
- * Resume was pressed. They now show the saved copy at once and then ask.
+ * Brings the browser's saved copy of a session into step with the server's.
+ * The dashboard and the navbar trusted the saved copy, so a session finished
+ * on a phone still read Resume Session on the laptop until Resume was
+ * pressed. They now show the saved copy at once and then ask.
  *
  * Asks /api/annotationGet (an empty body only reports what is active) and
  * keeps, replaces or clears the saved copy (validators/sessionSync.js).

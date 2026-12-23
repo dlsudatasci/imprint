@@ -5,8 +5,8 @@ import { AuthCard, AuthScreen, Button } from "@/ui";
 import { UNSUBSCRIBE_COPY as COPY } from "./unsubscribeCopy";
 
 /**
- * The stop page a campaign email links to (S29, 16 Nov 2026):
- * /unsubscribe?u=<account id>&t=<signature>.
+ * The stop page a campaign email links to: /unsubscribe?u=<account
+ * id>&t=<signature>.
  *
  * Opening it changes nothing, since mail scanners open links. The button
  * posts the pair to /api/email/unsubscribe, then the page says it is done and

@@ -9,10 +9,9 @@ import { CATEGORY_GROUPS, SCENE_QUESTIONS, SEVERITY_SCALE, PATH_NOT_ASKED } from
  * The annotation guide, at /demo for anyone and /contribute/help for
  * contributors.
  *
- * Rewritten 16 Oct 2026 (IMPRINT_public_redesign.md). The old guide was five
- * screen recordings of a tool that has since changed (a 1 to 10 slider, a
- * surface-type step, white boxes, "Others"), each in an accordion. Now it
- * reads like a support article (apple-design): the page's title, a short
+ * The old guide was five screen recordings of a tool that has since changed
+ * (a 1 to 10 slider, a surface-type step, white boxes, "Others"), each in an
+ * accordion. Now it reads like a support article: the page's title, a short
  * contents list, then one section per step with the tool's own wording
  * (guideCopy.js) beside a still from the landing page's preview of the task
  * (GuideStill), and a quick reference at the end built from taskFacts.js,
@@ -70,7 +69,7 @@ export default function HelpDirectory() {
                       <dt className="text-sm font-semibold text-ink">{q.name}</dt>
                       <dd className="mt-0.5 text-sm text-muted">{q.prompt}</dd>
                       <dd className="mt-2 text-sm text-body">{q.answers.join(", ")}</dd>
-                      {/* What each answer means (S15), one line each */}
+                      {/* What each answer means, one line each */}
                       <dd>
                         <ul data-scene-meanings className="mt-2 space-y-1 text-sm text-body">
                           {q.meanings.map((m) => <li key={m}>{m}</li>)}

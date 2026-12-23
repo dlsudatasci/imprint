@@ -23,14 +23,14 @@ export default class DraggingAnnotationState implements IAnnotationState {
     // shape it picked to the end of the array before handing over here
     const currentShape = shapes[shapes.length - 1];
     currentShape.onDrag(positionX, positionY);
-    // A box dragged past the photo's edge stops at it (8 Oct 2026)
+    // A box dragged past the photo's edge stops at it
     this.context.keepShapeInsidePhoto(currentShape);
   };
 
   public onMouseUp = () => {
     const { setAnnotationState, shapes } = this.context;
     setAnnotationState(new DefaultAnnotationState(this.context));
-    // A drawn box moved (the tutorial's practice matches it to the white post, S19)
+    // A drawn box moved (the tutorial's practice matches it to the white post)
     this.context.notePracticeGeometry(shapes[shapes.length - 1]?.getAnnotationData().id);
   };
 

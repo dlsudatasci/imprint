@@ -4,11 +4,10 @@ import Step1Card, { STEP2_PARAGRAPH, step2PathParagraph } from "./Step1Card";
 import { TRAY_COPY } from "@/features/annotate/objectTrays";
 
 /**
- * Step 1's instructions above the photo (S16, then Rans's wording in S16b and
- * after his review of it, 3 Nov 2026), on the tool's desktop layout and in the
- * landing page's preview: one short paragraph naming the two questions by what
- * they ask, only the nearest of two sidewalks counting. From S18 (4 Nov 2026)
- * without "Question 1" and "Question 2", which pilot participant 4 found wordy.
+ * Step 1's instructions above the photo, on the tool's desktop layout and in
+ * the landing page's preview: one short paragraph naming the two questions by
+ * what they ask, only the nearest of two sidewalks counting. Without "Question
+ * 1" and "Question 2", which a pilot participant found wordy.
  */
 const decode = (html: string) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 const render = (props: { instructionsId?: string | null; pathOnly?: boolean; touch?: boolean } = {}) =>
@@ -22,7 +21,7 @@ describe("Step1Card", () => {
     const paragraphs = Array.from(block.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g), (m) => m[1].trim());
     expect(paragraphs).toEqual([PARAGRAPH]);
     expect(html).toContain("If the photo shows two sidewalks, only the one nearest you counts.");
-    // No question numbers (S18)
+    // No question numbers
     expect(html).not.toMatch(/Question [12]/);
   });
 
@@ -54,7 +53,7 @@ describe("Step1Card", () => {
   });
 });
 
-// S15 (9 Nov 2026): Step 1 asks whether there is a sidewalk, so this card is Step 2
+// Step 1 asks whether there is a sidewalk, so this card is Step 2
 describe("Step1Card as Step 2", () => {
   it("is headed Step 2", () => {
     expect(TRAY_COPY.stepHeading).toBe("Step 2: Identify Objects and Obstructions");

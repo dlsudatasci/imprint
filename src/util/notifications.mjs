@@ -1,13 +1,13 @@
 /**
- * Messages in the notification tray (S29, 16 Nov 2026). A campaign email is
- * also written to the user's `activities` feed as `{ tag: "message", title,
- * activity, date, campaign }`. A message is unread while it is newer than
+ * Messages in the notification tray. A campaign email is also written to the
+ * user's `activities` feed as `{ tag: "message", title, activity, date,
+ * campaign }`. A message is unread while it is newer than
  * `users.notificationsSeenAt`, which opening the bell sets to now
  * (/api/notifications/seen). Plain module, read by the server (extractUser)
  * and the navbar.
  *
- * S33 (17 Nov 2026): a message may carry `href`, the page it opens, a path on
- * this site. `sitePath` is the one check of it.
+ * A message may carry `href`, the page it opens, a path on this site.
+ * `sitePath` is the one check of it.
  */
 
 export const MESSAGE_TAG = "message";

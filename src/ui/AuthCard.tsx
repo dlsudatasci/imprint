@@ -11,10 +11,10 @@ import { containerClass } from './Container';
  * too — a new contributor meets several of these back to back, and they should
  * feel like one flow rather than separate pages.
  *
- * Modal radius, but no shadow since 16 Oct 2026 (apple-design: a shadow says
- * a surface floats over something, and this card sits on the page). It is
- * separated by its border like every resting card (design system D6). Each
- * screen sits in an AuthScreen, which gives them one top margin and width.
+ * Modal radius, but no shadow (a shadow says a surface floats over something,
+ * and this card sits on the page). It is separated by its border like every
+ * resting card. Each screen sits in an AuthScreen, which gives them one top
+ * margin and width.
  */
 export interface AuthCardProps {
   title: string;
@@ -58,10 +58,10 @@ export default function AuthCard({
 }
 
 /**
- * The page around an AuthCard (16 Oct 2026): centred, one top margin for every
- * auth screen, and room below so the footer never crowds the card. Register,
- * forgot password, reset password, choose username and complete profile use
- * it. Login lays out its scene beside the card instead.
+ * The page around an AuthCard: centred, one top margin for every auth screen,
+ * and room below so the footer never crowds the card. Register, forgot
+ * password, reset password, choose username and complete profile use it. Login
+ * lays out its scene beside the card instead.
  */
 export function AuthScreen({ children }: { children: React.ReactNode }) {
   return (

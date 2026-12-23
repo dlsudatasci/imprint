@@ -4,36 +4,36 @@ import TourCard, { TourStepBody } from "./TourCard";
 import { buildTourSteps } from "./tourSteps";
 
 /**
- * The tour's card (S16, 3 Nov 2026): a contributor step reads as an intro, a
- * numbered list and a note, and the card never runs off the screen, which
- * the Your Answers card did on a phone in the first pilot session.
+ * The tour's card: a contributor step reads as an intro, a numbered list and
+ * a note, and the card never runs off the screen, which the Your Answers card
+ * did on a phone in the first pilot session.
  */
 const decode = (html) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 const body = (step) => decode(renderToStaticMarkup(<TourStepBody step={step} />));
 
 describe("a tour step's text", () => {
   it("renders a contributor step as its numbered list, the proposal sentence right after the third point's text, then its note", () => {
-    // Check Each Box, after Step 1 (S15)
+    // Check Each Box, after Step 1
     const check = buildTourSteps(false)[1];
     const html = body(check);
     expect(html).toMatch(/^<ol class="list-decimal pl-5 space-y-1">/);
     const items = [...html.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
     expect(items.map((item) => item.replace(/ <span[^>]*>.*<\/span>/, ""))).toEqual(check.points);
-    // The sentence on the model's proposal (S3, 6 Nov 2026), right after the third point's text, in the same
-    // style: no class of its own, not muted, not a paragraph of its own (Rans)
+    // The sentence on the model's proposal, right after the third point's text, in the same style:
+    // no class of its own, not muted, not a paragraph of its own
     expect(items[2]).toBe(`${check.points[2]} <span data-point-note="true">Sometimes, you will see what the model thinks. It can be wrong, so answer for you and from what you can see in the photo.</span>`);
     expect(items.filter((item) => item.includes("data-point-note"))).toHaveLength(1);
-    // Then, on the laptop, the zoom line as a second muted line (S28, 13 Nov 2026)
+    // Then, on the laptop, the zoom line as a second muted line
     expect(html).toMatch(/<\/ol><p class="mt-2 text-muted">Did we miss an object on the sidewalk or path\? Click and drag to box it, even if it doesn't obstruct\.<\/p><p data-zoom-note="true" class="mt-2 text-muted">Use \+ and \u2212 at the top right of the photo to zoom in\. Scroll to move around\.<\/p>$/);
   });
 
-  it("has no zoom line on the touch tour's Check Each Box (S28)", () => {
+  it("has no zoom line on the touch tour's Check Each Box", () => {
     const html = body(buildTourSteps(false, "objects", "touch")[1]);
     expect(html).not.toContain("data-zoom-note");
     expect(html).not.toContain("Scroll to move around");
   });
 
-  it("renders Step 1 (S15) as its intro, then its one point as a list", () => {
+  it("renders Step 1 as its intro, then its one point as a list", () => {
     const presence = buildTourSteps(false)[0];
     expect(body(presence)).toBe(`<p>${presence.intro}</p><ol class="list-decimal pl-5 space-y-1 mt-2"><li>${presence.points[0]}</li></ol>`);
   });
@@ -46,7 +46,7 @@ describe("a tour step's text", () => {
   it("renders a step with no points as its paragraphs, with no list", () => {
     const answers = buildTourSteps(false)[3];
     expect(body(answers)).toBe(`<p>${answers.intro}</p>`);
-    // Severity, one paragraph from 5 Nov 2026 (Rans)
+    // Severity, one paragraph
     const severity = buildTourSteps(false)[4];
     expect(body(severity)).toBe(`<p>${severity.intro}</p>`);
     const next = buildTourSteps(false).at(-1);
@@ -74,12 +74,12 @@ describe("the tour card", () => {
 
   it("is never taller than the screen less 32 px, with a 100vh fallback", () => {
     const className = card().match(/<div data-tour-card="true" class="([^"]+)"/)[1].split(" ");
-    // At most the screen less 32 px, or less where a step lowers it (`--tour-max-h`, S16b)
+    // At most the screen less 32 px, or less where a step lowers it (`--tour-max-h`)
     expect(className).toContain("max-h-[min(var(--tour-max-h,100vh),calc(100vh-32px))]");
     expect(className).toContain("supports-[height:100svh]:max-h-[min(var(--tour-max-h,100svh),calc(100svh-32px))]");
     expect(className).toContain("flex");
     expect(className).toContain("flex-col");
-    // Its width as before
+    // Its width
     expect(className).toContain("w-[320px]");
     expect(className).toContain("max-w-[calc(100vw-32px)]");
   });
@@ -102,8 +102,8 @@ describe("the tour card", () => {
   });
 });
 
-// Rans (5 Nov 2026): the text sat 36 px above the Step n of N row, the body's
-// mb-5 and the footer's mt-4 together. Now the footer's 16 px alone.
+// The text sits close to the Step n of N row: the body's mb-5 and the
+// footer's mt-4 together were too much. Now the footer's 16 px alone.
 describe("the tour card's spacing", () => {
   it("leaves 16 px between the text and the Step n of N row, the footer's mt-4 alone", () => {
     const html = renderToStaticMarkup(

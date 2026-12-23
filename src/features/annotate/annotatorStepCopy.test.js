@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { ANNOTATOR_STEP_COPY, annotatorStepParagraph, sidewalkOutlineHint, sidewalkSheetHint } from "./annotatorStepCopy";
 
-/** The annotator steps' wording with a mouse and with a finger (12 Oct 2026). */
+/** The annotator steps' wording with a mouse and with a finger. */
 const HINT_STATES = [
   { drawing: true },
   { selectedNumber: "2", shapeCount: 3 },

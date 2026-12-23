@@ -3,9 +3,9 @@ import { connectToDatabase } from "@/util/mongodb";
 import { checkUnsubscribe } from "@/util/emailLinks.mjs";
 
 /**
- * POST /api/email/unsubscribe (S29, 16 Nov 2026): stops, or restarts, the
- * campaign and event emails for one account, from the signed link in those
- * emails. No sign-in: the HMAC in the link is the proof.
+ * POST /api/email/unsubscribe: stops, or restarts, the campaign and event
+ * emails for one account, from the signed link in those emails. No sign-in:
+ * the HMAC in the link is the proof.
  *
  * Two ways in:
  * - The /unsubscribe page sends JSON `{ u, t }`, or `{ u, t, on: true }` to

@@ -1,7 +1,6 @@
 /**
  * Writes the frozen detector's boxes into every image a contributor can be
- * served (S1, 30 Oct 2026), once, before the first contributor. Run it
- * before set-tau.mjs.
+ * served, once, before the first contributor. Run it before set-tau.mjs.
  *
  * For every served and reserve image it keeps the current annotationList (the
  * Step 3 suggestions annotators were shown on reference images) in
@@ -18,15 +17,15 @@
  * already at the file's detectorVersion is skipped, so a second run changes
  * nothing.
  *
- * It never writes while anyone may be answering, like update-predictions.mjs
- * (S5, S34): a session in use holds the old suggestion ids, so its answers
- * would be refused, and its stored answers would carry a model version it
- * was not shown. With --apply it reads the sessions whose status is "active"
- * just before writing, and if any had activity in the last 12 hours it
- * prints only the counts, writes nothing and exits with code 1. There is no
- * option to override it. Sessions with no activity for 12 hours or more are
- * left open and ignored: the new modelVersion makes the site load their
- * photos again. Without --apply the same counts are printed with a warning.
+ * It never writes while anyone may be answering, like update-predictions.mjs:
+ * a session in use holds the old suggestion ids, so its answers would be
+ * refused, and its stored answers would carry a model version it was not
+ * shown. With --apply it reads the sessions whose status is "active" just
+ * before writing, and if any had activity in the last 12 hours it prints only
+ * the counts, writes nothing and exits with code 1. There is no option to
+ * override it. Sessions with no activity for 12 hours or more are left open
+ * and ignored: the new modelVersion makes the site load their photos again.
+ * Without --apply the same counts are printed with a warning.
  *
  * Without --apply it only checks and reports, and writes nothing. It prints
  * counts and image ids only, never a username.

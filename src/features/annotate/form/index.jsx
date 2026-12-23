@@ -19,7 +19,7 @@ const SIDEWAYS_QUERY = "(orientation: landscape) and (max-height: 500px)";
 export const KEEP_FOCUS_KEY = "imprintFullScreenLeftAt";
 const KEEP_FOCUS_MS = 15000;
 // The progress strip's upcoming thumbnails wait for the photo at most this
-// long, so a photo that fails never leaves the strip empty (S16)
+// long, so a photo that fails never leaves the strip empty
 export const PHOTO_READY_FALLBACK_MS = 4000;
 
 /** A media query's live answer, false until it runs in the browser. */
@@ -40,21 +40,19 @@ function useMediaQuery(query) {
 /**
  * The annotation screen: the progress, Pause and Stop, and the tool.
  *
- * Two layouts (9 Oct 2026, IMPRINT_contributor_mobile.md section 4), for both
- * roles (annotators from 12 Oct 2026). From 1024 CSS px wide with a mouse,
- * the page as it was: the progress strip, the title and the tool. Under
- * 1024 px, and on every phone and tablet, one screen covering the page: a
- * slim top bar, the photo filling the screen and the answers in a bottom
- * sheet. The page under it does not scroll while it is
- * open, and the site's navbar and footer are not rendered.
+ * Two layouts, for both roles. From 1024 CSS px wide with a mouse, the page
+ * as it was: the progress strip, the title and the tool. Under 1024 px, and
+ * on every phone and tablet, one screen covering the page: a slim top bar,
+ * the photo filling the screen and the answers in a bottom sheet. The page
+ * under it does not scroll while it is open, and the site's navbar and footer
+ * are not rendered.
  *
- * On phones and tablets the photo can also go full screen (12 Oct 2026): no
- * top bar, and the answers sheet down to its handle, to be pulled up. A phone
- * can be held sideways there. The tool stays mounted through every change, so nothing is lost,
- * and full screen is kept from one image to the next. A phone held sideways
- * outside full screen shows a notice with a way in.
+ * On phones and tablets the photo can also go full screen: no top bar, and the answers sheet
+ * down to its handle, to be pulled up. A phone can be held sideways there. The tool stays
+ * mounted through every change, so nothing is lost, and full screen is kept from one image to
+ * the next. A phone held sideways outside full screen shows a notice with a way in.
  *
- * The photo comes first (S16, 3 Nov 2026): until it is on screen, or for
+ * The photo comes first: until it is on screen, or for
  * PHOTO_READY_FALLBACK_MS, the progress strip leaves out the thumbnails of
  * the images still to come, which are full-size photos that took the
  * connection from it at the start of a session. Then the next two photos are
@@ -63,33 +61,33 @@ function useMediaQuery(query) {
 export default function AnnotateForm({
   data,
   current,
-  // The tutorial's furthest image reached, for the progress strip (6 Nov 2026). Sessions pass none.
+  // The tutorial's furthest image reached, for the progress strip. Sessions pass none.
   reached,
   total,
   allImages,
   isTutorial = false,
   isAnnotator = false,
-  // The batch's suggestion threshold from annotationGet (S2). The tutorial sends none.
+  // The batch's suggestion threshold from annotationGet. The tutorial sends none.
   tau,
   onAnnotatorStepChange,
-  // Told when the laptop's message pill shows and goes (S20): the tutorial hides its tour hint
+  // Told when the laptop's message pill shows and goes: the tutorial hides its tour hint
   onDesktopMessage,
   // Shows the tour (the ? button in the top bar on a phone or tablet, in the
-  // progress strip on a laptop, S16b): the tutorial, and a contributor's
-  // session from S30. Not while the photo is saving or Pause or Stop asks.
+  // progress strip on a laptop): the tutorial, and a contributor's session.
+  // Not while the photo is saving or Pause or Stop asks.
   onShowTour,
   // Told when the full-screen photo starts and ends (the tutorial holds its tour meanwhile)
   onFocusChange,
   // The tutorial's first image: { label, title } for the button that runs
-  // onShowTour, which does the practice again there (S19). The tour's otherwise.
+  // onShowTour, which does the practice again there. The tour's otherwise.
   tourButton,
-  // The tutorial's practice on its first photo (S19), passed to the tool as they are
+  // The tutorial's practice on its first photo, passed to the tool as they are
   onPracticeEvent,
   practiceLock,
   practiceHighlight,
-  // The tutorial's last photo: "Finish Tutorial" on its button (S30). Sessions keep "Finish Session".
+  // The tutorial's last photo: "Finish Tutorial" on its button. Sessions keep "Finish Session".
   finishLabel,
-  // A contributor's session (S30): the tour's opens and time on this photo, for its telemetry
+  // A contributor's session: the tour's opens and time on this photo, for its telemetry
   tourTelemetry,
 }) {
   const onSelect = () => { };
@@ -98,8 +96,8 @@ export default function AnnotateForm({
   const loading = status === "loading";
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
-  // The tool saving the photo (S30): the ? button does nothing meanwhile,
-  // nor while Pause or Stop asks
+  // The tool saving the photo: the ? button does nothing meanwhile, nor while
+  // Pause or Stop asks
   const [saving, setSaving] = useState(false);
   const tourHeldRef = useRef(false);
   tourHeldRef.current = saving || showPauseModal || showAbandonModal;
@@ -110,7 +108,7 @@ export default function AnnotateForm({
     onShowTourRef.current?.();
   }, []);
   // null until it runs in the browser. The sheet layout under 1024 px and on
-  // every phone and tablet, for both roles (12 Oct 2026).
+  // every phone and tablet, for both roles.
   const layout = useAnnotateLayout();
   const sheet = layout === "sheet";
   const sideways = useMediaQuery(SIDEWAYS_QUERY);
@@ -273,8 +271,8 @@ export default function AnnotateForm({
 
   // The phone screen covers the page, but the site's navbar is `relative z-50`
   // and was painted over the top bar: its logo over "Sidewalk 1 of 3" and its
-  // menu over Pause and Stop (12 Oct 2026). So the navbar and footer are not
-  // rendered while the sheet layout is up, and come back on the desktop layout.
+  // menu over Pause and Stop. So the navbar and footer are not rendered while
+  // the sheet layout is up, and come back on the desktop layout.
   useHideSiteChrome(sheet);
 
   // The full-screen surface: the page under it must not scroll
@@ -309,10 +307,10 @@ export default function AnnotateForm({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ currentAnnotationCount: current }),
             });
-            // The session cache is kept (8 Oct 2026): it holds the current
-            // image's unsubmitted boxes and answers, which Resume restores on
-            // this device. The tool saves a waiting edit as the page is left.
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose: the waiting edit is saved on pagehide (S7)
+            // The session cache is kept: it holds the current image's unsubmitted
+            // boxes and answers, which Resume restores on this device. The tool
+            // saves a waiting edit as the page is left.
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose: the waiting edit is saved on pagehide
             window.location.href = "/contribute";
           } catch (e) {
             console.error(e);
@@ -336,7 +334,7 @@ export default function AnnotateForm({
               await fetch("/api/annotationAbandon", { method: "POST" });
             }
             clearSession();
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- kept as a full page load, as it was before the Next.js upgrade brought this rule (S7)
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- kept as a full page load, as it was before the Next.js upgrade brought this rule
             window.location.href = "/contribute";
           } catch (e) {
             console.error(e);
@@ -365,7 +363,7 @@ export default function AnnotateForm({
       username={session?.user?.username ?? ""}
       isAnnotator={isAnnotator}
       // Model-development images get the Sidewalk step. The tutorial always
-      // shows it to annotators, so they practise it (6 Oct 2026).
+      // shows it to annotators, so they practise it.
       askSidewalk={isAnnotator && (isTutorial || requiresSidewalkMask(data))}
       onAnnotatorStepChange={onAnnotatorStepChange}
       onDesktopMessage={onDesktopMessage}

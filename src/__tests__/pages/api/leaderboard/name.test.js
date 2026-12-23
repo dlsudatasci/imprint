@@ -13,8 +13,8 @@ import { logTelemetryEvent } from "@/util/telemetryLogger";
 import handler from "@/pages/api/leaderboard/name.js";
 
 /**
- * S32 (17 Nov 2026): POST /api/leaderboard/name, a contributor's choice to
- * show their username on the leaderboard or a number instead.
+ * POST /api/leaderboard/name, a contributor's choice to show their username
+ * on the leaderboard or a number instead.
  */
 const ME = "aaaaaaaaaaaaaaaaaaaaaaaa";
 const OTHER = "bbbbbbbbbbbbbbbbbbbbbbbb";

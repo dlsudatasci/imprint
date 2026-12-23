@@ -7,10 +7,10 @@ import { writeSession } from "@/util/sessionCache";
 
 /**
  * The labels drawn on the photo match the list under it, however the boxes are
- * clicked (8 Oct 2026). The canvas draws its boxes in an order that changes on
- * every click (the clicked box moves to the end, to be drawn on top), and the
- * photo used to number same-category boxes in that order: clicking "Lamp Post
- * #1" relabelled it "#4" on the photo while the list kept "#1".
+ * clicked. The canvas draws its boxes in an order that changes on every click
+ * (the clicked box moves to the end, to be drawn on top), and the photo used
+ * to number same-category boxes in that order: clicking "Lamp Post #1"
+ * relabelled it "#4" on the photo while the list kept "#1".
  *
  * A stand-in canvas context lets the boxes draw, so the label each box is
  * drawn with can be read.
@@ -147,7 +147,7 @@ describe("labels on the photo", () => {
     const newId = tool.selectedId as string;
     expect(Object.keys(before)).not.toContain(newId);
     act(() => tool.onInputCommentChange("lamp_post"));
-    // Closed, so every box is on the photo again (S17)
+    // Closed, so every box is on the photo again
     act(() => tool.onClose());
     const after = photoLabels(tool);
     for (const [id, label] of Object.entries(before)) expect(after[id]).toBe(label);
@@ -161,7 +161,7 @@ describe("labels on the photo", () => {
       for (const id of order) {
         act(() => tool.selectBoxById(id));
         // The clicked box is drawn last, on top, and while it is open it is
-        // the only one on the photo (S17)
+        // the only one on the photo
         expect(tool.shapes[tool.shapes.length - 1].getAnnotationData().id).toBe(id);
         expect(Object.keys(photoLabels(tool))).toEqual([id]);
         act(() => tool.onClose());
@@ -171,8 +171,8 @@ describe("labels on the photo", () => {
     expect(listLabels().filter((t) => t?.startsWith("Lamp Post"))).toHaveLength(6);
   });
 
-  // The adviser's request (10 Oct 2026): annotators outline the walking space
-  // with no object boxes in the way, and get them back in Obstructions
+  // Annotators outline the walking space with no object boxes in the way, and
+  // get them back in Obstructions
   it("are not drawn at all in the annotators' Sidewalk step, and come back in Obstructions", () => {
     const tool = mount({ isAnnotator: true });
     // Every suggestion kept, so Objects is done
@@ -181,7 +181,7 @@ describe("labels on the photo", () => {
     expect(tool.state.annotatorStep).toBe("sidewalk");
     expect(photoLabels(tool)).toEqual({});
     expect(host.textContent).not.toContain("Show object boxes");
-    // The button reads Photo only from 13 Oct 2026, and is named Show photo only
+    // The button reads Photo only, and is named Show photo only
     expect(host.querySelector('[data-tool="photoOnly"]')!.textContent).toBe("Photo only");
     expect(host.querySelector('[data-tool="photoOnly"]')!.getAttribute("aria-label")).toBe("Show photo only");
     act(() => tool.dispatchSidewalk({ type: "SET_NO_SIDEWALK", value: true }));

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { serverTimer, SERVER_TIMING_NAMES } from "./serverTiming";
 
-/** Server-Timing for annotationGet (S16, 3 Nov 2026): durations only, never data */
+/** Server-Timing for annotationGet: durations only, never data */
 const clock = (...times) => {
   let i = 0;
   return () => times[Math.min(i++, times.length - 1)];

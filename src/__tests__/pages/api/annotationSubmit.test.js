@@ -14,12 +14,12 @@ import handler from "@/pages/api/annotationSubmit.js";
 const rect = (x, y, width, height) => ({ type: "RECT", x, y, width, height });
 
 // The suggestion on a contributor's image record. A contributor's suggestions
-// are matched to it by id, as annotators' are (S5, 29 Oct 2026).
+// are matched to it by id, as annotators' are.
 const CONTRIBUTOR_SUGGESTIONS = [
   { id: "c1", comment: "tree", confidence: 0.91, mark: rect(100, 100, 80, 200) },
 ];
 
-// A contributor's image with a sidewalk (S15): Step 1 and the six Step 3 answers
+// A contributor's image with a sidewalk: Step 1 and the six Step 3 answers
 const validBody = {
   imageID: 42,
   hasSidewalk: true,
@@ -69,7 +69,7 @@ function setupMocks({ hasSession = true, userRole = "user" } = {}) {
   );
 
   const usersCol = createMockCollection({
-    // Confirmed address (S9), so the email gate stays open
+    // Confirmed address, so the email gate stays open
     findOne: vi.fn().mockResolvedValue({ role: userRole, emailVerifiedAt: new Date("2026-10-01T00:00:00Z") }),
   });
   const sessionsCol = createMockCollection({
@@ -173,7 +173,7 @@ describe("POST /api/annotationSubmit", () => {
     await handler(req, res);
 
     expect(res._status).toBe(409);
-    // So the tool can tell the session changed (23 Oct 2026)
+    // So the tool can tell the session changed
     expect(res._json.code).toBe("NO_ACTIVE_SESSION");
   });
 
@@ -241,7 +241,7 @@ describe("POST /api/annotationSubmit", () => {
     );
   });
 
-  // 9 Oct 2026: the client's telemetry cannot replace the server's fields
+  // The client's telemetry cannot replace the server's fields
   it("keeps the server's event, userId, username, imageID and timestamp over the client's", async () => {
     setupMocks();
     const telemetry = { imageDurationMs: 5000, event: "FAKE", userId: "someone-else", username: "mallory", imageID: 999, timestamp: "2001-01-01" };
@@ -271,7 +271,7 @@ describe("POST /api/annotationSubmit", () => {
     expect(second).toMatchObject({ layout: "sheet", browserFamily: "other" });
   });
 
-  // The quality-check timing (S10, 28 Oct 2026)
+  // The quality-check timing
   it("logs a contributor's idle and answer times, and drops values out of range", async () => {
     setupMocks();
     const qc = {
@@ -293,11 +293,11 @@ describe("POST /api/annotationSubmit", () => {
     const second = logTelemetryEvent.mock.calls[0][0];
     expect(second).not.toHaveProperty("msLongestIdle");
     expect(second).not.toHaveProperty("msFromLastIdleToSubmit");
-    // No proposal on this record (S3)
+    // No proposal on this record
     expect(second.suggestionConfidences).toEqual([{ id: "c1", confidence: 0.91, disposition: "accepted", proposedObstructs: null, proposalShown: false }]);
   });
 
-  // The tour in a contributor's session (S30, 14 Nov 2026)
+  // The tour in a contributor's session
   it("logs a contributor's tour opens and time on the photo, and drops values out of range", async () => {
     setupMocks();
     await handler(createMockReq({ body: { ...validBody, telemetry: { tourOpens: 2, msTourOpen: 41000, msObjectStep: 90000 } } }), createMockRes());
@@ -361,8 +361,8 @@ describe("POST /api/annotationSubmit", () => {
     expect(res._status).toBe(422);
   });
 
-  // Annotators do Objects, then Obstructions (4 Oct 2026): every suggestion
-  // kept or marked not an object, and obstructs true or false on every real box
+  // Annotators do Objects, then Obstructions: every suggestion kept or marked
+  // not an object, and obstructs true or false on every real box
   describe("annotators (Objects and Obstructions)", () => {
     function setupAnnotator(image = ANNOTATOR_IMAGE) {
       const mocks = setupMocks({ userRole: "annotator" });
@@ -415,7 +415,7 @@ describe("POST /api/annotationSubmit", () => {
       const mocks = setupAnnotator();
       const body = annotatorBody();
       body.sceneLevel = validBody.sceneLevel;
-      // Annotators have no Step 1 (S15): one sent is not stored
+      // Annotators have no Step 1: one sent is not stored
       body.hasSidewalk = true;
       body.selectedObjectsID[0] = { ...body.selectedObjectsID[0], severity: 4 };
       body.newObjects[0] = { ...body.newObjects[0], severity: 2 };
@@ -471,7 +471,7 @@ describe("POST /api/annotationSubmit", () => {
       expect(mocks.annotationsCol.updateOne).not.toHaveBeenCalled();
     });
 
-    it("logs no quality-check timing for annotators, who are not screened (S10)", async () => {
+    it("logs no quality-check timing for annotators, who are not screened", async () => {
       setupAnnotator();
       const telemetry = {
         msObjectStep: 4000,
@@ -487,7 +487,7 @@ describe("POST /api/annotationSubmit", () => {
       expect(logged.suggestionConfidences).toEqual([{ id: "p1", confidence: null, disposition: "accepted", proposedObstructs: null, proposalShown: false }]);
     });
 
-    it("logs no tour fields for annotators, whose sessions have no tour (S30)", async () => {
+    it("logs no tour fields for annotators, whose sessions have no tour", async () => {
       setupAnnotator();
       await handler(createMockReq({ body: { ...annotatorBody(), telemetry: { msObjectStep: 4000, tourOpens: 1, msTourOpen: 5000 } } }), createMockRes());
       const logged = logTelemetryEvent.mock.calls[0][0];
@@ -506,7 +506,7 @@ describe("POST /api/annotationSubmit", () => {
     });
   });
 
-  // Both roles (4 Oct 2026): marks normalized and clipped to the image
+  // Both roles: marks normalized and clipped to the image
   describe("box geometry", () => {
     it("asks the Image lookup for width, height, annotationList, poolStatus, isReference, sidewalkAgreement and modelVersion", async () => {
       const mocks = setupMocks();
@@ -600,7 +600,7 @@ describe("POST /api/annotationSubmit", () => {
     expect($set.selectedObjectsID[0]).toMatchObject(validBody.selectedObjectsID[0]);
   });
 
-  // S12 (2 Nov 2026): the sidewalk question before the obstruction question
+  // The sidewalk question before the obstruction question
   describe("on the sidewalk", () => {
     const send = async (body) => {
       const mocks = setupMocks({ userRole: "user" });
@@ -661,7 +661,7 @@ describe("POST /api/annotationSubmit", () => {
     expect(mocks.annotationsCol.updateOne).not.toHaveBeenCalled();
   });
 
-  // Sidewalk step on model-development images (6 Oct 2026)
+  // Sidewalk step on model-development images
   describe("sidewalk outline", () => {
     const DEV_IMAGE = { ...ANNOTATOR_IMAGE, poolStatus: "model_dev", isReference: false };
     const REF_IMAGE = { ...ANNOTATOR_IMAGE, poolStatus: "served", isReference: true };
@@ -689,7 +689,7 @@ describe("POST /api/annotationSubmit", () => {
       });
     });
 
-    it("returns 422 for an outline with a cut out, removed on 6 Oct 2026", async () => {
+    it("returns 422 for an outline with a cut out, removed", async () => {
       const { mocks, res } = await submitAs({
         sidewalkMask: {
           noSidewalk: false,
@@ -735,7 +735,7 @@ describe("POST /api/annotationSubmit", () => {
       expect(stored(mocks).sidewalkMask).toBeNull();
     });
 
-    // The 30 reference images flagged for outline agreement (6 Oct 2026)
+    // The 30 reference images flagged for outline agreement
     const AGREEMENT_IMAGE = { ...REF_IMAGE, sidewalkAgreement: true };
 
     it("stores a valid outline normalized on a flagged reference image", async () => {
@@ -778,8 +778,8 @@ describe("POST /api/annotationSubmit", () => {
     });
   });
 
-  // Photo frame fix (9 Oct 2026): pages loaded after it send canvasVersion 2,
-  // so the analysis knows these marks need no frame offset correction
+  // Photo frame fix: pages loaded after it send canvasVersion 2, so the
+  // analysis knows these marks need no frame offset correction
   describe("canvas version", () => {
     const CONTRIBUTOR_IMAGE = { city: "makati", width: 1280, height: 960, annotationList: CONTRIBUTOR_SUGGESTIONS };
 
@@ -805,8 +805,8 @@ describe("POST /api/annotationSubmit", () => {
     }
   });
 
-  // 22 Oct 2026: Step 2 runs worst to best, higher is better. Pages loaded
-  // after the change send sceneScale 2 (validators/sceneScale.mjs)
+  // The scene answers run worst to best, higher is better. Pages loaded after
+  // the change send sceneScale 2 (validators/sceneScale.mjs)
   describe("scene scale", () => {
     async function submit({ role = "user", sceneScale } = {}) {
       const mocks = setupMocks({ userRole: role });
@@ -843,9 +843,7 @@ describe("POST /api/annotationSubmit", () => {
   });
 });
 
-// Email verification before annotation (S9, decided 21 Oct 2026)
 // The detector's own values come from the image record, never the browser
-// (S5, 29 Oct 2026)
 describe("POST /api/annotationSubmit stores the image record's model values", () => {
   const RECORD = {
     city: "makati",
@@ -965,7 +963,7 @@ describe("POST /api/annotationSubmit stores the image record's model values", ()
 });
 
 // The classifier's proposal and whether it was shown come from the image
-// record, never the browser (S3, 6 Nov 2026)
+// record, never the browser
 describe("POST /api/annotationSubmit stores the classifier's proposal from the record", () => {
   const RECORD = {
     city: "makati",
@@ -1074,8 +1072,8 @@ describe("POST /api/annotationSubmit stores the classifier's proposal from the r
   });
 });
 
-// The suggestion threshold τ is a setting (S2, 29 Oct 2026): the server
-// checks with the session's, never one the client sends
+// The suggestion threshold τ is a setting: the server checks with the
+// session's, never one the client sends
 describe("POST /api/annotationSubmit suggestion threshold", () => {
   // A third suggestion at confidence 0.4: shown under τ 0.3, hidden under 0.5
   const IMAGE = {
@@ -1120,7 +1118,7 @@ describe("POST /api/annotationSubmit suggestion threshold", () => {
     expect(res._json.message).toBe(MISSING);
   });
 
-  it("uses the stored τ for a session from before S2, and 0.5 when none is stored", async () => {
+  it("uses the stored τ for a session that has none, and 0.5 when none is stored", async () => {
     expect((await submit({ storedTau: 0.3 })).res._status).toBe(422);
     vi.clearAllMocks();
     expect((await submit({})).res._status).toBe(200);
@@ -1169,8 +1167,8 @@ describe("POST /api/annotationSubmit email verification", () => {
   });
 });
 
-// S20 (7 Nov 2026): a photo sent again in the same session is IMAGE_RESUBMITTED,
-// and the stored position never passes the next unfinished photo
+// A photo sent again in the same session is IMAGE_RESUBMITTED, and the stored
+// position never passes the next unfinished photo
 describe("POST /api/annotationSubmit, a photo sent again", () => {
   const telemetry = { imageDurationMs: 1200, msObjectStep: 900, tourOpens: 1, msTourOpen: 6000, suggestionConfidences: [{ id: "c1", confidence: 0.5, disposition: "accepted" }] };
   // A five-photo session, photo 42 the second, photos before `sent` already sent
@@ -1212,7 +1210,7 @@ describe("POST /api/annotationSubmit, a photo sent again", () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only the name differs
     const { event: b, ...restSecond } = logged;
     expect(restSecond).toEqual(restFirst);
-    // The tour's fields with the other timing (S30)
+    // The tour's fields with the other timing
     expect(logged).toMatchObject({ imageDurationMs: 1200, msObjectStep: 900, tourOpens: 1, msTourOpen: 6000, imageID: 42, tauThreshold: expect.any(Number), cumulativeAnnotationsToDate: 5 });
   });
 
@@ -1249,9 +1247,9 @@ describe("POST /api/annotationSubmit, a photo sent again", () => {
   });
 });
 
-// S15 (9 Nov 2026): Step 1 (hasSidewalk), Step 3's six questions, and a path's
-// boxes with no sidewalk answer
-describe("POST /api/annotationSubmit, Step 1 and Step 3 (S15)", () => {
+// Step 1 (hasSidewalk), Step 3's six questions, and a path's boxes with no
+// sidewalk answer
+describe("POST /api/annotationSubmit, Step 1 and Step 3", () => {
   const PATH_SCENE = { sidewalkWidth: null, overallAccessibility: 4, surfaceEvenness: 2, surfaceType: null, surfaceCondition: null, roadBarrier: null };
   const pathBody = {
     ...validBody,
@@ -1316,7 +1314,7 @@ describe("POST /api/annotationSubmit, Step 1 and Step 3 (S15)", () => {
     }
   });
 
-  // S27 (13 Nov 2026): Evenness is Sloped (2) or Flat (3). Uneven (1) stays in stored rows only.
+  // Evenness is Sloped (2) or Flat (3). Uneven (1) stays in stored rows only.
   it("stores Evenness 2 and 3, \"3\" as text as 3, and refuses 1 with nothing stored", async () => {
     for (const v of [2, 3]) {
       const { res, $set } = await send({ ...validBody, sceneLevel: { ...validBody.sceneLevel, surfaceEvenness: v } });
@@ -1364,10 +1362,9 @@ describe("POST /api/annotationSubmit, Step 1 and Step 3 (S15)", () => {
   });
 });
 
-// S34 (19 Nov 2026): a photo answered on suggestions that have since been
-// updated is refused, so no answer is stored under a model its contributor
-// was not shown
-describe("POST /api/annotationSubmit, a photo whose suggestions were updated (S34)", () => {
+// A photo answered on suggestions that have since been updated is refused, so
+// no answer is stored under a model its contributor was not shown
+describe("POST /api/annotationSubmit, a photo whose suggestions were updated", () => {
   const RECORD = { city: "makati", width: 1280, height: 960, modelVersion: "v1-xgboost", annotationList: CONTRIBUTOR_SUGGESTIONS };
 
   async function submit({ role = "user", image = RECORD, body = validBody } = {}) {

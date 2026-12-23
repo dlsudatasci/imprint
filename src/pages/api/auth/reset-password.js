@@ -28,7 +28,7 @@ const handler = async (req, res) => {
     }
 
     const { token, newPassword } = req.body;
-    // Trimmed and lowercased, as register stores it (S9)
+    // Trimmed and lowercased, as register stores it
     const email = normalizeEmail(req.body.email);
 
     // email goes into a Mongo query and token into a hash, so both have to be

@@ -6,13 +6,13 @@ import DefaultInputSection, { type IDefaultInputSection } from "./DefaultInputSe
 import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
 
 /**
- * Only a path (S15, 9 Nov 2026): Step 1 says the photo has no sidewalk, so
- * the box panel skips "Is it on the sidewalk?".
- * The one question is "Does {label} obstruct the path?", with no step line,
- * no Back to Question 1, and Question 1's footer (Not an object for a
- * suggestion, Delete box for a drawn box). A confirmed obstruction's severity
- * panel goes "Back to the question". Without pathOnly every panel is as it was.
- * A path box has no onSidewalk, so the panels here are given none.
+ * Only a path: Step 1 says the photo has no sidewalk, so the box panel skips
+ * "Is it on the sidewalk?".
+ * The one question is "Does {label} obstruct the path?", with no step line, no
+ * Back to Question 1, and Question 1's footer (Not an object for a suggestion,
+ * Delete box for a drawn box). A confirmed obstruction's severity panel goes
+ * "Back to the question". A path box has no onSidewalk, so the panels here are
+ * given none.
  */
 const HANDLERS = [
   "onChange", "onDelete", "onSelectObstruction", "onUnselectObstruction", "onMarkNotAnObject", "onSetSeverity",

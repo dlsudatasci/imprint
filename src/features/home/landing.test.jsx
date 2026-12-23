@@ -30,7 +30,7 @@ describe("landing page copy", () => {
     }
   });
 
-  // S12 (2 Nov 2026): the two questions on every box, path first
+  // The two questions on every box, path first
   it("names both questions in the laptop chapters about the boxes, about as long as before", () => {
     const [first, answer, draw] = HOW_IT_WORKS_COPY.chapters;
     expect(first.title).toBe("Say what blocks your way");
@@ -38,22 +38,21 @@ describe("landing page copy", () => {
     expect(first.text).toContain("obstructs your path");
     expect(first.text).toContain("rate its severity from 1 to 5");
     expect(first.text.indexOf("path people walk on")).toBeLessThan(first.text.indexOf("obstructs your path"));
-    // Rans's wording (5 Nov 2026)
+    // The wording
     expect(answer.text).toBe("Go through the rest the same way. If an object is off the sidewalk or not an obstruction, click No. If a box does not seem to be a real object, mark it Not an object.");
     expect(draw.title).toBe("Draw the objects we missed");
     expect(draw.text).toBe("Drag a box around any object on the sidewalk we missed, pick its category, and answer both questions.");
-    // Step 1 first (S15)
+    // Step 1 first
     expect(first.text).toMatch(/^Say if there is a sidewalk or only a path\. Then open a box we found /);
     expect(HOW_IT_WORKS_COPY.touchChapters[2].title).toBe("Draw the objects we missed");
     expect(draw.text).toContain("answer both questions");
     expect(draw.text).not.toContain("the same question.");
-    // About as long as the texts they replaced (167, 139 and 94 characters);
-    // the second 165 from 5 Nov 2026 (Rans's wording)
+    // About as long as each other, so the steps look even
     expect(first.text.length).toBeLessThanOrEqual(200);
     expect(answer.text.length).toBeLessThanOrEqual(170);
-    // 101 from 5 Nov 2026 (Rans: any object on the sidewalk)
+    // Any object on the sidewalk
     expect(draw.text.length).toBeLessThanOrEqual(105);
-    // Rate the sidewalk: the sidewalk nearest you, as in the tour and the guide (S16 follow-up, 3 Nov 2026)
+    // Rate the sidewalk: the sidewalk nearest you, as in the tour and the guide
     expect(HOW_IT_WORKS_COPY.chapters[3].text).toBe("Six quick questions about the sidewalk nearest you: its width, how obstructed it is, how even it is, its surface, and whether anything separates it from the road.");
   });
 
@@ -78,22 +77,22 @@ describe("landing page copy", () => {
     const [, answer, draw] = HOW_IT_WORKS_COPY.touchChapters;
     expect(answer.text).toContain("Not an object");
     expect(draw.text).not.toContain("Not an object");
-    // Short enough for three lines on a 320 px phone (the band keeps room for three, 23 Oct 2026)
+    // Short enough for three lines on a 320 px phone (the band keeps room for three)
     for (const c of HOW_IT_WORKS_COPY.touchChapters) expect(c.text.length).toBeLessThanOrEqual(130);
-    // The two about each box's questions (S12, 2 Nov 2026): at most two lines on
-    // a 320 px phone, measured in Chrome at 71 and 66 characters
+    // The two about each box's questions: at most two lines on a 320 px phone,
+    // measured in Chrome at 71 and 66 characters
     expect(answer.text.length).toBeLessThanOrEqual(72);
     expect(draw.text.length).toBeLessThanOrEqual(72);
-    // 13 Nov 2026: the sidewalk question as the box panel asks it, as on a laptop
+    // The sidewalk question as the box panel asks it, as on a laptop
     expect(answer.text).toBe("Tap Next. Is it on the sidewalk? In your way? Or tap Not an object.");
     for (const c of HOW_IT_WORKS_COPY.touchChapters) expect(c.text).not.toMatch(/walking path/i);
     expect(answer.text).toContain("In your way");
     expect(draw.text).toContain("both questions");
-    // S16 follow-up (3 Nov 2026): the first chapter names the path question before the obstruction
-    // question, as the preview plays it (Yes to the path, Yes, severity 1), in two lines at 320 and
-    // 375 px (measured in Chrome at 71 characters)
+    // The first chapter names the path question before the obstruction question, as the preview
+    // plays it (Yes to the path, Yes, severity 1), in two lines at 320 and 375 px (measured in
+    // Chrome at 71 characters)
     const [first, , , rate] = HOW_IT_WORKS_COPY.touchChapters;
-    // Step 1 first from S15, within the same two lines
+    // Step 1 first, within the same two lines
     expect(first.text).toBe("Sidewalk or path? Tap a box. On the sidewalk? In your way? Rate it.");
     expect(first.text.indexOf("Sidewalk or path?")).toBe(0);
     expect(first.text.indexOf("On the sidewalk?")).toBeLessThan(first.text.indexOf("In your way"));
@@ -148,7 +147,7 @@ describe("ClosingSection", () => {
     expect(html).toContain(CLOSING_COPY.joinText);
   });
 
-  it("is the join card alone: no Metro Manila or impact sections (Rans, 15 Oct 2026)", () => {
+  it("is the join card alone: no Metro Manila or impact sections", () => {
     useSession.mockReturnValue({ status: "unauthenticated" });
     const html = renderToStaticMarkup(<ClosingSection />);
     expect(html).not.toContain("Sidewalk conditions in Metro Manila");
@@ -181,7 +180,7 @@ describe("the figures under the map", () => {
     const items = byLabel(cityStatsItems(stats));
     expect(items.Annotations).toMatchObject({ value: "340", sub: "images annotated" });
     expect(JSON.stringify(items)).not.toContain("bounding boxes");
-    // 1 Not accessible to 5 Easily accessible from 22 Oct 2026, said plainly (23 Oct 2026)
+    // 1 Not accessible to 5 Easily accessible, said plainly
     expect(items.Accessibility.value).toBe("2.3");
     expect(items.Accessibility.sub).toBe("out of 5, higher is better");
     expect(items["Avg. Obstructions"]).toMatchObject({ value: "1.4", sub: "per image" });
@@ -190,9 +189,9 @@ describe("the figures under the map", () => {
   });
 });
 
-// Rans (5 Nov 2026): no "model" in the copy a new contributor reads first,
-// except where the About page explains what Imprint is
-describe("no model in the task's copy (5 Nov 2026)", () => {
+// No "model" in the copy a new contributor reads first, except where the
+// About page explains what Imprint is
+describe("no model in the task's copy", () => {
   it("leaves model out of the landing preview's chapters and the empty-photo line under the photo", async () => {
     const { TRAY_COPY } = await import("@/features/annotate/objectTrays");
     for (const c of [...HOW_IT_WORKS_COPY.chapters, ...HOW_IT_WORKS_COPY.touchChapters]) {
@@ -202,7 +201,7 @@ describe("no model in the task's copy (5 Nov 2026)", () => {
     expect(TRAY_COPY.noObjectsTouch).toBe("No suggestions in this image. Tap Add box for any object on the sidewalk we missed.");
   });
 
-  it("keeps the About page's model where Rans kept it, and changes the step about suggestions and drawing", async () => {
+  it("names the model only on the About page, in the step about suggestions and drawing", async () => {
     const { ABOUT_COPY } = await import("@/features/about/aboutCopy");
     const [suggest, decide, , learns] = ABOUT_COPY.steps.items;
     expect(suggest).toEqual({ title: "Objects are suggested", text: "Before you see a street photo, we've already boxed the objects in it." });
@@ -211,9 +210,9 @@ describe("no model in the task's copy (5 Nov 2026)", () => {
   });
 });
 
-// Rans (5 Nov 2026): every object on the sidewalk or the path is boxed,
-// obstructing or not, so no text about drawing a box says obstruction
-describe("drawing is about objects, not obstructions (5 Nov 2026)", () => {
+// Every object on the sidewalk or the path is boxed, obstructing or not, so
+// no text about drawing a box says obstruction
+describe("drawing is about objects, not obstructions", () => {
   it("never ties drawing a box to obstructions, in the tool, the tour, the guide, the landing page or the About page", async () => {
     const [{ TRAY_COPY }, { buildTourSteps }, { GUIDE_COPY }, { ABOUT_COPY }, { renderToStaticMarkup }, { default: Step1Card }, React] = await Promise.all([
       import("@/features/annotate/objectTrays"),
@@ -241,7 +240,7 @@ describe("drawing is about objects, not obstructions (5 Nov 2026)", () => {
     // obstructions: with those phrases taken out, no sentence says obstruct
     const neutral = /,? (whether or not (they|it) (obstructs?|is an obstruction)|even if it doesn't obstruct)/gi;
     for (const s of drawing) expect(s.replace(neutral, ""), s).not.toMatch(/obstruct/i);
-    // And says so where people are told to draw (Rans, 5 Nov 2026)
+    // And says so where people are told to draw
     expect(card).toContain("You can also drag your mouse to box objects on the sidewalk or path that we missed, whether or not they obstruct. Leave out objects that are not on the sidewalk.");
     expect(GUIDE_COPY.steps.find((s) => s.id === "draw").paragraphs[0]).toMatch(/whether or not it is an obstruction\. Leave out objects that are not on the sidewalk\.$/);
     for (const t of [TRAY_COPY.noObjects, TRAY_COPY.noObjectsTouch, HOW_IT_WORKS_COPY.chapters[2].text]) expect(t).toContain("any object on the sidewalk we missed");

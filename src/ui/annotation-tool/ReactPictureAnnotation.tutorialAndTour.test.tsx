@@ -10,13 +10,13 @@ vi.mock("next/router", () => ({ default: { reload: vi.fn() } }));
 import Router from "next/router";
 
 /**
- * S30 (14 Nov 2026), in the real tool: the tutorial's last photo reads
- * Finish Tutorial, which is refused while a question is unanswered as on any
- * photo (after Skip practice the contributor answers the photo on their own),
- * the form is told while a photo is being saved, a contributor's session
- * adds the tour's opens and time to the photo's telemetry, and the tour
- * closing an open box on a phone keeps its answers and the zoom. Same
- * stand-in canvas as the navigation tests.
+ * In the real tool: the tutorial's last photo reads Finish Tutorial, which is
+ * refused while a question is unanswered as on any photo (after Skip practice
+ * the contributor answers the photo on their own), the form is told while a
+ * photo is being saved, a contributor's session adds the tour's opens and
+ * time to the photo's telemetry, and the tour closing an open box on a phone
+ * keeps its answers and the zoom. Same stand-in canvas as the navigation
+ * tests.
  */
 type Tool = {
   state: { error: string | null; submitting: boolean; showInput: boolean };
@@ -117,7 +117,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("the tutorial's last photo (S30)", () => {
+describe("the tutorial's last photo", () => {
   it("reads Finish Tutorial when the tutorial says so, Finish Session in a session, and Next Image before the last", () => {
     mount({ finishLabel: FINISH_TUTORIAL_LABEL });
     expect(submitButton()?.textContent).toBe("Finish Tutorial");
@@ -146,7 +146,7 @@ describe("the tutorial's last photo (S30)", () => {
   });
 });
 
-describe("saving, for the tour's ? button (S30)", () => {
+describe("saving, for the tour's ? button", () => {
   it("tells the form when a photo starts and stops being saved", async () => {
     const onSavingChange = vi.fn();
     const tool = mount({ onSavingChange });
@@ -169,7 +169,7 @@ describe("saving, for the tour's ? button (S30)", () => {
   });
 });
 
-describe("the tour's telemetry (S30)", () => {
+describe("the tour's telemetry", () => {
   it("adds the tour's opens and time on the photo when the page gives them", async () => {
     const tourTelemetry = vi.fn(() => ({ tourOpens: 2, msTourOpen: 31500 }));
     const tool = mount({ tourTelemetry });
@@ -193,7 +193,7 @@ describe("the tour's telemetry (S30)", () => {
 });
 
 // The tour opens with moveSheet("collapsed") (useTour), which closes an open box on a phone
-describe("the tour closing an open box (S30)", () => {
+describe("the tour closing an open box", () => {
   it("keeps the box's answers as they were, and the photo's zoom", () => {
     const tool = mount({ layout: "sheet" });
     answer(tool, "c-tree");

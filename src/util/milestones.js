@@ -1,23 +1,19 @@
 /**
  * Turns a contributor's photo count into a distance they can picture
- * (chapter_5.tex, Motivational Features, relatedness): each photo counts as a
- * fixed length of sidewalk, and the total climbs a ladder of Philippine
- * landmarks.
+ * (Motivational Features, relatedness): each photo counts as a fixed length
+ * of sidewalk, and the total climbs a ladder of Philippine landmarks.
  *
- * Recalibrated 17 Oct 2026 (IMPRINT_dashboard_audit.md). Before, a photo
- * counted 2 m and the first landmark was the San Juanico Bridge at 2.16 km,
- * so it took 1,080 photos. A contributor can be served at most the 675 photos
- * in the deployment pool, and chapter_4.tex projects about 40 each, so nobody
- * could reach even the first milestone, against chapter 5's "early milestones
- * are attainable". Now a photo counts 10 m, roughly the stretch of sidewalk
- * one street photo shows ahead, and three short Metro Manila landmarks come
- * first: about 40 photos reach the second.
+ * A contributor can be served at most the 675 photos in the deployment pool,
+ * and the thesis projects about 40 each, so the first milestones are short
+ * enough to be reached. Now a photo counts 10 m, roughly the stretch of
+ * sidewalk one street photo shows ahead, and three short Metro Manila
+ * landmarks come first: about 40 photos reach the second.
  *
  * Distances are motivational, not survey-grade. Kept in whole metres so the
  * comparisons have no floating-point edge.
  */
 
-/** Sidewalk counted per annotated photo, in metres (Rans, 17 Oct 2026) */
+/** Sidewalk counted per annotated photo, in metres */
 export const METERS_PER_PHOTO = 10;
 
 /**
@@ -26,12 +22,8 @@ export const METERS_PER_PHOTO = 10;
  * article's text (its page showed no infobox length). `place` reads after
  * "the length of".
  *
- * Changed from the old ladder: three short landmarks added (Jones Bridge,
- * Quezon Bridge, Kalaw Avenue). C-5 corrected from 32.5 km to 43.87 km and
- * Palawan from 450 km to 425 km. "Manila to Tagaytay" and "Manila to Baguio"
- * dropped, since a route distance has no single source. The Pasig River added
- * in their place. EDSA, the San Juanico Bridge, Roxas Boulevard, SCTEX and
- * the Pan-Philippine Highway matched their articles.
+ * "Manila to Tagaytay" and "Manila to Baguio" are not in it, since a route
+ * distance has no single source.
  */
 export const MILESTONES = Object.freeze([
   Object.freeze({ place: "Jones Bridge", meters: 115 }),

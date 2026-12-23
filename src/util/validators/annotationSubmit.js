@@ -16,23 +16,23 @@ export const MAX_BOXES_PER_IMAGE = 300;
 
 export { SIDEWALK_WIDTH_OPTIONS };
 
-/** The server's message for a contributor's body with no Step 1 answer, sent only by a tab opened before S15 */
+/** The server's message for a contributor's body with no Step 1 answer, sent only by a page from before Step 1 existed */
 export const RELOAD_FOR_NEW_QUESTIONS = "IMPRINT was updated. Please reload the page to see the new questions.";
 
-/** Contributors' Step 1 (S15): exactly true (a sidewalk) or false (only a path) */
+/** Contributors' Step 1: exactly true (a sidewalk) or false (only a path) */
 export function isPresenceAnswer(hasSidewalk) {
   return hasSidewalk === true || hasSidewalk === false;
 }
 
 const isGiven = (v) => v !== null && v !== undefined;
-// A numbered answer sent as "3" is read as 3, as before S15, and stored as a number
+// A numbered answer sent as "3" is read as 3, and stored as a number
 const asInteger = (v) => (typeof v === "number" || (typeof v === "string" && v.trim() !== "") ? Number(v) : NaN);
 const isIntegerIn = (v, top) => Number.isInteger(asInteger(v)) && asInteger(v) >= 1 && asInteger(v) <= top;
 
 const SCENE_RULES = {
   sidewalkWidth: (v) => SIDEWALK_WIDTH_OPTIONS.includes(v),
   overallAccessibility: (v) => isIntegerIn(v, SCENE_NUMBERED.overallAccessibility),
-  // Sloped or Flat only from S27 (13 Nov 2026). 1 (Uneven) stays in stored rows only.
+  // Sloped or Flat only. 1 (Uneven) stays in stored rows only.
   surfaceEvenness: (v) => EVENNESS_OPTIONS.includes(asInteger(v)),
   surfaceType: (v) => SURFACE_TYPE_OPTIONS.includes(v),
   surfaceCondition: (v) => isIntegerIn(v, SCENE_NUMBERED.surfaceCondition),
@@ -49,12 +49,12 @@ const SCENE_MESSAGES = {
 };
 
 /**
- * Contributors' Step 3 (S15, question set 2, validators/sceneQuestions.mjs).
- * Every key in requiredSceneKeys(hasSidewalk) must hold a valid answer: all
- * six for a sidewalk, Ease of Navigation and Evenness for a path, whose four
+ * Contributors' Step 3 (question set 2, validators/sceneQuestions.mjs). Every
+ * key in requiredSceneKeys(hasSidewalk) must hold a valid answer: all six for
+ * a sidewalk, Ease of Navigation and Evenness for a path, whose four
  * SIDEWALK_ONLY_KEYS must be null or absent. Any key outside SCENE_KEYS
- * (walkability among them) is refused. Gives { valid: true, sceneLevel }
- * with the six keys, null where not asked, which the route stores.
+ * (walkability among them) is refused. Gives { valid: true, sceneLevel } with
+ * the six keys, null where not asked, which the route stores.
  */
 export function validateSceneLevel(sceneLevel, hasSidewalk) {
   if (!sceneLevel || typeof sceneLevel !== "object" || Array.isArray(sceneLevel)) {
@@ -81,11 +81,10 @@ export function validateSceneLevel(sceneLevel, hasSidewalk) {
 }
 
 /**
- * Contributors' boxes. hasSidewalk (S15, Step 1) picks the rules: with a
- * sidewalk (true, the default) every real box says whether it is on it
- * (S12). With only a path (false) Question 1 is never asked, so a real box
- * must have no onSidewalk at all. The obstructs and severity rules are the
- * same for both.
+ * Contributors' boxes. hasSidewalk (Step 1) picks the rules: with a sidewalk
+ * (true, the default) every real box says whether it is on it. With only a
+ * path (false) Question 1 is never asked, so a real box must have no
+ * onSidewalk at all. The obstructs and severity rules are the same for both.
  */
 export const PATH_HAS_NO_SIDEWALK_ANSWER = "With only a path, objects have no sidewalk answer.";
 
@@ -115,9 +114,9 @@ export function validateBoxes(selectedObjectsID, newObjects, { requireSeverity =
 
   const allBoxes = [...selectedObjectsID, ...newObjects];
   for (const box of allBoxes) {
-    // Contributors (S12, 2 Nov 2026): every real box says whether it is on the
-    // sidewalk or the path people walk on. One that is not is stored as a
-    // real object that does not obstruct, with no severity.
+    // Contributors: every real box says whether it is on the sidewalk or the
+    // path people walk on. One that is not is stored as a real object that
+    // does not obstruct, with no severity.
     if (box.comment !== NOT_AN_OBJECT && hasSidewalk === false) {
       if (box.onSidewalk !== undefined) return { valid: false, message: PATH_HAS_NO_SIDEWALK_ANSWER };
     } else if (box.comment !== NOT_AN_OBJECT) {
@@ -142,15 +141,14 @@ export function validateBoxes(selectedObjectsID, newObjects, { requireSeverity =
   return { valid: true };
 }
 
-// Annotators answer the obstruction question in their Obstructions step (from
-// 4 Oct 2026), but give no severity and no scene answers. Real boxes keep the
-// obstructs answer as sent (validateAnnotatorBoxes then requires a boolean),
-// Not an object boxes carry obstructs: null, every box gets severity: null,
-// and the incoming sceneLevel is discarded. The sidewalk outline (Sidewalk
-// step, 6 Oct 2026) is returned unchanged: the route normalizes and checks it
-// once it knows the image's size and whether the image needs one. Takes
-// { sceneLevel, selectedObjectsID, newObjects, sidewalkMask }. The input is not
-// mutated.
+// Annotators answer the obstruction question in their Obstructions step, but
+// give no severity and no scene answers. Real boxes keep the obstructs answer
+// as sent (validateAnnotatorBoxes then requires a boolean), Not an object boxes
+// carry obstructs: null, every box gets severity: null, and the incoming
+// sceneLevel is discarded. The sidewalk outline (Sidewalk step) is returned
+// unchanged: the route normalizes and checks it once it knows the image's size
+// and whether the image needs one. Takes { sceneLevel, selectedObjectsID,
+// newObjects, sidewalkMask }. The input is not mutated.
 export function normalizeAnnotatorSubmission({ selectedObjectsID, newObjects, sidewalkMask }) {
   const clearJudgments = (boxes) =>
     Array.isArray(boxes)
@@ -174,12 +172,12 @@ const hasNumericMark = (box) =>
   ["x", "y", "width", "height"].every((k) => typeof box.mark[k] === "number" && Number.isFinite(box.mark[k]));
 
 /**
- * The annotator's rules (4 Oct 2026). Objects step: every drawn box has one of
- * the 18 categories, every suggestion is kept with one of the 18 or marked not
- * an object, and every box has a numeric mark. No free-text "Other" category,
- * since an "other" box cannot train an 18-class detector (chapter_4.tex line
- * 59). Obstructions step: every real box (drawn or kept) has obstructs true or
- * false, the label the classifier is trained on (chapter_4.tex line 69).
+ * The annotator's rules. Objects step: every drawn box has one of the 18
+ * categories, every suggestion is kept with one of the 18 or marked not an
+ * object, and every box has a numeric mark. No free-text "Other" category,
+ * since an "other" box cannot train an 18-class detector. Obstructions step:
+ * every real box (drawn or kept) has obstructs true or false, the label the
+ * classifier is trained on.
  */
 export function validateAnnotatorBoxes(selectedObjectsID, newObjects) {
   if (!Array.isArray(selectedObjectsID) || !Array.isArray(newObjects)) {
@@ -243,16 +241,15 @@ export function hasEmptyBox(boxes) {
 }
 
 /*
- * The model's own values, from the image record (S5, 29 Oct 2026). The
- * detector's confidence and its category and box (initialState) feed the
- * analysis of trust and anchoring and the retraining rows, so they are taken
- * from the image record by id, never from the browser: a stale tab, a bug or
- * a crafted request could send anything (found 16 Oct 2026).
+ * The model's own values, from the image record. The detector's confidence
+ * and its category and box (initialState) feed the analysis of trust and
+ * anchoring and the retraining rows, so they are taken from the image record
+ * by id, never from the browser: a stale tab, a bug or a crafted request
+ * could send anything.
  *
- * The classifier's proposal (S3, 6 Nov 2026) is copied the same way. The
- * record's proposals change after each retraining cycle, so the stored
- * annotation is the only lasting record of what the contributor saw
- * (chapter_4.tex line 170).
+ * The classifier's proposal is copied the same way. The record's proposals
+ * change after each retraining cycle, so the stored annotation is the only
+ * lasting record of what the contributor saw.
  */
 
 /** The fields of a proposal a request may not set: each comes from the record or is worked out here. */
@@ -288,12 +285,12 @@ function recordById(annotationList) {
  * suggestion, so editable is false. A suggestion with an id the record does
  * not have is refused. Gives { valid, message } or { valid, boxes }.
  *
- * S3: initialState also carries the record's `proposedObstructs` and
+ * InitialState also carries the record's `proposedObstructs` and
  * `obstructionProbability` when the record has them, and `proposalShown` is
  * true only when the record has a proposal and the box answered Question 1
- * Yes, or with only a path (S15) was not marked Not an object
- * (proposalWasShown). Any of the three sent in the request is dropped.
- * Annotators' boxes are always `proposalShown: false`.
+ * Yes, or with only a path was not marked Not an object (proposalWasShown).
+ * Any of the three sent in the request is dropped. Annotators' boxes are
+ * always `proposalShown: false`.
  */
 export function applyRecordSuggestions(selectedObjectsID, annotationList, { isAnnotator = false, hasSidewalk = true } = {}) {
   if (!Array.isArray(selectedObjectsID)) return { valid: true, boxes: selectedObjectsID };
@@ -329,7 +326,7 @@ export function clearDrawnModelFields(newObjects) {
  * the hidden ones' included, taken from the image record by id. An entry
  * whose id the record does not have is dropped. Other fields pass through.
  *
- * S3: each entry's `proposedObstructs` (the record's, or null) and
+ * Each entry's `proposedObstructs` (the record's, or null) and
  * `proposalShown` are set the same way, `proposalShown` by the rule the
  * stored box follows, read against `boxes`, the submitted suggestions of the
  * same ids. An entry with no submitted box (one hidden below tau) was never

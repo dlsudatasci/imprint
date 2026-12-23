@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vite
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 
-// The tool is not under test: its props are kept, for the saving signal (S30)
+// The tool is not under test: its props are kept, for the saving signal
 const tool = vi.hoisted(() => ({ props: null }));
 vi.mock("@/ui/annotation-tool/index", () => ({
   ReactPictureAnnotation: (props) => {
@@ -16,9 +16,9 @@ vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { usernam
 import AnnotateForm from "./index";
 
 /**
- * S30 (14 Nov 2026): the tour's ? button in a contributor's session. It does
- * nothing while the photo is being saved or while Pause or Stop asks, and the
- * form hands the tool the tutorial's button label and the tour's telemetry.
+ * The tour's ? button in a contributor's session. It does nothing while the
+ * photo is being saved or while Pause or Stop asks, and the form hands the
+ * tool the tutorial's button label and the tour's telemetry.
  */
 let root;
 let host;

@@ -3,7 +3,7 @@
  *
  * If a screen needs a look that isn't here, add it here rather than writing it
  * inline. Inline styling is how a codebase ends up with two dozen slightly
- * different buttons. See docs/design-system/README.md for the full spec.
+ * different buttons. See docs/design-system/README.md for the rules.
  *
  * This file is also the entry point for the published `@imprint/ui` package, so
  * it exports only components that depend on nothing but React. Two things under

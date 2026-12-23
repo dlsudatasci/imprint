@@ -1,10 +1,9 @@
 /**
- * The "What to Box" list beside the canvas for annotators (4 Oct 2026).
+ * The "What to Box" list beside the canvas for annotators.
  *
- * Groups and order follow the manuscript's obstruction categories table
- * (tab:obstruction_categories in chapter_4.tex). Annotators box these objects
- * anywhere in the image, so no description says "on the sidewalk". The rules
- * come from chapter_4.tex lines 59 and 61 and the sign decision of 4 Oct 2026.
+ * Groups and order follow the thesis's obstruction categories table.
+ * Annotators box these objects anywhere in the image, so no description says
+ * "on the sidewalk". The rules are the thesis's annotation rules.
  */
 const entry = (value, label, description) => Object.freeze({ value, label, description });
 

@@ -6,11 +6,10 @@ import DefaultInputSection, { type IDefaultInputSection } from "./DefaultInputSe
 import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
 
 /**
- * The obstruction classifier's proposal as a hint (S3, 6 Nov 2026): one small
- * muted line between Question 2 and its Yes and No, for a suggestion whose
- * record proposes that it obstructs. A proposal of false shows nothing
- * (Rans, 6 Nov 2026). Nowhere else, never the probability, and never a
- * chosen answer.
+ * The obstruction classifier's proposal as a hint: one small muted line
+ * between Question 2 and its Yes and No, for a suggestion whose record
+ * proposes that it obstructs. A proposal of false shows nothing. Nowhere
+ * else, never the probability, and never a chosen answer.
  */
 const HANDLERS = [
   "onChange", "onDelete", "onSelectObstruction", "onUnselectObstruction", "onMarkNotAnObject", "onSetSeverity",
@@ -72,7 +71,7 @@ const answerButtons = () =>
 
 const VARIANTS = ["floating", "sheet"] as const;
 
-describe("the classifier's proposal on Question 2 (S3)", () => {
+describe("the classifier's proposal on Question 2", () => {
   it("says the model thinks it obstructs, for a proposal of true, on the laptop card and the phone sheet", () => {
     for (const variant of VARIANTS) {
       mount({ proposedObstructs: true, variant });

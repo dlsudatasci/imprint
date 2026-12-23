@@ -37,7 +37,7 @@ describe("buildDisplayLabels", () => {
     expect(result.size).toBe(0);
   });
 
-  // Every object starts at #1 (10 Oct 2026), even the only one of its category
+  // Every object starts at #1, even the only one of its category
   it("numbers a single annotation #1, but not a single box marked Not an object", () => {
     const result = buildDisplayLabels([{ id: "a", comment: "tree" }, { id: "b", comment: "not_an_object" }]);
     expect(result.get("a")).toBe("Tree #1");
@@ -150,9 +150,9 @@ describe("buildDisplayLabels", () => {
   });
 });
 
-// Numbering in order of appearance (8 Oct 2026): the photo and the lists
-// number the same boxes the same way, and the numbers follow the model's order
-// and then the order boxes were drawn
+// Numbering in order of appearance: the photo and the lists number the same
+// boxes the same way, and the numbers follow the model's order and then the
+// order boxes were drawn
 describe("orderOfAppearance", () => {
   const sug = (id, comment = "lamp_post") => ({ id, comment, editable: false });
   const drew = (id, drawnOrder, comment = "lamp_post") => ({ id, comment, editable: true, ...(drawnOrder === undefined ? {} : { drawnOrder }) });

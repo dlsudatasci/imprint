@@ -10,7 +10,7 @@ import {
   ADD_BOX_MIN_SIDE_PX,
 } from "./touchGeometry";
 
-/** Geometry for touch on the photo (9 Oct 2026). */
+/** Geometry for touch on the photo. */
 const mark = (x: number, y: number, width: number, height: number) => ({ x, y, width, height, type: "RECT" });
 
 describe("clientToStage", () => {

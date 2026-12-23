@@ -2,19 +2,19 @@ import React from "react";
 import { cn } from "../cn";
 
 /**
- * The credit line for the photo being annotated (16 Oct 2026, Rans).
+ * The credit line for the photo being annotated.
  *
  * Mapillary's images are CC BY-SA 4.0 and ask for credit per image, with a
  * link to it (help.mapillary.com, "CC BY SA license for open data"). ATLAS-3's
- * frames are CC BY 4.0 (pipeline_methodology.md §7h), a collection made by an
- * earlier research group. Every image record carries `source` ("mapillary" or
- * "atlas3") and `sourceImageId` (imageImport.mjs), and annotationGet sends
- * them with the image, so the line needs no new data. The tutorial's three
- * frames are ATLAS-3 (tutorialImages.js).
+ * frames are CC BY 4.0, a collection made by an earlier research group. Every
+ * image record carries `source` ("mapillary" or "atlas3") and `sourceImageId`
+ * (imageImport.mjs), and annotationGet sends them with the image, so the line
+ * needs no new data. The tutorial's three frames are ATLAS-3
+ * (tutorialImages.js).
  *
- * Both sources are among the reference images and the rest of the pool
- * (methodology Table 10.3 and 10.4), so the line says nothing about whether a
- * photo is a reference image. An image with no known source gets no line.
+ * Both sources are among the reference images and the rest of the pool, so
+ * the line says nothing about whether a photo is a reference image. An image
+ * with no known source gets no line.
  *
  * No link to ATLAS-3 itself: whether its repository is public is not
  * confirmed. Each license is linked.

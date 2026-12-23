@@ -8,9 +8,8 @@ import { SHEET_EVENT } from "@/ui/annotation-tool/index";
 
 /**
  * The tour (react-joyride), shared by the tutorial page and a contributor's
- * real session (S30, 14 Nov 2026). It lived in tutorial.jsx until then. In
- * the tutorial it runs as before. In a session it opens only from the ?
- * button, with the contributor tour as it is.
+ * real session. In a session it opens only from the ? button, with the
+ * contributor tour as it is.
  *
  * The tour has two modes:
  *
@@ -42,23 +41,22 @@ export const moveSheet = (detail) => window.dispatchEvent(new CustomEvent(SHEET_
 const SHEET_SETTLE_MS = 260;
 // How long after the sheet goes back down, from a step that pulled it up, the
 // next step also waits for its target to keep still: a step measured before
-// the sheet landed had its highlight where the sheet had been (S16b, found on
-// a phone 3 Nov 2026)
+// the sheet landed had its highlight where the sheet had been
 const SHEET_DOWN_SETTLE_MS = 400;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Whether a tour step's target is in the part of the answers sheet that
  * scrolls (`data-sheet-scroll`, the part pulled down), not its top. Step 1
- * moves there once it is answered (S15): the top of the sheet is Step 1 until
- * then, and the lists' summary after. Found 14 Nov 2026 (S30): in a session
- * where Step 1 was answered, the first card pointed below the sheet.
+ * moves there once it is answered: the top of the sheet is Step 1 until then,
+ * and the lists' summary after. Otherwise, in a session where Step 1 was
+ * answered, the first card points below the sheet.
  */
 export function inSheetBody(selector, doc = document) {
   return Boolean(doc.querySelector(selector)?.closest?.("[data-sheet-scroll]"));
 }
 
-/** Whether a tour step's target is on the page and drawn (S30). */
+/** Whether a tour step's target is on the page and drawn. */
 export function targetShown(selector, doc = document) {
   const el = doc.querySelector(selector);
   if (!el) return false;
@@ -95,13 +93,13 @@ export function useTour({
   // When the sheet last went back down after a step that pulled it up
   const sheetDownAtRef = useRef(0);
   // The target of the step that found its target in the sheet's body and
-  // pulled the sheet up for it (S30), for its `after` to put the sheet back.
-  // A ref, as the tutorial builds its steps again on every render.
+  // pulled the sheet up for it, for its `after` to put the sheet back. A ref,
+  // as the tutorial builds its steps again on every render.
   const pulledUpRef = useRef(null);
   const onEndRef = useRef(onEnd);
   onEndRef.current = onEnd;
 
-  // How often the tour was opened from the button, and for how long (S30)
+  // How often the tour was opened from the button, and for how long
   const opensRef = useRef(0);
   const openMsRef = useRef(0);
   const openedAtRef = useRef(null);
@@ -143,10 +141,10 @@ export function useTour({
   // A touch tour step whose target is in the part of the answers sheet pulled
   // down carries `sheet: "full"`: the sheet moves up before that step, with
   // its target scrolled into view, and back after it. Any other touch step
-  // whose target is found there when it comes up does the same (S30): Step 1
-  // once answered, which the tutorial's tour never met. A step's text becomes
-  // its element here (a contributor step's numbered list, S16), so
-  // tourSteps.js stays plain data.
+  // whose target is found there when it comes up does the same: Step 1 once
+  // answered, which the tutorial's tour never met. A step's text becomes its
+  // element here (a contributor step's numbered list), so tourSteps.js stays
+  // plain data.
   const buildSteps = useCallback(
     () => buildTourSteps(isAnnotator, annotatorStep, tourInput, { words: tourWords, phone: phone === true, tablet }).map(({ sheet, fitBesideTarget: fit, ...plain }) => {
       const step = {
@@ -158,7 +156,7 @@ export function useTour({
         return {
           ...step,
           // The highlight is measured once the target has stopped moving: a
-          // fixed wait was too short on a slower phone (3 Nov 2026)
+          // fixed wait was too short on a slower phone
           before: () => {
             moveSheet({ snap: "full", scrollTo: step.target });
             return wait(SHEET_SETTLE_MS).then(() => whenStill(step.target));

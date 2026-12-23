@@ -200,7 +200,7 @@ describe("canServeImage", () => {
   });
 });
 
-// Reference answers stay on the server (6 Oct 2026, both roles)
+// Reference answers stay on the server (both roles)
 describe("toClientImage", () => {
   const image = {
     _id: "i1",
@@ -217,7 +217,7 @@ describe("toClientImage", () => {
     expect(out).toEqual({ _id: "i1", imageID: 7, url: "/corpus-images/a.jpg", isReference: true, annotationList: [{ id: "p1" }] });
   });
 
-  it("removes step3AnnotationList, the Step 3 suggestions S1 keeps on record (30 Oct 2026)", () => {
+  it("removes step3AnnotationList, the suggestions annotators were shown", () => {
     const step3 = { ...image, step3AnnotationList: [{ id: "mly-0", comment: "car" }], detectorVersion: "det-v1-rfdetr-medium" };
     const out = toClientImage(step3);
     expect(out).not.toHaveProperty("step3AnnotationList");
@@ -239,14 +239,14 @@ describe("toClientImage", () => {
     expect(toClientImage(null)).toBeNull();
   });
 
-  // S3 (6 Nov 2026): the hint's fields reach the tool
+  // The hint's fields reach the tool
   it("keeps each suggestion's proposedObstructs and obstructionProbability", () => {
     const withProposals = { ...image, annotationList: [{ id: "p1", proposedObstructs: true, obstructionProbability: 0.7 }, { id: "p2", proposedObstructs: false, obstructionProbability: 0.1 }] };
     expect(toClientImage(withProposals).annotationList).toEqual(withProposals.annotationList);
   });
 });
 
-// 6 Nov 2026: the furthest image reached, for the progress strip on a resume
+// The furthest image reached, for the progress strip on a resume
 describe("reachedCountOf", () => {
   it("is one past the last image submitted, matching ids as text", () => {
     expect(reachedCountOf([11, 12, 13, 14], [11, 12], 1, 4)).toBe(3);
@@ -264,7 +264,7 @@ describe("reachedCountOf", () => {
   });
 });
 
-// S3 (6 Nov 2026): a resumed box shows the record's proposal, not the saved box's
+// A resumed box shows the record's proposal, not the saved box's
 describe("withRecordProposal", () => {
   const saved = { id: "s1", comment: "car", onSidewalk: true, obstructs: false, initialState: { comment: "car", proposedObstructs: false, obstructionProbability: 0.2 }, proposalShown: true };
 
@@ -303,7 +303,7 @@ describe("withRecordProposal", () => {
   });
 });
 
-// Local testing only (6 Oct 2026)
+// Local testing only
 describe("annotatorModelDevFirst", () => {
   it("is on only when ANNOTATOR_MODEL_DEV_FIRST is \"true\" outside production", () => {
     expect(annotatorModelDevFirst({ NODE_ENV: "development", ANNOTATOR_MODEL_DEV_FIRST: "true" })).toBe(true);
@@ -322,7 +322,7 @@ describe("annotatorModelDevFirst", () => {
 });
 
 // Annotators get model-development images nobody has done, before any image
-// twice (S14, 28 Oct 2026)
+// twice
 describe("pickAnnotatorModelDev", () => {
   let next = 0;
   const img = (city, extra = {}) => ({ _id: `id-${++next}`, imageID: next, city, doneCount: 0, openElsewhere: false, ...extra });
@@ -465,7 +465,7 @@ describe("toModelDevCandidates", () => {
   });
 });
 
-// S16 (3 Nov 2026): the draws sort ids, not whole records
+// The draws sort ids, not whole records
 describe("leastAnnotatedPipeline", () => {
   const match = { ...CONTRIBUTOR_DEPLOYMENT_MATCH, imageID: { $nin: [3, 4] } };
 

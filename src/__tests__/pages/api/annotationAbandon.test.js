@@ -60,7 +60,7 @@ beforeEach(() => {
 });
 
 describe("POST /api/annotationAbandon", () => {
-  it("copies only annotators' answers onto reference images they finished (1 Oct 2026)", async () => {
+  it("copies only annotators' answers onto reference images they finished", async () => {
     const m = setupMocks({
       activeSession: { _id: "session-1", userId: MOCK_USER_ID, status: "active", imageIDs: ["ref-oid"], completedImageIDs: [42] },
     });
@@ -80,7 +80,7 @@ describe("POST /api/annotationAbandon", () => {
   });
 
   // Guard: the outline on a flagged reference image stays in the annotations
-  // collection and never enters the contributors' answer key (6 Oct 2026)
+  // collection and never enters the contributors' answer key
   it("leaves the sidewalk outline out of the referenceGroundTruth entry", async () => {
     const m = setupMocks({
       activeSession: { _id: "session-1", userId: MOCK_USER_ID, status: "active", imageIDs: ["ref-oid"], completedImageIDs: [42] },
@@ -96,7 +96,7 @@ describe("POST /api/annotationAbandon", () => {
     expect(op.updateOne.update.$push.referenceGroundTruth).not.toHaveProperty("sidewalkMask");
   });
 
-  // Photo frame fix (9 Oct 2026): same marker as annotationComplete
+  // Photo frame fix: same marker as annotationComplete
   it("carries canvasVersion into the referenceGroundTruth entry only when the annotation has it", async () => {
     const pushed = async (extra) => {
       vi.clearAllMocks();
@@ -112,11 +112,11 @@ describe("POST /api/annotationAbandon", () => {
     };
     expect((await pushed({ canvasVersion: 2 })).canvasVersion).toBe(2);
     expect(await pushed({})).not.toHaveProperty("canvasVersion");
-    // The scale its scene answers are on (22 Oct 2026), the same way
+    // The scale its scene answers are on, the same way
     const scene = { sidewalkWidth: "two_people", overallAccessibility: 5, surfaceEvenness: 3, surfaceType: "concrete", surfaceCondition: 3, roadBarrier: false };
     expect(await pushed({ sceneLevel: scene, sceneScale: 2 })).toMatchObject({ sceneLevel: scene, sceneScale: 2 });
     expect(await pushed({ sceneLevel: scene })).not.toHaveProperty("sceneScale");
-    // Step 1 (S15) beside sceneLevel, null for a row without one (an annotator's)
+    // Step 1 beside sceneLevel, null for a row without one (an annotator's)
     expect(await pushed({ sceneLevel: scene, hasSidewalk: false })).toMatchObject({ sceneLevel: scene, hasSidewalk: false });
     expect(await pushed({ sceneLevel: scene, hasSidewalk: true })).toMatchObject({ hasSidewalk: true });
     expect((await pushed({})).hasSidewalk).toBeNull();
@@ -246,7 +246,7 @@ describe("POST /api/annotationAbandon", () => {
   });
 });
 
-describe("POST /api/annotationAbandon, the retraining-ready email (S26)", () => {
+describe("POST /api/annotationAbandon, the retraining-ready email", () => {
   async function abandon() {
     const res = createMockRes();
     await handler(createMockReq(), res);

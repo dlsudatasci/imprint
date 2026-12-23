@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { CONTRIBUTOR_OPTIONS, FIRST_SESSION, sessionOptionsFor } from "./sessionOptions";
 import { ALLOWED_SESSION_SIZES, ANNOTATOR_SESSION_SIZES } from "@/util/validators/annotationGet";
 
-describe("the picker's times (S29, 16 Nov 2026)", () => {
+describe("the picker's times", () => {
   it("are 4-5, 8-10, 15-20 and 30-40 minutes, from 46 to 57 s a photo", () => {
     expect(CONTRIBUTOR_OPTIONS.map((o) => [o.count, o.time])).toEqual([
       [5, "4-5 minutes"],

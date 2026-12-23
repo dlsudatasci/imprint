@@ -1,10 +1,11 @@
 /**
  * Imports the Step 3 image records into the `Image` collection.
  *
- * Reads image_records.json (thesis scripts/mapillary/data/step3/), validates
- * every record (src/util/validators/imageImport.mjs), sets each `url` to
+ * Reads image_records.json, validates every record
+ * (src/util/validators/imageImport.mjs), sets each `url` to
  * <url-prefix><imageName>, and inserts them. Every image arrives with
- * poolStatus "unserved", so nothing is served until corpus assignment (Step 5).
+ * poolStatus "unserved", so nothing is served until apply-roles.mjs assigns the
+ * roles.
  *
  * Refuses to write into an Image collection that already holds documents, so
  * it can never mix the new corpus with old records or run twice by accident.

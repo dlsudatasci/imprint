@@ -3,8 +3,7 @@
  *
  * Shares its layout with /terms-of-use (informed consent) through LegalShell,
  * so the two read as a pair. The text is in features/legal/privacyCopy.js,
- * which says where each line comes from (rewritten 16 Oct 2026 to match what
- * Imprint collects and the consent form's commitments).
+ * which says where each line comes from.
  */
 import Page from '@/ui/page';
 import Link from 'next/link';

@@ -18,7 +18,7 @@ import { stickyTop, progressFromRect } from "./howItWorks/useScrollProgress";
 import { useScrolled } from "@/hooks/useScrolled";
 
 /**
- * The landing page's hero and its helpers after the redesign (16 Oct 2026).
+ * The landing page's hero and its helpers after the redesign.
  */
 describe("hero", () => {
   const html = (status) => {
@@ -32,7 +32,7 @@ describe("hero", () => {
     expect(h).toContain(`Welcome to <span class="text-primary">Imprint</span>`);
     expect(h).toContain(HERO_COPY.lead);
     expect(HERO_COPY.lead).toMatch(/^We aim to accelerate crowdsourced streetscape data collection/);
-    // Safety is not something Imprint asks about (§7n). Obstructions are.
+    // Safety is not something Imprint asks about. Obstructions are.
     expect(HERO_COPY.lead).not.toMatch(/safety/i);
     expect(HERO_COPY.lead).toContain("obstructions");
     // No eyebrow and no second paragraph about the research
@@ -50,7 +50,7 @@ describe("hero", () => {
     expect(loading).toContain(HERO_COPY.secondary);
   });
 
-  it("has no hint under the map (Rans, 17 Oct 2026)", () => {
+  it("has no hint under the map", () => {
     expect(html("unauthenticated")).not.toContain("Select a city");
     expect(Object.values(HERO_COPY).join(" ")).not.toContain("Select a city");
   });

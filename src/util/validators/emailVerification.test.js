@@ -14,7 +14,7 @@ import {
   resendCutoff,
 } from "./emailVerification.mjs";
 
-// Email verification (S9, decided 21 Oct 2026)
+// Email verification
 const NOW = new Date("2026-10-25T08:00:00Z");
 const HASH = "a".repeat(64);
 const waiting = (overrides = {}) => ({
@@ -26,7 +26,7 @@ const waiting = (overrides = {}) => ({
 
 describe("normalizeEmail", () => {
   it("trims and lowercases", () => {
-    expect(normalizeEmail("  Rans.Test@Example.COM ")).toBe("rans.test@example.com");
+    expect(normalizeEmail("  Ana.Test@Example.COM ")).toBe("ana.test@example.com");
     expect(normalizeEmail("already@lower.case")).toBe("already@lower.case");
   });
 

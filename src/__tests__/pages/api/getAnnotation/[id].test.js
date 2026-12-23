@@ -106,7 +106,7 @@ describe("GET /api/getAnnotation/[id]", () => {
     const refImage = { imageID: 42, city: "makati", url: "/corpus-images/x.jpg", isReference: true, annotationList: suggestions };
     const devImage = { imageID: 42, city: "makati", url: "/corpus-images/x.jpg", isReference: false, annotationList: suggestions };
 
-    it("keeps them for an annotator reopening a reference annotation (decided 1 Oct 2026)", async () => {
+    it("keeps them for an annotator reopening a reference annotation", async () => {
       setupMocks({ image: refImage, role: "annotator" });
       const res = createMockRes();
       await handler(createMockReq({ method: "GET", query: { id: VALID_ID } }), res);

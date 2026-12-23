@@ -19,9 +19,7 @@ import * as copyModule from "./dashboardCopy";
 import { DASHBOARD_COPY } from "./dashboardCopy";
 
 /**
- * The dashboard's own buttons (17 Oct 2026, IMPRINT_dashboard_audit.md).
- * Stop Session used to end the session on the first click, and both Stop
- * buttons were a <Button> inside a <button>.
+ * The dashboard's own buttons. Stop Session asks first.
  */
 let root;
 let host;
@@ -44,7 +42,7 @@ afterEach(() => {
 function serverSession(body) {
   globalThis.fetch = vi.fn(async (url) => ({ ok: true, json: async () => (url === "/api/annotationGet" ? body : {}) }));
 }
-const user = (extra = {}) => ({ data: { user: { _id: "u1", username: "rans", hasCompletedTutorial: true, ...extra } }, status: "authenticated" });
+const user = (extra = {}) => ({ data: { user: { _id: "u1", username: "ana", hasCompletedTutorial: true, ...extra } }, status: "authenticated" });
 const button = (label) => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === label);
 
 async function mount(session, liveUser) {
@@ -70,7 +68,7 @@ describe("the dashboard's buttons", () => {
     expect(reload).toHaveBeenCalled();
   });
 
-  // 27 Oct 2026: finished on a phone, the laptop still said Resume Session until it was pressed
+  // A session finished on a phone must not leave Resume Session on the laptop
   it("stops offering Resume when the saved session was finished on another device", async () => {
     writeSession({ total: 10, current: 3, data: { imgRecords: [{ _id: "a" }] } });
     serverSession({ imgRecords: [] });
@@ -93,7 +91,7 @@ describe("the dashboard's buttons", () => {
     expect(buttons).toEqual([DASHBOARD_COPY.annotate, DASHBOARD_COPY.replayTutorial]);
   });
 
-  // Rans, 17 Oct 2026: the rotating facts are removed entirely
+  // There are no rotating facts
   it("welcomes a new contributor without \"back\", offers the tutorial, and shows no fact", async () => {
     await mount(user({ hasCompletedTutorial: false }));
     const text = host.textContent;

@@ -9,8 +9,7 @@ import { SCENE_KEYS } from "@/util/validators/sceneQuestions.mjs";
  * behavior detection, and pairwise inter-annotator agreement.
  *
  * Contributors' recall on reference images counts only the answer-key objects
- * within their task (S21, 8 Nov 2026, pipeline_methodology.md 7x, spec
- * S21_quality_recall_in_task.md): see inTaskObjects and scoreAgainstStandard.
+ * within their task: see inTaskObjects and scoreAgainstStandard.
  * computeReferencePerformance and computePairwiseAgreement still count recall
  * over every object, since annotators boxed everything.
  */
@@ -77,9 +76,9 @@ export function computePRF1(matchedCount, predictedCount, groundTruthCount) {
   };
 }
 
-// Only pairs where both sides answered Yes or No are compared. Annotator boxes
-// carry obstructs: null from 4 Oct 2026 until the obstruction step exists, and
-// a missing answer is not a disagreement.
+// Only pairs where both sides answered Yes or No are compared. Early annotator
+// boxes carry obstructs: null, from before the obstruction step existed, and a
+// missing answer is not a disagreement.
 export function computeObstructionAgreement(matchedPairs) {
   const answered = matchedPairs.filter(
     ({ predicted, groundTruth }) =>
@@ -117,8 +116,7 @@ export function computeSeverityMAE(matchedPairs) {
 }
 
 /**
- * Share of scene-level answers two people gave alike (2 Oct 2026, S15 9 Nov
- * 2026).
+ * Share of scene-level answers two people gave alike.
  *
  * Step 1, whether there is a sidewalk (hasSidewalk), is compared as its own
  * field when both rows have it, so a disagreement about whether a sidewalk
@@ -180,7 +178,7 @@ export function computeReferencePerformance(contributorAnnotation, groundTruthAn
   const prf1 = computePRF1(matched.length, predBoxes.length, gtBoxes.length);
   const obstructionAgreement = computeObstructionAgreement(matched);
   const severityMAE = computeSeverityMAE(matched);
-  // Both on the scale where higher is better, whichever each was answered on (22 Oct 2026)
+  // Both on the scale where higher is better, whichever each was answered on
   const sceneLevelAgreement = computeSceneLevelAgreement(
     sceneAnswersOf(contributorAnnotation),
     sceneAnswersOf(groundTruthAnnotation),
@@ -216,10 +214,11 @@ export function detectDegenerateFlags(annotations, telemetryEvents) {
       if (box.severity != null) severityValues.push(box.severity);
     }
 
-    // On one scale, so the same answers before and after 22 Oct 2026 are one pattern
+    // On one scale, so the same answers before and after the scale was turned round
+    // are one pattern
     const scene = sceneAnswersOf(ann);
     if (scene) {
-      // Step 1 and the six Step 3 answers (S15)
+      // Step 1 and the six Step 3 answers
       scenePatterns.push(JSON.stringify({
         hs: ann.hasSidewalk ?? null,
         ...Object.fromEntries(SCENE_KEYS.map((key) => [key, scene[key] ?? null])),
@@ -260,9 +259,8 @@ export function detectDegenerateFlags(annotations, telemetryEvents) {
 }
 
 /* ------------------------------------------------------------------------- *
- * Reference standard from several annotators (Option B, decided 2 Oct 2026;
- * pipeline_methodology.md 7l). Every annotator boxes every reference image, so
- * their boxes are merged into one answer key:
+ * Reference standard from several annotators. Every annotator boxes every
+ * reference image, so their boxes are merged into one answer key:
  *   - two boxes from different annotators mark the same object when their IoU
  *     is at least 0.5, and each annotator contributes at most one box to an
  *     object (strongest overlaps are joined first);
@@ -270,24 +268,23 @@ export function detectDegenerateFlags(annotations, telemetryEvents) {
  *     who annotated the image boxed it, with the median of each edge as its
  *     box and the category most of them chose;
  *   - objects boxed by half or fewer are "uncertain", as are majority objects
- *     whose category is tied (7l leaves ties to the researcher, so the live
+ *     whose category is tied (ties are left to the researcher, so the live
  *     dashboard sets them aside and counts them). A contributor box on an
  *     uncertain object counts neither for nor against the contributor.
- * Not-an-object boxes are left out on every side.
+ *     Not-an-object boxes are left out on every side.
  *
- * Boxes under the minimum size are also left out on every side (6 Oct 2026),
- * by the same rule as the retraining export: under 400 square pixels once the
- * image is scaled to the model's 640 pixel copy, about 20 by 20. Annotators may
- * keep such boxes, but the model is not trained on them, so contributors are
- * neither expected to box them nor penalized for doing so. The image size is
- * passed to buildReferenceStandard and kept on the answer key, so the
- * contributor side is filtered the same way. When it is unknown every box is
- * kept, as before.
+ * Boxes under the minimum size are also left out on every side, by the same
+ * rule as the retraining export: under 400 square pixels once the image is
+ * scaled to the model's 640 pixel copy, about 20 by 20. Annotators may keep
+ * such boxes, but the model is not trained on them, so contributors are neither
+ * expected to box them nor penalized for doing so. The image size is passed to
+ * buildReferenceStandard and kept on the answer key, so the contributor side is
+ * filtered the same way. When it is unknown every box is kept.
  *
- * Each answer-key object also carries obstructsYes (S21, 8 Nov 2026,
- * pipeline_methodology.md 7x): how many of its members (votes) answered
- * obstructs === true, as stored in referenceGroundTruth. It feeds the second
- * condition of inTaskObjects. Nothing else in the merge depends on it.
+ * Each answer-key object also carries obstructsYes: how many of its members
+ * (votes) answered obstructs === true, as stored in referenceGroundTruth. It
+ * feeds the second condition of inTaskObjects. Nothing else in the merge
+ * depends on it.
  * ------------------------------------------------------------------------- */
 
 /** The boxes that count for scoring: allBoxes without those under the minimum size. */
@@ -383,23 +380,22 @@ export function buildReferenceStandard(annotatorAnnotations, threshold = IOU_THR
 }
 
 /**
- * Which answer-key objects were part of one contributor's task (S21, 8 Nov
- * 2026, pipeline_methodology.md 7x). Annotators boxed every object anywhere
- * in a reference photo, but contributors only answer the suggestions they are
- * shown and box missed objects on the nearest sidewalk or path, so recall is
- * counted on these objects only. An object is in the task when either:
+ * Which answer-key objects were part of one contributor's task. Annotators
+ * boxed every object anywhere in a reference photo, but contributors only
+ * answer the suggestions they are shown and box missed objects on the nearest
+ * sidewalk or path, so recall is counted on these objects only. An object is
+ * in the task when either:
  *   (a) bySuggestion: its box has IoU at least 0.5 with the model's own box
  *       (initialState.mark) of any suggestion in the contributor's
  *       selectedObjectsID, whatever its category and whatever the contributor
  *       answered (Not an object and not on the path included). "Shown" is
  *       exactly the saved suggestions, so tau and the suggestions hidden below
- *       it need no handling. A suggestion saved before S5 (29 Oct 2026) has no
- *       initialState.mark and uses its own mark, counted in
- *       suggestionsWithoutInitialState;
+ *       it need no handling. An older suggestion has no initialState.mark and
+ *       uses its own mark, counted in suggestionsWithoutInitialState;
  *   (b) byObstruction: more than half of its members said it obstructs
  *       (obstructsYes * 2 > votes). false, null and a missing answer are not a
  *       yes but stay in the total. This reads obstructs as stored, so after the
- *       far-side review's write-back (D19, 7an) it reads the reviewed answers.
+ *       far-side review's write-back it reads the reviewed answers.
  *
  * Gives { objects, suggestionsWithoutInitialState }, objects holding
  * { inTask, bySuggestion, byObstruction } for each standard.objects entry, in
@@ -435,20 +431,19 @@ export function inTaskObjects(standard, contributorAnnotation, threshold = IOU_T
 const round4 = (v) => +v.toFixed(4);
 
 /**
- * Objective layer against the merged answer key (chapter_4.tex line 339): a
- * contributor box is a true positive when its IoU with an answer-key object is
- * at least 0.5 and its category matches (one to one, strongest overlaps
- * first). Unmatched contributor boxes on an uncertain object are ignored, as
- * are contributor boxes under the minimum size for the answer key's image.
+ * Objective layer against the merged answer key: a contributor box is a true
+ * positive when its IoU with an answer-key object is at least 0.5 and its
+ * category matches (one to one, strongest overlaps first). Unmatched
+ * contributor boxes on an uncertain object are ignored, as are contributor
+ * boxes under the minimum size for the answer key's image.
  *
- * From S21 (8 Nov 2026, pipeline_methodology.md 7x) recall counts only the
- * objects in the contributor's task (inTaskObjects): in-task objects matched
- * over in-task objects. Precision is unchanged: every scorable box counts, and
- * a box matching any answer-key object, in the task or not, is a true
- * positive. F1 is 2PR / (P + R) from those two. With no in-task objects,
- * recall and F1 are null and precision is computed when the contributor has
- * boxes. With no boxes either, all three are null. falseNegatives counts the
- * in-task objects left unmatched.
+ * Recall counts only the objects in the contributor's task (inTaskObjects):
+ * in-task objects matched over in-task objects. Precision is unchanged: every
+ * scorable box counts, and a box matching any answer-key object, in the task
+ * or not, is a true positive. F1 is 2PR / (P + R) from those two. With no
+ * in-task objects, recall and F1 are null and precision is computed when the
+ * contributor has boxes. With no boxes either, all three are null.
+ * falseNegatives counts the in-task objects left unmatched.
  */
 export function scoreAgainstStandard(contributorAnnotation, standard, threshold = IOU_THRESHOLD) {
   const pred = scorableBoxes(contributorAnnotation, standard.imageSize);
@@ -529,12 +524,11 @@ function meanOrNull(values) {
  * One contributor's answers on one reference image, scored against the whole
  * annotation team. Boxes and categories are scored against the merged answer
  * key. Obstruction answers are compared with each annotator in turn and
- * averaged across annotators (chapter_4.tex line 349): objects are paired by
- * one-to-one IoU of at least 0.5 regardless of category, since a wrong
- * category does not change whether that object obstructs. Annotators record
- * neither severity nor scene answers (methodology §7o, 3 Oct 2026), so those
- * are not compared. Boxes under the minimum size are left out of the pairing
- * too, on both sides.
+ * averaged across annotators: objects are paired by one-to-one IoU of at
+ * least 0.5 regardless of category, since a wrong category does not change
+ * whether that object obstructs. Annotators record neither severity nor scene
+ * answers, so those are not compared. Boxes under the minimum size are left
+ * out of the pairing too, on both sides.
  */
 export function computeReferencePerformanceAgainstTeam(contributorAnnotation, annotatorAnnotations, standard, imageSize = null) {
   const std = standard || buildReferenceStandard(annotatorAnnotations, IOU_THRESHOLD, imageSize);
@@ -574,7 +568,7 @@ export function computePairwiseAgreement(annotationsA, annotationsB) {
   const { matched } = matchBoxesByIoU(boxesA, boxesB);
   const prf1 = computePRF1(matched.length, boxesA.length, boxesB.length);
   const obstructionAgreement = computeObstructionAgreement(matched);
-  // Both on the scale where higher is better, whichever each was answered on (22 Oct 2026)
+  // Both on the scale where higher is better, whichever each was answered on
   const sceneLevelAgreement = computeSceneLevelAgreement(
     sceneAnswersOf(annotationsA),
     sceneAnswersOf(annotationsB),

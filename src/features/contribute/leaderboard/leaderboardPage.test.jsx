@@ -12,8 +12,8 @@ import { getServerSession } from "next-auth/next";
 import { getServerSideProps } from "@/pages/contribute/leaderboard";
 
 /**
- * S32 (17 Nov 2026): who may open /contribute/leaderboard. The role is read
- * from the database, since the login token keeps the one from sign-in.
+ * Who may open /contribute/leaderboard. The role is read from the database,
+ * since the login token keeps the one from sign-in.
  */
 function setup(role, hasSession = true) {
   getServerSession.mockResolvedValue(hasSession ? { user: { _id: "6ac4cfd8d52b60835699bbc4", role: "user" } } : null);

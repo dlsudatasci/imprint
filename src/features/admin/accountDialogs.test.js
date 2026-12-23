@@ -23,8 +23,8 @@ describe("deletionSummary", () => {
 
 describe("roleChangeCopy", () => {
   it("offers annotator to a contributor", () => {
-    const c = roleChangeCopy({ username: "rans_test", role: "user" });
-    expect(c).toMatchObject({ nextRole: "annotator", title: "Make rans_test an annotator?", confirmLabel: "Make annotator" });
+    const c = roleChangeCopy({ username: "ana_test", role: "user" });
+    expect(c).toMatchObject({ nextRole: "annotator", title: "Make ana_test an annotator?", confirmLabel: "Make annotator" });
     expect(c.description).toContain("model-development and reference images");
   });
 
@@ -41,7 +41,7 @@ describe("roleChangeCopy", () => {
 
 describe("deleteCopy", () => {
   it("asks for the username, or the email when there is none", () => {
-    expect(deleteCopy({ username: "rans_test", email: "t@example.com" })).toMatchObject({ expected: "rans_test", typeLabel: "Type rans_test to confirm" });
+    expect(deleteCopy({ username: "ana_test", email: "t@example.com" })).toMatchObject({ expected: "ana_test", typeLabel: "Type ana_test to confirm" });
     expect(deleteCopy({ email: "t@example.com" }).expected).toBe("t@example.com");
   });
 

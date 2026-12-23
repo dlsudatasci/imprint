@@ -3,8 +3,8 @@ import * as THREE from "three";
 import { CLOCK_DEPRECATION, threeConsole, quietClockDeprecation } from "./threeConsole";
 
 /**
- * The THREE.Clock deprecation kept out of the console (26 Oct 2026), with the
- * installed three.js: @react-three/fiber 9 makes a Clock for every <Canvas>.
+ * The THREE.Clock deprecation kept out of the console, with the installed
+ * three.js: @react-three/fiber 9 makes a Clock for every <Canvas>.
  */
 afterEach(() => {
   THREE.setConsoleFunction(null);

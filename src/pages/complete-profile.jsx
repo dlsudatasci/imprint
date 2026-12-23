@@ -28,8 +28,7 @@ import { PROFILE_QUESTIONS, optionsFor, buildProfileBody } from "@/features/prof
  * offering a fixed list; a city with no matching images simply has no effect on
  * which images get handed out.
  *
- * 16 Oct 2026 (IMPRINT_public_redesign.md): AuthScreen, the wording in
- * authCopy.js (unchanged from before), and the occupation field matches Input.
+ * The wording is in authCopy.js.
  */
 export default function CompleteProfile() {
     const [loadingForm, setLoading] = useState(false);
@@ -65,8 +64,7 @@ export default function CompleteProfile() {
     }));
 
     // react-select builds styles in JS, so it can't use a Tailwind class.
-    // Values come from the token module rather than being retyped as hex —
-    // see AUDIT.md F5, which found this object hard-coding the brand blue.
+    // Values come from the token module rather than being retyped as hex.
     const customSelectStyles = {
         control: (provided, state) => ({
             ...provided,

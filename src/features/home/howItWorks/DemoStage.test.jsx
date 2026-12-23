@@ -30,7 +30,7 @@ function show(tick) {
 }
 
 describe("DemoStage", () => {
-  // S3 (6 Nov 2026, Rans): the landing preview shows the model's hint on Tree #1 as the tutorial does
+  // The landing preview shows the model's hint on Tree #1 as the tutorial does
   it("shows the model's hint on Tree #1's Question 2 only, with neither answer chosen", () => {
     const panel = show(tickOf("tree-to-yes", "end") - 0.5).querySelector("[data-demo-panel]");
     expect(panel.querySelector("[data-question-step]").textContent).toBe("Question 2 of 2");
@@ -51,7 +51,7 @@ describe("DemoStage", () => {
     expect(el.querySelector('img[src="/images/tutorial/tutorial-1.jpg"]')).not.toBeNull();
     expect(el.querySelector("#box-review-section")).not.toBeNull();
     expect(el.querySelector("#scene-level-section")).not.toBeNull();
-    // No session thumbnails or "Sidewalk #n" title (Rans, 15 Oct 2026)
+    // No session thumbnails or "Sidewalk #n" title
     expect(el.textContent).not.toContain("Sidewalk #");
     expect(el.textContent).toContain("Still to decide");
     expect(el.textContent).toContain("Next Image");
@@ -61,7 +61,7 @@ describe("DemoStage", () => {
   it("opens the real question panel on the selected suggestion, Motorcycle #1, the path question first", () => {
     const first = show(tickOf("moto-to-sidewalk", "end")).querySelector("[data-demo-panel]");
     expect(first.textContent).toContain(SIDEWALK_QUESTION_COPY.question);
-    // Which of the two questions it is (S16)
+    // Which of the two questions it is
     expect(first.querySelector("[data-question-step]").textContent).toBe("Question 1 of 2");
     expect(first.textContent).toContain("Not an object");
     act(() => root.unmount());
@@ -69,13 +69,13 @@ describe("DemoStage", () => {
     const panel = show(tickOf("moto-to-no", "end")).querySelector("[data-demo-panel]");
     expect(panel.textContent).toContain("Does Motorcycle obstruct the sidewalk?");
     expect(panel.querySelector("[data-question-step]").textContent).toBe("Question 2 of 2");
-    // Back to Question 1 in Question 2's footer, and Not an object on Question 1 only (S17)
+    // Back to Question 1 in Question 2's footer, and Not an object on Question 1 only
     expect(panel.querySelector('[data-control="back-to-question-1"]').textContent).toBe("Back to Question 1");
     expect(panel.textContent).not.toContain("Not an object");
     expect(panel.textContent).not.toContain("Go back");
   });
 
-  // S12 (Rans, 2 Nov 2026): Car and Lamp Post #1 are not on the path
+  // Car and Lamp Post #1 are not on the path
   it("takes Car and Lamp Post #1 off the photo after their No to the path question, and lists them under Not obstructions", () => {
     const boxesOnPhoto = (el) => el.querySelectorAll("[data-demo-photo] svg > g").length;
     const labels = (el) => Array.from(el.querySelectorAll("[data-demo-photo] foreignObject")).map((f) => f.textContent);
@@ -85,7 +85,7 @@ describe("DemoStage", () => {
     const notObstructions = el.querySelector("#object-tray-not-obstructions").textContent;
     for (const name of ["Car #1", "Lamp Post #1", "Motorcycle #1"]) expect(notObstructions).toContain(name);
     // While its panel is open, Lamp Post #1's box is the only one on the
-    // photo, as in the tool on a laptop (S17)
+    // photo, as in the tool on a laptop
     act(() => root.unmount());
     host.remove();
     const open = show(tickOf("lamp-to-sidewalk", "end"));
@@ -93,7 +93,7 @@ describe("DemoStage", () => {
     expect(open.querySelector("[data-demo-panel]")).not.toBeNull();
   });
 
-  // S17 (4 Nov 2026): the laptop tool shows only the open box
+  // The laptop tool shows only the open box
   it("draws only the open box while a panel is open, and every box on the photo once it closes", () => {
     const boxesOnPhoto = (el) => el.querySelectorAll("[data-demo-photo] svg > g").length;
     const before = show(tickOf("to-tree", "end") - 0.5);
@@ -203,7 +203,7 @@ describe("keeping in step with the annotation tool", () => {
   // Every button, list item, box and photo point the script sends the cursor
   // to must be on screen when the cursor gets there, and every one it presses
   // while it is pressed. Found by the tags the tool's components carry, so
-  // this fails when a change to the tool removes or renames one (15 Oct 2026)
+  // this fails when a change to the tool removes or renames one
   it("finds every target the cursor goes to, when it arrives and while it presses", () => {
     const missing = [];
     let at = null;
@@ -224,7 +224,7 @@ describe("keeping in step with the annotation tool", () => {
     expect(missing).toEqual([]);
   });
 
-  it("draws Step 1 above Step 2's card, as the tool does, unanswered until the cursor answers it (S15)", () => {
+  it("draws Step 1 above Step 2's card, as the tool does, unanswered until the cursor answers it", () => {
     const el = show(0);
     const presence = el.querySelector("#sidewalk-presence-section");
     expect(presence.querySelector("h2").textContent).toBe("Step 1: Is There a Sidewalk?");
@@ -298,8 +298,8 @@ describe("cardCovers", () => {
 });
 
 describe("workShot", () => {
-  // Measured on a 1440 by 900 laptop (28 Oct 2026): the Step 1 card 733 design px wide from x 24,
-  // the photo's well from y 157, the answer lists' foot at their fullest 761, Next Image from 828
+  // Measured on a 1440 by 900 laptop: the Step 1 card 733 design px wide from x 24, the photo's
+  // well from y 157, the answer lists' foot at their fullest 761, Next Image from 828
   const work = { x: 24, y: 157, w: 733, h: 761 - 157 };
   const laptop = { w: 840, h: 760 };
 

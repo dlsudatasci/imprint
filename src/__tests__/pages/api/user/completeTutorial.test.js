@@ -10,9 +10,9 @@ import { getServerSession } from "next-auth/next";
 import handler from "@/pages/api/user/completeTutorial.js";
 
 /**
- * A users collection holding one account, which applies `$set` and honours
- * `{ field: { $exists: false } }` in a filter: enough to show the first
- * completion is recorded once (S30, 14 Nov 2026).
+ * A users collection holding one account, which applies `$set` and honours `{
+ * field: { $exists: false } }` in a filter: enough to show the first
+ * completion is recorded once.
  */
 function usersHolding(doc) {
   const matches = (filter) => Object.entries(filter).every(([key, cond]) => {
@@ -67,7 +67,7 @@ describe("POST /api/user/completeTutorial", () => {
     expect(mocks.doc.hasCompletedTutorial).toBe(true);
   });
 
-  // S30 (14 Nov 2026): who did which tutorial
+  // Who did which tutorial
   it("records a contributor's first completion as version 2, with its date", async () => {
     const mocks = setupMocks({ user: { role: "contributor" } });
     const before = Date.now();
@@ -103,7 +103,7 @@ describe("POST /api/user/completeTutorial", () => {
     expect(fresh.doc.tutorialVersion).toBe(2);
   });
 
-  it("writes no date or version to an account that finished before S30 and replays it", async () => {
+  it("writes no date or version to an account that finished before versions were kept and replays it", async () => {
     // Version 1, by having neither field (the exports read a missing version as 1)
     const mocks = setupMocks({ user: { role: "contributor", hasCompletedTutorial: true } });
     const res = await post();

@@ -11,11 +11,11 @@ import { GUIDE_COPY } from "./guideCopy";
 import DefaultInputSection from "@/ui/annotation-tool/DefaultInputSection";
 
 /**
- * The About page and the annotation guide describe the task from taskFacts.js
- * (16 Oct 2026). These tests hold it to the tool itself, so a change to the
- * tool's wording fails here, naming the line that is now wrong, instead of the
- * public pages quietly describing an older tool (which is how the old guide
- * ended up showing a 1 to 10 slider).
+ * The About page and the annotation guide describe the task from taskFacts.js.
+ * These tests hold it to the tool itself, so a change to the tool's wording
+ * fails here, naming the line that is now wrong, instead of the public pages
+ * quietly describing an older tool (which is how the old guide ended up
+ * showing a 1 to 10 slider).
  */
 const empty = emptySceneLevel();
 const decode = (html) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
@@ -26,7 +26,7 @@ describe("taskFacts against the tool", () => {
     for (const s of SEVERITY_SCALE) expect(s.label).toBe(severityLabel(s.value));
   });
 
-  it("names the six Step 3 questions, their prompts and every answer as SceneQuestions shows them (S15)", () => {
+  it("names the six Step 3 questions, their prompts and every answer as SceneQuestions shows them", () => {
     const html = decode(renderToStaticMarkup(<SceneQuestions sceneLevel={empty} variant="desktop" onAnswer={() => {}} />)).replace(/\u00ad/g, "");
     expect(SCENE_QUESTIONS.map((q) => q.key)).toEqual([...SCENE_KEYS]);
     for (const q of SCENE_QUESTIONS) {
@@ -37,7 +37,7 @@ describe("taskFacts against the tool", () => {
   });
 
   // Worst to best, a numbered answer's place its stored number less one. Surface Type has no order.
-  // Evenness (S27, 13 Nov 2026) offers only 2 and 3, Sloped and Flat.
+  // Evenness offers only 2 and 3, Sloped and Flat.
   it("lists each question's answers in the tool's order, the numbered ones by their value", () => {
     const html = decode(renderToStaticMarkup(<SceneQuestions sceneLevel={empty} variant="desktop" onAnswer={() => {}} />)).replace(/\u00ad/g, "");
     const shown = [...html.matchAll(/data-scene-option="([a-zA-Z]+):([^"]+)"[\s\S]*?<span[^>]*>([^<]+)<\/span>/g)].map(([, field, value, label]) => ({ field, value, label }));
@@ -57,18 +57,18 @@ describe("taskFacts against the tool", () => {
       q.answers.forEach((a, i) => expect(q.meanings[i].startsWith(`${a}: `), `${q.name} ${a}`).toBe(true));
       for (const text of [q.prompt, q.note, ...q.meanings]) expect(text).not.toMatch(/[—;]/);
     }
-    // The definitions the spec gives
+    // The definitions the questions give
     const meaning = (name, n) => SCENE_QUESTIONS.find((q) => q.name === name).meanings[n];
     expect(meaning("Surface Condition", 1)).toBe("Cracked: lines in the surface, with every piece still in place and level.");
     expect(meaning("Road Barrier", 0)).toContain("A curb alone is No barrier");
     expect(meaning("Surface Type", 3)).toBe("Unpaved: soil, gravel or grass.");
-    // S27 (13 Nov 2026): Bricks, since paver blocks confused people
+    // Bricks, since paver blocks confused people
     expect(SCENE_QUESTIONS.find((q) => q.key === "surfaceType").answers).toEqual(["Concrete or asphalt", "Tiles", "Bricks", "Unpaved"]);
     expect(meaning("Surface Type", 2)).toBe("Bricks: small blocks laid side by side.");
     expect(meaning("Surface Condition", 0)).toContain("a missing tile or brick,");
   });
 
-  // S27 (13 Nov 2026): Evenness asks about a sideways tilt, Sloped or Flat
+  // Evenness asks about a sideways tilt, Sloped or Flat
   it("words Evenness as a sideways tilt, Sloped and Flat, still asked for a path", () => {
     const evenness = SCENE_QUESTIONS.find((q) => q.key === "surfaceEvenness");
     expect(evenness.name).toBe("Evenness");
@@ -115,7 +115,7 @@ describe("the guide's button names", () => {
   const read = (p) => readFileSync(`${process.cwd()}/${p}`, "utf8");
 
   it("match the dashboard, the session picker and the photo screen", () => {
-    // The dashboard takes its words from dashboardCopy.js (17 Oct 2026)
+    // The dashboard takes its words from dashboardCopy.js
     expect(read("src/features/contribute/dashboard/dashboardCopy.js")).toContain(`annotate: "Let's Annotate!"`);
     expect(read("src/pages/contribute/index.jsx")).toContain("COPY.annotate");
     // The picker takes its words from SessionSizeOptions, and shows them
@@ -131,7 +131,7 @@ describe("the guide's button names", () => {
   });
 });
 
-// S16 follow-up (3 Nov 2026): the guide names the two questions as the box panel does
+// The guide names the two questions as the box panel does
 describe("the guide's question names", () => {
   const noop = () => undefined;
   const panel = (onSidewalk) => decode(renderToStaticMarkup(

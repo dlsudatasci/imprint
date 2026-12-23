@@ -141,7 +141,7 @@ export default function AnnotationDone({ data, total }) {
 
         {/* Action Buttons */}
         <div className="flex flex-col items-center gap-4 w-full max-w-sm mb-16">
-          {/* Links wrapping a Button take tabIndex -1, so Tab stops once, on the Button (17 Oct 2026) */}
+          {/* Links wrapping a Button take tabIndex -1, so Tab stops once, on the Button */}
           {session?.user?.isProfileIncomplete ? (
             <Link href="/complete-profile" tabIndex={-1} className="w-full flex">
               <Button fullWidth>Complete Profile to Continue</Button>

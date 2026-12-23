@@ -23,20 +23,18 @@ import ContentSkeleton from "@/features/layout/contentSkeleton";
 /**
  * The contributor dashboard, where everyone lands after signing in.
  *
- * Audited 17 Oct 2026 (IMPRINT_dashboard_audit.md): its words come from
- * dashboardCopy.js and Stop Session asks first. The rotating "fun facts"
- * were removed (Rans, 17 Oct 2026).
+ * Its words come from dashboardCopy.js and Stop Session asks first.
  *
  * It also enforces the order of onboarding: choose a username (Google sign-ins
  * only), finish the tutorial, complete the profile, confirm the email address
- * (S9, contributors with a password account), then annotate. The main button
+ * (contributors with a password account), then annotate. The main button
  * always shows whichever step is still outstanding, so there is one obvious
  * next action at any point. While the address is not confirmed a notice says
  * so from the start and links to /check-email.
  *
- * S33 (17 Nov 2026): a contributor who was sent the exit questionnaire
- * invitation and has not answered it sees a neutral Exit Questionnaire
- * button beside Replay Tutorial, until they submit.
+ * A contributor who was sent the exit questionnaire invitation and has not
+ * answered it sees a neutral Exit Questionnaire button beside Replay
+ * Tutorial, until they submit.
  *
  * The values read from the database on the server (liveUser) take precedence
  * over the session held in the browser. The browser's copy comes from the login
@@ -58,10 +56,10 @@ export default function ContributePage({ session, liveUser = null }) {
   // _app hands `session` to SessionProvider and never passes it to the page,
   // and useSession refetches the token's copy in the background (on window
   // focus, for one), whose role and progress can be days old. So the database
-  // values come as their own prop, liveUser, and always win (6 Oct 2026, the
-  // same approach as isAnnotator on the tutorial page). Before this, an
-  // annotator made by changing the role in the database saw the contributor
-  // dashboard again as soon as the token was refetched.
+  // values come as their own prop, liveUser, and always win (the same
+  // approach as isAnnotator on the tutorial page). Before this, an annotator
+  // made by changing the role in the database saw the contributor dashboard
+  // again as soon as the token was refetched.
   const activeSession = session || clientSession;
   const user = { ...activeSession?.user, ...liveUser };
   const username = user.username || "";
@@ -71,9 +69,9 @@ export default function ContributePage({ session, liveUser = null }) {
   // getServerSideProps reads this straight from the database on every request,
   // so it stays correct even if the JWT is stale from another device
   const hasCompletedDemo = user.hasCompletedTutorial === true;
-  // Email verification (S9), from the database when it could be read
+  // Email verification, from the database when it could be read
   const needsEmail = user.needsEmailVerification === true;
-  // The exit questionnaire invitation (S33), from the database only
+  // The exit questionnaire invitation, from the database only
   const exitQuestionnaire = liveUser?.exitQuestionnaire === true;
 
   // Confirmed on another device: the sign-in still says otherwise, so ask for
@@ -124,7 +122,7 @@ export default function ContributePage({ session, liveUser = null }) {
             total: localTotal,
           });
           // Then ask the server: the session may have been finished or
-          // stopped on another device since (27 Oct 2026)
+          // stopped on another device since
           const synced = await syncCachedSession();
           if (synced && !synced.active) setSessionState({ status: "none", current: 0, total: 0 });
           else if (synced) setSessionState({ status: "active", current: synced.current, total: synced.total });
@@ -183,9 +181,8 @@ export default function ContributePage({ session, liveUser = null }) {
       description="Contribute to Imprint! Let's make our streets accessible for all."
       contribute
     >
-      {/* The top of the page (17 Oct 2026, apple-design pass). The greeting
-          on the left, the actions on the right, one filled button among them.
-          Each link wraps its Button with
+      {/* The top of the page. The greeting on the left, the actions on the
+          right, one filled button among them. Each link wraps its Button with
           tabIndex={-1}, as on the home page, so Tab stops once per action. */}
       <section className="pt-12 pb-12 lg:pt-16">
         <Container className="relative z-10">
@@ -265,8 +262,8 @@ export default function ContributePage({ session, liveUser = null }) {
                     <Button fullWidth>{COPY.resumeSession}</Button>
                   </Link>
                   {/* Stopping ends the session, so it asks first, as the
-                      annotation screen does (17 Oct 2026). It used to stop on
-                      the first click. */}
+                      annotation screen does. It used to stop on the first
+                      click. */}
                   <Button variant="neutral" onClick={() => setConfirmStop(true)}>
                     {COPY.stopSession}
                   </Button>
@@ -287,9 +284,7 @@ export default function ContributePage({ session, liveUser = null }) {
           )}
         </Container>
       </section>
-      {/* The lower dashboard (Recent sessions, Your progress), for both roles.
-          Annotators saw none of it from 6 Oct 2026; it is back for them from
-          21 Oct 2026, Recent sessions included. */}
+      {/* The lower dashboard (Recent sessions, Your progress), for both roles. */}
       <DashboardInfo username={username} userId={userId} />
       <ConfirmDialog
         open={confirmStop}
@@ -338,7 +333,7 @@ export async function getServerSideProps(context) {
         totalAnnotations: dbUser.totalAnnotations || 0,
         hasCompletedTutorial: dbUser.hasCompletedTutorial || false,
         role: dbUser.role || "contributor",
-        // S9: the main button and the notice
+        // The main button and the notice
         needsEmailVerification: needsEmailVerification(dbUser),
       };
       if (dbUser.age) liveUser.isProfileIncomplete = false;
@@ -346,8 +341,8 @@ export async function getServerSideProps(context) {
       // Still overlaid on the session too, so SessionProvider's first copy matches
       Object.assign(session.user, liveUser);
 
-      // The Exit Questionnaire button (S33): sent the invitation, no answer
-      // yet. Its own try, so the dashboard still loads if this cannot be read.
+      // The Exit Questionnaire button: sent the invitation, no answer yet. Its
+      // own try, so the dashboard still loads if this cannot be read.
       if (takesContributorInstruments(dbUser.role)) {
         try {
           if (await exitQuestionnaireOpen(db, session.user._id)) liveUser.exitQuestionnaire = true;

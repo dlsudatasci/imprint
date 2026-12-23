@@ -16,7 +16,7 @@ import {
   buildSubmissionCounts,
 } from "./telemetryPayload";
 
-// Annotators (4 Oct 2026): Objects, then Obstructions
+// Annotators: Objects, then Obstructions
 describe("computeAnnotatorStepTimings", () => {
   it("times both steps from the last entry into Obstructions, with no scene step", () => {
     expect(computeAnnotatorStepTimings(1000, 4000, 6000)).toEqual({
@@ -38,7 +38,7 @@ describe("computeAnnotatorStepTimings", () => {
     }
   });
 
-  it("times three steps that add up to the whole when the Sidewalk step was entered (6 Oct 2026)", () => {
+  it("times three steps that add up to the whole when the Sidewalk step was entered", () => {
     const t = computeAnnotatorStepTimings(1000, 7000, 9000, { sidewalkStepStartMs: 3000 });
     expect(t).toEqual({ msObjectStep: 2000, msSidewalkStep: 4000, msObstructionStep: 2000, msSceneStep: null });
     expect(t.msObjectStep + t.msSidewalkStep + t.msObstructionStep).toBe(9000 - 1000);
@@ -84,7 +84,7 @@ describe("computeStepTimings", () => {
     expect(result).toEqual({ msObjectStep: 0, msSceneStep: 0 });
   });
 
-  it("gives annotators the whole duration as the object step and a null scene step (3 Oct 2026)", () => {
+  it("gives annotators the whole duration as the object step and a null scene step", () => {
     expect(computeStepTimings(1000, null, 6000, { hasSceneStep: false })).toEqual({ msObjectStep: 5000, msSceneStep: null });
     // A stray scene start is ignored when there is no scene step
     expect(computeStepTimings(1000, 4000, 6000, { hasSceneStep: false })).toEqual({ msObjectStep: 5000, msSceneStep: null });
@@ -123,7 +123,7 @@ describe("buildSuggestionConfidences", () => {
   });
   const only = (box) => buildSuggestionConfidences([box])[0];
 
-  it("logs a contributor No as an answer about an object, never as deleted (S6)", () => {
+  it("logs a contributor No as an answer about an object, never as deleted", () => {
     const no = { selected: false, isRejected: true, obstructs: false };
     expect(only(car(no))).toMatchObject({ disposition: "accepted", obstructs: false });
     expect(only(car({ ...no, comment: "tree" }))).toMatchObject({ disposition: "relabeled", obstructs: false });
@@ -133,7 +133,7 @@ describe("buildSuggestionConfidences", () => {
     }
   });
 
-  // Only a path (S15): the hint is on the one question, so it was shown on every answered suggestion but Not an object
+  // Only a path: the hint is on the one question, so it was shown on every answered suggestion but Not an object
   it("marks the proposal shown for a path's suggestion without a sidewalk answer", () => {
     const path = (overrides) => buildSuggestionConfidences([car({ proposedObstructs: true, ...overrides })], { hasSidewalk: false })[0];
     expect(path({ selected: true, isRejected: false, obstructs: true, severity: 3 }).proposalShown).toBe(true);
@@ -211,7 +211,7 @@ describe("buildSuggestionConfidences", () => {
     expect(new Set(used)).toEqual(new Set(SUGGESTION_DISPOSITIONS));
   });
 
-  it("never says deleted, and carries no action label (S6)", () => {
+  it("never says deleted, and carries no action label", () => {
     const boxes = [
       car(), car({ isRejected: true, selected: false, obstructs: false }),
       car({ isRejected: true, selected: false, obstructs: false, comment: "tree" }),
@@ -247,7 +247,7 @@ describe("buildSuggestionConfidences", () => {
       makeSuggestion({ id: "s2", isRejected: true, selected: false, confidence: 0.3, obstructs: false }),
       makeSuggestion({ id: "s3", comment: "bollard", confidence: 0.6, obstructs: true }),
     ]);
-    // No proposals on these boxes (S3)
+    // No proposals on these boxes
     expect(result).toEqual([
       { id: "s1", confidence: 0.85, disposition: "accepted", obstructs: null, proposedObstructs: null, proposalShown: false },
       { id: "s2", confidence: 0.3, disposition: "accepted", obstructs: false, proposedObstructs: null, proposalShown: false },
@@ -255,13 +255,13 @@ describe("buildSuggestionConfidences", () => {
     ]);
   });
 
-  // S3 (6 Nov 2026): the classifier's proposal, for the anchoring analysis
-  describe("the classifier's proposal (S3)", () => {
+  // The classifier's proposal, for the anchoring analysis
+  describe("the classifier's proposal", () => {
     const answered = (overrides = {}) => car({ selected: false, isRejected: true, obstructs: false, onSidewalk: true, ...overrides });
 
     it("logs the box's proposal and proposalShown true when Question 2 was on screen", () => {
       expect(only(answered({ proposedObstructs: true }))).toMatchObject({ proposedObstructs: true, proposalShown: true });
-      // A proposal of false is logged, never shown (6 Nov 2026)
+      // A proposal of false is logged, never shown
       expect(only(answered({ proposedObstructs: false, selected: true, isRejected: false, obstructs: true, severity: 3 }))).toMatchObject({ proposedObstructs: false, proposalShown: false });
     });
 
@@ -283,10 +283,10 @@ describe("buildSuggestionConfidences", () => {
   });
 });
 
-// The quality-check timing (S10, 28 Oct 2026), with fake timers
+// The quality-check timing, with fake timers
 const MINUTE = 60 * 1000;
 
-// S12 (2 Nov 2026): a suggestion answered not on the sidewalk or the path people walk on
+// A suggestion answered not on the sidewalk or the path people walk on
 describe("a suggestion off the walking path", () => {
   const off = (overrides = {}) => makeSuggestion({
     comment: "car",
@@ -472,7 +472,7 @@ describe("createAnswerClock", () => {
   });
 });
 
-describe("buildSuggestionConfidences with msToAnswer (S10)", () => {
+describe("buildSuggestionConfidences with msToAnswer", () => {
   it("adds each answered suggestion's time to answer, null where unknown", () => {
     const times = { s1: 1200, s2: null };
     const result = buildSuggestionConfidences(
@@ -699,7 +699,7 @@ describe("buildSubmissionCounts", () => {
     expect(result.manualBoxCount).toBe(2);
   });
 
-  it("counts a relabel as relabeled, not modified (S6)", () => {
+  it("counts a relabel as relabeled, not modified", () => {
     const result = buildSubmissionCounts([
       makeSuggestion({ id: "s1" }),
       makeSuggestion({ id: "s2", comment: "bollard" }),
@@ -709,7 +709,7 @@ describe("buildSubmissionCounts", () => {
     expect(result.modifiedSuggestionCount).toBe(0);
   });
 
-  // S6, 29 Oct 2026: the counts follow the same disposition as the entries
+  // The counts follow the same disposition as the entries
   it("counts a No on an unchanged suggestion as accepted, not as a deleted box", () => {
     const no = makeSuggestion({ isRejected: true, selected: false, obstructs: false, comment: "car", initialState: { comment: "car", mark: { ...baseMark } } });
     const result = buildSubmissionCounts([no]);
@@ -810,7 +810,7 @@ describe("buildSubmissionCounts", () => {
     expect(result.obstructionCount).toBe(1);
   });
 
-  it("has no count that says deleted (S6)", () => {
+  it("has no count that says deleted", () => {
     const result = buildSubmissionCounts([
       makeSuggestion({ id: "no", isRejected: true, selected: false, obstructs: false }),
       makeSuggestion({ id: "noao", isRejected: true, selected: false, comment: "not_an_object" }),

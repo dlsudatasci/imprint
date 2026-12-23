@@ -11,11 +11,11 @@ import {
 import { createVerificationToken, sendVerificationEmail } from "@/util/verificationEmail";
 
 /**
- * POST /api/auth/resend-verification — sends a new confirmation link (S9).
+ * POST /api/auth/resend-verification — sends a new confirmation link.
  *
  * Signed in only, for the person's own account. At most one mail per five
- * minutes per account (RESEND_INTERVAL_MS), plus the nginx limit on this path
- * (S8). The wait is enforced in the update itself: it only matches when the
+ * minutes per account (RESEND_INTERVAL_MS), plus the nginx limit on this
+ * path. The wait is enforced in the update itself: it only matches when the
  * last mail is older than the cutoff, so two clicks at once send one mail.
  *
  * A new link replaces the old one, so only the newest link works. If the mail

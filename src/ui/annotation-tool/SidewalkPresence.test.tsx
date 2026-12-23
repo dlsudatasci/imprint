@@ -7,8 +7,8 @@ import SidewalkPresence from "./SidewalkPresence";
 import { TAP_SLOP_PX } from "./touchTap";
 
 /**
- * Contributors' Step 1 (S15, 9 Nov 2026): is there a sidewalk raised on a
- * curb, or only a path? Two plain buttons, no pictures.
+ * Contributors' Step 1: is there a sidewalk raised on a curb, or only a path?
+ * Two plain buttons, no pictures.
  */
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -77,11 +77,11 @@ describe("SidewalkPresence", () => {
 });
 
 /**
- * A light tap on a phone (12 Nov 2026), as in Step 3: a finger's tap answers
- * when it is let go, even with no click from the browser, and the hover tint
- * is only where something hovers, so a tap that did not answer never looks chosen.
+ * A light tap on a phone, as in Step 3: a finger's tap answers when it is let go,
+ * even with no click from the browser, and the hover tint is only where something
+ * hovers, so a tap that did not answer never looks chosen.
  */
-describe("SidewalkPresence, a finger's tap (12 Nov 2026)", () => {
+describe("SidewalkPresence, a finger's tap", () => {
   function press(el: Element, type: string, { x = 50, y = 50, pointerType = "touch" } = {}) {
     act(() => {
       el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType, isPrimary: true, clientX: x, clientY: y }));

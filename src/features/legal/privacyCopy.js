@@ -1,31 +1,24 @@
 /**
- * The Privacy Policy's text (16 Oct 2026), kept as data so tests can check it:
- * no em dashes and no semicolons, and every question on the profile form is
- * named (privacyCopy.test.js, against PROFILE_QUESTIONS).
+ * The Privacy Policy's text, kept as data so tests can check it: no em dashes
+ * and no semicolons, and every question on the profile form is named
+ * (privacyCopy.test.js, against PROFILE_QUESTIONS).
  *
- * Rewritten because the old policy did not match what Imprint collects. It
- * listed "city of residence", "usage of mobility aids" and "frequency of
- * commuting in a public utility vehicle", none of which the profile form asks,
- * and left out gender, disability, temporary conditions, education,
- * occupation, accessibility familiarity, annotation experience, walking
- * frequency, the questionnaires, the activity log and the device details.
- * Its retention section said the period was "being confirmed".
+ * The policy must match what Imprint collects: every question the profile form
+ * asks, the questionnaires, the activity log and the device details.
  *
  * Where each part comes from:
  * - Account: register.js (username, email, bcrypt hash), choose-username.js
  *   (Google's email, name and picture link are stored), consentAgreedAt and
  *   ageConfirmedAt on both.
  * - Profile: profileFields.js (PROFILE_QUESTIONS), the server's allowlists.
- * - Contributions and activity: appendix_C.tex, Confidentiality and Data
- *   Handling ("your annotations, the interface actions you take, the time you
- *   spend, and your questionnaire responses"), plus the device class, browser
- *   family and screen size recorded per image since 11 Oct 2026
- *   (pipeline_methodology.md §7u). The consent form's own list does not name
- *   the device details yet: that change waits on the ethics board (§7u). If
- *   that telemetry is ever removed, remove its line here.
- * - Protection, retention, deletion and the dataset: appendix_C.tex, word for
- *   word where it can be. The retention line is the consent form's, which
- *   answers the old TODO. If the ethics approval names a date, add it.
+ * - Contributions and activity: the consent form's confidentiality section
+ *   ("your annotations, the interface actions you take, the time you spend,
+ *   and your questionnaire responses"), plus the device class, browser family
+ *   and screen size recorded per image. The consent form's own list does not
+ *   name the device details. If that telemetry is ever removed, remove its
+ *   line here.
+ * - Protection, retention, deletion and the dataset: the consent form, word
+ *   for word where it can be. The retention line is the consent form's.
  * - Cookies and storage: [...nextauth].js (a day, or 30 days with Remember
  *   me, and Google sign-ins always 30), sessionCache.js and the landing
  *   page's intro timestamp. Imprint has no analytics or advertising scripts.

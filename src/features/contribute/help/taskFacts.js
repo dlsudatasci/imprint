@@ -3,12 +3,12 @@ import { TAXONOMY_BY_PERMANENCE } from "@/util/taxonomy";
 
 /**
  * What the contributor task asks, as the About page and the annotation guide
- * describe it (16 Oct 2026). Kept apart from both so they say the same thing,
- * and checked against the tool itself by taskFacts.test.jsx: the severity
- * wording against DefaultInputSection's `severityLabel`, the six questions and
- * their answers against a rendered SceneQuestions, and the categories against
- * the taxonomy and the category list's labels. Change the tool and the test
- * says which line here is now wrong.
+ * describe it. Kept apart from both so they say the same thing, and checked
+ * against the tool itself by taskFacts.test.jsx: the severity wording against
+ * DefaultInputSection's `severityLabel`, the six questions and their answers
+ * against a rendered SceneQuestions, and the categories against the taxonomy
+ * and the category list's labels. Change the tool and the test says which line
+ * here is now wrong.
  */
 
 /** Step 2's severity scale, 1 to 5, as the severity picker words it. */
@@ -21,15 +21,14 @@ export const SEVERITY_SCALE = Object.freeze([
 ]);
 
 /**
- * Step 3, the six questions about the sidewalk (S15, 9 Nov 2026), as
- * SceneQuestions shows them: each one's answers worst to best, so a numbered
- * answer's place in its list is its stored number less one
- * (validators/sceneScale.mjs). Surface Type has no order. `meanings` says
- * what each answer means, one line per answer, for the guide and the about
- * page (not shown under the questions). `sidewalkOnly` marks the four not
- * asked when Step 1 says there is only a path (SIDEWALK_ONLY_KEYS in
- * validators/sceneQuestions.mjs). The entry named "Ease of Navigation" is the
- * one the dashboard reads its answer words from.
+ * Step 3, the six questions about the sidewalk, as SceneQuestions shows them:
+ * each one's answers worst to best, so a numbered answer's place in its list
+ * is its stored number less one (validators/sceneScale.mjs). Surface Type has
+ * no order. `meanings` says what each answer means, one line per answer, for
+ * the guide and the about page (not shown under the questions).
+ * `sidewalkOnly` marks the four not asked when Step 1 says there is only a
+ * path (SIDEWALK_ONLY_KEYS in validators/sceneQuestions.mjs). The entry named
+ * "Ease of Navigation" is the one the dashboard reads its answer words from.
  */
 export const SCENE_QUESTIONS = Object.freeze([
   Object.freeze({

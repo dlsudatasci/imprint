@@ -1,7 +1,6 @@
 /**
- * Every string the leaderboard page shows (S32, 17 Nov 2026), for Rans to
- * edit and for the tests to check: no em dashes and no semicolons in
- * user-facing copy.
+ * Every string the leaderboard page shows, in one place for the tests to
+ * check: no em dashes and no semicolons in user-facing copy.
  *
  * A hidden row's name ("Imprint Contributor #12") is made on the server:
  * HIDDEN_NAME_PREFIX in util/leaderboard.mjs.

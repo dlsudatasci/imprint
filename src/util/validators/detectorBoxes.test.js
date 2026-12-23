@@ -18,9 +18,9 @@ import {
 
 /**
  * write-detector-boxes.mjs puts the frozen detector's boxes on every served
- * and reserve image once, before the first contributor (S1, 30 Oct 2026),
- * and keeps the Step 3 suggestions in step3AnnotationList. Nothing is written
- * while any check fails or any session is active.
+ * and reserve image once, before the first contributor, and keeps the Step 3
+ * suggestions in step3AnnotationList. Nothing is written while any check
+ * fails or any session is active.
  */
 const rect = (x, extra = {}) => ({ type: "RECT", x, y: 10, width: 20, height: 40, ...extra });
 const step3Box = (id, comment) => ({ id, comment, mark: rect(10), selected: false, editable: false, isRejected: false });
@@ -402,7 +402,7 @@ describe("tauReminder", () => {
 describe("runDetectorBoxes", () => {
   const now = new Date("2026-11-01T00:00:00Z");
 
-  // S34: only a session with activity in the last 12 hours holds the write back
+  // Only a session with activity in the last 12 hours holds the write back
   const hoursAgo = (h) => new Date(now.getTime() - h * 60 * 60 * 1000);
   const USER = "aaaaaaaaaaaaaaaaaaaaaaaa";
   const inactive = { sessions: [{ _id: "s1", userId: USER, createdAt: hoursAgo(30) }] };

@@ -80,22 +80,22 @@ describe("RETRAINING_CSV_KEYS", () => {
     expect(RETRAINING_CSV_KEYS.slice(startIdx, startIdx + 6)).toEqual(demoKeys);
   });
 
-  it("has onSidewalk right after obstructs (S12, 2 Nov 2026)", () => {
+  it("has onSidewalk right after obstructs", () => {
     expect(RETRAINING_CSV_KEYS[RETRAINING_CSV_KEYS.indexOf("obstructs") + 1]).toBe("onSidewalk");
   });
 
-  it("has hasSidewalk right after onSidewalk (S15, 9 Nov 2026)", () => {
+  it("has hasSidewalk right after onSidewalk", () => {
     expect(RETRAINING_CSV_KEYS[RETRAINING_CSV_KEYS.indexOf("onSidewalk") + 1]).toBe("hasSidewalk");
     expect(RETRAINING_CSV_KEYS.filter((k) => k === "hasSidewalk")).toHaveLength(1);
   });
 
-  it("has proposalShown right after servedModelVersion (S3, 6 Nov 2026)", () => {
+  it("has proposalShown right after servedModelVersion", () => {
     expect(RETRAINING_CSV_KEYS[RETRAINING_CSV_KEYS.indexOf("servedModelVersion") + 1]).toBe("proposalShown");
     expect(RETRAINING_CSV_KEYS.filter((k) => k === "proposalShown")).toHaveLength(1);
   });
 });
 
-// S3 (6 Nov 2026): whether the classifier's proposal was on screen
+// Whether the classifier's proposal was on screen
 describe("proposalShown in the retraining rows", () => {
   const rowsFor = (boxes, newObjects = []) =>
     buildRetrainingRows({ annotations: [makeAnnotation({ servedModelVersion: "v1-xgboost", selectedObjectsID: boxes, newObjects })], userMap: makeUserMap(), imageMap: makeImageMap() }).rows;
@@ -111,7 +111,7 @@ describe("proposalShown in the retraining rows", () => {
     expect(cells[RETRAINING_CSV_KEYS.indexOf("proposalShown")]).toBe("true");
   });
 
-  it("is empty for a box stored before S3", () => {
+  it("is empty for an older box stored without one", () => {
     const [row] = rowsFor([makeBox({ id: "old", onSidewalk: true })]);
     expect(row.proposalShown).toBe("");
     expect(toCsvRow(row, RETRAINING_CSV_KEYS).split(",")[RETRAINING_CSV_KEYS.indexOf("proposalShown")]).toBe("");
@@ -122,7 +122,7 @@ describe("proposalShown in the retraining rows", () => {
 describe("qualityBox", () => {
   const mark = { x: 10, y: 20, width: 100, height: 200 };
 
-  it("keeps the fields it had and adds the stored proposal and whether it was shown (S3)", () => {
+  it("keeps the fields it had and adds the stored proposal and whether it was shown", () => {
     const box = makeBox({ onSidewalk: true, proposalShown: true, initialState: { comment: "tree", mark, proposedObstructs: true, obstructionProbability: 0.74 } });
     expect(qualityBox(box)).toEqual({
       category: "tree", obstructs: true, onSidewalk: true, severity: 3, x: 10, y: 20, w: 100, h: 200,
@@ -130,7 +130,7 @@ describe("qualityBox", () => {
     });
   });
 
-  it("gives null for each when the box has none: a drawn box, a suggestion without a proposal, a box stored before S3", () => {
+  it("gives null for each when the box has none: a drawn box, a suggestion without a proposal, an older box", () => {
     expect(qualityBox(makeBox({ editable: true, proposalShown: false }))).toMatchObject({ proposedObstructs: null, obstructionProbability: null, proposalShown: false });
     expect(qualityBox(makeBox({ initialState: { comment: "tree", mark } }))).toMatchObject({ proposedObstructs: null, obstructionProbability: null, proposalShown: null });
     expect(qualityBox(makeBox({ onSidewalk: false, proposalShown: false, initialState: { comment: "tree", mark, proposedObstructs: false } }))).toMatchObject({ onSidewalk: false, proposedObstructs: false, obstructionProbability: null, proposalShown: false });
@@ -142,7 +142,7 @@ describe("qualityBox", () => {
 });
 
 describe("buildRetrainingRows", () => {
-  it("exports annotator rows once annotators answer obstruction (Obstructions step, 4 Oct 2026)", () => {
+  it("exports annotator rows once annotators answer obstruction (Obstructions step)", () => {
     const keptAnsweredNo = makeBox({
       id: "s1", editable: false, selected: true, obstructs: false, severity: null,
       initialState: { comment: "tree", mark: { x: 5, y: 5, width: 90, height: 190 } },
@@ -159,7 +159,7 @@ describe("buildRetrainingRows", () => {
     expect(drawn).toMatchObject({ source: "annotator", obstructs: true, featureSource: "created", isCreatedBox: true, category: "bollard" });
   });
 
-  it("skips a box with no obstruction answer and counts it in excludedNoJudgment (4 Oct 2026)", () => {
+  it("skips a box with no obstruction answer and counts it in excludedNoJudgment", () => {
     const annotations = [
       makeAnnotation({
         source: "annotator",
@@ -173,7 +173,7 @@ describe("buildRetrainingRows", () => {
     expect(summary.rows).toBe(1);
   });
 
-  // S12 (2 Nov 2026): contributors' answer to the sidewalk question
+  // Contributors' answer to the sidewalk question
   it("keeps a contributor's boxes off the walking path as rows with obstructs false, never in excludedNoJudgment", () => {
     const offSuggestion = makeBox({
       id: "s1", editable: false, selected: false, isRejected: true, onSidewalk: false, obstructs: false, severity: null,
@@ -459,7 +459,7 @@ describe("writeCsv", () => {
 });
 
 // Boxes under about 20 by 20 pixels are kept in the data but left out of the
-// export (6 Oct 2026)
+// export
 describe("minimum box size in the retraining export", () => {
   const MAPILLARY = { isReference: false, width: 1280, height: 960 };
   const ATLAS = { isReference: false, width: 640, height: 360 };
@@ -520,7 +520,7 @@ describe("minimum box size in the retraining export", () => {
   });
 });
 
-// S15 (9 Nov 2026): a contributor's Step 1, and a path's boxes with no sidewalk answer
+// A contributor's Step 1, and a path's boxes with no sidewalk answer
 describe("hasSidewalk in the retraining rows", () => {
   const rowsFor = (annotation) => buildRetrainingRows({ annotations: [makeAnnotation(annotation)], userMap: makeUserMap(), imageMap: makeImageMap() }).rows;
   const cell = (row, key) => toCsvRow(row, RETRAINING_CSV_KEYS).split(",")[RETRAINING_CSV_KEYS.indexOf(key)];

@@ -22,13 +22,12 @@ const CityMap = dynamic(() => import("./CityMap"), {
  * The top of the landing page: what Imprint asks of a volunteer, the way in,
  * and the city map.
  *
- * Redesigned 16 Oct 2026 (IMPRINT_public_redesign.md): the welcome and its
- * line stay (heroCopy.js), the heading is display size with tracking that
- * tightens as it grows (apple-design), and there is one
- * filled button. Like the join card at the end of the page, that button reads
- * Start volunteering for visitors and Go to your dashboard for anyone signed
- * in, and shows nothing while the session is loading so the wrong one never
- * flashes. Its height is reserved, so nothing moves when it appears.
+ * The heading is display size with tracking that tightens as it grows, and
+ * there is one filled button. Like the join card at the end of the page, that
+ * button reads Start volunteering for visitors and Go to your dashboard for
+ * anyone signed in, and shows nothing while the session is loading so the
+ * wrong one never flashes. Its height is reserved, so nothing moves when it
+ * appears.
  */
 export default function Hero({ selectedCity, onCitySelect }) {
   const { status } = useSession();

@@ -120,7 +120,7 @@ describe("GET /api/admin/quality/degenerate", () => {
   });
 
   // These screens are contributor quality control, so annotators are left out
-  // of both queries (3 Oct 2026)
+  // of both queries
   it("excludes annotator annotations from the aggregation and from the find", async () => {
     const { annotationsCol } = setupAdminMocks({ contributors: [{ _id: FLAGGED_USER, count: 12 }] });
     const res = createMockRes();
@@ -135,7 +135,7 @@ describe("GET /api/admin/quality/degenerate", () => {
   });
 });
 
-// S20 (7 Nov 2026): a photo sent again is IMAGE_RESUBMITTED, which this check does not read
+// A photo sent again is IMAGE_RESUBMITTED, which this check does not read
 describe("GET /api/admin/quality/degenerate with photos sent again", () => {
   it("does not flag as impossibly fast a contributor whose photos each have one normal send and one short resend", async () => {
     const annotations = Array.from({ length: 12 }, (_, i) => ({

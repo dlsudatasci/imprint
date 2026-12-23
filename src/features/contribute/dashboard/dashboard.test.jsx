@@ -12,7 +12,7 @@ import { DASHBOARD_COPY, accessWord, sessionDate, secondsPerPhoto, labelStart } 
 import { SCENE_QUESTIONS } from "@/features/contribute/help/taskFacts";
 
 /**
- * The contributor dashboard (17 Oct 2026, IMPRINT_dashboard_audit.md).
+ * The contributor dashboard.
  */
 
 function strings(value) {
@@ -31,7 +31,7 @@ describe("dashboard copy", () => {
     }
   });
 
-  it("names a session's average with the Ease of Navigation answer nearest it (S15)", () => {
+  it("names a session's average with the Ease of Navigation answer nearest it", () => {
     const answers = SCENE_QUESTIONS.find((q) => q.name === "Ease of Navigation").answers;
     // 1 Fully obstructed to 5 Unobstructed, the same field and scale as Accessible to Me was
     expect(accessWord(1)).toBe(answers[0]);
@@ -69,7 +69,7 @@ async function mountInfo({ count, sessions = [], stats = { currentStreak: 1, ave
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
-  await act(async () => root.render(<InfoSection username="rans" userId="u1" />));
+  await act(async () => root.render(<InfoSection username="ana" userId="u1" />));
   await act(async () => {});
   return host;
 }
@@ -91,8 +91,7 @@ describe("the lower dashboard", () => {
     expect(text).toContain("23 s");
   });
 
-  // apple-design pass, 17 Oct 2026
-  // Rans, 17 Oct 2026: recent sessions first, the more important of the two
+  // Recent sessions first, the more important of the two
   it("puts the session list before progress, with no solid blue block and no scroll box inside the page", async () => {
     const el = await mountInfo({ count: 40 });
     expect([...el.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([DASHBOARD_COPY.recentTitle, DASHBOARD_COPY.progressTitle]);
@@ -133,7 +132,7 @@ describe("a recent session", () => {
   });
 });
 
-// The four small problems found on 17 Oct 2026 (IMPRINT_annotate_design_check.md §4)
+// Four small layout problems, fixed
 describe("the dashboard when something goes wrong or runs long", () => {
   it("says a failed request failed, instead of a blank total, 0 m or \"no sessions yet\"", async () => {
     const el = await mountInfo({ count: 40, failing: ["/api/extractUser", "/api/recentSessions", "/api/telemetryStats"] });
@@ -168,7 +167,7 @@ describe("the dashboard when something goes wrong or runs long", () => {
   });
 });
 
-// 22 Oct 2026: the cities named, one column per photo, five thumbnails, five sessions at a time
+// The cities named, one column per photo, five thumbnails, five sessions at a time
 describe("a recent session, laid out again", () => {
   const row = (extra = {}, props = {}) =>
     renderToStaticMarkup(<ul><RecentSessionItem sessionData={{ date: "2026-10-16T20:00:00Z", location: "Makati, San Juan and 2 more", cities: ["Makati", "San Juan", "Pasig", "Quezon City"], totalImages: 8, imageUrls: ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"], chartData: [0, 2, 1, 0, 3, 3, 0, 1], averageScore: "3.6", ...extra }} {...props} /></ul>);
@@ -206,7 +205,7 @@ describe("a recent session, laid out again", () => {
     // A photo with none has no column, but still its count on hover
     expect(slots[0].querySelector(".rounded-t-\\[4px\\]")).toBeNull();
     expect(slots[0].querySelector("[data-chart-tip]").textContent).toBe("0 obstructionsPhoto 1");
-    // No Photo 1 to Photo n under it (Rans, 22 Oct 2026)
+    // No Photo 1 to Photo n under it
     expect(chart.querySelector(".justify-between")).toBeNull();
     // The same counts for screen readers
     const cells = [...chart.querySelectorAll("table td")].map((td) => td.textContent);
@@ -245,7 +244,7 @@ describe("a recent session, laid out again", () => {
     expect(chart.querySelectorAll("[data-chart-peak]")).toHaveLength(0);
   });
 
-  // 22 Oct 2026: 5 is the best answer (Unobstructed from S15), so the darkest tile is the highest
+  // 5 is the best answer (Unobstructed), so the darkest tile is the highest
   it("colours Ease of navigation darkest for the least obstructed", () => {
     const tile = (averageScore) => {
       const host = document.createElement("div");
@@ -260,8 +259,8 @@ describe("a recent session, laid out again", () => {
     expect(tile("1.4").closest("[data-session-access]").textContent).toContain("Fully obstructed");
   });
 
-  // 22 Oct 2026 (Rans): the thumbnails and Accessible to me looked small beside
-  // the chart, then the answer word hung below everything else
+  // The thumbnails and Accessible to me line up with the chart, and the
+  // answer word stays level with the rest
   it("gives every column a label, a 72 px picture and a caption under it, so they line up", () => {
     const host = document.createElement("div");
     host.innerHTML = row();
@@ -325,7 +324,7 @@ describe("a recent session, laid out again", () => {
     expect(more.map((d) => [d.textContent, d.className.includes("lg:hidden") ? "phone and tablet" : "laptop"])).toEqual([["+4", "phone and tablet"], ["+3", "laptop"]]);
   });
 
-  // 22 Oct 2026 (Rans): one photo was bigger than each of ten on a phone
+  // One photo must not be bigger than each of ten on a phone
   it("gives every thumbnail a slot of one size, however many photos there are", () => {
     const host = document.createElement("div");
     host.innerHTML = row({ imageUrls: ["1.jpg"], totalImages: 1 });
@@ -359,7 +358,7 @@ describe("five sessions at a time", () => {
     host = document.createElement("div");
     document.body.appendChild(host);
     root = createRoot(host);
-    await act(async () => root.render(<InfoSection username="rans" userId="u1" />));
+    await act(async () => root.render(<InfoSection username="ana" userId="u1" />));
     await act(async () => {});
     return host;
   }

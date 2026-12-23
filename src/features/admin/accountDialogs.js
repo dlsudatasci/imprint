@@ -1,6 +1,6 @@
 /**
- * Wording for the admin Accounts tab dialogs (added 1 Oct 2026). Kept apart from
- * the component so the text and the delete summary can be tested without a browser.
+ * Wording for the admin Accounts tab dialogs. Kept apart from the component so the
+ * text and the delete summary can be tested without a browser.
  */
 import { accountLabel } from "@/util/validators/accountAdmin";
 

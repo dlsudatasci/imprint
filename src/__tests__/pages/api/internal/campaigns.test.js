@@ -12,8 +12,8 @@ import { fromInsideContainer, hasCampaignSecret } from "@/util/campaigns/interna
 import handler from "@/pages/api/internal/campaigns.js";
 
 /**
- * POST /api/internal/campaigns (S29, 16 Nov 2026): reachable only from inside
- * the container with CAMPAIGN_SECRET. Everything else is a 404.
+ * POST /api/internal/campaigns: reachable only from inside the container with
+ * CAMPAIGN_SECRET. Everything else is a 404.
  */
 const SECRET = "a-long-random-campaign-secret";
 const db = createMockDb();
@@ -124,18 +124,18 @@ describe("POST /api/internal/campaigns, from loopback with the secret", () => {
   it("passes each mode to the sender and answers its counts", async () => {
     for (const [i, address] of ["127.0.0.1", "::1", "::ffff:127.0.0.1", "127.0.0.1", "::1"].entries()) {
       const mode = ["preview", "dry", "apply", "retry-failed", "auto"][i];
-      const body = { campaign: "welcome-nudge", mode, previewTo: "rans-admin", limit: 10, pauseMs: 0 };
+      const body = { campaign: "welcome-nudge", mode, previewTo: "ana-admin", limit: 10, pauseMs: 0 };
       const res = await call(request({ address, body }));
       expect(res._status).toBe(200);
       expect(res._json).toEqual({ ok: true, campaign: "welcome-nudge", mode, sent: 0 });
       const options = sendCampaign.mock.calls.at(-1)[0];
-      expect(options).toMatchObject({ db, campaign: "welcome-nudge", mode, previewTo: "rans-admin", limit: 10, pauseMs: 0 });
+      expect(options).toMatchObject({ db, campaign: "welcome-nudge", mode, previewTo: "ana-admin", limit: 10, pauseMs: 0 });
       expect(typeof options.transport.sendMail).toBe("function");
     }
     expect(sendCampaign).toHaveBeenCalledTimes(5);
   });
 
-  it("passes a family name and \"all\" to the sender, as the daily task posts it (S33)", async () => {
+  it("passes a family name and \"all\" to the sender, as the daily task posts it", async () => {
     for (const campaign of ["all", "milestone", "inactivity", "exit-questionnaire"]) {
       const res = await call(request({ body: { campaign, mode: campaign === "exit-questionnaire" ? "dry" : "auto" } }));
       expect(res._status).toBe(200);
@@ -143,7 +143,7 @@ describe("POST /api/internal/campaigns, from loopback with the secret", () => {
     }
   });
 
-  it("answers 400 when the sender refuses the exit questionnaire in auto (S33)", async () => {
+  it("answers 400 when the sender refuses the exit questionnaire in auto", async () => {
     sendCampaign.mockResolvedValueOnce({ ok: false, error: "This campaign is sent by hand only, never by auto." });
     const res = await call(request({ body: { campaign: "exit-questionnaire", mode: "auto" } }));
     expect(res._status).toBe(400);

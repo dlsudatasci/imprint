@@ -2,21 +2,20 @@
  * The tutorial tour's card (src/pages/contribute/tutorial.jsx), for every tour
  * of both roles and both layouts.
  *
- * Capped to the screen (S16, 3 Nov 2026): on a phone the Your Answers card
- * of the contributor tour, about 18 lines then, was taller than the room above
- * the answers sheet and ran off the top of the screen with its title. The
- * whole card is now at most the screen's height less 32 px, the title row and
- * the Step n of N row with Back and Next always in it, and only the text
- * between them scrolls. A card that already fits is unchanged. A step can
- * lower the cap with `--tour-max-h` (S16b: the room beside its target).
+ * Capped to the screen: on a phone the Your Answers card of the contributor
+ * tour, about 18 lines then, was taller than the room above the answers sheet
+ * and ran off the top of the screen with its title. So the whole card is at
+ * most the screen's height less 32 px, the title row and the Step n of N row
+ * with Back and Next always in it, and only the text between them scrolls. A
+ * card that already fits is unchanged. A step can lower the cap with
+ * `--tour-max-h` (the room beside its target).
  */
 
 /**
- * A tour step's text: a contributor step's intro, numbered points, `after`
- * (S16b), note (S16) and, on the laptop's Check Each Box, the zoom line
- * (S28), or an annotator step's paragraph. A contributor step
- * with no points has no list, only its paragraphs. Built here so tourSteps.js
- * stays plain data.
+ * A tour step's text: a contributor step's intro, numbered points, `after`,
+ * note and, on the laptop's Check Each Box, the zoom line, or an annotator
+ * step's paragraph. A contributor step with no points has no list, only its
+ * paragraphs. Built here so tourSteps.js stays plain data.
  */
 export function TourStepBody({ step }) {
   if (!Array.isArray(step.points)) return <p>{step.content}</p>;
@@ -29,7 +28,7 @@ export function TourStepBody({ step }) {
         {step.points.map((point, i) => (
           <li key={point}>
             {point}
-            {/* The sentence on the model's proposal, right after its point's text in the same style (S3, Rans) */}
+            {/* The sentence on the model's proposal, right after its point's text in the same style */}
             {step.pointNote?.after === i + 1 && <> <span data-point-note>{step.pointNote.text}</span></>}
           </li>
         ))}
@@ -38,7 +37,7 @@ export function TourStepBody({ step }) {
   }
   if (step.after) parts.push((gap) => <p key="after" className={gap}>{step.after}</p>);
   if (step.note) parts.push((gap) => <p key="note" className={`${gap ? `${gap} ` : ""}text-muted`}>{step.note}</p>);
-  // The laptop zoom line (S28), a second muted line after the note
+  // The laptop zoom line, a second muted line after the note
   if (step.zoomNote) parts.push((gap) => <p key="zoomNote" data-zoom-note className={`${gap ? `${gap} ` : ""}text-muted`}>{step.zoomNote}</p>);
   return <>{parts.map((part, i) => part(i > 0 ? "mt-2" : undefined))}</>;
 }
@@ -68,7 +67,7 @@ export default function TourCard({ tooltipProps, title, children, footer, onDism
           ×
         </button>
       </div>
-      {/* 16 px to the footer, its mt-4 alone: a mb-5 here as well left 36 px (Rans, 5 Nov 2026) */}
+      {/* 16 px to the footer, its mt-4 alone: a mb-5 here as well left 36 px */}
       <div data-tour-body className="min-h-0 overflow-y-auto overscroll-contain text-body text-sm leading-relaxed">
         {children}
       </div>

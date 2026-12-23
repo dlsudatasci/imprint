@@ -163,7 +163,7 @@ describe("POST /api/nasa-tlx", () => {
     expect(res._status).toBe(422);
   });
 
-  // Annotators are never prompted and cannot submit (3 Oct 2026)
+  // Annotators are never prompted and cannot submit
   describe("annotators", () => {
     it("refuses an annotator's submission with 403 and saves nothing", async () => {
       const { nasaTlxCol } = setupMocks({ userRole: "annotator" });

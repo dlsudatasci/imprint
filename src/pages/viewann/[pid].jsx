@@ -10,8 +10,8 @@ import { sceneAnswersOf } from "@/util/validators/sceneScale.mjs";
 import { accessWord } from "@/features/contribute/dashboard/dashboardCopy";
 
 export default function ViewAnnotation({ data }) {
-  // Annotator records have no scene-level answers (decided 3 Oct 2026), so the
-  // Accessibility row is shown only when the record has one
+  // Annotator records have no scene-level answers, so the Accessibility row is
+  // shown only when the record has one
   const hasSceneAnswer =
     data.sceneLevel != null || data.sceneRatings != null || data.accessibilityRating != null;
 
@@ -106,7 +106,7 @@ export const getServerSideProps = async (context) => {
           newObjects: annotation.newObjects ?? [],
           accessibilityRating: annotation.accessibilityRating ?? null,
           sceneRatings: annotation.sceneRatings ?? null,
-          // 5 is Unobstructed (S15), whichever scale it was answered on (22 Oct 2026)
+          // 5 is Unobstructed, whichever scale it was answered on
           sceneLevel: sceneAnswersOf(annotation),
           pavementType: annotation.pavementType ?? null,
           username: annotation.username ?? null,

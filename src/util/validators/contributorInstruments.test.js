@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { takesContributorInstruments, CONTRIBUTOR_ONLY_MESSAGE } from "./contributorInstruments.js";
 
 describe("takesContributorInstruments", () => {
-  it("is false for annotators (3 Oct 2026)", () => {
+  it("is false for annotators", () => {
     expect(takesContributorInstruments("annotator")).toBe(false);
   });
 

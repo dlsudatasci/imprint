@@ -15,8 +15,8 @@ import * as sceneQuestions from "./sceneQuestions.mjs";
 import { SCENE_SCALE_TOP } from "./sceneScale.mjs";
 
 /**
- * Step 3's question set (S15, 9 Nov 2026), the one place its rules live:
- * six questions for a sidewalk, Ease of Navigation and Evenness for a path.
+ * Step 3's question set, the one place its rules live: six questions for a
+ * sidewalk, Ease of Navigation and Evenness for a path.
  */
 describe("sceneQuestions.mjs", () => {
   it("names the six questions in the order shown, and the four asked only of a sidewalk", () => {
@@ -65,7 +65,7 @@ describe("sceneQuestions.mjs", () => {
     expect(sceneProgress(undefined, false)).toEqual({ answered: 0, required: 2 });
   });
 
-  // S27 (13 Nov 2026): Evenness offers Sloped (2) and Flat (3). 1 (Uneven, 9 to 13 Nov 2026) is in stored rows only.
+  // Evenness offers Sloped (2) and Flat (3). 1 (Uneven) is in stored rows only.
   it("offers Evenness 2 and 3 only, and keeps 3 as the top of its scale", () => {
     expect(EVENNESS_OPTIONS).toEqual([2, 3]);
     expect(Object.isFrozen(EVENNESS_OPTIONS)).toBe(true);

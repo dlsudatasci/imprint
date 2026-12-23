@@ -1,9 +1,7 @@
 /**
- * Applies the Step 5 roles (roles.csv) to the Image collection.
+ * Applies the image roles (roles.csv) to the Image collection.
  *
- * Replaces scripts/flag-reference-images.mjs, which picked reference images at
- * random. Roles now come from the stratified, hand-checked assignment in
- * thesis scripts/mapillary/data/step5/roles.csv (decided 30 Sep 2026):
+ * Roles come from a stratified, hand-checked assignment:
  *   model_dev   poolStatus "model_dev", isReference false   (annotators only)
  *   reference   poolStatus "served",    isReference true    (annotators and contributors)
  *   deployment  poolStatus "served",    isReference false   (contributors only)

@@ -7,9 +7,9 @@ import { writeSession } from "@/util/sessionCache";
 import { PANEL_ROOM_BELOW } from "./panelPosition";
 
 /**
- * The floating panel on the desktop photo stays inside the photo (16 Oct
- * 2026). panelPosition keeps PANEL_ROOM_BELOW px above the photo's bottom for
- * it, but a suggestion answered Yes, with its severity row, is 245 px tall
+ * The floating panel on the desktop photo stays inside the photo.
+ * panelPosition keeps PANEL_ROOM_BELOW px above the photo's bottom for it,
+ * but a suggestion answered Yes, with its severity row, is 245 px tall
  * (measured in Chromium), and the photo's frame (overflow-hidden) cut off its
  * foot, Not an object included, on a box low on the photo.
  *

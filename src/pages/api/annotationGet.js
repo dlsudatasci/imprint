@@ -45,27 +45,24 @@ import { capPosition, completedCount as sentCount } from "@/util/validators/sess
  * Because the images and the progress position are stored server-side, a
  * session survives signing out or moving to another computer.
  *
- * Who sees what (Step 5, decided 30 Sep 2026):
+ * Who sees what:
  *   annotators    reference images first, then model-development images
  *                 (poolStatus "model_dev": the training, validation and test data),
  *                 the ones no annotator has done before any image twice, with no
- *                 city shares (S14, 28 Oct 2026, see drawAnnotatorModelDev)
+ *                 city shares (see drawAnnotatorModelDev)
  *   contributors  deployment images (poolStatus "served", not reference) with
  *                 reference images mixed in at one in eight
  *   nobody        reserve images (poolStatus "reserve") until promoted
  * Annotators see the pre-annotation suggestions on every image they are served,
- * reference images included (decided 1 Oct 2026; until then reference images
- * were served to annotators with no suggestions).
- * Contributors must never be served a model-development image (Chapter 4,
- * Datasets and Splits), so every new session is also checked image by image
+ * reference images included. Contributors must never be served a
+ * model-development image, so every new session is also checked image by image
  * with canServeImage after the draw.
  *
  * A contributor whose email address is not confirmed gets 403 { code:
- * "EMAIL_NOT_VERIFIED" } for both kinds of call (S9), read from the database on
+ * "EMAIL_NOT_VERIFIED" } for both kinds of call, read from the database on
  * every request. Annotators and admins are never refused.
  *
- * S16 (3 Nov 2026), after the first pilot sessions found a session slow to
- * start: the answers carry a Server-Timing header (auth, check, draw,
+ * For speed, the answers carry a Server-Timing header (auth, check, draw,
  * prepare, save; durations only), every draw sorts ids rather than whole
  * records (leastAnnotatedPipeline), and the reads that do not depend on each
  * other run together. Which images can be drawn, and what is saved, is
@@ -91,7 +88,7 @@ async function mergeUserAnnotations(db, userId, imgRecords) {
     if (!annotation) continue;
 
     // Their edits win over the original suggestion of the same id, with the
-    // record's proposal (S3)
+    // record's proposal
     const edits = new Map(
       (annotation.selectedObjectsID || []).map((box) => [box.id, box])
     );
@@ -102,14 +99,14 @@ async function mergeUserAnnotations(db, userId, imgRecords) {
     ];
     img.userSliderValue = annotation.accessibilityRating;
     img.userPavementType = annotation.pavementType;
-    // On the scale where higher is better (22 Oct 2026), and marked so, so
-    // the tool does not turn it round again
+    // On the scale where higher is better, and marked so, so the tool does
+    // not turn it round again
     img.userSceneLevel = toCurrentScale(annotation.sceneLevel, annotation.sceneScale);
     img.userSceneScale = SCENE_SCALE;
-    // Contributors' Step 1 (S15), restored with the other answers
+    // Contributors' Step 1, restored with the other answers
     img.userHasSidewalk = annotation.hasSidewalk ?? null;
-    // The annotator's sidewalk outline (6 Oct 2026), so Previous and resumed
-    // sessions restore it
+    // The annotator's sidewalk outline, so Previous and resumed sessions
+    // restore it
     img.userSidewalkMask = annotation.sidewalkMask ?? null;
   }
 
@@ -117,12 +114,12 @@ async function mergeUserAnnotations(db, userId, imgRecords) {
 }
 
 /**
- * The model-development part of a new annotator session (S14, 28 Oct 2026).
- * The earlier draw gave every city a share of each session, so finished cities
- * handed out images a second and third time while 187 images nobody had done
- * waited in the big cities. Now the images no annotator has completed come
- * first, those open in nobody else's session before those that are, then the
- * least-done (pickAnnotatorModelDev has the order).
+ * The model-development part of a new annotator session. The earlier draw gave
+ * every city a share of each session, so finished cities handed out images a
+ * second and third time while 187 images nobody had done waited in the big
+ * cities. Now the images no annotator has completed come first, those open in
+ * nobody else's session before those that are, then the least-done
+ * (pickAnnotatorModelDev has the order).
  *
  * "Done" is read from the annotators' completed annotations, not from
  * annotationCount, which only moves when a session completes. "Open" is
@@ -209,16 +206,16 @@ const handler = async (req, res) => {
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
-    // Email verification before annotation (S9)
+    // Email verification before annotation
     if (needsEmailVerification(user)) {
       return res.status(403).json(EMAIL_NOT_VERIFIED_RESPONSE);
     }
     // Returned with every successful response so the annotation tool can hide
-    // the scene step and severity for annotators (decided 3 Oct 2026).
+    // the scene step and severity for annotators.
     const isAnnotator = user.role === "annotator";
-    // The one-time line saying where the tour is (S30, 14 Nov 2026): on a
-    // contributor's first real session after the tour moved there, until
-    // tourHintSeen records it. With real sessions only, not the picker's list.
+    // The one-time line saying where the tour is: on a contributor's first
+    // real session after the tour moved there, until tourHintSeen records it.
+    // With real sessions only, not the picker's list.
     const showTourHint = !isAnnotator && !user.tourHintSeenAt;
     const allowedSizes = isAnnotator ? ANNOTATOR_SESSION_SIZES : ALLOWED_SESSION_SIZES;
     timer.mark("auth");
@@ -255,24 +252,24 @@ const handler = async (req, res) => {
       // sitting on an image they've already submitted, so counting completions
       // would jump them forward again. Falling back to "one past the last
       // completed" covers sessions saved before currentCount was tracked.
-      // Never past the next unfinished photo (S20, 7 Nov 2026), also for a
-      // position stored before the server capped it, or a furthest reached
-      // from photos sent out of order by a hand-made request
+      // Never past the next unfinished photo, also for a position stored
+      // before the server capped it, or a furthest reached from photos sent
+      // out of order by a hand-made request
       const cap = (n) => capPosition(n, { total: sortedImgRecords.length, completedCount: sentCount(existingSession) });
       const currentCount = cap(existingSession.currentCount
         || Math.min(completedCount + 1, existingSession.totalCount));
 
       // referenceGroundTruth (other annotators' answers, the contributors'
-      // answer key) never leaves the server (6 Oct 2026, both roles), nor
-      // step3AnnotationList (S1)
-      // The suggestion threshold the session started with (S2), or the
-      // stored one for a session from before 29 Oct 2026
+      // answer key) never leaves the server (both roles), nor
+      // step3AnnotationList
+      // The suggestion threshold the session started with, or the stored one
+      // for a session that has none
       sendTiming();
       return res.json({
         imgRecords: sortedImgRecords.map(toClientImage),
         isExistingSession: true,
         currentCount: currentCount,
-        // The furthest image reached (6 Nov 2026), for the progress strip
+        // The furthest image reached, for the progress strip
         reachedCount: cap(reachedCountOf(
           sortedImgRecords.map((img) => img.imageID),
           existingSession.completedImageIDs,
@@ -340,11 +337,11 @@ const handler = async (req, res) => {
     if (isAnnotator) {
       // Annotators complete all 150 reference images before moving on to
       // model-dev images. Both kinds keep their pre-annotation suggestions,
-      // which annotators verify (decided 1 Oct 2026). Model-dev images carry
-      // poolStatus "model_dev", which no contributor query matches. Since S14
-      // (28 Oct 2026) the model-dev images nobody has done come before any
-      // image twice and cities get no share: each annotator was asked for 200,
-      // which covers all 1,002 only without repeats (drawAnnotatorModelDev).
+      // which annotators verify. Model-dev images carry poolStatus
+      // "model_dev", which no contributor query matches. The model-dev images
+      // nobody has done come before any image twice and cities get no share:
+      // each annotator was asked for 200, which covers all 1,002 only without
+      // repeats (drawAnnotatorModelDev).
 
       // Local testing only: ANNOTATOR_MODEL_DEV_FIRST=true skips the
       // reference images so the whole session is model-dev (see
@@ -465,9 +462,9 @@ const handler = async (req, res) => {
     const imageIDs = imgRecords.map((img) => img._id);
 
     ensureModelVersion(imgRecords);
-    // The stored suggestion threshold (S2), kept on the session so the whole
-    // batch shows the same suggestions and annotationSubmit checks the same.
-    // Read together with the user's own annotations, which it does not need.
+    // The stored suggestion threshold, kept on the session so the whole batch
+    // shows the same suggestions and annotationSubmit checks the same. Read
+    // together with the user's own annotations, which it does not need.
     const [, tau] = await Promise.all([
       mergeUserAnnotations(db, userId, imgRecords),
       readTau(db),
@@ -496,7 +493,7 @@ const handler = async (req, res) => {
       return await sendExisting(started);
     }
 
-    // The three reads for SESSION_START, together, after the insert as before
+    // The three reads for SESSION_START, together, after the insert
     const [cumulativeSessionsToDate, lastSessionEnd, distinctActiveDaysResult] = await Promise.all([
       db
         .collection("sessions")
@@ -510,7 +507,7 @@ const handler = async (req, res) => {
       db
         .collection("telemetry_logs")
         .aggregate([
-          // A day spent fixing photos already sent counts too (S20)
+          // A day spent fixing photos already sent counts too
           { $match: { userId, event: { $in: ["IMAGE_SUBMITTED", "IMAGE_RESUBMITTED"] } } },
           { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$timestamp", timezone: "Asia/Manila" } } } },
           { $count: "count" },

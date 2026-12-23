@@ -3,9 +3,8 @@ const nextConfig = {
   reactStrictMode: true,
 
   // Emits .next/standalone with a self-contained server.js and only the
-  // node_modules actually reached at runtime. On the VM that means we deploy a
-  // build artifact instead of installing dependencies there — no toolchain, no
-  // network at deploy time, and a much smaller footprint.
+  // node_modules actually reached at runtime. The production image ships that
+  // instead of the whole node_modules, so it is much smaller.
   output: 'standalone',
 
   // gzip at the Node layer. nginx also compresses, so this is belt-and-braces
@@ -19,9 +18,7 @@ const nextConfig = {
   // anyone read the original source. Server-side stack traces are unaffected.
   productionBrowserSourceMaps: false,
 
-  // From Next.js 16.3, `next dev` writes a managed block into AGENTS.md at the
-  // project root whenever it detects an AI coding agent. Off, so the dev server
-  // never adds or changes files in the repository (S7, upgrade to 16.4).
+  // The dev server never adds or changes files in the repository.
   agentRules: false,
 
   // No `eslint` key: Next 16 removed it along with `next lint`, and rejects it as

@@ -16,10 +16,10 @@ import { trayEntries } from "@/features/navbarMain/navCopy";
 import { loginPathFor, afterLoginPath, RETURN_PATHS } from "@/util/loginReturn.mjs";
 
 /**
- * The leaderboard announcement (18 Nov 2026): a one-time email by hand, to
- * contributors with a finished photo, never on the same day as an automatic
- * email, with two buttons. An in-memory database and a fake transport: no
- * test sends a real email.
+ * The leaderboard announcement: a one-time email by hand, to contributors
+ * with a finished photo, never on the same day as an automatic email, with
+ * two buttons. An in-memory database and a fake transport: no test sends a
+ * real email.
  */
 const NOW = new Date("2026-11-19T01:30:00Z");
 const HOUR = 60 * 60 * 1000;
@@ -39,7 +39,7 @@ const contributor = (n, extra = {}) => ({
   activities: [],
   ...extra,
 });
-const admin = { _id: oid(900), role: "admin", username: "rans-admin", email: "rans@example.org", emailVerifiedAt: ago(500), createdAt: ago(900) };
+const admin = { _id: oid(900), role: "admin", username: "ana-admin", email: "ana@example.org", emailVerifiedAt: ago(500), createdAt: ago(900) };
 const photo = (n, extra = {}) => ({ userId: id(n), imageID: `img-${n}`, status: "completed", source: "contributor", date: ago(100), ...extra });
 const sentBefore = (n, hours, campaign = "milestone-1000") => ({ campaign, userId: id(n), status: "sent", trigger: "auto", sentAt: ago(hours) });
 
@@ -61,7 +61,7 @@ describe("leaderboard-announcement, the campaign", () => {
     expect(LEADERBOARD_ANNOUNCEMENT_ID).toBe("leaderboard-announcement");
     expect(findCampaign("leaderboard-announcement")).toBe(leaderboardAnnouncement);
     expect(leaderboardAnnouncement.manualOnly).toBe(true);
-    // The same-day hold was turned off after the first send (19 Nov 2026, Rans)
+    // The same-day hold was turned off after the first send
     expect(leaderboardAnnouncement.holdSameDay).toBe(false);
     expect(AUTO_ORDER).not.toContain(leaderboardAnnouncement);
     for (const family of Object.values(FAMILIES)) expect(family.members).not.toContain(leaderboardAnnouncement);
@@ -125,7 +125,7 @@ describe("leaderboard-announcement, sending", () => {
     expect(collections.email_sends.rows).toHaveLength(0);
   });
 
-  it("in apply sends to someone emailed 19 hours earlier too, the hold being off (19 Nov 2026)", async () => {
+  it("in apply sends to someone emailed 19 hours earlier too, the hold being off", async () => {
     expect(ONE_A_DAY_MS).toBe(20 * HOUR);
     const users = [contributor(1), contributor(2), contributor(3)];
     const { db, collections } = setup(users, {
@@ -192,9 +192,9 @@ describe("leaderboard-announcement, sending", () => {
   it("previews to an admin only, with [Preview] subject and bell title, recording nothing", async () => {
     const { db, collections } = setup([contributor(1), admin], { annotations: [] });
     expect((await run(db, { mode: "preview", previewTo: "user1" })).ok).toBe(false);
-    const result = await run(db, { mode: "preview", previewTo: "rans-admin" });
+    const result = await run(db, { mode: "preview", previewTo: "ana-admin" });
     expect(result).toEqual({ ok: true, campaign: LEADERBOARD_ANNOUNCEMENT_ID, mode: "preview", previewSent: 1, previewBell: 1 });
-    expect(transport.sendMail.mock.calls.map(([m]) => [m.to, m.subject])).toEqual([["rans@example.org", "[Preview] See where you stand on the Imprint leaderboard"]]);
+    expect(transport.sendMail.mock.calls.map(([m]) => [m.to, m.subject])).toEqual([["ana@example.org", "[Preview] See where you stand on the Imprint leaderboard"]]);
     const feed = collections.users.rows.find((u) => u.role === "admin").activities;
     expect(feed).toEqual([expect.objectContaining({ title: "[Preview] New: the leaderboard", href: "/contribute/leaderboard" })]);
     expect(collections.users.rows.find((u) => u.role !== "admin").activities).toEqual([]);
@@ -203,8 +203,8 @@ describe("leaderboard-announcement, sending", () => {
   });
 });
 
-// The words, exactly as given on 18 Nov 2026
-const TEXT = (stop) => `Hey Rans!
+// The words, exactly as given
+const TEXT = (stop) => `Hey Ana!
 
 We've added a leaderboard to Imprint. It ranks contributors by the photos they've finished, and every photo you finish counts toward your place.
 
@@ -223,8 +223,8 @@ BSMS Computer Science, DLSU
 
 You're getting this because you signed up for Imprint. Don't want emails like this? Stop these emails: ${stop}`;
 
-const rans = contributor(1, { username: "Rans", email: "rans@example.org" });
-const build = (user = rans) => buildCampaignMail(leaderboardAnnouncement, user, "standard", ENV);
+const ana = contributor(1, { username: "Ana", email: "ana@example.org" });
+const build = (user = ana) => buildCampaignMail(leaderboardAnnouncement, user, "standard", ENV);
 const stopUrl = (mail) => /Stop these emails: (\S+)$/.exec(mail.text)[1];
 const htmlText = (html) => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
@@ -236,7 +236,7 @@ describe("leaderboard-announcement, the words and the look", () => {
     expect(mail.subject).toBe("See where you stand on the Imprint leaderboard");
     expect(mail.text).toBe(TEXT(stopUrl(mail)));
     expect(bell).toEqual({ title: "New: the leaderboard", activity: "See where you stand among Imprint's contributors.", href: "/contribute/leaderboard" });
-    expect(mail.to).toBe("rans@example.org");
+    expect(mail.to).toBe("ana@example.org");
   });
 
   it("say the same words in the html, in the same order", () => {
@@ -290,7 +290,7 @@ describe("leaderboard-announcement, the words and the look", () => {
   it("has the welcome-nudge look: the logo header, black text, the sign-off and the stop line, with no animation", () => {
     expect(mail.html).toContain('<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 auto 24px">');
     expect(at(`<img src="${ORIGIN}/images/email/logo.png" width="28" height="40" alt="Imprint"`)).toBeGreaterThan(-1);
-    expect(at(">Imprint</a>")).toBeLessThan(at("Hey Rans!"));
+    expect(at(">Imprint</a>")).toBeLessThan(at("Hey Ana!"));
     expect(mail.html).not.toContain("how-it-works.gif");
     expect(mail.text).not.toContain("how-it-works.gif");
     const colours = [...mail.html.matchAll(/(?<![-\w])color:(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase());
@@ -320,7 +320,7 @@ describe("leaderboard-announcement, the words and the look", () => {
   });
 
   it("leaves the other campaigns' single button as it was", () => {
-    const exit = buildCampaignMail(findCampaign("exit-questionnaire"), rans, "standard", ENV).mail;
+    const exit = buildCampaignMail(findCampaign("exit-questionnaire"), ana, "standard", ENV).mail;
     expect(exit.html).not.toContain("border-collapse:separate");
     expect(exit.html).toMatch(/<a href="https:\/\/imprint\.example\.org\/contribute\/exit-survey" style="background-color:#004aad;color:#ffffff;padding:12px 24px;/);
     expect(exit.text).not.toContain("Start annotating");

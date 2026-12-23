@@ -1,8 +1,8 @@
 /**
- * What scripts/remove-admin-sessions.mjs removes and puts back (22 Oct 2026):
- * an admin's own annotation sessions, done to see the contributor screens.
- * The annotate flow treats an admin as a contributor, so those answers were
- * stored as contributor data and counted everywhere real answers are.
+ * What scripts/remove-admin-sessions.mjs removes and puts back: an admin's
+ * own annotation sessions, done to see the contributor screens. The annotate
+ * flow treats an admin as a contributor, so those answers were stored as
+ * contributor data and counted everywhere real answers are.
  *
  * Kept apart from the script so the arithmetic is tested.
  */
@@ -11,9 +11,9 @@
 export const SESSION_EVENTS = Object.freeze([
   "SESSION_START",
   "IMAGE_SUBMITTED",
-  // A photo sent again in the same session (S20, 7 Nov 2026)
+  // A photo sent again in the same session
   "IMAGE_RESUBMITTED",
-  // A photo answered on suggestions updated since it was loaded (S34, 19 Nov 2026)
+  // A photo answered on suggestions updated since it was loaded
   "SUBMIT_REFUSED_MODEL_UPDATED",
   "SESSION_END",
   "SESSION_COMPLETE",

@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-// Photo frame fix (9 Oct 2026): the photo is painted on .rp-image and the
-// boxes and sidewalk points on .rp-shapes, stacked on top. A border or padding
-// on either canvas shrinks its drawing area under border-box sizing, so the
-// photo and the boxes drift apart. Neither stylesheet may give them one.
+// Photo frame fix: the photo is painted on .rp-image and the boxes and
+// sidewalk points on .rp-shapes, stacked on top. A border or padding on either
+// canvas shrinks its drawing area under border-box sizing, so the photo and
+// the boxes drift apart. Neither stylesheet may give them one.
 const STYLESHEETS = [
   "src/pages/_app/globals.scss",
   "src/ui/annotation-tool/Toolstyles.css",

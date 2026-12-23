@@ -1,13 +1,12 @@
 /**
- * The drawing tools of the annotators' Sidewalk step, and which of them apply
- * (13 Oct 2026, the adviser's request for a better toolbar).
+ * The drawing tools of the annotators' Sidewalk step, and which of them
+ * apply.
  *
- * Before, six buttons sat in a row above the photo at all times: Finish shape,
- * Undo point, Cancel shape, Delete point, Delete shape and Show photo only.
- * At least two were greyed out whatever the annotator was doing (five before
- * the first point), and on a window narrower than about 1440 px the row
- * wrapped onto a second line. Now the bar shows only the tools for what is
- * happening:
+ * Showing all six buttons at all times would not work: Finish shape, Undo
+ * point, Cancel shape, Delete point, Delete shape and Show photo only. At
+ * least two were greyed out whatever the annotator was doing (five before the
+ * first point), and on a window narrower than about 1440 px the row wrapped
+ * onto a second line. Now the bar shows only the tools for what is happening:
  *
  *   drawing  a shape is being drawn: Finish, Undo, Cancel
  *   shape    a finished shape is selected: Delete point, Delete shape, Done

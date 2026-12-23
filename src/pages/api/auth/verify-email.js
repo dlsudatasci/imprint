@@ -11,7 +11,7 @@ import {
 import { hashVerifyToken } from "@/util/verificationEmail";
 
 /**
- * POST /api/auth/verify-email { email, token } — confirms an address (S9).
+ * POST /api/auth/verify-email { email, token } — confirms an address.
  *
  * The emailed link opens /verify-email, and that page posts here. A GET on the
  * link changes nothing, so a mail scanner that opens links does not use it up.

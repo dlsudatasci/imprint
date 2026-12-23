@@ -3,7 +3,7 @@ import { chartColumns, chartSummary, MAX_CHART_COLUMNS } from "./sessionChart";
 
 const one = (n, value) => ({ from: n, to: n, value, mean: value });
 
-describe("chartColumns (22 Oct 2026)", () => {
+describe("chartColumns", () => {
   it("gives every photo its own column up to ten, numbered from 1, in order", () => {
     expect(MAX_CHART_COLUMNS).toBe(10);
     expect(chartColumns([2, 0, 1])).toEqual([one(1, 2), one(2, 0), one(3, 1)]);

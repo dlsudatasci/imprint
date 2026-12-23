@@ -1,26 +1,25 @@
 /**
- * Where the answers sheet rests on phones and tablets (contributors, 9 Oct
- * 2026, IMPRINT_contributor_mobile.md section 4.4). Pure: BottomSheet passes
- * the heights it measured. A position is the sheet's visible height in px,
- * footer included.
+ * Where the answers sheet rests on phones and tablets. Pure: BottomSheet
+ * passes the heights it measured. A position is the sheet's visible height in
+ * px, footer included.
  *
  *   collapsed  the header (handle and the answers at a glance) and the footer
  *   half       half the screen below the top bar
  *   full       all of it but 8 px, so the top bar's edge still shows
  *   panel      while a box is open: its panel and the footer, at most 60%
  *
- * `compact` is the sheet under the full-screen photo (12 Oct 2026): collapsed
- * is the handle alone, above the home indicator (`inset`), so the photo keeps
- * the screen, and the footer comes up with the sheet. A phone held sideways is
- * about 390 px tall, so there half would show next to nothing between the
- * handle and the footer and goes to full instead, and a box's panel takes the
- * height it needs.
+ * `compact` is the sheet under the full-screen photo: collapsed is the handle
+ * alone, above the home indicator (`inset`), so the photo keeps the screen,
+ * and the footer comes up with the sheet. A phone held sideways is about 390
+ * px tall, so there half would show next to nothing between the handle and the
+ * footer and goes to full instead, and a box's panel takes the height it
+ * needs.
  *
- * From 21 Oct 2026 the sheet never rests higher than its content needs: half
- * and full stop where the content ends, so pulling a short panel or list up
- * leaves no empty space under it. A release lands where its speed carries it
- * (projectRelease, as a scroll view decelerates) and the sheet moves there on
- * a critically damped spring that starts at the finger's speed (springStep).
+ * The sheet never rests higher than its content needs: half and full stop
+ * where the content ends, so pulling a short panel or list up leaves no empty
+ * space under it. A release lands where its speed carries it (projectRelease,
+ * as a scroll view decelerates) and the sheet moves there on a critically
+ * damped spring that starts at the finger's speed (springStep).
  */
 
 export const SNAP_ORDER = Object.freeze(["collapsed", "half", "full"]);
@@ -53,7 +52,7 @@ export function snapPoints({ container, header, footer, panel = 0, compact = fal
     const collapsed = nonNegative(header) + nonNegative(inset);
     // The handle and the footer, which is on the screen once the sheet is up
     const frame = nonNegative(header) + nonNegative(footer);
-    // All of the content, and no more (21 Oct 2026); unmeasured, the screen's height
+    // All of the content, and no more; unmeasured, the screen's height
     const fit = content > 0 ? frame + content + BODY_EDGE_PX : Infinity;
     const full = Math.max(collapsed, Math.min(c - FULL_GAP_PX, fit));
     const middle = Math.min(full, Math.max(collapsed, Math.round(c * HALF_SHARE)));
@@ -81,11 +80,11 @@ export function projectRelease(position, velocity) {
 }
 
 /**
- * Where the sheet goes when the finger lifts (21 Oct 2026): the point of
- * `names` nearest where the release would come to rest (projectRelease), so a
- * quick throw carries further than a slow drag. A flick (|velocity| over
- * 0.5 px/ms, positive upwards) always goes at least one step from `from` in
- * its direction, as it did before. Points at the same height count as one.
+ * Where the sheet goes when the finger lifts: the point of `names` nearest
+ * where the release would come to rest (projectRelease), so a quick throw
+ * carries further than a slow drag. A flick (|velocity| over 0.5 px/ms,
+ * positive upwards) always goes at least one step from `from` in its
+ * direction, as it did before. Points at the same height count as one.
  */
 export function nearestSnap(position, velocity, points, from, names = SNAP_ORDER) {
   const ordered = [...names].sort((a, b) => points[a] - points[b]);
@@ -109,10 +108,10 @@ export function nearestSnap(position, velocity, points, from, names = SNAP_ORDER
 }
 
 /**
- * One step of a critically damped spring (21 Oct 2026): `displacement` from
- * its point, px, and `velocity`, px per s, after `dt` s. Exact, so the step
- * size does not change the path. No overshoot: a sheet that went past its
- * point would open a gap above the footer.
+ * One step of a critically damped spring: `displacement` from its point, px,
+ * and `velocity`, px per s, after `dt` s. Exact, so the step size does not
+ * change the path. No overshoot: a sheet that went past its point would open
+ * a gap above the footer.
  */
 export function springStep(displacement, velocity, dt, response = SPRING_RESPONSE_S) {
   const w = (2 * Math.PI) / response;

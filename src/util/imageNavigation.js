@@ -1,7 +1,7 @@
 import { categoryKey } from "@/util/categoryOptions";
 
 /**
- * Moving between a session's images from the progress strip (6 Nov 2026).
+ * Moving between a session's images from the progress strip.
  *
  * The strip asks, and the annotation tool moves: only the tool knows whether
  * the image on screen has changes the server does not have yet. An image
@@ -25,12 +25,12 @@ const round = (n) => (typeof n === "number" && Number.isFinite(n) ? Math.round(n
  * A short text that is the same exactly when the answers on an image are the
  * same: every answered or drawn box (its category, place and answers) and,
  * where they are asked, Step 3's answers, contributors' Step 1 (hasSidewalk,
- * S15, so changing it counts as a change) and the sidewalk outline. Box order
- * does not count (the tool reorders boxes on every click), nor do suggestions
- * not answered yet, which are never sent. A category is read as its option's
- * value (S20, categoryKey), so "Utility Post" and `utility_post`, which the
- * panel turns into each other when it opens, are one category. One typed in
- * with Other... is compared as written.
+ * so changing it counts as a change) and the sidewalk outline. Box order does
+ * not count (the tool reorders boxes on every click), nor do suggestions not
+ * answered yet, which are never sent. A category is read as its option's
+ * value (categoryKey), so "Utility Post" and `utility_post`, which the panel
+ * turns into each other when it opens, are one category. One typed in with
+ * Other... is compared as written.
  */
 export function answerSignature({ boxes = [], scene = null, hasSidewalk = null, mask = null } = {}) {
   const answered = (Array.isArray(boxes) ? boxes : [])
@@ -51,7 +51,7 @@ export function answerSignature({ boxes = [], scene = null, hasSidewalk = null, 
 }
 
 /**
- * What leaving an image takes (6 Nov 2026):
+ * What leaving an image takes:
  *   "stay"   nowhere to go: the image on screen, outside the session, or past the furthest reached
  *   "send"   an image already sent, changed since: send it again, then go
  *   "finish" the same for an annotator, whose image is sent from its last step: they finish it first

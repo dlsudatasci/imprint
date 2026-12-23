@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import crypto from "crypto";
 import { unsubscribeToken, unsubscribeUrl, oneClickUnsubscribeUrl, checkUnsubscribe } from "./emailLinks.mjs";
 
-/** The signed stop link in participant emails (S29, 16 Nov 2026). */
+/** The signed stop link in participant emails. */
 const SECRET = "test-secret";
 const A = "aaaaaaaaaaaaaaaaaaaaaaaa";
 const B = "bbbbbbbbbbbbbbbbbbbbbbbb";

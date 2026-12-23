@@ -147,7 +147,7 @@ describe("GET /api/recentSessions", () => {
       createdAt: new Date(),
     }];
 
-    it("is null when no annotation in the session has an accessibility answer (annotators, 3 Oct 2026)", async () => {
+    it("is null when no annotation in the session has an accessibility answer (annotators)", async () => {
       const { annotationsCol } = setupMocks({ completedSessions: completed });
       annotationsCol.find.mockReturnValue({
         toArray: vi.fn().mockResolvedValue([
@@ -161,7 +161,6 @@ describe("GET /api/recentSessions", () => {
       expect(res._json.sessions[0].averageScore).toBeNull();
     });
 
-    // 17 Oct 2026 (IMPRINT_dashboard_audit.md)
     it("charts obstructions only and names the city as people write it", async () => {
       const { annotationsCol } = setupMocks({ completedSessions: completed });
       annotationsCol.find.mockReturnValue({
@@ -195,8 +194,8 @@ describe("GET /api/recentSessions", () => {
       expect(res._json.sessions[0].averageScore).toBe("3.5");
     });
 
-    // 22 Oct 2026: 5 is Easily accessible. An answer from before has no sceneScale and ran the other way
-    it("turns answers from before 22 Oct 2026 round, so 5 is Easily accessible either way", async () => {
+    // 5 is Easily accessible. An answer from before has no sceneScale and ran the other way
+    it("turns answers on the old scale round, so 5 is Easily accessible either way", async () => {
       const { annotationsCol } = setupMocks({ completedSessions: completed });
       annotationsCol.find.mockReturnValue({
         toArray: vi.fn().mockResolvedValue([
@@ -226,7 +225,7 @@ describe("GET /api/recentSessions", () => {
     });
   });
 
-  // 22 Oct 2026: five at a time, the cities named, every photo charted, five thumbnails
+  // Five at a time, the cities named, every photo charted, five thumbnails
   describe("paging, places, the chart and the thumbnails", () => {
     const finished = (n) => Array.from({ length: n }, (_, i) => ({
       _id: `s${i + 1}`, userId: MOCK_USER_ID, status: "completed", completedImageIDs: [i * 10 + 1], completedAt: new Date(), createdAt: new Date(),
@@ -293,7 +292,7 @@ describe("GET /api/recentSessions", () => {
     });
   });
 
-  // Annotators see their Recent sessions again (21 Oct 2026; none from 4 Oct)
+  // Annotators see their Recent sessions again (none)
   it("returns an annotator's sessions too", async () => {
     const { sessionsCol } = setupMocks({
       userRole: "annotator",

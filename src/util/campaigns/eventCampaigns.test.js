@@ -21,9 +21,9 @@ import { checkUnsubscribe } from "@/util/emailLinks.mjs";
 import { publicPhotoCount, publicPhotoFilter } from "@/util/publicPhotoCount.mjs";
 
 /**
- * The S33 campaigns (17 Nov 2026): who the community milestones, the
- * inactivity reminder and the exit questionnaire invitation go to, and their
- * words exactly as Rans read them. An in-memory database, no email sent.
+ * The event campaigns: who the community milestones, the inactivity reminder
+ * and the exit questionnaire invitation go to, and their words exactly as
+ * approved. An in-memory database, no email sent.
  */
 const NOW = new Date("2026-11-20T01:30:00Z");
 const HOUR = 60 * 60 * 1000;
@@ -52,7 +52,7 @@ const crowd = (count) => Array.from({ length: count }, (_, i) => ({ userId: id(5
 const sent = (campaign, n, hours, extra = {}) => ({ campaign, userId: id(n), status: "sent", trigger: "auto", sentAt: ago(hours), ...extra });
 const audienceOf = async (campaignId, db, now = NOW) => (await findCampaign(campaignId).audience(db, now)).map(String).sort();
 
-describe("the S33 campaigns, by id and by family", () => {
+describe("the event campaigns, by id and by family", () => {
   it("are found by their ids, each milestone and each inactivity round its own campaign", () => {
     expect(Object.keys(CAMPAIGNS)).toEqual([
       "welcome-nudge",
@@ -309,7 +309,7 @@ describe("the exit questionnaire invitation, the audience", () => {
 });
 
 // ---------------------------------------------------------------------------
-// The words (S33 spec, "The words", read by Rans 17 Nov 2026, no change asked)
+// The words
 // ---------------------------------------------------------------------------
 
 const END = (stop) => `Thank you for joining us in knowing our streets better.
@@ -319,7 +319,7 @@ BSMS Computer Science, DLSU
 
 You're getting this because you signed up for Imprint. Don't want emails like this? Stop these emails: ${stop}`;
 
-const MILESTONE_1000 = (stop) => `Hey Rans!
+const MILESTONE_1000 = (stop) => `Hey Ana!
 
 Together, Imprint's contributors have now finished 1,000 street photos, and you are part of that.
 
@@ -329,7 +329,7 @@ Keep going: ${ORIGIN}/contribute
 
 ${END(stop)}`;
 
-const MILESTONE_2500 = (stop) => `Hey Rans!
+const MILESTONE_2500 = (stop) => `Hey Ana!
 
 Together, Imprint's contributors have now finished 2,500 street photos, and you are part of that.
 
@@ -339,7 +339,7 @@ Keep going: ${ORIGIN}/contribute
 
 ${END(stop)}`;
 
-const INACTIVITY = (stop) => `Hey Rans!
+const INACTIVITY = (stop) => `Hey Ana!
 
 It's been a few days since your last session on Imprint, so this is a friendly reminder.
 
@@ -349,7 +349,7 @@ Continue annotating: ${ORIGIN}/contribute
 
 ${END(stop)}`;
 
-const EXIT = (stop) => `Hey Rans!
+const EXIT = (stop) => `Hey Ana!
 
 The Imprint study is coming to a close. Thank you for being part of it.
 
@@ -359,13 +359,13 @@ Answer the questionnaire: ${ORIGIN}/contribute/exit-survey
 
 ${END(stop)}`;
 
-const rans = contributor(1, { username: "Rans", email: "rans@example.org" });
-const build = (campaignId, user = rans) => buildCampaignMail(findCampaign(campaignId), user, "standard", ENV);
+const ana = contributor(1, { username: "Ana", email: "ana@example.org" });
+const build = (campaignId, user = ana) => buildCampaignMail(findCampaign(campaignId), user, "standard", ENV);
 const stopUrl = (mail) => /Stop these emails: (\S+)$/.exec(mail.text)[1];
 const htmlText = (html) => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 const EVERY_ID = Object.keys(CAMPAIGNS).filter((k) => k !== "welcome-nudge");
 
-describe("the S33 words", () => {
+describe("the event campaigns' words", () => {
   it("are the approved subject, text and bell for a milestone with a next goal", () => {
     const { mail, bell } = build("milestone-1000");
     expect(mail.subject).toBe("We've reached 1,000 photos on Imprint!");
@@ -478,7 +478,7 @@ describe("the S33 words", () => {
       expect(at("A session of 5 photos takes about 5 minutes")).toBeLessThan(at(animation));
       expect(at(animation)).toBeLessThan(at(">Continue annotating</a>"));
       // The same markup welcome-nudge has
-      expect(buildCampaignMail(welcomeNudge, rans, "start", ENV).mail.html).toContain(animation);
+      expect(buildCampaignMail(welcomeNudge, ana, "start", ENV).mail.html).toContain(animation);
       expect(mail.text).not.toContain("how-it-works.gif");
       expect(JSON.stringify(bell)).not.toContain("how-it-works.gif");
     }
@@ -490,15 +490,15 @@ describe("the S33 words", () => {
       const at = (s) => mail.html.indexOf(s);
       expect(mail.html).toContain('<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 auto 24px">');
       expect(at(`<img src="${ORIGIN}/images/email/logo.png" width="28" height="40" alt="Imprint"`)).toBeGreaterThan(-1);
-      expect(at(">Imprint</a>")).toBeLessThan(at("Hey Rans!"));
+      expect(at(">Imprint</a>")).toBeLessThan(at("Hey Ana!"));
       if (!campaignId.startsWith("inactivity-")) expect(mail.html, campaignId).not.toContain("how-it-works.gif");
       expect(mail.html.match(/background-color:#004aad/g)).toHaveLength(1);
       const colours = [...mail.html.matchAll(/(?<![-\w])color:(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase());
       expect(new Set(colours)).toEqual(new Set(["#000000", "#ffffff", "#004aad"]));
       expect(mail.html).toContain("Thank you for joining us in knowing our streets better.<br><br>Francis Bawa, Imprint<br>BSMS Computer Science, DLSU</p>");
       expect(mail.html).not.toMatch(/https:\/\/imprint\.example\.org\/\//);
-      expect(mail.to).toBe("rans@example.org");
-      expect(mail.text.startsWith("Hey Rans!")).toBe(true);
+      expect(mail.to).toBe("ana@example.org");
+      expect(mail.text.startsWith("Hey Ana!")).toBe(true);
     }
   });
 });

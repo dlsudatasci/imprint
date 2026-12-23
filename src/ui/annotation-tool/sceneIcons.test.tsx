@@ -6,10 +6,10 @@ import { SurfaceTypeIcon, EvennessIcon, RoadBarrierIcon } from "./sceneIcons";
 import { SURFACE_TYPE_OPTIONS } from "@/util/validators/sceneQuestions.mjs";
 
 /**
- * S23 C (12 Nov 2026): the Surface Type pictures in Step 3. S15 asked for
- * every picture in currentColor only, so a chosen answer turns primary. The
- * Tiles picture drew its glaze as three white strokes, which read as
- * scratches on the light card and nearly vanished when chosen.
+ * The Surface Type pictures in Step 3. Every picture is in currentColor only,
+ * so a chosen answer turns primary. The Tiles picture drew its glaze as three
+ * white strokes, which read as scratches on the light card and nearly
+ * vanished when chosen.
  */
 function svg(value: string) {
   const host = document.createElement("div");
@@ -55,7 +55,7 @@ describe("SurfaceTypeIcon", () => {
     expect(svg("pavers").getAttribute("data-icon")).toBe("Bricks: small blocks laid in rows");
   });
 
-  // S27 (13 Nov 2026): "Bricks", since paver blocks confused people. Stored value still pavers.
+  // "Bricks", since paver blocks confused people. Stored value still pavers.
   it("says Bricks for pavers, with no paver in any label", () => {
     for (const value of SURFACE_TYPE_OPTIONS) expect(svg(value).getAttribute("data-icon")).not.toMatch(/paver/i);
   });
@@ -75,9 +75,9 @@ const joints = (root: Element) =>
   });
 
 /**
- * S27 (13 Nov 2026): Evenness asks whether the sidewalk tilts sideways. Sloped
- * (2) is higher at the building side than at the curb, the same all along it.
- * Flat (3) is level. 1 (Uneven) is no longer drawn.
+ * Evenness asks whether the sidewalk tilts sideways. Sloped (2) is higher at
+ * the building side than at the curb, the same all along it. Flat (3) is
+ * level. 1 (Uneven) is no longer drawn.
  */
 describe("EvennessIcon", () => {
   it("draws Sloped and Flat with their new data-icon, and nothing for 1 or any other value", () => {
@@ -110,9 +110,8 @@ describe("EvennessIcon", () => {
 });
 
 /**
- * S27 (13 Nov 2026): Road Barrier is drawn in 3D like the other questions, the
- * same stretch of sidewalk with the curb, the road and a person on it. Until
- * then it was a plan seen from above, with a building line along the top.
+ * Road Barrier is drawn in 3D like the other questions, the same stretch of
+ * sidewalk with the curb, the road and a person on it.
  */
 describe("RoadBarrierIcon", () => {
   const barrier = (v: boolean) => render(<RoadBarrierIcon value={v} />);

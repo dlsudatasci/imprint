@@ -32,8 +32,8 @@ function setupDb(dbUser) {
 
 beforeEach(() => vi.clearAllMocks());
 
-// 6 Oct 2026: _app passes `session` to SessionProvider and not to the page, so
-// the dashboard read the token's role and showed the contributor dashboard to
+// _app passes `session` to SessionProvider and not to the page, so the
+// dashboard read the token's role and showed the contributor dashboard to
 // annotators once the token was refetched
 describe("contributor dashboard (/contribute)", () => {
   it("returns the database values as liveUser, apart from the session", async () => {
@@ -45,7 +45,7 @@ describe("contributor dashboard (/contribute)", () => {
     });
   });
 
-  it("shows the lower dashboard to an annotator too, with the badge from the database (21 Oct 2026)", async () => {
+  it("shows the lower dashboard to an annotator too, with the badge from the database", async () => {
     setupDb({ _id: new ObjectId(USER_ID), role: "annotator", hasCompletedTutorial: true, age: 30 });
     const { props } = await getServerSideProps({ req: {}, res: {} });
     // What _app passes on: everything except `session`
@@ -77,7 +77,7 @@ describe("contributor dashboard (/contribute)", () => {
   });
 });
 
-// Email verification before annotation (S9, decided 21 Oct 2026)
+// Email verification before annotation
 describe("contributor dashboard and email verification", () => {
   const ready = { _id: new ObjectId(USER_ID), role: "user", hasCompletedTutorial: true, age: 30 };
   const render = async (dbUser) => {
@@ -124,7 +124,7 @@ describe("contributor dashboard and email verification", () => {
   });
 });
 
-// The exit questionnaire invitation (S33, 17 Nov 2026)
+// The exit questionnaire invitation
 describe("the dashboard's Exit Questionnaire button", () => {
   const ready = { _id: new ObjectId(USER_ID), role: "user", hasCompletedTutorial: true, age: 30, emailVerifiedAt: new Date("2026-10-25") };
   function setupWith(dbUser, { sent = false, answered = false, failing = false } = {}) {

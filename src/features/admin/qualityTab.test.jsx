@@ -10,7 +10,7 @@ vi.mock("@/pages/api/auth/[...nextauth]", () => ({ authOptions: {} }));
 
 import AdminDashboard from "@/pages/admin/index";
 
-/** S21 (8 Nov 2026): the Quality tab says how recall is counted and shows each contributor's in-task objects. */
+/** The Quality tab says how recall is counted and shows each contributor's in-task objects. */
 const refData = (contributors) => ({
   contributors,
   referenceImageCount: 2,
@@ -56,7 +56,7 @@ async function openQualityTab(ref) {
   return host.querySelector("table");
 }
 
-describe("Quality tab, Reference Performance (S21)", () => {
+describe("Quality tab, Reference Performance", () => {
   it("says recall counts only objects within the task, and shows an In-task objects column", async () => {
     const table = await openQualityTab(refData([contributor()]));
     expect(host.textContent).toContain(
@@ -70,7 +70,7 @@ describe("Quality tab, Reference Performance (S21)", () => {
     expect(host.textContent).not.toMatch(/[—;]/);
   });
 
-  it("says when suggestions saved before S5 were matched by their own box", async () => {
+  it("says when suggestions saved without the model's box were matched by their own box", async () => {
     await openQualityTab(refData([contributor({ suggestionsWithoutInitialState: 3 })]));
     expect(host.textContent).toContain("3 suggestions were saved without the model's own box, so their saved box was used instead.");
   });

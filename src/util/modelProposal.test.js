@@ -11,16 +11,16 @@ import { PROPOSAL_FIELDS } from "./validators/predictionUpdate.mjs";
 import TUTORIAL_IMAGES from "@/data/tutorialImages";
 import { DEMO_IMAGES, freshBoxes } from "@/features/home/howItWorks/demoScript";
 
-// S3 (6 Nov 2026): the classifier's proposal as a hint on Question 2
+// The classifier's proposal as a hint on Question 2
 describe("PROPOSAL_HINT_COPY", () => {
   it("keeps the decided wording word for word", () => {
     expect(PROPOSAL_HINT_COPY.obstructs).toBe("The model thinks this obstructs the sidewalk.");
-    // Rans's wording (6 Nov 2026)
+    // The wording
     expect(PROPOSAL_HINT_COPY.tutorial).toBe("Sometimes, you will see what the model thinks. It can be wrong, so answer for you and from what you can see in the photo.");
     expect(Object.isFrozen(PROPOSAL_HINT_COPY)).toBe(true);
   });
 
-  // 6 Nov 2026: a proposal that it does not obstruct shows nothing
+  // A proposal that it does not obstruct shows nothing
   it("has no line for a proposal that it does not obstruct", () => {
     expect(Object.keys(PROPOSAL_HINT_COPY).sort()).toEqual(["obstructs", "obstructsPath", "tutorial"]);
     expect(Object.values(PROPOSAL_HINT_COPY).join(" ")).not.toMatch(/does not obstruct/);
@@ -70,7 +70,7 @@ describe("proposalWasShown", () => {
 
   it("is true only with a record proposal that it obstructs and a Yes to Question 1", () => {
     expect(proposalWasShown(record, { onSidewalk: true })).toBe(true);
-    // A proposal of false shows nothing (6 Nov 2026)
+    // A proposal of false shows nothing
     expect(proposalWasShown({ proposedObstructs: false }, { onSidewalk: true })).toBe(false);
   });
 
@@ -100,8 +100,8 @@ describe("the fields update-predictions.mjs writes", () => {
   });
 });
 
-// 6 Nov 2026 (Rans): the practice's first photo shows the hint on its Tree,
-// and the landing previews, which play that photo, show it too
+// The practice's first photo shows the hint on its Tree, and the landing
+// previews, which play that photo, show it too
 describe("the tutorial photos", () => {
   const proposals = (img) => img.annotationList.filter((b) => "proposedObstructs" in b).map((b) => [b.id, b.comment, b.proposedObstructs]);
 

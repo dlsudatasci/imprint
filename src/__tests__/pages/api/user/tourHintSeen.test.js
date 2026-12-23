@@ -10,9 +10,9 @@ import { getServerSession } from "next-auth/next";
 import handler from "@/pages/api/user/tourHintSeen.js";
 
 /**
- * S30 (14 Nov 2026): the one-time line saying where the tour is, recorded on
- * the account so another device does not show it again. The fake account
- * applies `$set` and honours `$exists` in the filter, as completeTutorial's.
+ * The one-time line saying where the tour is, recorded on the account so
+ * another device does not show it again. The fake account applies `$set` and
+ * honours `$exists` in the filter, as completeTutorial's.
  */
 function setupMocks({ hasSession = true, user = { role: "contributor" } } = {}) {
   getServerSession.mockResolvedValue(hasSession ? mockAuthSession({ _id: MOCK_USER_ID }) : null);

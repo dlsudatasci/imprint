@@ -114,7 +114,7 @@ describe("POST /api/auth/choose-username", () => {
   });
 });
 
-// SIGNUP_ROLE server switch (6 Oct 2026)
+// SIGNUP_ROLE server switch
 describe("POST /api/auth/choose-username with SIGNUP_ROLE", () => {
   afterEach(() => vi.unstubAllEnvs());
   const body = { username: "newuser", consentAgreed: true, ageConfirmed: true };
@@ -146,7 +146,7 @@ describe("POST /api/auth/choose-username with SIGNUP_ROLE", () => {
   });
 });
 
-// SIGNUP_PILOT server switch (S11, 23 Oct 2026)
+// SIGNUP_PILOT server switch
 describe("POST /api/auth/choose-username with SIGNUP_PILOT", () => {
   afterEach(() => vi.unstubAllEnvs());
   const body = { username: "newuser", consentAgreed: true, ageConfirmed: true };
@@ -201,7 +201,7 @@ describe("POST /api/auth/choose-username with SIGNUP_PILOT", () => {
   });
 });
 
-// Email verification (S9): Google has verified the address
+// Email verification: Google has verified the address
 describe("POST /api/auth/choose-username email verification", () => {
   const body = { username: "newuser", consentAgreed: true, ageConfirmed: true };
 

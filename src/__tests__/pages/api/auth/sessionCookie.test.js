@@ -11,17 +11,17 @@ import { authOptions } from "@/pages/api/auth/[...nextauth].js";
 import { SESSION_USER_FIELDS } from "@/util/sessionUser";
 
 /**
- * The login cookie stays small (S13, 26 Oct 2026). On staging a Google sign-in
- * answered 502 because the cookie carried the whole account record, activity
- * feed included, and outgrew nginx's header buffer. The jwt callback now keeps
- * only SESSION_USER_FIELDS, for both sign-ins, on every call.
+ * The login cookie stays small. On staging a Google sign-in answered 502
+ * because the cookie carried the whole account record, activity feed included,
+ * and outgrew nginx's header buffer. The jwt callback now keeps only
+ * SESSION_USER_FIELDS, for both sign-ins, on every call.
  */
 const { jwt, session: sessionCallback } = authOptions.callbacks;
 const USER_ID = "6ac4cfd8d52b60835699bbc4";
 // NextAuth splits a cookie longer than this into .0, .1 and so on (core/lib/cookie.js)
 const COOKIE_CHUNK = 4096 - 163;
 
-/** An account used a lot: a full activity feed, every profile answer, S9's fields. */
+/** An account used a lot: a full activity feed, every profile answer, the email verification fields. */
 function heavyRecord(extra = {}) {
   return {
     _id: new ObjectId(USER_ID),
@@ -85,7 +85,7 @@ function db(findOne) {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("the login cookie (S13)", () => {
+describe("the login cookie", () => {
   it("holds only the listed fields after a password sign-in, with the flags worked out from the full record", async () => {
     const token = await jwt({ token: { sub: USER_ID }, user: heavyRecord(), account: { provider: "credentials" } });
     expectSmall(token.user);
@@ -119,7 +119,7 @@ describe("the login cookie (S13)", () => {
     expect(token.user).not.toHaveProperty("age");
   });
 
-  it("cuts a cookie minted before S13 down on its next request, keeping its flags", async () => {
+  it("cuts an old cookie with the whole record down on its next request, keeping its flags", async () => {
     const old = { ...heavyRecord(), _id: USER_ID, isNewGoogleUser: false, isProfileIncomplete: false, needsEmailVerification: false };
     const token = await jwt({ token: { sub: USER_ID, user: old } });
     expectSmall(token.user);
@@ -159,7 +159,7 @@ describe("the login cookie (S13)", () => {
       account: { provider: "credentials" },
     });
     expect(await cookieLength(token)).toBeLessThan(COOKIE_CHUNK);
-    // Before S13 the token carried the record as it was: split into several cookies
+    // With the record as it is, the token splits into several cookies
     const before = { ...token, user: { ...heavyRecord(), _id: USER_ID } };
     expect(await cookieLength(before)).toBeGreaterThan(COOKIE_CHUNK);
   });

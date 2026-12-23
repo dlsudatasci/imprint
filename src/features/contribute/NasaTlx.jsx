@@ -6,7 +6,7 @@ import { NASA_TLX_SCALES } from "@/util/validators/nasaTlx";
 // The keys that move a range input
 const SCALE_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
 const MIDDLE = 10;
-// Anything that touches or moves a scale, heard on the scale itself (23 Nov 2026)
+// Anything that touches or moves a scale, heard on the scale itself
 const TOUCH_EVENTS = ["pointerdown", "mousedown", "touchstart", "click", "input", "change"];
 // How often a scale's position is checked against what was recorded, ms
 export const NASA_TLX_SYNC_MS = 300;
@@ -21,7 +21,7 @@ export const NASA_TLX_COPY = Object.freeze({
  * The NASA Task Load Index after a session: six scales from 1 to 20, each
  * starting at the middle with a dash for its number until it is answered.
  *
- * S17 (4 Nov 2026), from pilot participant 3:
+ * From a pilot participant:
  * - Any touch of a scale answers it at the value it then shows: a pointer
  *   down or a click on it, or a key that moves it. A tap on the thumb where it
  *   sits fires no change, so before, the middle could never be chosen. Focus
@@ -29,19 +29,18 @@ export const NASA_TLX_COPY = Object.freeze({
  *   participant: Submit waits for all six.
  * - While saving, Submit reads Saving… and both buttons are disabled. A
  *   failed submit says so and keeps the answers, instead of closing as if it
- *   had saved. Skip and Escape close whatever the save does, as before.
+ *   had saved. Skip and Escape close whatever the save does.
  * - A click on the backdrop no longer dismisses: a stray tap outside the
  *   card on a phone threw the answers away.
  *
- * 23 Nov 2026, seen in DuckDuckGo and Brave on phones: some moves of a scale
- * never counted, so Submit stayed off until a scale was dragged again. Those
- * browsers run their own scripts in the page. Two changes:
+ * In DuckDuckGo and Brave on phones, some moves of a scale never counted, so
+ * Submit stayed off until a scale was dragged again. Those browsers run their
+ * own scripts in the page. Two changes:
  * - A touch, drag or scale key is heard by listeners on the scale itself, so
  *   it counts even when React's shared listener never receives the event.
  * - While the form is open, each scale's position is compared with what was
  *   recorded every NASA_TLX_SYNC_MS. A scale the browser moved without telling
- *   anyone counts at the value it shows. Before, it was also snapped back to
- *   the middle at the next render. Focus still does not count, and nothing is
+ *   anyone counts at the value it shows. Focus does not count, and nothing is
  *   filled in: a scale nobody moved or touched stays unanswered.
  */
 export default function NasaTlx({ open, sessionNumber, sessionId, onComplete }) {
@@ -184,9 +183,9 @@ export default function NasaTlx({ open, sessionNumber, sessionId, onComplete }) 
                 ref={(el) => {
                   inputs.current[scale.key] = el;
                 }}
-                // A touch of the scale answers it at the value it shows (S17);
-                // the listeners on the scale itself hear touches and keys
-                // (23 Nov 2026). A change that follows replaces it.
+                // A touch of the scale answers it at the value it shows; the
+                // listeners on the scale itself hear touches and keys. A
+                // change that follows replaces it.
                 onChange={(e) => answer(scale.key, e.target)}
                 className="w-full accent-primary"
               />

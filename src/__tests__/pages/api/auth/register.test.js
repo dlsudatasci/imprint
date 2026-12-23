@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import crypto from "crypto";
 import { createMockReq, createMockRes, createMockCollection, createMockDb } from "@/test-utils/api-helpers";
 
-// The verification mail (S9), sent through a stand-in transporter
+// The verification mail, sent through a stand-in transporter
 const mockSendMail = vi.fn().mockResolvedValue({ messageId: "test-id" });
 vi.mock("@/util/mongodb", () => ({ connectToDatabase: vi.fn() }));
 vi.mock("bcryptjs", () => ({ default: { hash: vi.fn().mockResolvedValue("hashed-pw") } }));
@@ -141,7 +141,7 @@ describe("POST /api/auth/register", () => {
   });
 });
 
-// SIGNUP_ROLE server switch (6 Oct 2026)
+// SIGNUP_ROLE server switch
 describe("POST /api/auth/register with SIGNUP_ROLE", () => {
   afterEach(() => vi.unstubAllEnvs());
 
@@ -179,7 +179,7 @@ describe("POST /api/auth/register with SIGNUP_ROLE", () => {
   });
 });
 
-// SIGNUP_PILOT server switch (S11, 23 Oct 2026)
+// SIGNUP_PILOT server switch
 describe("POST /api/auth/register with SIGNUP_PILOT", () => {
   afterEach(() => vi.unstubAllEnvs());
 
@@ -247,7 +247,7 @@ describe("POST /api/auth/register with SIGNUP_PILOT", () => {
   });
 });
 
-// Email verification (S9, decided 21 Oct 2026)
+// Email verification
 describe("POST /api/auth/register email verification", () => {
   const sha256 = (t) => crypto.createHash("sha256").update(t).digest("hex");
   const linkIn = (mail) => /href="([^"]+\/verify-email\?[^"]+)"/.exec(mail.html)[1].replace(/&amp;/g, "&");

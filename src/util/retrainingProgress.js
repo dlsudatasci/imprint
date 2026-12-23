@@ -1,8 +1,7 @@
 /**
  * How far the contributors are toward the next retraining cycle, shared by the
- * admin Retraining tab (`/api/admin/retraining`, S24) and the email sent when a
- * cycle is ready (`retrainingNotice.js`, S26, 12 Nov 2026), so the two never
- * disagree.
+ * admin Retraining tab (`/api/admin/retraining`) and the email sent when a
+ * cycle is ready (`retrainingNotice.js`), so the two never disagree.
  *
  * The count is in contributor judgments, the rows the retraining export
  * (`export-data.mjs --retraining`) would write for completed annotations whose
@@ -16,10 +15,9 @@ import { buildRetrainingRows } from "@/util/validators/retrainingExport.mjs";
 
 /**
  * A retraining cycle runs every 1,750 verified object judgments: cycle 1 at
- * 1,750, cycle 2 at 3,500. chapter_4.tex (Model Retraining, line 422) set
- * 2,000. It was lowered once, to 1,750, on 18 Nov 2026 under line 426's
- * midpoint rule, because the deployment ends around 2 Dec 2026 (decision D24
- * in imprint-model-training). That rule allows one change, so this is final.
+ * 1,750, cycle 2 at 3,500. It was lowered once from 2,000, under the thesis's
+ * midpoint rule, because the deployment was ending. That rule allows one
+ * change, so this is final.
  *
  * The Retraining tab (`/api/admin/retraining`) and the "cycle ready" email
  * (`retrainingNotice.js`) both read it through retrainingProgress, and the

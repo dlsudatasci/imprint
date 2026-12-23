@@ -12,15 +12,15 @@ import { exitQuestionnaireState, hasLinkedInvitation, withoutInvitationLink } fr
  * The query deliberately asks for only those fields, so the password hash
  * and the demographic answers never leave the server.
  *
- * S29 (16 Nov 2026): it also says whether a message in the feed is unread
- * (`hasUnreadMessage`, newer than `notificationsSeenAt`). With the body
- * `{ unread: true }` it answers only that boolean, reading only each entry's
- * tag and date: the navbar asks this on load to show the bell's dot, and
- * fetches the whole feed only when the tray opens.
+ * It also says whether a message in the feed is unread (`hasUnreadMessage`,
+ * newer than `notificationsSeenAt`). With the body `{ unread: true }` it
+ * answers only that boolean, reading only each entry's tag and date: the
+ * navbar asks this on load to show the bell's dot, and fetches the whole feed
+ * only when the tray opens.
  *
- * S33 (17 Nov 2026): the exit questionnaire invitation's bell message links
- * to the questionnaire until the person has answered it. Once they have, the
- * feed is sent without that link (util/exitQuestionnaire.mjs).
+ * The exit questionnaire invitation's bell message links to the questionnaire
+ * until the person has answered it. Once they have, the feed is sent without
+ * that link (util/exitQuestionnaire.mjs).
  */
 const handler = async (req, res) => {
   if (req.method !== "POST") {

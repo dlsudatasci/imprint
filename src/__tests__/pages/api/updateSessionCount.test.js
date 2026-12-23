@@ -9,7 +9,7 @@ import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";
 import handler from "@/pages/api/updateSessionCount.js";
 
-// A ten-photo session with photos 1 to 6 sent: the next unfinished photo is 7 (S20)
+// A ten-photo session with photos 1 to 6 sent: the next unfinished photo is 7
 const ACTIVE = { imageIDs: Array.from({ length: 10 }, (_, i) => `img-${i + 1}`), completedImageIDs: [1, 2, 3, 4, 5, 6], totalCount: 10 };
 
 function setupMocks({ hasSession = true, active = ACTIVE } = {}) {
@@ -92,7 +92,7 @@ describe("POST /api/updateSessionCount", () => {
   });
 });
 
-// S20 (7 Nov 2026): never past the next unfinished photo of the active session
+// Never past the next unfinished photo of the active session
 describe("POST /api/updateSessionCount caps the position", () => {
   async function send(count, options) {
     const mocks = setupMocks(options);

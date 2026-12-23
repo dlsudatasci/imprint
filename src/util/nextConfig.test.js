@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { createRequire } from "node:module";
 
 /**
- * next.config.js against the installed Next.js (S7, upgrade to 16.4): the
+ * next.config.js against the installed Next.js (upgrade to 16.4): the
  * framework's own config schema accepts it in both phases (an unrecognized key
  * is refused, as Next.js does at start), and the settings this project relies
  * on are still there.
@@ -20,7 +20,7 @@ function load(phase) {
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe("next.config.js (S7)", () => {
+describe("next.config.js", () => {
   it("is valid for the installed Next.js when building and in development", () => {
     for (const phase of [PHASE_PRODUCTION_BUILD, PHASE_DEVELOPMENT_SERVER]) {
       const result = configSchema.safeParse(load(phase));
@@ -30,7 +30,7 @@ describe("next.config.js (S7)", () => {
     expect(configSchema.safeParse({ notARealOption: true }).success).toBe(false);
   });
 
-  it("keeps next dev from writing AI agent files into the repository", () => {
+  it("keeps next dev from writing files into the repository", () => {
     expect(load(PHASE_DEVELOPMENT_SERVER).agentRules).toBe(false);
     expect(load(PHASE_PRODUCTION_BUILD).agentRules).toBe(false);
   });

@@ -11,10 +11,10 @@ vi.mock("next/router", () => ({ default: { reload: vi.fn() } }));
 import Router from "next/router";
 
 /**
- * Moving between images (6 Nov 2026): Previous and the progress strip, back
- * or forward up to the furthest image reached. An image already sent and
- * changed since is sent again before the page moves, so no answer stays only
- * in this browser. Same stand-in canvas as the persistence tests.
+ * Moving between images: Previous and the progress strip, back or forward up
+ * to the furthest image reached. An image already sent and changed since is
+ * sent again before the page moves, so no answer stays only in this browser.
+ * Same stand-in canvas as the persistence tests.
  */
 type Tool = {
   state: { sceneLevel: Record<string, unknown>; error: string | null };
@@ -31,7 +31,7 @@ type Tool = {
 };
 
 const mark = (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h, type: "RECT" });
-// A complete Step 3 for a sidewalk (S15), roadBarrier false counting as an answer
+// A complete Step 3 for a sidewalk, roadBarrier false counting as an answer
 const COMPLETE_SCENE = { sidewalkWidth: "two_people", overallAccessibility: 5, surfaceEvenness: 3, surfaceType: "concrete", surfaceCondition: 3, roadBarrier: false };
 const suggestion = (id: string, comment: string, m: ReturnType<typeof mark>) => ({ id, comment, mark: m, editable: false, selected: false, isRejected: false });
 /** An image as it comes back once sent: Step 1 answered Yes, every suggestion answered No on the path, and Step 3 answered */
@@ -47,7 +47,7 @@ const sentRecord = (n: number) => ({
   userSceneScale: 2,
   userHasSidewalk: true,
 });
-/** An image not sent yet, Step 1 answered Yes and saved (S15), so its boxes open */
+/** An image not sent yet, Step 1 answered Yes and saved, so its boxes open */
 const freshRecord = (n: number) => ({
   imageID: `IMG-${n}`,
   url: `/photo-${n}.jpg`,
@@ -134,7 +134,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("moving between images (6 Nov 2026)", () => {
+describe("moving between images", () => {
   it("opens a later image already reached with nothing to send when nothing changed", async () => {
     session({ current: 1, reached: 3 });
     const tool = mount({ current: 1 });

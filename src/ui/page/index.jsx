@@ -4,7 +4,7 @@ import MainLayout from '@/features/layout/main';
 import ContributeLayout from '@/features/layout/contribute';
 import { tokens } from '../tokens';
 
-/** Used when a page gives no description of its own (16 Oct 2026). */
+/** Used when a page gives no description of its own. */
 export const DEFAULT_DESCRIPTION =
   "Imprint is a crowdsourcing platform for mapping what gets in the way on Metro Manila's sidewalks.";
 
@@ -19,8 +19,8 @@ const THEME_COLOR = tokens.color.ground;
  * signed-in session and redirects to /login without one. Setting `contribute`
  * is therefore how a page declares itself sign-in only.
  *
- * The icon's path is absolute (16 Oct 2026). It was "images/logo/browser.jpg",
- * which a browser resolves against the page's own folder, so every page under
+ * The icon's path is absolute. It was "images/logo/browser.jpg", which a
+ * browser resolves against the page's own folder, so every page under
  * /contribute asked for /contribute/images/logo/browser.jpg and got no icon.
  */
 export default function Page({

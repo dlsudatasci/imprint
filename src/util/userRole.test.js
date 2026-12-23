@@ -5,7 +5,7 @@ vi.mock("@/util/mongodb", () => ({ connectToDatabase: vi.fn() }));
 import { connectToDatabase } from "@/util/mongodb";
 import { isAnnotatorUser } from "./userRole";
 
-/** The role for the annotate and tutorial pages, from the database (9 Oct 2026). */
+/** The role for the annotate and tutorial pages, from the database. */
 const session = { user: { _id: "507f1f77bcf86cd799439011" } };
 
 function withRole(role) {

@@ -10,10 +10,10 @@ import BottomSheet from "@/ui/BottomSheet";
 import { ADD_BOX_COPY, FOCUS_COPY } from "@/ui/annotation-tool/ReactPictureAnnotation";
 
 /**
- * The phone and tablet preview's drawing (22 Oct 2026), at chosen moments of
- * touchScript.js. jsdom does no layout, so these check what is on screen,
- * not where: the sheet's resting points, the photo's place and the finger
- * were checked against the tool in a browser (IMPRINT_landing_touch_preview.md).
+ * The phone and tablet preview's drawing, at chosen moments of touchScript.js.
+ * jsdom does no layout, so these check what is on screen, not where: the sheet's
+ * resting points, the photo's place and the finger were checked against the tool
+ * in a browser.
  */
 let root = null;
 let host = null;
@@ -38,7 +38,7 @@ const sheet = (el) => el.querySelector("[data-touch-sheet]");
 const photoBoxes = (el) => el.querySelectorAll("[data-demo-photo] svg > g");
 
 describe("TouchStage", () => {
-  // S3 (6 Nov 2026, Rans): the phone preview shows the model's hint on Tree #1 as the tutorial does
+  // The phone preview shows the model's hint on Tree #1 as the tutorial does
   it("shows the model's hint on Tree #1's Question 2 in the sheet", () => {
     const el = show(touchTickOf("tree-to-yes", "end") - 0.5);
     expect(el.querySelector("[data-demo-panel] [data-question-step]").textContent).toBe("Question 2 of 2");
@@ -52,7 +52,7 @@ describe("TouchStage", () => {
     expect(el.querySelector('img[src="/images/tutorial/tutorial-1.jpg"]')).not.toBeNull();
     expect(photoBoxes(el)).toHaveLength(4);
     expect(el.textContent).toContain(TOOL_COPY.addBox);
-    // Step 1 (S15) holds the top of the sheet until it is answered
+    // Step 1 holds the top of the sheet until it is answered
     expect(sheet(el).querySelector("#sidewalk-presence-section")).not.toBeNull();
     expect(sheet(el).querySelector("#box-review-section-peek")).toBeNull();
     expect(el.textContent).toContain("Next Image");
@@ -76,10 +76,10 @@ describe("TouchStage", () => {
   it("opens Tree #1's panel in the sheet, under its name and Hide on photo, with only Tree #1 on the photo", () => {
     const el = show(touchTickOf("tree-open", "end"));
     const panel = sheet(el).querySelector("[data-demo-panel]");
-    // The sidewalk question first (S12), then, after its Yes, the obstruction question
+    // The sidewalk question first, then, after its Yes, the obstruction question
     expect(panel.textContent).toContain(SIDEWALK_QUESTION_COPY.question);
     expect(panel.textContent).not.toContain("obstruct the sidewalk?");
-    // Which of the two questions it is (S16)
+    // Which of the two questions it is
     expect(panel.querySelector("[data-question-step]").textContent).toBe("Question 1 of 2");
     expect(panel.textContent).toContain("Not an object");
     expect(sheet(el).textContent).toContain("Tree #1");
@@ -94,8 +94,8 @@ describe("TouchStage", () => {
     expect(after.querySelector("[data-question-step]").textContent).toBe("Question 2 of 2");
   });
 
-  // S16 follow-up (3 Nov 2026): as the tool's sheet drops its empty footer while a box is open
-  // (renderActions, 28 Oct 2026), so the open panel and its "Question 1 of 2" line have the room
+  // As the tool's sheet drops its empty footer while a box is open (renderActions), so the open
+  // panel and its "Question 1 of 2" line have the room
   it("leaves Next Image out while a box is open, and draws it again when the box closes", () => {
     const footerOf = (el) => el.querySelector('[data-demo="next"]').parentElement;
     for (const tick of [touchTickOf("tree-open", "end"), touchTickOf("tree-sidewalk", "end"), touchTickOf("tree-severity", "end") - 0.5, touchTickOf("category-pick", "end")]) {
@@ -137,7 +137,7 @@ describe("TouchStage", () => {
   it("names every box on the photo again once the panel closes, the drawn one too, but not the two off the path", () => {
     const el = show(touchTickOf("drawn-confirm", "end"));
     const names = Array.from(el.querySelectorAll("[data-label]")).map((s) => s.textContent);
-    // Lamp Post #1 and Car #1 were answered not on the path (S12), so their boxes are off the photo
+    // Lamp Post #1 and Car #1 were answered not on the path, so their boxes are off the photo
     expect(names).toEqual(["Tree #1", "Motorcycle #1", "Lamp Post #2"]);
     expect(photoBoxes(el)).toHaveLength(3);
     expect(sheet(el).textContent).toContain("Every object is answered.");

@@ -1,6 +1,6 @@
 /**
  * Keeping the browser's saved copy of a session (util/sessionCache) in step
- * with the account's session on the server (23 Oct 2026).
+ * with the account's session on the server.
  *
  * The annotate page keeps the batch in localStorage so it does not reload it
  * for every image, and it used to trust that copy completely. An annotator who
@@ -14,9 +14,9 @@ import { DEFAULT_MODEL_VERSION } from "./annotationGet";
 
 /**
  * Why annotationSubmit refused an image because of the session, sent as
- * `code` with the 409 and 403. MODEL_UPDATED (S34, 19 Nov 2026): the photo's
- * suggestions were updated after the page loaded them, so the answer was
- * given on suggestions the server no longer has.
+ * `code` with the 409 and 403. MODEL_UPDATED: the photo's suggestions were
+ * updated after the page loaded them, so the answer was given on suggestions
+ * the server no longer has.
  */
 export const SESSION_CHANGED_CODES = Object.freeze({
   noSession: "NO_ACTIVE_SESSION",
@@ -52,7 +52,7 @@ export function batchModelVersions(data) {
   return versions;
 }
 
-/** True when any image's suggestions come from a different model in the two copies of a batch (S34) */
+/** True when any image's suggestions come from a different model in the two copies of a batch */
 export function modelVersionsDiffer(a, b) {
   const x = batchModelVersions(a);
   const y = batchModelVersions(b);
@@ -69,8 +69,8 @@ export function modelVersionsDiffer(a, b) {
  *              be asked (offline): the saved copy is all there is
  *   "replace"  another session is active: put that one in its place. Also
  *              the same session when any photo's suggestions were updated
- *              since the copy was saved (S34, 19 Nov 2026), so a returning
- *              person answers on the updated suggestions
+ *              since the copy was saved, so a returning person answers on the
+ *              updated suggestions
  *   "clear"    nothing is active any more: the saved copy is of an ended session
  */
 export function cachedSessionCheck(cached, server) {

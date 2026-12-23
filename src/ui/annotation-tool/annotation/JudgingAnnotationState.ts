@@ -3,7 +3,7 @@ import { IAnnotationState } from "./AnnotationState";
 import { pickJudgeTarget } from "@/features/annotate/obstructionStep";
 
 /**
- * Active during the annotator's Obstructions step (4 Oct 2026).
+ * Active during the annotator's Obstructions step.
  *
  * The boxes are locked: a press toggles the obstruction mark on the real object
  * whose label is under the cursor, else the one under it (the smallest, when

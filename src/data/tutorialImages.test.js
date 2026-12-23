@@ -34,7 +34,7 @@ describe("tutorialImages", () => {
     }
   });
 
-  it("the first image suggests a lamp post, a tree, a car and a motorcycle, and no utility post (15 Oct 2026)", () => {
+  it("the first image suggests a lamp post, a tree, a car and a motorcycle, and no utility post", () => {
     expect(TUTORIAL_IMAGES[0].annotationList.map((b) => b.comment)).toEqual(["lamp_post", "tree", "car", "motorcycle"]);
   });
 

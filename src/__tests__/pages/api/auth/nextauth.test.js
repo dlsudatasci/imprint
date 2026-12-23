@@ -9,8 +9,8 @@ import { connectToDatabase } from "@/util/mongodb";
 import { authOptions } from "@/pages/api/auth/[...nextauth].js";
 
 /**
- * The sign-in callbacks' part in email verification (S9, decided 21 Oct 2026):
- * the needsEmailVerification flag the pages route by, its refresh from the
+ * The sign-in callbacks' part in email verification: the
+ * needsEmailVerification flag the pages route by, its refresh from the
  * database, and what the browser's session leaves out. The annotation routes
  * check the database themselves (annotationGet, annotationSubmit and
  * annotationComplete tests).

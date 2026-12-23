@@ -8,10 +8,10 @@ import { TAP_SLOP_PX, TAP_CLICK_WINDOW_MS } from "./touchTap";
 import { emptySceneLevel, SCENE_KEYS, SIDEWALK_ONLY_KEYS } from "@/util/validators/sceneQuestions.mjs";
 
 /**
- * Step 3 (S15, 9 Nov 2026): six questions about the sidewalk, each one row of
- * picture buttons, with the four that need a built sidewalk off for a path
- * (pathOnly). The tutorial points at #scene-level-section, and the practice
- * lights each [data-scene-question] in turn (S19).
+ * Step 3: six questions about the sidewalk, each one row of picture buttons,
+ * with the four that need a built sidewalk off for a path (pathOnly). The
+ * tutorial points at #scene-level-section, and the practice lights each
+ * [data-scene-question] in turn.
  */
 const empty = emptySceneLevel() as SceneLevel;
 
@@ -71,7 +71,7 @@ describe("SceneQuestions", () => {
     expect(label(markup, "sidewalkWidth:one_person")).toBe("Narrow");
   });
 
-  // S27 (13 Nov 2026): "Bricks", since paver blocks confused people (S23 C had "Bricks or paver blocks"). Stored value unchanged.
+  // "Bricks", since "paver blocks" confused people. Stored value unchanged.
   it("labels the pavers answer Bricks, still stored as pavers", () => {
     const markup = html();
     expect(label(markup, "surfaceType:pavers")).toBe("Bricks");
@@ -83,7 +83,7 @@ describe("SceneQuestions", () => {
     for (const key of optionKeys(markup)) expect(label(markup, key), key).not.toMatch(/paver/i);
   });
 
-  // S27 (13 Nov 2026): Evenness asks about a sideways tilt, Sloped or Flat. Uneven (1) is no longer offered.
+  // Evenness asks about a sideways tilt, Sloped or Flat. Uneven (1) is no longer offered.
   it("asks whether the walking surface tilts sideways, with Sloped then Flat, two across like Road Barrier", () => {
     const markup = html();
     const keys = optionKeys(markup).filter((k) => k.startsWith("surfaceEvenness:"));
@@ -108,7 +108,7 @@ describe("SceneQuestions", () => {
     expect(again.option("surfaceEvenness:3").getAttribute("aria-pressed")).toBe("false");
   });
 
-  // S27 (13 Nov 2026): the Road Barrier pictures fill their option, as the other rows' do
+  // The Road Barrier pictures fill their option, as the other rows' do
   it("draws Road Barrier at the same picture size as Evenness, with no small wrapper", () => {
     const markup = html();
     const box = (key: string) => markup.match(new RegExp(`data-scene-option="${key}"[\\s\\S]*?<div class="([^"]+)"><svg`))![1];
@@ -168,7 +168,7 @@ describe("SceneQuestions", () => {
   });
 });
 
-// apple-design check, 17 Oct 2026: the answers were 9 and 10 px on a laptop
+// The answers must not go under a readable size on a laptop
 describe("answer labels", () => {
   it("are 11 px at the least on a laptop, 12 px in the sheet", () => {
     const desktop = html();
@@ -187,7 +187,7 @@ describe("answer labels", () => {
   });
 });
 
-// The width and ease pictures are animated, with still frames under reduced motion (S15)
+// The width and ease pictures are animated, with still frames under reduced motion
 describe("reduced motion", () => {
   const stubMotion = (reduce: boolean) =>
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: reduce && query.includes("reduce"), media: query, addEventListener: () => undefined, removeEventListener: () => undefined }));
@@ -209,13 +209,13 @@ describe("reduced motion", () => {
 });
 
 /**
- * A soft tap on a phone (12 Nov 2026, a contributor's report): a phone can let
- * a tap go without a click, after a flick of the sheet or when it takes the
- * tap for a hover. The answer stayed empty while the button kept its hover
- * tint, which looked chosen. A finger's tap now answers when it is let go, and
- * the tint is only where something hovers.
+ * A soft tap on a phone (a contributor's report): a phone can let a tap go
+ * without a click, after a flick of the sheet or when it takes the tap for a
+ * hover. The answer stayed empty while the button kept its hover tint, which
+ * looked chosen. A finger's tap now answers when it is let go, and the tint is
+ * only where something hovers.
  */
-describe("a finger's tap on an answer (12 Nov 2026)", () => {
+describe("a finger's tap on an answer", () => {
   function press(el: Element, type: string, { x = 50, y = 50, pointerType = "touch", pointerId = 1 } = {}) {
     act(() => {
       el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, pointerType, isPrimary: true, clientX: x, clientY: y }));

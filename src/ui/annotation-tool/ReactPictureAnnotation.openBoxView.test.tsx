@@ -7,15 +7,13 @@ import { writeSession } from "@/util/sessionCache";
 import { applyView, fitImage, IDENTITY_VIEW, type Fit, type View } from "./viewTransform";
 
 /**
- * Where the photo goes when a box opens on a phone or tablet (22 Oct 2026,
- * IMPRINT_landing_touch_preview.md section 7). Opening a box changes, one
- * after another, where the sheet rests, its reported panel height and the
- * photo area's size (the top of the sheet gets shorter, so the area grows).
- * Before, the photo was re-centred lower and moved for whichever of those
- * had arrived: it jumped when it did not need to, and with reduced motion the
- * move was thrown away, leaving the box under the sheet. A tablet's sheet
- * also reports its panel height late (the lists' height first). Now the photo stays where it was and moves only as far as the
- * box needs, whatever order the sizes arrive in, motion or not.
+ * Where the photo goes when a box opens on a phone or tablet. Opening a box changes, one after
+ * another, where the sheet rests, its reported panel height and the photo area's size (the top of
+ * the sheet gets shorter, so the area grows). Moving the photo for each of those as it arrives
+ * would go wrong: it jumped when it did not need to, and with reduced motion the move was thrown
+ * away, leaving the box under the sheet. A tablet's sheet also reports its panel height late (the
+ * lists' height first). Now the photo stays where it was and moves only as far as the box needs,
+ * whatever order the sizes arrive in, motion or not.
  *
  * jsdom lays nothing out, so the sheet's reports and the photo area's size
  * are given here, with the numbers measured in Chromium on a 348 by 682 phone

@@ -172,7 +172,7 @@ describe("GET /api/admin/retraining", () => {
     expect(res._json.totalImages).toBe(500);
   });
 
-  // The suggestion threshold τ in use (S2, 29 Oct 2026)
+  // The suggestion threshold τ in use
   it("returns the stored τ with its detector, precision and recall", async () => {
     const chosenAt = new Date("2026-10-29T01:00:00Z");
     setupAdminMocks({ tauSetting: { _id: "tau", value: 0.43, modelVersion: "det-v1-rfdetr-small", chosenAt, validationPrecision: 0.8, validationRecall: 0.71 } });
@@ -190,14 +190,14 @@ describe("GET /api/admin/retraining", () => {
 });
 
 /**
- * S24 (12 Nov 2026): the tab counts the contributor judgments the retraining
- * export would use (buildRetrainingRows on completed non-annotator
- * annotations), not every completed annotation, and puts the next cycle at
- * (cycles run + 1) × RETRAINING_INCREMENT (2,000, then 1,750 from 18 Nov
- * 2026, D24), where cycles run leaves out the starting model. The tests read
- * the increment, so a change to it is one line in retrainingProgress.js.
+ * The tab counts the contributor judgments the retraining export would use
+ * (buildRetrainingRows on completed non-annotator annotations), not every
+ * completed annotation, and puts the next cycle at (cycles run + 1) ×
+ * RETRAINING_INCREMENT (2,000, then 1,750), where cycles run leaves out the
+ * starting model. The tests read the increment, so a change to it is one line
+ * in retrainingProgress.js.
  */
-describe("GET /api/admin/retraining, contributor judgments (S24)", () => {
+describe("GET /api/admin/retraining, contributor judgments", () => {
   it("does not count annotator annotations", async () => {
     const res = await getRetraining({
       annotations: [

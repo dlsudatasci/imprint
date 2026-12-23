@@ -223,7 +223,7 @@ describe("ProgressStrip logic", () => {
   });
 });
 
-// S16 (3 Nov 2026): the current photo first, then the strip's thumbnails
+// The current photo first, then the strip's thumbnails
 describe("ProgressStrip thumbnails", () => {
   const images = Array.from({ length: 6 }, (_, i) => ({ url: `/corpus-images/${i + 1}.jpg` }));
   const thumbnails = (props) => {
@@ -266,7 +266,7 @@ describe("ProgressStrip thumbnails", () => {
   });
 });
 
-// S16b (3 Nov 2026): the tutorial's ? button on a laptop, in place of the beacons
+// The tutorial's ? button on a laptop, in place of the beacons
 describe("ProgressStrip's tour button", () => {
   const images = [{ url: "/1.jpg" }, { url: "/2.jpg" }, { url: "/3.jpg" }];
   const html = (props) => renderToStaticMarkup(createElement(ProgressStrip, { images, current: 1, onPause() {}, onStop() {}, ...props }));

@@ -4,8 +4,8 @@ import { normalizeMark } from "@/util/boxGeometry";
 import { computeIoU } from "@/util/validators/qualityMetrics";
 
 /**
- * Progress of the annotator's Step 1 (Objects) on one image, for the
- * "Objects in This Image" card under the canvas (4 Oct 2026).
+ * Progress of the annotator's Step 1 (Objects) on one image, for the "Objects
+ * in This Image" card under the canvas.
  */
 
 // Same order as the tool's sortedAnnotations, so toDecideIds follows the order
@@ -33,9 +33,9 @@ export function summarizeObjectStep(annotations = []) {
 }
 
 /**
- * The boxes Step 1 still waits on (17 Oct 2026, an annotators' suggestion):
- * the suggestions still to decide, and the real boxes with no category, such
- * as a box just added. Both block Next (validateObjectStep).
+ * The boxes Step 1 still waits on (an annotators' suggestion): the
+ * suggestions still to decide, and the real boxes with no category, such as a
+ * box just added. Both block Next (validateObjectStep).
  */
 export function unfinishedObjectIds(annotations = []) {
   const { toDecideIds, unlabeledIds } = summarizeObjectStep(annotations);
@@ -62,12 +62,11 @@ export function findNearDuplicates(annotations = [], threshold = 0.8) {
 }
 
 /**
- * The boxes with the given ones first, each group in the order given (14 Oct
- * 2026, phones and tablets). The chips at the top of the annotators' sheet
- * scroll sideways, so a box left to finish could sit out of sight behind the
- * decided ones. The tool passes unfinishedObjectIds: suggestions still to
- * decide and, from 17 Oct 2026, boxes with no category. The names
- * ("Tree #1") do not change.
+ * The boxes with the given ones first, each group in the order given (phones
+ * and tablets). The chips at the top of the annotators' sheet scroll
+ * sideways, so a box left to finish could sit out of sight behind the decided
+ * ones. The tool passes unfinishedObjectIds: suggestions still to decide, and
+ * boxes with no category. The names ("Tree #1") do not change.
  */
 export function toDecideFirst(boxes = [], toDecideIds = []) {
   const toDecide = new Set(toDecideIds || []);

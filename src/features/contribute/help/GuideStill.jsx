@@ -10,30 +10,30 @@ const loading = () => <div className="h-full w-full bg-surface-subtle animate-pu
 const DemoStage = dynamic(() => import("@/features/home/howItWorks/DemoStage"), { ssr: false, loading });
 const TouchStage = dynamic(() => import("@/features/home/howItWorks/TouchStage"), { ssr: false, loading });
 
-/** The laptop picture's frame, the same as before */
+/** The laptop picture's frame, the same */
 const DESKTOP_FRAME = "relative aspect-[16/10] w-full overflow-hidden rounded-card border border-line bg-ground";
 
 /**
- * The phone and tablet picture's frame (23 Oct 2026): screen-shaped, so the
- * tool's phone layout shows at a size that reads. Upright like a phone on a
- * phone, wider on a tablet, and never wider than a phone or a small tablet,
- * so it does not fill a tablet's whole column.
+ * The phone and tablet picture's frame: screen-shaped, so the tool's phone
+ * layout shows at a size that reads. Upright like a phone on a phone, wider
+ * on a tablet, and never wider than a phone or a small tablet, so it does not
+ * fill a tablet's whole column.
  */
 const TOUCH_FRAME = "relative mx-auto aspect-[9/16] w-full max-w-[400px] overflow-hidden rounded-card border border-line bg-ground sm:aspect-[3/4] sm:max-w-[560px]";
 
 /**
- * One of the landing page's preview stills, for the annotation guide (16 Oct
- * 2026). The preview draws the task from the tool's own components
- * (DemoStage), so a still of it shows the tool as it is, and changes with it,
- * where the screen recordings it replaces went out of date. `index` is the
- * preview's chapter (STILL_TICKS, the same stills as reduced motion shows).
+ * One of the landing page's preview stills, for the annotation guide. The
+ * preview draws the task from the tool's own components (DemoStage), so a
+ * still of it shows the tool as it is, and changes with it, where the screen
+ * recordings it replaces went out of date. `index` is the preview's chapter
+ * (STILL_TICKS, the same stills as reduced motion shows).
  *
- * On phones and tablets (23 Oct 2026, IMPRINT_guide_touch_stills.md) it is
- * the phone and tablet preview's still instead (TouchStage, TOUCH_STILL_TICKS),
- * wherever the tool itself would use its phone layout (useAnnotateLayout), as
- * on the landing page. Before, a phone showed the laptop page shrunk to the
- * column's width, too small to read and not the screen a contributor there
- * gets. Until the browser has said which, the frame waits empty.
+ * On phones and tablets it is the phone and tablet preview's still instead
+ * (TouchStage, TOUCH_STILL_TICKS), wherever the tool itself would use its phone
+ * layout (useAnnotateLayout), as on the landing page. The laptop page shrunk to
+ * a phone column's width would be too small to read and not the screen a
+ * contributor there gets. Until the browser has said which, the frame waits
+ * empty.
  *
  * Decorative: inert and hidden from screen readers, since the guide's text
  * says what it shows. Loaded in the browser only, like the preview.

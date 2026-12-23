@@ -2,13 +2,13 @@ import React from "react";
 import { useMediaQuery, REDUCED_MOTION_QUERY } from "@/hooks/useMediaQuery";
 
 /**
- * Step 3 icons (S15). Every picture is drawn in 3D from the same angle. Sidewalk
+ * Step 3 icons. Every picture is drawn in 3D from the same angle. Sidewalk
  * Width, Ease of Navigation, Evenness and Road Barrier look along a stretch of
  * sidewalk with the road in front and a person on it (Width and Ease animated,
- * Evenness and Road Barrier still). Surface Type and Surface Condition are
- * close 3D views of a patch of it. currentColor only, so the chosen answer
- * turns primary like the rest of the option. Every svg is aria-hidden, since
- * the option's text names the answer. data-icon describes the drawing for tests.
+ * Evenness and Road Barrier still). Surface Type and Surface Condition are close
+ * 3D views of a patch of it. currentColor only, so the chosen answer turns
+ * primary like the rest of the option. Every svg is aria-hidden, since the
+ * option's text names the answer. data-icon describes the drawing for tests.
  */
 
 // ---- Sidewalk Width ---------------------------------------------------------
@@ -376,11 +376,10 @@ export function EaseOfNavigationIcon({ value }: { value: number }) {
   );
 }
 
-// ---- Road Barrier ------------------------------------------------------------
-// The same stretch of sidewalk as Ease of Navigation (S27, 13 Nov 2026), with
-// the road and its lane line in front and a person standing on the sidewalk.
-// No car: at the row's size it read as a box. Barrier adds a railing along the curb for most of the
-// stretch. Still pictures, as Evenness. Until S27 these were plans seen from above.
+// ---- Road Barrier ------------------------------------------------------------ The same stretch
+// of sidewalk as Ease of Navigation, with the road and its lane line in front and a person standing
+// on the sidewalk. No car: at the row's size it read as a box. Barrier adds a railing along the
+// curb for most of the stretch. Still pictures, as Evenness.
 
 const BARRIER_WIDTH = 14;
 const BARRIER_ROAD = 12;
@@ -405,12 +404,11 @@ export function RoadBarrierIcon({ value }: { value: boolean }) {
 
 // ---- Evenness ----------------------------------------------------------------
 // The same stretch of sidewalk as Sidewalk Width, standing still, beside a flat
-// road. From S27 (13 Nov 2026) the question is its tilt from side to side:
-// Sloped is higher at the building side (v 0) than at the curb (v W), the same
-// all along it, and Flat is level. The paving joints across it and its near end
-// (a wedge or a plain block) show the tilt, drawn steeper than a real cross
-// slope so it reads at the row's size. Stored 2 Sloped and 3 Flat. 1 (Uneven,
-// 9 to 13 Nov 2026) is no longer drawn.
+// road. The question is its tilt from side to side: Sloped is higher at the
+// building side (v 0) than at the curb (v W), the same all along it, and Flat is
+// level. The paving joints across it and its near end (a wedge or a plain block)
+// show the tilt, drawn steeper than a real cross slope so it reads at the row's
+// size. Stored 2 Sloped and 3 Flat. 1 (Uneven) is no longer drawn.
 
 const EVEN_WIDTH = 13;
 const EVEN_ROAD = 6;
@@ -510,9 +508,8 @@ export function SurfaceTypeIcon({ value }: { value: string }) {
   } else if (value === "tiles") {
     // A tight square grid, 8 tiles along by 6 across (3.75 by 3.67), smaller
     // than the bricks' 6 by 4.4 and with no offset rows, so the two still look
-    // different. S23 C (12 Nov 2026): no white glaze strokes, which read as
-    // scratches on the light card and did not turn primary when chosen (S15
-    // asks for currentColor only).
+    // different. No white glaze strokes, which read as scratches on the light
+    // card and did not turn primary when chosen.
     const lines: string[] = [];
     const along = 8, across = 6;
     for (let i = 1; i < along; i++) lines.push(seg(pp((i * PATCH_U) / along, 0), pp((i * PATCH_U) / along, PATCH_V)));

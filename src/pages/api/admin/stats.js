@@ -80,9 +80,9 @@ export default async function handler(req, res) {
   const abandoned = sessionCounts.abandoned || 0;
   const totalSessions = completed + abandoned + (sessionCounts.active || 0);
 
-  // Contributors' completed sessions, from start to completion (S22). Read
-  // from the sessions collection: the SESSION_COMPLETE event it averaged
-  // before is never written.
+  // Contributors' completed sessions, from start to completion. Read from the
+  // sessions collection: the SESSION_COMPLETE event it averaged before is
+  // never written.
   const annotators = await db
     .collection("users")
     .find({ role: "annotator" }, { projection: { _id: 1 } })

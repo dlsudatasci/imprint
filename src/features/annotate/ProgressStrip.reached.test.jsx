@@ -6,10 +6,10 @@ import ProgressStrip from "./ProgressStrip";
 import { GO_TO_IMAGE_EVENT } from "@/util/imageNavigation";
 
 /**
- * The furthest image reached (6 Nov 2026, the tutorial and every session):
- * after going back, the images up to it stay done and can be opened from the
- * strip, forward as well as back. A click asks the annotation tool for the
- * image, which sends a changed image first (ReactPictureAnnotation.navigation.test.tsx).
+ * The furthest image reached (the tutorial and every session): after going back, the
+ * images up to it stay done and can be opened from the strip, forward as well as back. A
+ * click asks the annotation tool for the image, which sends a changed image first
+ * (ReactPictureAnnotation.navigation.test.tsx).
  */
 const images = [1, 2, 3].map((n) => ({ url: `/images/tutorial/tutorial-${n}.jpg` }));
 const CHECK = "M5 13l4 4L19 7";
@@ -113,7 +113,7 @@ describe("the progress strip with the furthest image reached", () => {
   });
 });
 
-// S19 (8 Nov 2026): on the tutorial's first image the button does the practice again
+// On the tutorial's first image the button does the practice again
 describe("the tutorial's button by Stop Tutorial", () => {
   const tourButton = () => [...host.querySelectorAll("button")].find((b) => /Tour|Practice/.test(b.textContent));
 

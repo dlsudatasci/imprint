@@ -1,6 +1,6 @@
 /**
- * The 404 page's strings (16 Oct 2026), so tests can check them: no em dashes
- * and no semicolons in user-facing copy.
+ * The 404 page's strings, so tests can check them: no em dashes and no
+ * semicolons in user-facing copy.
  */
 export const NOT_FOUND_COPY = Object.freeze({
   code: "404",

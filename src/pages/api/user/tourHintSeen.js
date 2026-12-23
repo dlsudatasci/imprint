@@ -5,7 +5,7 @@ import { ObjectId } from "mongodb";
 
 /**
  * POST /api/user/tourHintSeen — records that a contributor has seen the
- * one-time line saying where the tour is (S30, 14 Nov 2026).
+ * one-time line saying where the tour is.
  *
  * The line shows on the first photo of a contributor's first real session
  * after the tour moved into sessions. annotationGet sends `showTourHint`

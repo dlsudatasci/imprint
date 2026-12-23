@@ -1,8 +1,8 @@
 /**
- * Server-Timing for /api/annotationGet (S16, 3 Nov 2026). The first pilot
- * participants found a session slow to start, and which part of the route
- * takes the time cannot be read from the code, so the route says it: Chrome
- * shows the parts under the request's Timing tab.
+ * Server-Timing for /api/annotationGet. The first pilot participants found a
+ * session slow to start, and which part of the route takes the time cannot be
+ * read from the code, so the route says it: Chrome shows the parts under the
+ * request's Timing tab.
  *
  * Durations only, never data: the names come from a fixed list, and each
  * duration is milliseconds to one decimal. Sent with the answer, never stored.

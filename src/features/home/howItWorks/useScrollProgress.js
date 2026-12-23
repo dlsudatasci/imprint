@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from "react";
 /**
  * How far the page has scrolled through a tall track, 0 to 1.
  *
- * The track is taller than the screen and holds a `position: sticky` frame
- * of the screen's height. Without a lead, 0 is the moment the track's top
+ * The track is taller than the screen and holds a `position: sticky` frame of
+ * the screen's height. Without a lead, 0 is the moment the track's top
  * reaches the top of the window, when the frame starts to stick, and 1 the
  * moment its bottom reaches the frame's bottom, when the frame lets go. A
  * `lead` (px) starts the count that much earlier, while the frame is still
- * sliding into view, so the preview is already playing when it arrives
- * (15 Oct 2026).
+ * sliding into view, so the preview is already playing when it arrives.
  *
  * `frameHeight` is the sticky frame's own height, not window.innerHeight: on a
  * phone the frame is 100svh, and innerHeight changes as the browser's address
@@ -35,11 +34,11 @@ export function stepToward(shown, target, rate = 0.2) {
 }
 
 /**
- * Where the sticky frame sticks, in px from the top of the window (16 Oct
- * 2026). The public pages' navbar became a sticky bar, so the frame now sticks
- * under it (`top: var(--nav-h)`) rather than at 0. The frame starts to stick
- * when the track's top reaches that line, so the track's position is measured
- * from it. Anything that is not a length (jsdom, `auto`) counts as 0.
+ * Where the sticky frame sticks, in px from the top of the window. The public
+ * pages' navbar became a sticky bar, so the frame now sticks under it (`top:
+ * var(--nav-h)`) rather than at 0. The frame starts to stick when the track's
+ * top reaches that line, so the track's position is measured from it. Anything
+ * that is not a length (jsdom, `auto`) counts as 0.
  */
 export function stickyTop(frame) {
   if (typeof window === "undefined" || !frame) return 0;

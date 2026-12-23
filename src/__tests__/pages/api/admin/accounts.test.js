@@ -25,7 +25,7 @@ function setup({ actorRole = "admin", targetDoc = target, annotationsPerUser = [
     find: vi.fn().mockReturnValue({
       sort: vi.fn().mockReturnThis(),
       toArray: vi.fn().mockResolvedValue([
-        { _id: new ObjectId(MOCK_USER_ID), username: "francis", email: "f@example.com", role: "admin", age: "25-29" },
+        { _id: new ObjectId(MOCK_USER_ID), username: "admin_one", email: "f@example.com", role: "admin", age: "25-29" },
         target,
       ]),
     }),
@@ -68,7 +68,7 @@ describe("/api/admin/accounts", () => {
     expect(res._status).toBe(200);
     expect(m.sessions.find.mock.calls[0][0]).toEqual({ status: "active" });
     const [admin, other] = res._json.accounts;
-    expect(admin).toMatchObject({ username: "francis", roleLabel: "Admin", isSelf: true, editable: false, annotations: 0, activeSession: false });
+    expect(admin).toMatchObject({ username: "admin_one", roleLabel: "Admin", isSelf: true, editable: false, annotations: 0, activeSession: false });
     expect(other).toMatchObject({ id: TARGET_ID, email: "t@example.com", roleLabel: "Contributor", profileComplete: true, annotations: 4, editable: true, activeSession: true });
   });
 
@@ -109,7 +109,7 @@ describe("/api/admin/accounts", () => {
   it("refuses to delete your own account", async () => {
     const m = setup();
     const res = createMockRes();
-    await handler(post({ action: "delete", userId: MOCK_USER_ID, confirmName: "francis" }), res);
+    await handler(post({ action: "delete", userId: MOCK_USER_ID, confirmName: "admin_one" }), res);
     expect(res._status).toBe(400); // the self check runs before the admin check
     expect(m.users.deleteOne).not.toHaveBeenCalled();
   });
@@ -201,7 +201,7 @@ describe("/api/admin/accounts", () => {
   });
 });
 
-// SIGNUP_ROLE server switch (6 Oct 2026): the tab warns while it is on
+// SIGNUP_ROLE server switch: the tab warns while it is on
 describe("/api/admin/accounts signupRole", () => {
   afterEach(() => vi.unstubAllEnvs());
 
@@ -223,8 +223,8 @@ describe("/api/admin/accounts signupRole", () => {
   });
 });
 
-// SIGNUP_PILOT server switch (S11, 23 Oct 2026): the tab warns while it is on
-// and marks the pilot's accounts
+// SIGNUP_PILOT server switch: the tab warns while it is on and marks the
+// pilot's accounts
 describe("/api/admin/accounts signupPilot and isPilot", () => {
   afterEach(() => vi.unstubAllEnvs());
 
@@ -272,7 +272,7 @@ describe("/api/admin/accounts signupPilot and isPilot", () => {
   });
 });
 
-// Email verification (S9, decided 21 Oct 2026): the tab shows confirmed or not
+// Email verification: the tab shows confirmed or not
 describe("/api/admin/accounts emailVerified", () => {
   it("reads emailVerifiedAt and reports each account confirmed or not", async () => {
     const m = setup();

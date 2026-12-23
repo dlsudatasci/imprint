@@ -15,7 +15,7 @@ import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";
 import handler from "@/pages/api/auth/resend-verification.js";
 
-// POST /api/auth/resend-verification (S9, decided 21 Oct 2026)
+// POST /api/auth/resend-verification
 const account = (overrides = {}) => ({
   _id: new ObjectId(MOCK_USER_ID),
   email: "new@example.com",

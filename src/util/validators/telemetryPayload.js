@@ -5,7 +5,7 @@ import { DEFAULT_TAU } from "@/util/validators/tauSetting.mjs";
 
 const GEOMETRY_TOLERANCE_PX = 3;
 // The suggestion threshold when none is given. The one in use is a setting
-// (S2, validators/tauSetting.mjs), sent with each batch by annotationGet.
+// (validators/tauSetting.mjs), sent with each batch by annotationGet.
 const TAU_THRESHOLD = DEFAULT_TAU;
 
 function filterAnnotationsByTau(annotations, tau) {
@@ -23,8 +23,8 @@ function filterAnnotationsByTau(annotations, tau) {
   return { visible, hidden };
 }
 
-// Annotators have no scene step (decided 3 Oct 2026). Their scene time is
-// null rather than 0, so it does not read as a measured zero.
+// Annotators have no scene step. Their scene time is null rather than 0, so
+// it does not read as a measured zero.
 function computeStepTimings(mountTime, sceneStepStartMs, submitTime, { hasSceneStep = true } = {}) {
   if (!hasSceneStep) {
     return { msObjectStep: submitTime - mountTime, msSceneStep: null };
@@ -36,13 +36,12 @@ function computeStepTimings(mountTime, sceneStepStartMs, submitTime, { hasSceneS
   };
 }
 
-// Annotators (4 and 6 Oct 2026): Objects, then Sidewalk (model-development
-// images only), then Obstructions. Each start time is the last time the
-// annotator entered that step, and the tool clears the start times of later
-// steps whenever an earlier step is entered, so mount <= sidewalk start <=
-// obstruction start <= submit. Time spent in a later step before going back
-// counts toward the earlier one. msSceneStep is null, since annotators have no
-// scene step.
+// Annotators: Objects, then Sidewalk (model-development images only), then
+// Obstructions. Each start time is the last time the annotator entered that
+// step, and the tool clears the start times of later steps whenever an earlier
+// step is entered, so mount <= sidewalk start <= obstruction start <= submit.
+// Time spent in a later step before going back counts toward the earlier one.
+// msSceneStep is null, since annotators have no scene step.
 function computeAnnotatorStepTimings(mountTime, obstructionStepStartMs, submitTime, { sidewalkStepStartMs = null } = {}) {
   return {
     msObjectStep: (sidewalkStepStartMs ?? obstructionStepStartMs ?? submitTime) - mountTime,
@@ -52,12 +51,11 @@ function computeAnnotatorStepTimings(mountTime, obstructionStepStartMs, submitTi
   };
 }
 
-// Two of the quality checks fixed on 21 Oct 2026 (S10, imprint-model-training
-// pipeline_methodology.md section 7af, chapter_4.tex line 300): an image idle
-// for more than 10 minutes then submitted under 5 seconds after work resumed,
-// and a session where every suggestion was confirmed at a mean under 1 second.
-// imprint-model-training computes the flags from the exported logs. The tool
-// only records the times, for contributors only (annotators are not screened).
+// For two of the quality checks: an image idle for more than 10 minutes then
+// submitted under 5 seconds after work resumed, and a session where every
+// suggestion was confirmed at a mean under 1 second. The model repository
+// computes the flags from the exported logs. The tool only records the times,
+// for contributors only (annotators are not screened).
 const IDLE_FLAG_MS = 10 * 60 * 1000;
 
 /**
@@ -126,19 +124,17 @@ function createAnswerClock() {
 }
 
 /**
- * What was done to an answered suggestion, in the manuscript's names
- * (chapter_4.tex lines 170 and 184, S6, 29 Oct 2026). The obstruction answer
- * is not part of it: a No is an answer about an object, not a removal.
+ * What was done to an answered suggestion, in the manuscript's names. The
+ * obstruction answer is not part of it: a No is an answer about an object,
+ * not a removal.
  *   - removed: marked Not an object, a false detection
  *   - accepted: kept with the same category and the box within the 3 px tolerance
  *   - relabeled: the category changed to another of the 18
  *   - custom_category: the category changed to free text
  *   - modified: the box moved or resized beyond the tolerance
  *   - relabeled_and_modified, custom_category_and_modified: both changes
- *   - off_sidewalk: answered not on the sidewalk (contributors, S12, 2 Nov
- *     2026, asked as "or the path people walk on" until 13 Nov 2026), a real
- *     object that does not obstruct,
- *     never removed
+ *   - off_sidewalk: answered not on the sidewalk, a real object that does not
+ *     obstruct, never removed
  * Categories are compared without case, with spaces and underscores alike.
  */
 const SUGGESTION_DISPOSITIONS = Object.freeze([
@@ -178,18 +174,18 @@ function suggestionDisposition(obj) {
  * disposition and the obstruction answer (true, false, or null when none was
  * given). Unanswered suggestions and drawn boxes are left out, and drawn boxes
  * keep their own counts. disposition and obstructs replaced the single action
- * label (S6, 29 Oct 2026), which called a contributor's No "deleted".
+ * label, which called a contributor's No "deleted".
  *
- * msToAnswer (contributors, S10): a function from a suggestion's id to its
- * time to answer. Left out for annotators, whose entries carry no msToAnswer.
+ * msToAnswer (contributors): a function from a suggestion's id to its time to
+ * answer. Left out for annotators, whose entries carry no msToAnswer.
  *
- * The classifier's proposal (S3, 6 Nov 2026), for the anchoring analysis
- * (chapter_4.tex lines 355 and 416): `proposedObstructs`, the box's own from
- * the record or null, and `proposalShown`, true only when it has one and the
- * box answered Question 1 Yes, so the hint was on screen. Always false for
- * annotators. The server sets both again from the record. With only a path
- * (S15, hasSidewalk false) the hint is on the one question, so it was shown
- * for every answered suggestion proposed to obstruct but Not an object.
+ * The classifier's proposal, for the anchoring analysis: `proposedObstructs`,
+ * the box's own from the record or null, and `proposalShown`, true only when
+ * it has one and the box answered Question 1 Yes, so the hint was on screen.
+ * Always false for annotators. The server sets both again from the record.
+ * With only a path (hasSidewalk false) the hint is on the one question, so it
+ * was shown for every answered suggestion proposed to obstruct but Not an
+ * object.
  *
  * @param {Array<object>} annotations
  * @param {{ msToAnswer?: (id: string) => number | null, isAnnotator?: boolean, hasSidewalk?: boolean | null }} [options]
@@ -276,10 +272,10 @@ const DISPOSITION_COUNT_FIELDS = Object.freeze({
 /**
  * The image's counts. Every answered suggestion is counted once, under the
  * disposition its suggestionConfidences entry gets (suggestionDisposition), so
- * the counts and the entries never disagree (S6, 29 Oct 2026). A No counts
- * under its disposition, usually accepted, Not an object under removed, and
- * a suggestion not on the sidewalk under off_sidewalk, as a real object that
- * does not obstruct (S12).
+ * the counts and the entries never disagree. A No counts under its
+ * disposition, usually accepted, Not an object under removed, and a suggestion
+ * not on the sidewalk under off_sidewalk, as a real object that does not
+ * obstruct.
  *
  * totalBoxesSubmitted counts every real object: drawn boxes and every answered
  * suggestion that is not Not an object, Yes or No alike. obstructionCount and

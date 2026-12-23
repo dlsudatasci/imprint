@@ -16,7 +16,7 @@ import { DEMOGRAPHIC_FIELDS } from "@/util/validators/completeProfile";
 import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from "@/util/validation";
 
 /**
- * The public pages' copy (16 Oct 2026, IMPRINT_public_redesign.md).
+ * The public pages' copy.
  */
 
 /** Every string in a copy object, functions called with a sample value */
@@ -42,9 +42,8 @@ describe("public page copy", () => {
     }
   });
 
-  // chapter_4.tex, Ethical Considerations: the hypotheses are withheld until
-  // the debriefing, and Research Design: reference images must be
-  // indistinguishable from the rest. The public pages say neither.
+  // The hypotheses are withheld until the debriefing, and reference images
+  // must be indistinguishable from the rest. The public pages say neither.
   it("does not name the withheld study details or the reference images", () => {
     const withheld = /fatigue|hypothes|reference image|quality check|anchor|rely on|reliance|over-reliance/i;
     for (const [name, copy] of Object.entries(ALL_COPY)) {
@@ -54,7 +53,7 @@ describe("public page copy", () => {
     }
   });
 
-  // Rans, 16 Oct 2026: Imprint is a platform others can use, not one study
+  // Imprint is a platform others can use, not one study
   it("calls Imprint a platform, never a research platform", () => {
     for (const [name, copy] of Object.entries(ALL_COPY)) {
       for (const s of strings(copy)) {

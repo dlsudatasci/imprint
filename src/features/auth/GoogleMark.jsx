@@ -1,5 +1,5 @@
 /**
- * Google's "G", for the Continue with Google buttons (16 Oct 2026).
+ * Google's "G", for the Continue with Google buttons.
  *
  * Inline, so signing in no longer depends on a third-party image host: the
  * buttons used https://www.svgrepo.com/show/475656/google-color.svg, which

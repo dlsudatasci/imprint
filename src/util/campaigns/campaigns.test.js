@@ -9,8 +9,8 @@ import { FIRST_SESSION } from "@/features/annotate/firstSession.mjs";
 import { checkUnsubscribe } from "@/util/emailLinks.mjs";
 
 /**
- * The first participant campaign, `welcome-nudge` (S29, 16 Nov 2026): who it
- * goes to, and its words exactly as Rans approved them.
+ * The first participant campaign, `welcome-nudge`: who it goes to, and its
+ * words exactly as approved.
  */
 const NOW = new Date("2026-11-16T01:30:00Z");
 const HOUR = 60 * 60 * 1000;
@@ -121,10 +121,9 @@ describe("welcome-nudge audience", () => {
   });
 });
 
-// The approved words (S29 spec, "The first campaign's words", changed 16 Nov
-// 2026 on fix/s29-email-wording-and-look), here as the text email reads them
+// The approved words, here as the text email reads them
 const ORIGIN = "https://imprint.example.org";
-const START_TEXT = (stop) => `Hey Rans!
+const START_TEXT = (stop) => `Hey Ana!
 
 Thanks for signing up on Imprint. We noticed you haven't started a session yet, so this is a friendly reminder.
 
@@ -141,7 +140,7 @@ BSMS Computer Science, DLSU
 
 You're getting this because you signed up for Imprint. Don't want emails like this? Stop these emails: ${stop}`;
 
-const CONFIRM_TEXT = (stop) => `Hey Rans!
+const CONFIRM_TEXT = (stop) => `Hey Ana!
 
 Thanks for signing up on Imprint. We noticed you haven't started a session yet, and there's one step left: please confirm your email to start annotating.
 
@@ -158,13 +157,13 @@ BSMS Computer Science, DLSU
 
 You're getting this because you signed up for Imprint. Don't want emails like this? Stop these emails: ${stop}`;
 
-const rans = contributor(1, { username: "Rans", email: "rans@example.org" });
+const ana = contributor(1, { username: "Ana", email: "ana@example.org" });
 const stopUrl = (mail) => /Stop these emails: (\S+)$/.exec(mail.text)[1];
 const htmlText = (html) => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 describe("welcome-nudge words", () => {
-  const start = buildCampaignMail(welcomeNudge, rans, "start", ENV);
-  const confirm = buildCampaignMail(welcomeNudge, rans, "confirm", ENV);
+  const start = buildCampaignMail(welcomeNudge, ana, "start", ENV);
+  const confirm = buildCampaignMail(welcomeNudge, ana, "confirm", ENV);
 
   it("are the approved subject, text and bell for the start variant", () => {
     expect(start.mail.subject).toBe("Your first sidewalk is waiting on Imprint");
@@ -256,11 +255,11 @@ describe("welcome-nudge words", () => {
       const word = at(">Imprint</a>");
       expect(word).toBeGreaterThan(at(logo));
       expect(mail.html).toMatch(/<a href="https:\/\/imprint\.example\.org" style="color:#000000;[^"]*font-size:22px;font-weight:bold[^"]*">Imprint<\/a>/);
-      expect(word).toBeLessThan(at("Hey Rans!"));
+      expect(word).toBeLessThan(at("Hey Ana!"));
       // Side by side: one table row with two cells, the table centered
       expect(mail.html).toContain('<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 auto 24px">');
-      expect(mail.html.slice(0, at("Hey Rans!"))).toMatch(/<table role="presentation"[^>]*><tr>\s*<td[^>]*>.*logo\.png.*<\/td>\s*<td[^>]*>.*>Imprint<\/a><\/td>\s*<\/tr><\/table>/s);
-      expect(mail.text.startsWith("Hey Rans!")).toBe(true);
+      expect(mail.html.slice(0, at("Hey Ana!"))).toMatch(/<table role="presentation"[^>]*><tr>\s*<td[^>]*>.*logo\.png.*<\/td>\s*<td[^>]*>.*>Imprint<\/a><\/td>\s*<\/tr><\/table>/s);
+      expect(mail.text.startsWith("Hey Ana!")).toBe(true);
       expect(mail.text).not.toContain("logo.png");
     }
   });
@@ -282,7 +281,7 @@ describe("welcome-nudge words", () => {
   });
 
   it("go to the person's address, signed with the thanks, a blank line, then the name in two lines, with no doubled slash in any link", () => {
-    expect(start.mail.to).toBe("rans@example.org");
+    expect(start.mail.to).toBe("ana@example.org");
     // A blank line between the thanks and the name
     expect(start.mail.text).toContain("Thank you for joining us in knowing our streets better.\n\nFrancis Bawa, Imprint\nBSMS Computer Science, DLSU\n");
     expect(confirm.mail.html).toContain("Thank you for joining us in knowing our streets better.<br><br>Francis Bawa, Imprint<br>BSMS Computer Science, DLSU</p>");

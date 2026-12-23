@@ -106,7 +106,7 @@ describe("POST /api/auth/reset-password", () => {
   });
 });
 
-// Email verification (S9): addresses are compared trimmed and lowercased
+// Email verification: addresses are compared trimmed and lowercased
 describe("POST /api/auth/reset-password address normalization", () => {
   it("matches a link whose address differs only in case", async () => {
     const mocks = setupMocks();

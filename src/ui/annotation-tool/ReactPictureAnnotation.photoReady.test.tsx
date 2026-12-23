@@ -7,10 +7,10 @@ import ReactPictureAnnotation from "./ReactPictureAnnotation";
 vi.mock("next/router", () => ({ default: { reload: vi.fn() } }));
 
 /**
- * The photo first (S16, 3 Nov 2026): the tool asks for its photo at high
- * priority, and says when the photo has loaded and been painted
- * (onPhotoReady), which AnnotateForm waits for before the strip's upcoming
- * thumbnails and the next photos.
+ * The photo first: the tool asks for its photo at high priority, and says
+ * when the photo has loaded and been painted (onPhotoReady), which
+ * AnnotateForm waits for before the strip's upcoming thumbnails and the next
+ * photos.
  *
  * jsdom has no canvas, so the 2D context here takes every call and does
  * nothing, which lets the tool create its photo's <img>.

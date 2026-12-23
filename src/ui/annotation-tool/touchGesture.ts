@@ -1,6 +1,5 @@
 /**
- * Touch and pen gestures on the photo (contributors, 9 Oct 2026,
- * IMPRINT_contributor_mobile.md section 2.2).
+ * Touch and pen gestures on the photo.
  *
  * A pure reducer in the style of features/annotate/sidewalkEditor.js: no DOM
  * and no canvas. The tool works out what a press landed on (a corner handle of

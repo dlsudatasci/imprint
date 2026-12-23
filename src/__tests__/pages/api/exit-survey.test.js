@@ -167,7 +167,7 @@ describe("Method guard", () => {
   });
 });
 
-// Annotators cannot open or submit the exit survey (3 Oct 2026)
+// Annotators cannot open or submit the exit survey
 describe("annotators", () => {
   it("refuses GET with 403 without reading exit_surveys", async () => {
     const { exitSurveysCol } = setupMocks({ userRole: "annotator" });

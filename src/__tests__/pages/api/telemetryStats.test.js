@@ -74,7 +74,7 @@ describe("GET /api/telemetryStats", () => {
   });
 });
 
-// S20 (7 Nov 2026): a day spent fixing photos counts toward the streak, but not the average
+// A day spent fixing photos counts toward the streak, but not the average
 describe("GET /api/telemetryStats with photos sent again", () => {
   it("counts streak days from IMAGE_SUBMITTED and IMAGE_RESUBMITTED, and the average from IMAGE_SUBMITTED only", async () => {
     const { telemetryCol } = setupMocks();

@@ -3,10 +3,9 @@ import boundaries from "./cityBoundaries.json";
 import { normalizeCityName } from "@/util/cities";
 import { IMPRINT_CITIES } from "@/util/validators/imageImport.mjs";
 
-// Landing-page map outlines, regenerated 2 Oct 2026 for the study cities
-// (thesis scripts: pipeline_docs/scripts/make_imprint_city_boundaries.py).
-// Caloocan is hidden from the map: only 2 corpus images and none served to
-// contributors (decided 2 Oct 2026). It stays a study city everywhere else.
+// Landing-page map outlines for the study cities. Caloocan is hidden from the
+// map: only 2 corpus images and none served to contributors. It stays a study
+// city everywhere else.
 const HIDDEN = new Set(["caloocan"]);
 const features = boundaries.features;
 

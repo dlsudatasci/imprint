@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   // normalizeCityName reject it rather than blowing up on .toLowerCase()
   const citySlug = normalizeCityName(req.query.city);
   const imageFilter = citySlug ? { city: citySlug } : {};
-  // The same filter the milestone emails count with (S33, publicPhotoCount.mjs)
+  // The same filter the milestone emails count with (publicPhotoCount.mjs)
   const filter = publicPhotoFilter(imageFilter);
 
   try {
@@ -43,8 +43,8 @@ export default async function handler(req, res) {
         $group: {
           _id: null,
           total: { $sum: 1 },
-          // Ease of Navigation (S15), 5 Unobstructed to 1 Fully obstructed, rows answered before
-          // 22 Oct 2026 turned round (validators/sceneScale.mjs)
+          // Ease of Navigation, 5 Unobstructed to 1 Fully obstructed, rows answered before 22
+          // Oct 2026 turned round (validators/sceneScale.mjs)
           avgRating: { $avg: currentScaleExpr("overallAccessibility") },
           users: { $addToSet: "$userId" },
         },

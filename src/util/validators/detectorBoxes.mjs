@@ -1,14 +1,13 @@
 /**
- * The checks, the plan and the write behind scripts/write-detector-boxes.mjs
- * (S1, 30 Oct 2026), which puts the frozen detector's boxes on every image a
- * contributor can be served, once, before the first contributor.
+ * The checks, the plan and the write behind scripts/write-detector-boxes.mjs,
+ * which puts the frozen detector's boxes on every image a contributor can be
+ * served, once, before the first contributor.
  *
- * Contributors must see the trained detector's boxes (chapter_4.tex lines
- * 178, 180 and 184, chapter_3.tex line 55). Until this runs, the served and
- * reserve images carry the Step 3 suggestions (ATLAS-3 labels and Mapillary
- * detections). Those stay on record in `step3AnnotationList`, the starting
- * point annotators were shown on reference images (docs/masterfile.md, Step
- * 8). update-predictions.mjs cannot do this: it only adds the classifier's
+ * Contributors must see the trained detector's boxes. Until this runs, the
+ * served and reserve images carry the Step 3 suggestions (ATLAS-3 labels and
+ * Mapillary detections). Those stay on record in `step3AnnotationList`, the
+ * starting point annotators were shown on reference images.
+ * update-predictions.mjs cannot do this: it only adds the classifier's
  * proposals to the suggestions an image already has and keeps their ids.
  *
  * The file the model-training repository writes (scripts/phase6_s1_file.py):
@@ -32,10 +31,10 @@
  *     ]
  *   }
  *
- * It holds every reference, deployment and reserve image and every box at
- * or above the storage floor (D8). `mark` is in pixels of the served display
- * copy. `modelVersion` starts with `v0-` because no classifier proposal
- * exists yet (§7ai), and the first classifier cycle replaces it.
+ * It holds every reference, deployment and reserve image and every box at or
+ * above the storage floor. `mark` is in pixels of the served display copy.
+ * `modelVersion` starts with `v0-` because no classifier proposal exists yet,
+ * and the first classifier cycle replaces it.
  *
  * Nothing is written unless every check passes: every image in the file
  * exists, is served or reserve and has the file's size, every served and
@@ -316,8 +315,8 @@ export function detectorBoxesOperation(update, data, now = new Date()) {
 }
 
 /**
- * The stored τ and a reminder when it is not for this detector (S2). The
- * order is S1, then τ, so a stale τ is not a problem.
+ * The stored τ and a reminder when it is not for this detector. The order is
+ * the detector's boxes, then τ, so a stale τ is not a problem.
  */
 export function tauReminder(tauDoc, data) {
   const summary = tauSummary(tauDoc);
@@ -331,13 +330,13 @@ export function tauReminder(tauDoc, data) {
 
 /**
  * The write step of write-detector-boxes.mjs, for a plan with no problems.
- * Counts the sessions first, as update-predictions.mjs does (S5, S34): a
- * session in use holds the old suggestion ids. Without `apply`, or with any
- * session that had activity in the last INACTIVE_SESSION_HOURS, nothing is
- * written. Sessions inactive for longer are left open and ignored, since
- * the new modelVersion makes the site load their photos again. Otherwise
- * writes every planned image in one bulkWrite and, when any image changed,
- * logs DETECTOR_BOXES_WRITTEN with the session counts.
+ * Counts the sessions first, as update-predictions.mjs does: a session in use
+ * holds the old suggestion ids. Without `apply`, or with any session that had
+ * activity in the last INACTIVE_SESSION_HOURS, nothing is written. Sessions
+ * inactive for longer are left open and ignored, since the new modelVersion
+ * makes the site load their photos again. Otherwise writes every planned
+ * image in one bulkWrite and, when any image changed, logs
+ * DETECTOR_BOXES_WRITTEN with the session counts.
  *
  * Returns { activeSessions, blockingSessions, inactiveSessions,
  * inactiveSessionIds, sessionsLine, message, refused, written, modified,

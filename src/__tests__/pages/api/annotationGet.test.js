@@ -21,7 +21,7 @@ function setupMocks({ hasSession = true, userRole = "user", activeSession = null
     findOne: vi.fn().mockResolvedValue({
       _id: MOCK_USER_ID,
       role: userRole,
-      // Confirmed address (S9), so the email gate stays open
+      // Confirmed address, so the email gate stays open
       emailVerifiedAt: new Date("2026-10-01T00:00:00Z"),
       frequentlyWalkedCities: ["Makati"],
     }),
@@ -56,10 +56,10 @@ function setupMocks({ hasSession = true, userRole = "user", activeSession = null
   return { db, usersCol, sessionsCol, imageCol, annotationsCol, telemetryCol };
 }
 
-// The annotator's model-development draw (S14, 28 Oct 2026): Image.find with a
-// projection lists the candidates, annotations.aggregate counts the annotators'
-// completed annotations, sessions.find lists other users' open sessions, and a
-// second Image.find reads the chosen images in full.
+// The annotator's model-development draw: Image.find with a projection lists
+// the candidates, annotations.aggregate counts the annotators' completed
+// annotations, sessions.find lists other users' open sessions, and a second
+// Image.find reads the chosen images in full.
 function mockModelDevPool(mocks, { pool = [], done = [], openSessions = [] } = {}) {
   mocks.imageCol.find.mockImplementation((filter = {}, options = {}) => {
     const excluded = filter.imageID?.$nin || [];
@@ -206,7 +206,7 @@ describe("POST /api/annotationGet", () => {
     expect(call.intervalSincePreviousSessionMs).toBeGreaterThan(0);
   });
 
-  // S20 (7 Nov 2026): a day spent fixing photos already sent is a day of work
+  // A day spent fixing photos already sent is a day of work
   it("counts active days from both IMAGE_SUBMITTED and IMAGE_RESUBMITTED", async () => {
     const mocks = setupMocks();
     mocks.imageCol.aggregate.mockReturnValue({
@@ -233,7 +233,7 @@ describe("POST /api/annotationGet", () => {
       expect(sortStage.$sort).toHaveProperty("annotationCount", 1);
       expect(sortStage.$sort).toHaveProperty("rand", 1);
 
-      // annotationCount is defaulted in the $project before the sort since S16
+      // annotationCount is defaulted in the $project before the sort
       const projectStage = pipeline.find((s) => s.$project);
       expect(projectStage.$project).toHaveProperty("annotationCount");
     }
@@ -391,7 +391,7 @@ describe("POST /api/annotationGet", () => {
     expect(res._json.imgRecords.filter((img) => img.poolStatus === "model_dev")).toHaveLength(7);
   });
 
-  it("keeps the suggestions on reference and model-dev images in annotator sessions (decided 1 Oct 2026)", async () => {
+  it("keeps the suggestions on reference and model-dev images in annotator sessions", async () => {
     const mocks = setupMocks({ userRole: "annotator" });
 
     const refImages = [
@@ -455,7 +455,7 @@ describe("POST /api/annotationGet", () => {
     expect(devImg.annotationList).toEqual(originalAnnotations);
   });
 
-  describe("pool separation (Step 5)", () => {
+  describe("pool separation", () => {
     const deploymentImg = (i) => ({ _id: `dep-${i}`, imageID: 500 + i, city: "makati", isReference: false, poolStatus: "served", annotationList: [] });
     const modelDevImg = (i) => ({ _id: `dev-${i}`, imageID: 900 + i, city: "makati", isReference: false, poolStatus: "model_dev", annotationList: [] });
     const reserveImg = (i) => ({ _id: `res-${i}`, imageID: 1200 + i, city: "makati", isReference: false, poolStatus: "reserve", annotationList: [] });
@@ -556,8 +556,8 @@ describe("POST /api/annotationGet", () => {
     });
   });
 
-  // The annotation tool hides the scene step and severity for annotators
-  // (3 Oct 2026), so every successful response says which role this is
+  // The annotation tool hides the scene step and severity for annotators, so
+  // every successful response says which role this is
   describe("isAnnotator in every successful response", () => {
     const roles = [["annotator", true], ["user", false]];
 
@@ -620,8 +620,8 @@ describe("POST /api/annotationGet", () => {
     });
   });
 
-  // Reference answers never leave the server (6 Oct 2026, both roles), and the
-  // annotator's sidewalk outline comes back for Previous and resumed sessions
+  // Reference answers never leave the server (both roles), and the annotator's
+  // sidewalk outline comes back for Previous and resumed sessions
   describe("what the browser receives", () => {
     const answerKey = [{ userId: "a1", source: "annotator", selectedObjectsID: [], newObjects: [{ id: "n1", obstructs: true }] }];
 
@@ -654,7 +654,7 @@ describe("POST /api/annotationGet", () => {
     });
 
     // Guard: the browser needs sidewalkAgreement to ask for the outline on the
-    // flagged reference images (6 Oct 2026)
+    // flagged reference images
     it("keeps sidewalkAgreement on images in resumed and new sessions", async () => {
       const ref = { _id: "ref-0", imageID: 1, isReference: true, poolStatus: "served", sidewalkAgreement: true, annotationList: [], referenceGroundTruth: answerKey };
       const resumed = setupMocks({
@@ -692,7 +692,7 @@ describe("POST /api/annotationGet", () => {
       expect(res._json.imgRecords[0].userSidewalkMask).toEqual(mask);
     });
 
-    // 22 Oct 2026: a contributor resuming sees their answer where it now is
+    // A contributor resuming sees their answer where it now is
     it("gives back a saved Step 2 answer on the new scale, marked, whichever it was answered on", async () => {
       const img = (i) => ({ _id: `img-${i}`, imageID: i, isReference: false, poolStatus: "deployment", annotationList: [] });
       const mocks = setupMocks({
@@ -701,9 +701,9 @@ describe("POST /api/annotationGet", () => {
       mocks.imageCol.find.mockReturnValue({ toArray: vi.fn().mockResolvedValue([img(1), img(2)]) });
       mocks.annotationsCol.find.mockReturnValue({
         toArray: vi.fn().mockResolvedValue([
-          // Before the 22 Oct 2026 change 1 was the best answer (no sceneScale): turned round
+          // On the old scale 1 was the best answer (no sceneScale): turned round
           { imageID: 1, selectedObjectsID: [], newObjects: [], sceneLevel: { sidewalkWidth: "two_people", overallAccessibility: 1, surfaceEvenness: 3, surfaceType: "tiles", surfaceCondition: 1, roadBarrier: true }, hasSidewalk: true },
-          // S15: a path, its four sidewalk-only answers null
+          // A path, its four sidewalk-only answers null
           { imageID: 2, selectedObjectsID: [], newObjects: [], sceneScale: 2, sceneLevel: { sidewalkWidth: null, overallAccessibility: 4, surfaceEvenness: 2, surfaceType: null, surfaceCondition: null, roadBarrier: null }, hasSidewalk: false },
         ]),
       });
@@ -711,7 +711,7 @@ describe("POST /api/annotationGet", () => {
       await handler(createMockReq({ body: {} }), res);
 
       const [first, second] = res._json.imgRecords;
-      // The six keys, and Step 1 beside them (S15). surfaceEvenness is never turned round.
+      // The six keys, and Step 1 beside them. surfaceEvenness is never turned round.
       expect(first.userSceneLevel).toEqual({ sidewalkWidth: "two_people", overallAccessibility: 5, surfaceEvenness: 3, surfaceType: "tiles", surfaceCondition: 3, roadBarrier: true });
       expect(second.userSceneLevel).toEqual({ sidewalkWidth: null, overallAccessibility: 4, surfaceEvenness: 2, surfaceType: null, surfaceCondition: null, roadBarrier: null });
       expect(first.userSceneScale).toBe(2);
@@ -719,8 +719,8 @@ describe("POST /api/annotationGet", () => {
       expect(second.userHasSidewalk).toBe(false);
     });
 
-    // S12 (2 Nov 2026): the sidewalk answer comes back with the box, so a box
-    // answered not on the sidewalk stays off the photo when the session resumes
+    // The sidewalk answer comes back with the box, so a box answered not on the
+    // sidewalk stays off the photo when the session resumes
     it("gives back each box's sidewalk answer, a box off the walking path with obstructs false", async () => {
       const mark = { x: 1, y: 1, width: 40, height: 40 };
       const image = {
@@ -762,7 +762,7 @@ describe("POST /api/annotationGet", () => {
       expect(boxes[0]).toMatchObject({ comment: "car", isRejected: true });
     });
 
-    // 6 Nov 2026: the furthest image reached comes back with a resumed session
+    // The furthest image reached comes back with a resumed session
     it("sends the furthest image reached: one past the last submitted, at least the image on screen", async () => {
       const img = (n) => ({ _id: `img-${n}`, imageID: n, isReference: false, poolStatus: "deployment", annotationList: [] });
       const mocks = setupMocks({
@@ -775,7 +775,7 @@ describe("POST /api/annotationGet", () => {
       expect(res._json.reachedCount).toBe(3);
     });
 
-    // S20 (7 Nov 2026): a position stored before the cap, or photos sent out of order, never open photos past the next unfinished one
+    // A position stored before the cap, or photos sent out of order, never open photos past the next unfinished one
     it("serves a stored position and a furthest reached capped at the next unfinished photo", async () => {
       const img = (n) => ({ _id: `img-${n}`, imageID: n, isReference: false, poolStatus: "deployment", annotationList: [] });
       const mocks = setupMocks({
@@ -801,8 +801,8 @@ describe("POST /api/annotationGet", () => {
       expect(res._json.reachedCount).toBe(2);
     });
 
-    // S3 (6 Nov 2026): the hint on a resumed box is the record's proposal,
-    // taken by id, not the contributor's saved box's
+    // The hint on a resumed box is the record's proposal, taken by id, not
+    // the contributor's saved box's
     it("gives a resumed suggestion the record's proposal, and a fresh one its own, through to the client", async () => {
       const mark = { x: 1, y: 1, width: 40, height: 40 };
       const image = {
@@ -852,7 +852,7 @@ describe("POST /api/annotationGet", () => {
     });
   });
 
-  // Local testing only (6 Oct 2026): ANNOTATOR_MODEL_DEV_FIRST=true
+  // Local testing only: ANNOTATOR_MODEL_DEV_FIRST=true
   describe("ANNOTATOR_MODEL_DEV_FIRST", () => {
     const saved = process.env.ANNOTATOR_MODEL_DEV_FIRST;
     const devImg = (i) => ({ _id: `dev-${i}`, imageID: 900 + i, city: "makati", isReference: false, poolStatus: "model_dev", annotationList: [] });
@@ -907,8 +907,7 @@ describe("POST /api/annotationGet", () => {
   });
 });
 
-// Email verification before annotation (S9, decided 21 Oct 2026)
-// The suggestion threshold τ is a setting (S2, 29 Oct 2026)
+// The suggestion threshold τ is a setting
 describe("POST /api/annotationGet suggestion threshold", () => {
   function storeTau(mocks, value) {
     const settings = createMockCollection({
@@ -964,7 +963,7 @@ describe("POST /api/annotationGet suggestion threshold", () => {
     expect(res._json.tau).toBe(0.5);
   });
 
-  it("returns the stored τ for an open session from before S2", async () => {
+  it("returns the stored τ for an open session that has none", async () => {
     const mocks = setupMocks({
       activeSession: { userId: MOCK_USER_ID, status: "active", imageIDs: [], completedImageIDs: [], totalCount: 10 },
     });
@@ -999,7 +998,7 @@ describe("POST /api/annotationGet email verification", () => {
     }
   });
 
-  it("refuses an account from before S9 that the script has not marked yet", async () => {
+  it("refuses an account with no emailVerifiedAt field", async () => {
     const mocks = setupMocks();
     mocks.usersCol.findOne.mockResolvedValue({ _id: MOCK_USER_ID, role: "user" });
     const res = createMockRes();
@@ -1036,8 +1035,8 @@ describe("POST /api/annotationGet email verification", () => {
 });
 
 // Annotators get model-development images nobody has done, before any image
-// twice (S14, 28 Oct 2026)
-describe("POST /api/annotationGet annotator model-dev draw (S14)", () => {
+// twice
+describe("POST /api/annotationGet annotator model-dev draw", () => {
   const OTHER_USER = "bbbbbbbbbbbbbbbbbbbbbbbb";
   let nextId = 0;
   const dev = (city, extra = {}) => {
@@ -1204,8 +1203,8 @@ describe("POST /api/annotationGet annotator model-dev draw (S14)", () => {
   });
 });
 
-// S16 (3 Nov 2026): a session slow to start in the first pilot sessions
-describe("annotationGet's speed (S16)", () => {
+// A session slow to start in the first pilot sessions
+describe("annotationGet's speed", () => {
   const timing = (res) => res._headers["Server-Timing"];
   const served = (n) => Array.from({ length: n }, (_, i) => ({ _id: `img-${i}`, imageID: i + 1, isReference: false, poolStatus: "served", annotationList: [] }));
 
@@ -1300,8 +1299,8 @@ describe("annotationGet's speed (S16)", () => {
   });
 });
 
-// S30 (14 Nov 2026): the one-time line saying where the tour is, on a
-// contributor's first real session after the tour moved there
+// The one-time line saying where the tour is, on a contributor's first real
+// session after the tour moved there
 describe("POST /api/annotationGet showTourHint", () => {
   const ACTIVE = { userId: MOCK_USER_ID, status: "active", imageIDs: [], completedImageIDs: [], totalCount: 10 };
   const account = (mocks, extra) => mocks.usersCol.findOne.mockResolvedValue({

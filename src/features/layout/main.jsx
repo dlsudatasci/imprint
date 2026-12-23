@@ -4,15 +4,15 @@
  * The counterpart to contribute.jsx, which adds the sign-in requirement. Pages
  * choose between them through the `contribute` flag on <Page>.
  *
- * Since 16 Oct 2026 the navbar here is sticky (a translucent bar the page
- * scrolls under), and a "Skip to content" link is the first thing Tab reaches,
- * since a bar that is always there is also always first in the tab order.
- * The contributor layout keeps the bar in the page.
+ * The navbar here is sticky (a translucent bar the page scrolls under), and a
+ * "Skip to content" link is the first thing Tab reaches, since a bar that is
+ * always there is also always first in the tab order. The contributor layout
+ * keeps the bar in the page.
  *
- * It sets no <title> (16 Oct 2026). It used to set one, "Imprint" unless told
- * otherwise, and since next/head keeps the last title rendered and this one
- * came after <Page>'s, every public page's tab read "Imprint" whatever title
- * the page asked for. <Page> sets the title.
+ * It sets no <title>. It used to set one, "Imprint" unless told otherwise,
+ * and since next/head keeps the last title rendered and this one came after
+ * <Page>'s, every public page's tab read "Imprint" whatever title the page
+ * asked for. <Page> sets the title.
  */
 import Navbar from '@/features/navbarMain';
 import Footer from '@/features/footerMain';

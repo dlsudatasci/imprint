@@ -1,13 +1,12 @@
 /**
- * The annotator's steps on one image, one per model (chapter_4.tex line 54,
- * decided 4 Oct 2026): Objects for the detector, Sidewalk for the segmentation
- * model, Obstructions for the classifier.
+ * The annotator's steps on one image, one per model: Objects for the detector,
+ * Sidewalk for the segmentation model, Obstructions for the classifier.
  *
- * All three are enabled (Sidewalk from 6 Oct 2026), but only model-development
- * images get the Sidewalk step. Reference images are never used to train, tune
- * or test a model, so they keep two steps. annotatorStepsFor({ askSidewalk })
- * gives the list for one image, and the helpers take it as their optional last
- * argument: "Step 2 of 3: Sidewalk" on a model-development image, "Step 2 of 2:
+ * All three are enabled (Sidewalk), but only model-development images get the
+ * Sidewalk step. Reference images are never used to train, tune or test a
+ * model, so they keep two steps. annotatorStepsFor({ askSidewalk }) gives the
+ * list for one image, and the helpers take it as their optional last argument:
+ * "Step 2 of 3: Sidewalk" on a model-development image, "Step 2 of 2:
  * Obstructions" on a reference image.
  */
 /** @typedef {{ key: string, title: string, enabled: boolean }} AnnotatorStepEntry */

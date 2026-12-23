@@ -23,9 +23,9 @@ vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { usernam
 import AnnotateForm from "./index";
 
 /**
- * Pause & Exit keeps the session cache (8 Oct 2026), which holds the current
- * image's unsubmitted boxes and answers, so Resume on this device brings them
- * back. Stop Session still clears it.
+ * Pause & Exit keeps the session cache, which holds the current image's
+ * unsubmitted boxes and answers, so Resume on this device brings them back.
+ * Stop Session still clears it.
  */
 let root;
 let host;
@@ -86,7 +86,7 @@ describe("Stop Session", () => {
   });
 });
 
-// Contributors on a phone (9 Oct 2026): the top bar's Pause and Stop open the same dialogs
+// Contributors on a phone: the top bar's Pause and Stop open the same dialogs
 describe("Pause Session in the sheet layout", () => {
   const realMatchMedia = window.matchMedia;
 
@@ -122,8 +122,8 @@ describe("Pause Session in the sheet layout", () => {
   });
 });
 
-// An iPad turned mid-image (9 Oct 2026): the form keeps the same tool, so its
-// selection, unsaved edits and timers carry over
+// An iPad turned mid-image: the form keeps the same tool, so its selection,
+// unsaved edits and timers carry over
 describe("turning a tablet between the layouts", () => {
   const realMatchMedia = window.matchMedia;
 

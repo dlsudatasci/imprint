@@ -12,7 +12,7 @@ import Unsubscribe, { getServerSideProps } from "@/pages/unsubscribe";
 import { UNSUBSCRIBE_COPY as COPY } from "./unsubscribeCopy";
 import { unsubscribeToken } from "@/util/emailLinks.mjs";
 
-/** The /unsubscribe page (S29, 16 Nov 2026), opened from the stop link in a campaign email. */
+/** The /unsubscribe page, opened from the stop link in a campaign email. */
 const SECRET = "test-secret";
 const U = "aaaaaaaaaaaaaaaaaaaaaaaa";
 const T = unsubscribeToken(U, SECRET);

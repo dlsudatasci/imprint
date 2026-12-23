@@ -4,7 +4,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { writeSession, readSessionData } from "@/util/sessionCache";
 
-vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "authenticated", data: { user: { username: "rans" } } }) }));
+vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "authenticated", data: { user: { username: "ana" } } }) }));
 vi.mock("next/router", () => ({ default: { reload: vi.fn() } }));
 vi.mock("@/ui/page", () => ({ default: ({ children }) => <div>{children}</div> }));
 vi.mock("@/features/layout/contentSkeleton", () => ({ default: () => <p>loading</p> }));
@@ -24,7 +24,7 @@ vi.mock("react-joyride", () => ({
   },
 }));
 // The form's props, and the tour's targets it draws: every one unless a test leaves some out
-// `inBody` names targets drawn inside the sheet's scrolling body, as Step 1 is once answered (S15)
+// `inBody` names targets drawn inside the sheet's scrolling body, as Step 1 is once answered
 const seen = vi.hoisted(() => ({ form: null, without: [], inBody: [] }));
 const TARGETS = [
   ["sidewalk-presence-section", "div"],
@@ -57,9 +57,8 @@ import AnnotatePage, { TOUR_REMINDER_MS, TOUR_REMINDER_SETTLE_MS } from "@/pages
 import TourCard from "@/features/tutorial/TourCard";
 
 /**
- * S30 (14 Nov 2026): the tour on every photo of a contributor's real
- * session, from the ? button, and the one-time line on the first photo
- * saying where it is.
+ * The tour on every photo of a contributor's real session, from the ? button,
+ * and the one-time line on the first photo saying where it is.
  */
 const batch = ({ isAnnotator = false, ...extra } = {}) => ({ imgRecords: [{ _id: "a", imageID: 1 }, { _id: "b", imageID: 2 }], isAnnotator, ...extra });
 let host;
@@ -116,7 +115,7 @@ afterEach(() => {
   close();
 });
 
-describe("the tour in a contributor's session (S30)", () => {
+describe("the tour in a contributor's session", () => {
   it("has the ? button on a laptop, and opens only from it, with the contributor tour", async () => {
     await open();
     expect(typeof seen.form.onShowTour).toBe("function");
@@ -127,7 +126,7 @@ describe("the tour in a contributor's session (S30)", () => {
     expect(joyride.props.steps.map((s) => s.title)).toEqual([
       "Is There a Sidewalk?", "Check Each Box", "What Counts as the Path", "Your Answers", "Severity", "Scene-Level Assessment", "Next Image",
     ]);
-    // S28's zoom line on Check Each Box, as in the tutorial
+    // The zoom line on Check Each Box, as in the tutorial
     expect(joyride.props.steps[1].zoomNote).toMatch(/zoom in/);
     expect(cardFooter(0)).toContain("Step 1 of 7");
     // Each step gives the tour library a promise, as in the tutorial
@@ -149,8 +148,8 @@ describe("the tour in a contributor's session (S30)", () => {
     expect(cardFooter(7)).toContain("Finish");
   });
 
-  // 14 Nov 2026, found by Rans on a phone: with Step 1 answered, its section
-  // is in the part of the sheet pulled down, and the first card pointed below the sheet
+  // With Step 1 answered, its section is in the part of the sheet pulled down, so the
+  // first card must not point below the sheet
   it("pulls the sheet up for a card whose target is in the sheet's body, and puts it back after", async () => {
     screen.layout = "sheet";
     seen.inBody = ["sidewalk-presence-section"];
@@ -248,7 +247,7 @@ describe("the tour in a contributor's session (S30)", () => {
   });
 });
 
-describe("the tour's telemetry (S30)", () => {
+describe("the tour's telemetry", () => {
   it("is 0 and 0 on a photo where the tour was never opened", async () => {
     await open();
     expect(seen.form.tourTelemetry()).toEqual({ tourOpens: 0, msTourOpen: 0 });
@@ -271,7 +270,7 @@ describe("the tour's telemetry (S30)", () => {
   });
 });
 
-describe("the one-time line saying where the tour is (S30)", () => {
+describe("the one-time line saying where the tour is", () => {
   it("shows on the first photo when the batch says showTourHint, and the account is told once", async () => {
     await open({ data: batch({ showTourHint: true }) });
     expect(hint()).toBeUndefined();

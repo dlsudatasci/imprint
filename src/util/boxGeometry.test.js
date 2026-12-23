@@ -107,7 +107,7 @@ describe("minimum size (about 20 by 20 pixels in the 640 by 640 model copy)", ()
   });
 });
 
-// Accidental slivers (6 Oct 2026, both roles)
+// Accidental slivers (both roles)
 describe("isTooSmallToKeep", () => {
   it("discards a box thinner than 5 screen pixels in either direction", () => {
     expect(MIN_DRAWN_BOX_CANVAS_PX).toBe(5);
@@ -155,7 +155,7 @@ describe("pointInsideMark", () => {
   });
 });
 
-// Selecting small boxes (6 Oct 2026, both roles)
+// Selecting small boxes (both roles)
 describe("distanceToMark", () => {
   const box = { x: 10, y: 10, width: 20, height: 10 };
 
@@ -213,7 +213,7 @@ describe("pickNearSmallBox", () => {
     expect(pickNearSmallBox([sliver, other], 108, 110, 1)).toBe(1);
   });
 
-  // A finger is wider than a mouse pointer (9 Oct 2026)
+  // A finger is wider than a mouse pointer
   it("reaches further, and counts larger boxes as small, with a finger's tolerances", () => {
     const touch = { nearPx: 12, smallPx: 24 };
     // 10 px right of the sliver
@@ -231,7 +231,7 @@ describe("pickNearSmallBox", () => {
   });
 });
 
-// Keeping boxes on the photo (8 Oct 2026)
+// Keeping boxes on the photo
 describe("clampPointToImage", () => {
   it("moves a point in the band beside the photo onto its edge, and leaves an inside point alone", () => {
     expect(clampPointToImage(-30, -12, 640, 360)).toEqual({ x: 0, y: 0 });

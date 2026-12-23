@@ -3,11 +3,11 @@ import { normalizeMark, markArea } from "@/util/boxGeometry";
 import { compareAppearance } from "@/util/buildDisplayLabels";
 
 /**
- * The annotator's Obstructions step (decided 4 Oct 2026). For every object
- * kept or drawn in the Objects step, the annotator clicks the ones that
- * obstruct the sidewalk for them, then confirms that the rest do not. Every
- * real object then carries obstructs: true or false, the label the obstruction
- * classifier is trained to reproduce (chapter_4.tex line 69).
+ * The annotator's Obstructions step. For every object kept or drawn in the
+ * Objects step, the annotator clicks the ones that obstruct the sidewalk for
+ * them, then confirms that the rest do not. Every real object then carries
+ * obstructs: true or false, the label the obstruction classifier is trained to
+ * reproduce.
  *
  * Until submit, an unmarked object has obstructs: null ("not yet answered").
  * finalizeObstructionAnswers turns it into false once the annotator confirms.
@@ -21,7 +21,7 @@ export function isRealObject(box) {
 
 // Same order as the tool's sortedAnnotations
 // The same order as the other lists and the numbers on the photo: suggestions
-// in the model's order, then drawn boxes in the order drawn (8 Oct 2026)
+// in the model's order, then drawn boxes in the order drawn
 const byAppearance = compareAppearance;
 
 export function realObjects(annotations = []) {
@@ -72,11 +72,11 @@ export function pickJudgeTarget(annotations = [], x, y) {
 }
 
 /**
- * The box whose label is under the point, or null (14 Oct 2026). `labels` is
- * [{ id, rect: { x, y, width, height } }] in the order painted, so the label
- * on top wins. A label is drawn over the boxes and is wider than a thin box
- * (a post, a motorcycle seen end on), so a click on it named that box but
- * landed outside it, and the box could not be marked by its label.
+ * The box whose label is under the point, or null. `labels` is [{ id, rect: {
+ * x, y, width, height } }] in the order painted, so the label on top wins. A
+ * label is drawn over the boxes and is wider than a thin box (a post, a
+ * motorcycle seen end on), so a click on it named that box but landed outside
+ * it, and the box could not be marked by its label.
  */
 export function pickJudgeLabel(labels = [], x, y) {
   for (let i = (labels || []).length - 1; i >= 0; i--) {

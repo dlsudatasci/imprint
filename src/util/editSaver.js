@@ -1,5 +1,5 @@
 /**
- * Saves unsubmitted edits shortly after they stop changing (8 Oct 2026).
+ * Saves unsubmitted edits shortly after they stop changing.
  *
  * The annotation tool calls schedule() on every edit. Edits during a drag come
  * many times a second, so the save waits until they have stopped for `delayMs`

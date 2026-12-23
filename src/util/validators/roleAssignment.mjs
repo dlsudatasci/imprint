@@ -1,9 +1,9 @@
 /**
- * Step 5 role assignment (decided 30 Sep 2026). Pure helpers used by
- * scripts/apply-roles.mjs, kept free of "@/" imports so the script can load them.
+ * Image role assignment. Pure helpers used by scripts/apply-roles.mjs, kept free
+ * of "@/" imports so the script can load them.
  *
- * Each image gets exactly one role, recorded in roles.csv
- * (thesis scripts/mapillary/data/step5/). The role decides who may be served it:
+ * Each image gets exactly one role, recorded in roles.csv. The role decides who
+ * may be served it:
  *   model_dev   annotators only (training, validation and test data)
  *   reference   annotators (drawn from scratch) and contributors (one in eight)
  *   deployment  contributors only

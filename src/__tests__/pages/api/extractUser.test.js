@@ -65,7 +65,7 @@ describe("POST /api/extractUser", () => {
   });
 });
 
-describe("POST /api/extractUser, unread messages (S29, 16 Nov 2026)", () => {
+describe("POST /api/extractUser, unread messages", () => {
   const message = (date) => ({ tag: "message", title: "Your first session is waiting", activity: "Start with 5 photos, about 5 minutes.", date: new Date(date), campaign: "welcome-nudge" });
 
   it("says a message newer than notificationsSeenAt is unread, and sends notificationsSeenAt", async () => {
@@ -98,7 +98,7 @@ describe("POST /api/extractUser, unread messages (S29, 16 Nov 2026)", () => {
   });
 });
 
-describe("POST /api/extractUser, the exit questionnaire link (S33, 17 Nov 2026)", () => {
+describe("POST /api/extractUser, the exit questionnaire link", () => {
   const invitation = { tag: "message", title: "Tell us about your experience", activity: "The optional exit questionnaire takes a few minutes.", date: new Date("2026-11-30T02:00:00Z"), campaign: "exit-questionnaire", href: "/contribute/exit-survey" };
   const milestone = { tag: "message", title: "1,000 photos reached!", activity: "x", date: new Date("2026-11-20T02:00:00Z"), campaign: "milestone-1000", href: "/contribute" };
 

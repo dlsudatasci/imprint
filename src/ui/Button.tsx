@@ -36,9 +36,9 @@ const base = [
   'font-bold border',
   'rounded-control',
   // Hover feedback is a colour change alone — no lift, no shadow. Pressing
-  // answers at once (16 Oct 2026, apple-design: respond on press, not on
-  // release): the button settles to 97% over 100 ms while held. Colour keeps
-  // its 300 ms. Reduced motion keeps the colour change and drops the scale.
+  // answers at once (respond on press, not on release): the button settles to
+  // 97% over 100 ms while held. Colour keeps its 300 ms. Reduced motion keeps
+  // the colour change and drops the scale.
   '[transition:color_300ms_ease-in-out,background-color_300ms_ease-in-out,border-color_300ms_ease-in-out,transform_100ms_ease-out]',
   'enabled:active:scale-[0.97] motion-reduce:enabled:active:scale-100',
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',
@@ -67,9 +67,9 @@ const variants: Record<ButtonVariant, string> = {
     'bg-surface border-danger-border text-danger',
     'hover:bg-danger hover:text-white',
   ].join(' '),
-  // Tinted text and nothing else (22 Oct 2026, apple-design), as a secondary
-  // action in a list on iOS: Show more under the dashboard's sessions. It dims
-  // the moment it is pressed, on top of the press scale.
+  // Tinted text and nothing else, as a secondary action in a list on iOS: Show
+  // more under the dashboard's sessions. It dims the moment it is pressed, on
+  // top of the press scale.
   plain: [
     'bg-transparent border-transparent text-primary',
     'hover:text-primary-hover enabled:active:opacity-40',

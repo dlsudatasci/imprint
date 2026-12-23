@@ -21,18 +21,17 @@ const COPY = AUTH_COPY.register;
  * "Sign up with Google" goes straight to Google, like the login page's button.
  * It does not need the consent boxes below it: a new Google account is only
  * created at /choose-username, which asks for consent and the age confirmation
- * itself, and the server refuses to create it without them. Until 6 Oct 2026
- * the button waited for these boxes and reported the missing tick under the
- * Submit button, off screen, so clicking it seemed to do nothing.
+ * itself, and the server refuses to create it without them. The missing tick
+ * is reported at the boxes. Under the Submit button it was off screen, so
+ * clicking seemed to do nothing.
  *
- * 16 Oct 2026 (IMPRINT_public_redesign.md): wording from authCopy.js ("Create
- * account" for Submit, "Continue with Google"), a hint under the username and
- * the password with the rules the server applies (USERNAME_PATTERN,
- * MIN_PASSWORD_LENGTH), autocomplete so password managers offer a new
- * password, and the inline Google mark in place of an image from svgrepo.com.
+ * Wording from authCopy.js, a hint under the username and the password with
+ * the rules the server applies (USERNAME_PATTERN, MIN_PASSWORD_LENGTH),
+ * autocomplete so password managers offer a new password, and the Google mark
+ * drawn inline rather than loaded from another site.
  *
- * Once the account is created it signs in and goes to /check-email (S9), which
- * asks the person to open the link sent to their address before annotating.
+ * Once the account is created it signs in and goes to /check-email, which asks
+ * the person to open the link sent to their address before annotating.
  *
  * Field errors use the browser's own validation bubbles rather than messages
  * rendered on the page. That is why each input clears its custom message as
@@ -97,15 +96,15 @@ export default function Register() {
           body: JSON.stringify(body),
         });
 
-        // The request limit (S8) answers before the app, so the status comes
-        // first and the body may not be the app's JSON
+        // The request limit answers before the app, so the status comes first
+        // and the body may not be the app's JSON
         const data = await readJson(res);
 
         if (isRateLimited(res)) {
           setServerError(rateLimitMessage(data));
         } else if (res.status === 201) {
-          // A new account confirms its address first (S9). "Check your inbox"
-          // says so, and offers a new link when the first could not be sent.
+          // A new account confirms its address first. "Check your inbox" says
+          // so, and offers a new link when the first could not be sent.
           signIn("credentials", {
             username,
             password,

@@ -1,8 +1,7 @@
 /**
- * Sets the suggestion threshold τ (S2, 29 Oct 2026): only suggestions with a
- * detector confidence at or above it are shown (chapter_4.tex line 180). It
- * is chosen on the validation-set precision-recall curve at precision 0.80
- * (D7), once per detector.
+ * Sets the suggestion threshold τ: only suggestions with a detector
+ * confidence at or above it are shown. It is chosen on the validation-set
+ * precision-recall curve at precision 0.80, once per detector.
  *
  * Writes the `settings` document { _id: "tau", value, modelVersion, chosenAt,
  * validationPrecision, validationRecall } and logs TAU_CHANGED to

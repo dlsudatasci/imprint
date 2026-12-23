@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { reduceTouch, initialTouchState, TOUCH_SLOP_PX, type TouchHit, type TouchInput, type TouchState } from "./touchGesture";
 
 /**
- * Touch and pen gestures on the photo (9 Oct 2026): a tap selects or
- * deselects, a drag past the slop fits a corner, moves the selected box or
- * pans, and a second finger or a cancel puts the box back.
+ * Touch and pen gestures on the photo: a tap selects or deselects, a drag
+ * past the slop fits a corner, moves the selected box or pans, and a second
+ * finger or a cancel puts the box back.
  */
 const hit = (over: Partial<TouchHit> = {}): TouchHit => ({ corner: null, insideSelected: false, boxId: null, ...over });
 

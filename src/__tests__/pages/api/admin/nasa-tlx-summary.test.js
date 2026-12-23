@@ -102,8 +102,8 @@ describe("GET /api/admin/nasa-tlx-summary", () => {
     expect(res._json.averages).toEqual({});
   });
 
-  // Annotators are not prompted (3 Oct 2026), so rows from annotator accounts
-  // written before then are left out
+  // Annotators are not prompted, so rows from annotator accounts written
+  // before then are left out
   it("leaves out rows written by annotator accounts, matching both id forms", async () => {
     const annotatorId = new ObjectId("dddddddddddddddddddddddd");
     const { nasaTlxCol, usersCol } = setupAdminMocks({ annotators: [{ _id: annotatorId }] });

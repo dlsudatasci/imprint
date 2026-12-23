@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createEditSaver } from "./editSaver";
 
-// Saving unsubmitted edits as they happen (8 Oct 2026)
+// Saving unsubmitted edits as they happen
 describe("createEditSaver", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());

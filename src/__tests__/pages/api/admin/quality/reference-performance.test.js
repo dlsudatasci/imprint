@@ -108,12 +108,12 @@ describe("GET /api/admin/quality/reference-performance", () => {
     expect(res._json.contributors).toHaveLength(1);
     expect(res._json.contributors[0].avgF1).toBe(1);
     expect(res._json.contributors[0].avgObstructionAgreement).toBe(1);
-    // Annotators record neither severity nor scene answers (3 Oct 2026)
+    // Annotators record neither severity nor scene answers
     expect(res._json.contributors[0]).not.toHaveProperty("avgSeverityMAE");
     expect(res._json.contributors[0]).not.toHaveProperty("avgSceneAgreement");
   });
 
-  it("scores against the answer key merged from every annotator, not the first annotator only (2 Oct 2026)", async () => {
+  it("scores against the answer key merged from every annotator, not the first annotator only", async () => {
     const b = (x, comment) => ({ mark: { x, y: 0, width: 100, height: 100 }, comment, obstructs: false });
     const entry = (userId, boxes, submittedAt = "2026-10-02T00:00:00Z") => ({
       userId, source: "annotator", submittedAt, sceneLevel: null, selectedObjectsID: [], newObjects: boxes,
@@ -131,7 +131,7 @@ describe("GET /api/admin/quality/reference-performance", () => {
       annotations: [{
         imageID: "img1", userId: USER_A, source: "contributor", status: "completed",
         sceneLevel: null, newObjects: [],
-        // Shown as a suggestion, so the bench is in the task (S21)
+        // Shown as a suggestion, so the bench is in the task
         selectedObjectsID: [{ ...b(0, "bench"), initialState: { comment: "bench", mark: b(0).mark } }],
       }],
       userDocs: [{ _id: new ObjectId(USER_A), username: "alice" }],
@@ -145,7 +145,7 @@ describe("GET /api/admin/quality/reference-performance", () => {
     });
   });
 
-  it("leaves boxes under the minimum size out on both sides, using the image's size (6 Oct 2026)", async () => {
+  it("leaves boxes under the minimum size out on both sides, using the image's size", async () => {
     const b = (x, w, comment) => ({ mark: { x, y: 0, width: w, height: w }, comment, obstructs: false });
     const entry = (userId) => ({
       userId, source: "annotator", submittedAt: "2026-10-06T00:00:00Z", sceneLevel: null,
@@ -159,7 +159,7 @@ describe("GET /api/admin/quality/reference-performance", () => {
       annotations: [
         {
           imageID: "img1", userId: USER_A, source: "contributor", status: "completed",
-          sceneLevel: null, newObjects: [], // skipped the small tree, shown the bench (S21)
+          sceneLevel: null, newObjects: [], // skipped the small tree, shown the bench
           selectedObjectsID: [{ ...b(0, 100, "bench"), initialState: { comment: "bench", mark: b(0, 100).mark } }],
         },
         {
@@ -180,7 +180,7 @@ describe("GET /api/admin/quality/reference-performance", () => {
     expect(res._json.answerKey).toMatchObject({ objects: 1, uncertain: 0, boxesBelowMinimumSize: 3 });
   });
 
-  it("scores recall on in-task objects only, with the new sums and recallRule (S21, 8 Nov 2026)", async () => {
+  it("scores recall on in-task objects only, with the new sums and recallRule", async () => {
     const b = (x, comment, extra = {}) => ({ mark: { x, y: 0, width: 100, height: 100 }, comment, obstructs: false, ...extra });
     const entry = (userId, boxes) => ({
       userId, source: "annotator", submittedAt: "2026-11-08T00:00:00Z", sceneLevel: null, selectedObjectsID: [], newObjects: boxes,
@@ -202,7 +202,7 @@ describe("GET /api/admin/quality/reference-performance", () => {
           selectedObjectsID: [shown(300, "car")], newObjects: [b(900, "bench")],
         },
         {
-          // Nothing in the task here: one suggestion saved before S5 (no initialState), marked Not an object
+          // Nothing in the task here: one old suggestion saved without initialState, marked Not an object
           imageID: "img2", userId: USER_A, source: "contributor", status: "completed", sceneLevel: null,
           selectedObjectsID: [{ ...b(500, "not_an_object") }], newObjects: [],
         },

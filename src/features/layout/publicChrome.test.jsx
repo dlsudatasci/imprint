@@ -19,7 +19,7 @@ import Page, { DEFAULT_DESCRIPTION } from "@/ui/page";
 import { AuthCard } from "@/ui";
 
 /**
- * The public pages' shared chrome after the redesign (16 Oct 2026).
+ * The public pages' shared chrome after the redesign.
  */
 let root;
 let host;
@@ -75,12 +75,12 @@ describe("footer", () => {
     expect(hrefs).toContain("/demo");
     expect(hrefs).toContain(`mailto:${RESEARCHER_EMAIL}`);
     expect(hrefs).toContain("https://github.com/dlsudatasci/imprint");
-    // Rans, 17 Oct 2026: no name and tagline, and no photo credit line (each photo is credited where it is annotated)
+    // No name and tagline, and no photo credit line (each photo is credited where it is annotated)
     expect(el.textContent).not.toMatch(/A platform for mapping|Street photos|CC BY/);
     expect(el.querySelector('img[src="/images/logo/imprint.png"]')).toBeNull();
   });
 
-  it("sits on the old footer's dark ground with white text and the old white outlined buttons (Rans, 17 Oct 2026)", () => {
+  it("sits on the old footer's dark ground with white text and the old white outlined buttons", () => {
     const el = mount(<Footer />);
     const footer = el.querySelector("footer");
     expect(footer.className).toContain("bg-accent");
@@ -101,7 +101,7 @@ describe("footer", () => {
 });
 
 describe("AuthCard", () => {
-  it("sits on the page without a shadow (border-led, design system D6)", () => {
+  it("sits on the page without a shadow (border-led)", () => {
     const el = mount(<AuthCard title="Welcome back"><p /></AuthCard>);
     expect(el.innerHTML).not.toContain("shadow");
     expect(el.querySelector("h1").textContent).toBe("Welcome back");

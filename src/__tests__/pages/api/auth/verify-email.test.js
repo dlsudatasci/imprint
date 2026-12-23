@@ -8,7 +8,7 @@ vi.mock("@/util/mongodb", () => ({ connectToDatabase: vi.fn() }));
 import { connectToDatabase } from "@/util/mongodb";
 import handler from "@/pages/api/auth/verify-email.js";
 
-// POST /api/auth/verify-email (S9, decided 21 Oct 2026)
+// POST /api/auth/verify-email
 const TOKEN = "f".repeat(64);
 const HASH = crypto.createHash("sha256").update(TOKEN).digest("hex");
 const USER_ID = new ObjectId("bbbbbbbbbbbbbbbbbbbbbbbb");

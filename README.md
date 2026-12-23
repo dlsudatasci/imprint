@@ -1,10 +1,51 @@
-# Imprint
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/images/logo/browser.jpg">
+  <img src="public/images/logo/imprint.png" alt="" height="96">
+</picture>
+
+# Leveraging Human-in-the-Loop Crowdsourcing for Richer Perception Data in Streetscape Evaluation
+
+**Imprint**, a platform for learning what blocks a sidewalk from the people who use it
+
+Francis Bawa<br>
+Human-X Interactions Lab, De La Salle University
+
+<p>
+  <img src="docs/logos/dlsu.png" alt="De La Salle University" height="68">&nbsp;&nbsp;&nbsp;
+  <img src="docs/logos/ccs.png" alt="College of Computer Studies" height="68">&nbsp;&nbsp;&nbsp;
+  <img src="docs/logos/hxil.png" alt="Human-X Interactions Lab" height="68">
+</p>
+
+[![Docker install](https://github.com/dlsudatasci/imprint/actions/workflows/docker.yml/badge.svg)](https://github.com/dlsudatasci/imprint/actions/workflows/docker.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-111827)
+![React 19](https://img.shields.io/badge/React-19-004aad)
+![MongoDB 8](https://img.shields.io/badge/MongoDB-8-008a17)
+![Node 22](https://img.shields.io/badge/Node-22-4b5563)
+
+[Overview](#overview) · [Quick start](#quick-start) · [Screens](#screens) · [Use your own photos](#use-your-own-photos) · [Change the code](#change-the-code) · [Contact](#contact)
+
+<br>
+
+<img src="public/images/email/how-it-works.gif" alt="A contributor looks at a street photo, answers two questions for each boxed object, says no to one off the sidewalk, and draws one that was missed" width="720">
+
+</div>
+
+## Overview
 
 Imprint is a crowdsourcing platform where people look at street photos and say which objects get in the way on a sidewalk. A model suggests the objects, people decide which ones are obstructions, and their answers are used to retrain the model.
 
-It was built for research on sidewalk obstructions in Metro Manila. Data collection has ended and the public site is offline.
+It was built for research on sidewalk obstructions in Metro Manila. Data collection has ended and the public site is offline, but anyone can [run it on their own computer](#quick-start).
 
-## What it does
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/overview-dark.svg">
+  <img src="docs/figures/overview-light.svg" alt="A street photo gets boxes and hints, people say which objects would block their way, and the model is trained again with their answers and gives new hints" width="900">
+</picture>
+</div>
+
+### Who uses it
 
 **Contributors**
 1. Say whether the photo has a sidewalk or only a path.
@@ -17,11 +58,7 @@ They also have a guided tutorial, a dashboard with their past sessions, and a le
 
 **Admins** have a page for accounts, data quality, the photo pool and the progress toward the next retraining.
 
-## Built with
-
-Next.js 16, React 19, MongoDB, NextAuth, Tailwind CSS and three.js. The tests use Vitest.
-
-## Run it on your computer
+## Quick start
 
 You only need [Docker](https://www.docker.com). This starts the site, its database and the photo server:
 
@@ -56,9 +93,24 @@ These are for trying the site on your own computer, so only your computer can op
 
 If port 3000 is taken, use another one, such as `IMPRINT_PORT=3100 docker compose up`.
 
-### Use your own photos
+## Screens
 
-The street photos, models and collected answers of the original study are not in this repository. To load photos:
+Taken from a new install, with its sample photos and accounts.
+
+| Contributor | Annotator |
+|:---:|:---:|
+| <img src="docs/screenshots/contributor.jpg" alt="The annotation page: one object is open with the question Is it on the sidewalk, beside the questions that rate the sidewalk"> | <img src="docs/screenshots/annotator.jpg" alt="The annotator's first step: a photo with suggested boxes beside the list of 18 categories"> |
+| Judges each object, then rates the sidewalk | Checks every box against 18 categories |
+| **Dashboard** | **Admin** |
+| <img src="docs/screenshots/dashboard.jpg" alt="A contributor's dashboard with a recent session and the length of sidewalk they helped map"> | <img src="docs/screenshots/admin.jpg" alt="The admin page's overview with counts of contributors, annotations and sessions"> |
+| Past sessions and progress | Accounts, data quality, the photo pool and retraining |
+
+## Use your own photos
+
+The street photos, models and collected answers of the original study are not in this repository.
+
+<details>
+<summary><b>How to load photos</b></summary>
 
 1. Start with an empty database: `docker compose down -v`, then `SAMPLE_DATA=false docker compose up --build`.
 2. Put the photos and their data files in a folder named `photos` here. Git ignores it.
@@ -74,9 +126,14 @@ The street photos, models and collected answers of the original study are not in
    docker compose run --rm setup node scripts/set-role.mjs --email you@example.com --role admin
    ```
 
-### Email, Google sign-in and the map
+</details>
+
+<details>
+<summary><b>Email, Google sign-in and the map</b></summary>
 
 These stay off until you add their settings. Copy `.env.example` to `.env`, fill in the ones you want, and run `docker compose up --build`. A contributor who signs up with a password must confirm their email, so new contributors need the email settings.
+
+</details>
 
 ## Change the code
 
@@ -88,8 +145,6 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
 The tests and checks run without Docker. They need [Node 22](https://nodejs.org) (22.22.2 or newer) and [Yarn 1](https://classic.yarnpkg.com). With [nvm](https://github.com/nvm-sh/nvm), `nvm install` reads the version from `.nvmrc`. Then run `yarn install`.
 
-## Commands
-
 | Command | What it does |
 |---|---|
 | `yarn test` | runs the tests |
@@ -99,7 +154,11 @@ The tests and checks run without Docker. They need [Node 22](https://nodejs.org)
 
 The scripts in `scripts/` manage the photos, roles and exports. Each one explains its options at the top of the file.
 
-## Where things are
+### Built with
+
+Next.js 16, React 19, MongoDB, NextAuth, Tailwind CSS and three.js. The tests use Vitest.
+
+### Where things are
 
 | Folder | What is in it |
 |---|---|

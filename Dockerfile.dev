@@ -1,5 +1,5 @@
-# Development image: hot reload, sources bind-mounted by docker-compose.dev.yml.
-# The production image is in ./Dockerfile.
+# Development image: edits show up as you save. The code is mounted by
+# docker-compose.dev.yml. The production image is in ./Dockerfile.
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json yarn.lock ./

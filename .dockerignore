@@ -5,6 +5,9 @@
 .env.*
 *.pem
 
+# Street photos for a local install (see README.md)
+photos
+
 node_modules
 .next
 out

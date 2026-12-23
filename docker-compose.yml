@@ -1,0 +1,80 @@
+# The whole site on one computer: `docker compose up --build`, then open
+# http://localhost:3000. Nothing has to be set first. A .env file (copy
+# .env.example) adds email, Google sign-in and the home page map.
+# For a public server, use deploy/coolify instead (see DEPLOYMENT.md).
+name: imprint
+
+services:
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # Runs once and stops: makes the sign-in key, the indexes and the sample
+  # data. Running it again changes nothing that is already there.
+  setup:
+    build:
+      context: .
+      target: tools
+    command: ["sh", "scripts/docker-setup.sh"]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB: imprint
+      SAMPLE_DATA: ${SAMPLE_DATA:-true}
+      SAMPLE_PASSWORD: ${SAMPLE_PASSWORD:-imprint-sample}
+    volumes:
+      - secrets:/secrets
+      - ./photos:/photos:ro
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_CARTO_KEY: ${NEXT_PUBLIC_CARTO_KEY:-}
+    command: ["sh", "-c", "export NEXTAUTH_SECRET=$$(cat /secrets/nextauth) && exec node server.js"]
+    environment:
+      NEXTAUTH_URL: http://localhost:${IMPRINT_PORT:-3000}
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB: imprint
+      EMAIL_SERVICE: ${EMAIL_SERVICE:-gmail}
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASS: ${EMAIL_PASS:-}
+      RETRAINING_NOTIFY_EMAIL: ${RETRAINING_NOTIFY_EMAIL:-}
+      GOOGLE_ID: ${GOOGLE_ID:-}
+      GOOGLE_SECRET: ${GOOGLE_SECRET:-}
+    volumes:
+      - secrets:/secrets:ro
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  # nginx: the street photos in ./photos, and everything else from the app.
+  # Only this computer can reach it.
+  web:
+    build:
+      context: .
+      dockerfile: deploy/coolify/nginx.Dockerfile
+    ports:
+      - "127.0.0.1:${IMPRINT_PORT:-3000}:80"
+    volumes:
+      - ./photos:/srv/imprint-images/corpus:ro
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  secrets:

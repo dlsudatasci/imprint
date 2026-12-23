@@ -44,6 +44,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# street photos for a local install (see README.md)
+/photos/
+
 # IDEs
 .idea/
 .vscode/

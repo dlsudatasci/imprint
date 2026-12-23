@@ -23,54 +23,79 @@ Next.js 16, React 19, MongoDB, NextAuth, Tailwind CSS and three.js. The tests us
 
 ## Run it on your computer
 
-You need [Node 22](https://nodejs.org) (22.22.2 or newer), [Yarn 1](https://classic.yarnpkg.com) and [Docker](https://www.docker.com) for the database.
+You only need [Docker](https://www.docker.com). This starts the site, its database and the photo server:
 
-1. Clone the repository and install the packages. With [nvm](https://github.com/nvm-sh/nvm), `nvm install` reads the Node version from `.nvmrc`.
+```bash
+git clone https://github.com/dlsudatasci/imprint.git
+cd imprint
+docker compose up --build
+```
+
+The first time takes a few minutes. When lines starting with `web-1` appear, open http://localhost:3000.
+
+### Try it
+
+A new install comes with three photos and three accounts, all with the password `imprint-sample`:
+
+| Username | What to try |
+|---|---|
+| `contributor` | the tutorial, a session of three photos, the dashboard |
+| `annotator` | labeling photos and outlining sidewalks |
+| `admin` | the admin page, at `/admin` |
+
+These are for trying the site on your own computer, so only your computer can open it.
+
+### Everyday commands
+
+| Command | What it does |
+|---|---|
+| `docker compose up` | starts the site again, with everything saved so far |
+| `docker compose down` | stops it and keeps the data |
+| `docker compose down -v` | stops it and **deletes the database** |
+| `docker compose up --build` | starts it after the code has changed |
+
+If port 3000 is taken, use another one, such as `IMPRINT_PORT=3100 docker compose up`.
+
+### Use your own photos
+
+The street photos, models and collected answers of the original study are not in this repository. To load photos:
+
+1. Start with an empty database: `docker compose down -v`, then `SAMPLE_DATA=false docker compose up --build`.
+2. Put the photos and their data files in a folder named `photos` here. Git ignores it.
+3. Run the scripts in the order given under "Load the photos and the data" in [DEPLOYMENT.md](DEPLOYMENT.md). Each one runs like this:
 
    ```bash
-   git clone https://github.com/dlsudatasci/imprint.git
-   cd imprint
-   nvm install
-   yarn install
+   docker compose run --rm setup node scripts/import-images.mjs --file /photos/image_records.json --dry-run
    ```
 
-2. Make your settings file. Each setting is explained inside it.
+4. Sign up on the site, then make your account an admin. Sign out and in again to see the change.
 
    ```bash
-   cp .env.example .env
+   docker compose run --rm setup node scripts/set-role.mjs --email you@example.com --role admin
    ```
 
-   Set `NEXTAUTH_SECRET` to the output of `openssl rand -base64 32`. The email, Google and map settings can stay empty, but those features won't work without them.
+### Email, Google sign-in and the map
 
-3. Start the database and create its indexes.
+These stay off until you add their settings. Copy `.env.example` to `.env`, fill in the ones you want, and run `docker compose up --build`. A contributor who signs up with a password must confirm their email, so new contributors need the email settings.
 
-   ```bash
-   docker compose -f docker-compose.dev.yml up -d mongo
-   npm run db:indexes
-   ```
+## Change the code
 
-4. Start the site and open http://localhost:3000.
+This runs the same site, and your edits show up as you save:
 
-   ```bash
-   yarn dev
-   ```
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
 
-5. Sign up on the site, then make your account an admin. Sign out and in again to see the change.
-
-   ```bash
-   npm run db:set-role -- --email you@example.com --role admin
-   ```
-
-The repository has no street photos to annotate, model files or collected data, so a session can't start yet. The tutorial and the annotation guide at `/demo` work without them. "Load the photos and the data" in [DEPLOYMENT.md](DEPLOYMENT.md) explains how to add them.
+The tests and checks run without Docker. They need [Node 22](https://nodejs.org) (22.22.2 or newer) and [Yarn 1](https://classic.yarnpkg.com). With [nvm](https://github.com/nvm-sh/nvm), `nvm install` reads the version from `.nvmrc`. Then run `yarn install`.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `yarn dev` | starts the site for development |
 | `yarn test` | runs the tests |
 | `yarn lint` | checks the code style and the design tokens |
 | `yarn build` | makes the production build |
+| `node scripts/check-install.mjs` | uses a new Docker install the way a person would, to check that it works |
 
 The scripts in `scripts/` manage the photos, roles and exports. Each one explains its options at the top of the file.
 
@@ -83,7 +108,8 @@ The scripts in `scripts/` manage the photos, roles and exports. Each one explain
 | `src/ui` | shared components and the annotation tool |
 | `src/util` | shared logic, with the rules for checking data in `src/util/validators` |
 | `scripts` | command-line tools for the database |
-| `deploy` | the server setup |
+| `docker-compose.yml` | the setup for one computer |
+| `deploy` | the setup for a public server |
 | `docs/design-system` | the colors, type and components |
 
 ## Put it online

@@ -4,9 +4,10 @@ import { connectToDatabase } from "@/util/mongodb";
 import { signupProblem } from "@/util/validation";
 import { newGoogleAccountFields } from "@/util/validators/newAccountRole";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
+import { requestBody } from "@/util/requestBody";
 
 /**
- * POST /api/auth/choose-username — saves the username a Google sign-in picks. For a
+ * POST /api/auth/choose-username — saves the username a Google sign-in picks, once. For a
  * first sign-in this is where the account is created, with its address already
  * confirmed by Google.
  */
@@ -25,7 +26,7 @@ export default function handler(req, res) {
                 return res.status(401).json({ message: "Unauthorized. Please log in first." });
             }
 
-            const { username, consentAgreed, ageConfirmed } = req.body;
+            const { username, consentAgreed, ageConfirmed } = requestBody(req);
 
             // Type check first: an object here would sail past the length check
             // (undefined > 50 is false), reach findOne as a Mongo operator, and
@@ -41,13 +42,17 @@ export default function handler(req, res) {
             // Trimmed and lowercased, as register stores it
             const email = normalizeEmail(session.user.email);
 
-            // Excluding our own email matters on a re-submit: without it,
-            // someone confirming the name they already picked would collide
-            // with their own record and be told it's taken.
-            const existingUserWithUsername = await db.collection("users").findOne({
-                username: username,
-                email: { $ne: email }
-            });
+            // Only for an account with no username yet. Sending the saved name again is
+            // fine: the page does so when its first answer was lost.
+            const account = await db.collection("users").findOne({ email }, { projection: { username: 1 } });
+            if (account?.username === username) {
+                return res.status(200).json({ message: "Username saved successfully" });
+            }
+            if (account?.username) {
+                return res.status(409).json({ message: "This account already has a username. Log in again to continue." });
+            }
+
+            const existingUserWithUsername = await db.collection("users").findOne({ username });
 
             if (existingUserWithUsername) {
                 return res.status(409).json({ message: "Username is already taken" });

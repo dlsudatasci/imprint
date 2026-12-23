@@ -19,6 +19,9 @@ const CONTRIBUTOR_SUGGESTIONS = [
   { id: "c1", comment: "tree", confidence: 0.91, mark: rect(100, 100, 80, 200) },
 ];
 
+// Every box the tool sends has a label and a position
+const BOX = { comment: "tree", mark: rect(10, 20, 30, 40) };
+
 // A contributor's image with a sidewalk: Step 1 and the six Step 3 answers
 const validBody = {
   imageID: 42,
@@ -31,8 +34,8 @@ const validBody = {
     surfaceCondition: 2,
     roadBarrier: true,
   },
-  selectedObjectsID: [{ id: "c1", onSidewalk: true, obstructs: true, severity: 3 }],
-  newObjects: [{ onSidewalk: true, obstructs: false }],
+  selectedObjectsID: [{ ...BOX, id: "c1", onSidewalk: true, obstructs: true, severity: 3 }],
+  newObjects: [{ ...BOX, onSidewalk: true, obstructs: false }],
   currentAnnotationCount: 1,
 };
 
@@ -336,7 +339,7 @@ describe("POST /api/annotationSubmit", () => {
     const req = createMockReq({
       body: {
         ...validBody,
-        selectedObjectsID: [{ id: "c1", comment: "not_an_object", obstructs: false }],
+        selectedObjectsID: [{ ...BOX, id: "c1", comment: "not_an_object", obstructs: false }],
       },
     });
     const res = createMockRes();
@@ -351,7 +354,7 @@ describe("POST /api/annotationSubmit", () => {
     const req = createMockReq({
       body: {
         ...validBody,
-        selectedObjectsID: [{ id: "c1", comment: "not_an_object", obstructs: true, severity: 3 }],
+        selectedObjectsID: [{ ...BOX, id: "c1", comment: "not_an_object", obstructs: true, severity: 3 }],
       },
     });
     const res = createMockRes();
@@ -578,7 +581,7 @@ describe("POST /api/annotationSubmit", () => {
 
   it("still requires a contributor's severity on an obstructing box", async () => {
     setupMocks({ userRole: "user" });
-    const req = createMockReq({ body: { ...validBody, selectedObjectsID: [{ onSidewalk: true, obstructs: true }] } });
+    const req = createMockReq({ body: { ...validBody, selectedObjectsID: [{ ...BOX, onSidewalk: true, obstructs: true }] } });
     const res = createMockRes();
 
     await handler(req, res);
@@ -602,8 +605,9 @@ describe("POST /api/annotationSubmit", () => {
 
   // The sidewalk question before the obstruction question
   describe("on the sidewalk", () => {
-    const send = async (body) => {
+    const send = async (body, annotationList = CONTRIBUTOR_SUGGESTIONS) => {
       const mocks = setupMocks({ userRole: "user" });
+      mocks.imageCol.findOne.mockResolvedValue({ city: "makati", annotationList });
       const res = createMockRes();
       await handler(createMockReq({ body: { ...validBody, ...body } }), res);
       return { mocks, res };
@@ -612,12 +616,12 @@ describe("POST /api/annotationSubmit", () => {
     it("stores onSidewalk on every real box, an object off the walking path with obstructs false, and Not an object as today", async () => {
       const { mocks, res } = await send({
         selectedObjectsID: [
-          { id: "c1", onSidewalk: true, obstructs: true, severity: 3 },
-          { id: "c1", onSidewalk: false, obstructs: false, severity: null, selected: false, isRejected: true },
-          { id: "c1", comment: "not_an_object", selected: false, isRejected: true, obstructs: false, severity: null },
+          { ...BOX, id: "c1", onSidewalk: true, obstructs: true, severity: 3 },
+          { ...BOX, id: "c2", onSidewalk: false, obstructs: false, severity: null, selected: false, isRejected: true },
+          { ...BOX, id: "c3", comment: "not_an_object", selected: false, isRejected: true, obstructs: false, severity: null },
         ],
-        newObjects: [{ id: "d1", onSidewalk: false, obstructs: false, severity: null }],
-      });
+        newObjects: [{ ...BOX, id: "d1", onSidewalk: false, obstructs: false, severity: null }],
+      }, ["c1", "c2", "c3"].map((id) => ({ ...CONTRIBUTOR_SUGGESTIONS[0], id })));
       expect(res._status).toBe(200);
       const $set = mocks.annotationsCol.updateOne.mock.calls[0][1].$set;
       expect($set.selectedObjectsID.map((b) => b.onSidewalk)).toEqual([true, false, undefined]);
@@ -628,20 +632,20 @@ describe("POST /api/annotationSubmit", () => {
     });
 
     it("refuses a real box with no sidewalk answer, and writes nothing", async () => {
-      const { mocks, res } = await send({ newObjects: [{ obstructs: false }] });
+      const { mocks, res } = await send({ newObjects: [{ ...BOX, obstructs: false }] });
       expect(res._status).toBe(422);
       expect(res._json.message).toBe("Every object must say whether it is on the sidewalk (onSidewalk: true/false).");
       expect(mocks.annotationsCol.updateOne).not.toHaveBeenCalled();
     });
 
     it("refuses an obstruction off the walking path", async () => {
-      const { res } = await send({ selectedObjectsID: [{ id: "c1", onSidewalk: false, obstructs: true, severity: 3 }] });
+      const { res } = await send({ selectedObjectsID: [{ ...BOX, id: "c1", onSidewalk: false, obstructs: true, severity: 3 }] });
       expect(res._status).toBe(422);
       expect(res._json.message).toBe("An object not on the sidewalk must have obstructs: false and no severity.");
     });
 
     it("refuses a Not an object box with a sidewalk answer", async () => {
-      const { res } = await send({ selectedObjectsID: [{ id: "c1", comment: "not_an_object", onSidewalk: false, obstructs: false }] });
+      const { res } = await send({ selectedObjectsID: [{ ...BOX, id: "c1", comment: "not_an_object", onSidewalk: false, obstructs: false }] });
       expect(res._status).toBe(422);
       expect(res._json.message).toBe("A box marked as not an object has no sidewalk answer.");
     });
@@ -866,11 +870,14 @@ describe("POST /api/annotationSubmit stores the image record's model values", ()
     ...overrides,
   });
 
+  // The record's other suggestion on screen: the tool sends an answer for each
+  const other = () => ({ id: "c2", comment: "car", onSidewalk: true, obstructs: false, mark: rect(400, 300, 200, 120) });
+
   async function submit({ role = "user", image = RECORD, body } = {}) {
     const mocks = setupMocks({ userRole: role });
     mocks.imageCol.findOne.mockResolvedValue(image);
     const res = createMockRes();
-    await handler(createMockReq({ body: body ?? { ...validBody, selectedObjectsID: [tampered()] } }), res);
+    await handler(createMockReq({ body: body ?? { ...validBody, selectedObjectsID: [tampered(), other()] } }), res);
     const $set = mocks.annotationsCol.updateOne.mock.calls[0]?.[1].$set;
     return { mocks, res, $set };
   }
@@ -896,14 +903,14 @@ describe("POST /api/annotationSubmit stores the image record's model values", ()
   });
 
   it("stores the record's modelVersion as servedModelVersion over a tampered one", async () => {
-    const { $set } = await submit({ body: { ...validBody, selectedObjectsID: [tampered()], servedModelVersion: "v9-fake" } });
+    const { $set } = await submit({ body: { ...validBody, selectedObjectsID: [tampered(), other()], servedModelVersion: "v9-fake" } });
     expect($set.servedModelVersion).toBe("v1-xgboost");
   });
 
   it("stores v0-mapillary for a record with no modelVersion, as annotationGet serves it, whatever the body says", async () => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- left out on purpose
     const { modelVersion, ...unversioned } = RECORD;
-    const { $set } = await submit({ image: unversioned, body: { ...validBody, selectedObjectsID: [tampered()], servedModelVersion: "v9-fake" } });
+    const { $set } = await submit({ image: unversioned, body: { ...validBody, selectedObjectsID: [tampered(), other()], servedModelVersion: "v9-fake" } });
     expect($set.servedModelVersion).toBe("v0-mapillary");
   });
 
@@ -926,16 +933,49 @@ describe("POST /api/annotationSubmit stores the image record's model values", ()
   });
 
   it("stores a suggestion sent as editable as a suggestion, with the record's confidence", async () => {
-    const { $set } = await submit({ body: { ...validBody, selectedObjectsID: [tampered({ editable: true })] } });
+    const { $set } = await submit({ body: { ...validBody, selectedObjectsID: [tampered({ editable: true }), other()] } });
     expect($set.selectedObjectsID[0]).toMatchObject({ editable: false, confidence: 0.91 });
   });
 
   it("stores drawn boxes with a null confidence and no initialState", async () => {
     const drawn = { id: "d1", editable: true, comment: "bollard", onSidewalk: true, obstructs: false, confidence: 0.8, initialState: { comment: "tree", mark: rect(1, 1, 2, 2) }, mark: rect(50, 50, 30, 90) };
-    const { $set } = await submit({ body: { ...validBody, selectedObjectsID: [tampered()], newObjects: [drawn] } });
+    const { $set } = await submit({ body: { ...validBody, selectedObjectsID: [tampered(), other()], newObjects: [drawn] } });
     expect($set.newObjects[0].confidence).toBeNull();
     expect($set.newObjects[0]).not.toHaveProperty("initialState");
     expect($set.newObjects[0]).toMatchObject({ id: "d1", comment: "bollard", mark: rect(50, 50, 30, 90) });
+  });
+
+  it("refuses a contributor's photo with a suggestion on screen left out, and one sent twice", async () => {
+    for (const [boxes, message] of [
+      [[tampered()], "Every suggested box must be answered."],
+      [[], "Every suggested box must be answered."],
+      [[tampered(), other(), tampered()], "A suggested box was sent twice."],
+    ]) {
+      const { mocks, res } = await submit({ body: { ...validBody, selectedObjectsID: boxes } });
+      expect(res._status).toBe(422);
+      expect(res._json.message).toBe(message);
+      expect(mocks.annotationsCol.updateOne).not.toHaveBeenCalled();
+    }
+  });
+
+  it("stores a contributor's severity as a number, and none on a No", async () => {
+    const { $set } = await submit({ body: { ...validBody, selectedObjectsID: [tampered({ obstructs: true, severity: "4" }), { ...other(), severity: 5 }] } });
+    expect($set.selectedObjectsID.map((b) => b.severity)).toEqual([4, null]);
+  });
+
+  it("logs whether it is a reference photo from the record, whatever the browser says", async () => {
+    for (const isReference of [true, false]) {
+      logTelemetryEvent.mockClear();
+      await submit({ image: { ...RECORD, isReference }, body: { ...validBody, selectedObjectsID: [tampered(), other()], telemetry: { isReferenceImage: !isReference } } });
+      expect(logTelemetryEvent.mock.calls[0][0].isReferenceImage).toBe(isReference);
+    }
+  });
+
+  it("answers a null body with a 400", async () => {
+    setupMocks();
+    const res = createMockRes();
+    await handler(createMockReq({ body: null }), res);
+    expect(res._status).toBe(400);
   });
 
   it("returns 422 for a contributor's suggestion the record does not have, and writes nothing", async () => {
@@ -954,7 +994,7 @@ describe("POST /api/annotationSubmit stores the image record's model values", ()
         { id: "made-up", confidence: 0.5, disposition: "accepted", obstructs: true },
       ],
     };
-    await submit({ body: { ...validBody, selectedObjectsID: [tampered()], telemetry } });
+    await submit({ body: { ...validBody, selectedObjectsID: [tampered(), other()], telemetry } });
     expect(logTelemetryEvent.mock.calls[0][0].suggestionConfidences).toEqual([
       { id: "c1", confidence: 0.91, disposition: "accepted", obstructs: false, proposedObstructs: null, proposalShown: false },
       { id: "c3", confidence: 0.2, disposition: "hidden_below_tau", obstructs: null, proposedObstructs: null, proposalShown: false },
@@ -1255,8 +1295,8 @@ describe("POST /api/annotationSubmit, Step 1 and Step 3", () => {
     ...validBody,
     hasSidewalk: false,
     sceneLevel: PATH_SCENE,
-    selectedObjectsID: [{ id: "c1", obstructs: true, severity: 3 }],
-    newObjects: [{ obstructs: false }],
+    selectedObjectsID: [{ ...BOX, id: "c1", obstructs: true, severity: 3 }],
+    newObjects: [{ ...BOX, obstructs: false }],
   };
   const send = async (body) => {
     const mocks = setupMocks();
@@ -1333,14 +1373,14 @@ describe("POST /api/annotationSubmit, Step 1 and Step 3", () => {
   });
 
   it("refuses a path's box with a sidewalk answer", async () => {
-    const { res, $set } = await send({ ...pathBody, newObjects: [{ onSidewalk: true, obstructs: false }] });
+    const { res, $set } = await send({ ...pathBody, newObjects: [{ ...BOX, onSidewalk: true, obstructs: false }] });
     expect(res._status).toBe(422);
     expect(res._json.message).toBe("With only a path, objects have no sidewalk answer.");
     expect($set).toBeNull();
   });
 
   it("still refuses a sidewalk's box without a sidewalk answer", async () => {
-    const { res } = await send({ ...validBody, newObjects: [{ obstructs: false }] });
+    const { res } = await send({ ...validBody, newObjects: [{ ...BOX, obstructs: false }] });
     expect(res._status).toBe(422);
   });
 

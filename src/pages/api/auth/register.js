@@ -10,6 +10,7 @@ import {
 import { newAccountFields } from "@/util/validators/newAccountRole";
 import { normalizeEmail, verificationExpiry } from "@/util/validators/emailVerification.mjs";
 import { createVerificationToken, sendVerificationEmail } from "@/util/verificationEmail";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/auth/register — creates a password account and emails a link to confirm the
@@ -33,9 +34,10 @@ const handler = async (req, res) => {
       password,
       consentAgreed,
       ageConfirmed,
-    } = req.body;
+      email: sentEmail,
+    } = requestBody(req);
     // Trimmed and lowercased before it is checked, compared or stored
-    const email = normalizeEmail(req.body.email);
+    const email = normalizeEmail(sentEmail);
 
     // --- SECURITY VALIDATION ---
     // Everything here is untrusted and two of the three end up in a Mongo

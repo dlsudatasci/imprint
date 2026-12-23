@@ -2,6 +2,7 @@ import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "./auth/[...nextauth]";
 import { ObjectId } from "mongodb";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/userActivity — adds one entry to the signed-in person's own activity feed.
@@ -20,7 +21,7 @@ const handler = async (req, res) => {
     return res.status(401).json({ message: "Unauthorized: Please log in." });
   }
 
-  const { activity, tag } = req.body;
+  const { activity, tag } = requestBody(req);
   const userId = session.user._id;
 
   // The timestamp is set here rather than taken from the request, so entries

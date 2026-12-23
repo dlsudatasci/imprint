@@ -369,7 +369,6 @@ interface IReactPictureAnnotationProps {
   // The batch's suggestion threshold from annotationGet. Without one, as in
   // the tutorial, TAU_THRESHOLD.
   tau?: number;
-  isReference?: boolean;
   currentAnnotationCount: number;
   inputElement: (
     value: string,
@@ -4621,7 +4620,6 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
       ...idleTelemetry,
       ...sidewalkTelemetry,
       imagePositionInSession: this.props.currentAnnotationCount,
-      isReferenceImage: this.props.isReference ?? false,
       ...counts,
       tauThreshold: this.tau,
       hiddenSuggestionCount: this.hiddenSuggestions.length,

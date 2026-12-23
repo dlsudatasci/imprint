@@ -2,6 +2,7 @@ import { connectToDatabase } from "@/util/mongodb";
 import { createMailTransport } from "@/util/mailer";
 import { sendCampaign } from "@/util/campaigns/sendCampaign.mjs";
 import { campaignRouteAllowed } from "@/util/campaigns/internalAccess.mjs";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/internal/campaigns — runs a participant email campaign
@@ -22,7 +23,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return notFound(res);
   if (!campaignRouteAllowed(req, process.env.CAMPAIGN_SECRET)) return notFound(res);
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const body = requestBody(req);
   try {
     const { db } = await connectToDatabase();
     const result = await sendCampaign({

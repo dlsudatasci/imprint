@@ -1,5 +1,5 @@
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
-import { isTaxonomyCategory } from "@/util/taxonomy";
+import { isTaxonomyCategory, MAX_LABEL_LENGTH } from "@/util/taxonomy";
 import { normalizeMark, clampMark, markArea } from "@/util/boxGeometry";
 import { isProposal, recordProbability, proposalWasShown } from "@/util/modelProposal";
 import {
@@ -88,6 +88,16 @@ function boxListProblem(selectedObjectsID, newObjects) {
   return null;
 }
 
+const MARK_MISSING = "Every box must have a position (x, y, width and height).";
+const hasNumericMark = (box) =>
+  box?.mark != null &&
+  typeof box.mark === "object" &&
+  ["x", "y", "width", "height"].every((k) => typeof box.mark[k] === "number" && Number.isFinite(box.mark[k]));
+
+/** A category, or a label typed with "Other...". "---" is the list's empty choice. */
+const isLabel = (comment) =>
+  typeof comment === "string" && comment.trim() !== "" && comment !== "---" && comment.length <= MAX_LABEL_LENGTH;
+
 /**
  * Contributors' boxes. With a sidewalk, every real box says whether it is on it. With
  * only a path that is never asked, so a box must not have onSidewalk at all.
@@ -97,6 +107,14 @@ export const PATH_HAS_NO_SIDEWALK_ANSWER = "With only a path, objects have no si
 export function validateBoxes(selectedObjectsID, newObjects, { requireSeverity = true, hasSidewalk = true } = {}) {
   const listProblem = boxListProblem(selectedObjectsID, newObjects);
   if (listProblem) return { valid: false, message: listProblem };
+
+  const allBoxes = [...selectedObjectsID, ...newObjects];
+  if (!allBoxes.every(hasNumericMark)) {
+    return { valid: false, message: MARK_MISSING };
+  }
+  if (!allBoxes.every((box) => isLabel(box.comment))) {
+    return { valid: false, message: `Every box must have a label of up to ${MAX_LABEL_LENGTH} characters.` };
+  }
 
   for (const box of newObjects) {
     if (box.comment === NOT_AN_OBJECT) {
@@ -113,7 +131,6 @@ export function validateBoxes(selectedObjectsID, newObjects, { requireSeverity =
     }
   }
 
-  const allBoxes = [...selectedObjectsID, ...newObjects];
   for (const box of allBoxes) {
     // Contributors: every real box says whether it is on the sidewalk or the
     // path people walk on. One that is not is stored as a real object that
@@ -142,6 +159,14 @@ export function validateBoxes(selectedObjectsID, newObjects, { requireSeverity =
   return { valid: true };
 }
 
+/** Contributors' boxes with each severity a number, and none on a box that does not obstruct. */
+export function cleanSeverities(boxes) {
+  return boxes.map((box) => {
+    if (box.severity === undefined || box.severity === null) return box;
+    return { ...box, severity: box.obstructs === true ? Number(box.severity) : null };
+  });
+}
+
 // Annotators give no severity and no scene answers, so any sent are dropped. Not an
 // object boxes get obstructs: null. The outline is returned as it is: the route checks
 // it once it knows the image. The input is not mutated.
@@ -161,11 +186,6 @@ export function normalizeAnnotatorSubmission({ selectedObjectsID, newObjects, si
     sidewalkMask,
   };
 }
-
-const hasNumericMark = (box) =>
-  box?.mark != null &&
-  typeof box.mark === "object" &&
-  ["x", "y", "width", "height"].every((k) => typeof box.mark[k] === "number" && Number.isFinite(box.mark[k]));
 
 /**
  * The annotator's rules: every real box has one of the 18 categories and a Yes or No,
@@ -196,7 +216,7 @@ export function validateAnnotatorBoxes(selectedObjectsID, newObjects) {
   }
 
   if (![...selectedObjectsID, ...newObjects].every(hasNumericMark)) {
-    return { valid: false, message: "Every box must have a position (x, y, width and height)." };
+    return { valid: false, message: MARK_MISSING };
   }
 
   const realBoxes = [...newObjects, ...selectedObjectsID.filter((box) => box?.comment !== NOT_AN_OBJECT)];
@@ -261,7 +281,8 @@ function recordById(annotationList) {
 
 /**
  * Matches each submitted suggestion to the record's by id, and takes its confidence,
- * first state and proposal from there, whatever was sent. An unknown id is refused.
+ * first state and proposal from there, whatever was sent. An unknown id is refused, and
+ * so is the same one twice.
  * `proposalShown` follows proposalWasShown.
  *
  * Gives { valid, message } or { valid, boxes }.
@@ -269,10 +290,14 @@ function recordById(annotationList) {
 export function applyRecordSuggestions(selectedObjectsID, annotationList, { isAnnotator = false, hasSidewalk = true } = {}) {
   if (!Array.isArray(selectedObjectsID)) return { valid: true, boxes: selectedObjectsID };
   const byId = recordById(annotationList);
+  const seen = new Set();
   const boxes = [];
   for (const box of selectedObjectsID) {
-    const entry = box && byId.get(String(box.id));
+    const id = String(box?.id);
+    const entry = byId.get(id);
     if (!entry) return { valid: false, message: "A suggested box does not belong to this image." };
+    if (seen.has(id)) return { valid: false, message: "A suggested box was sent twice." };
+    seen.add(id);
     boxes.push({
       ...withoutProposal(box),
       editable: false,

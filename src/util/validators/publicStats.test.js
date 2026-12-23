@@ -5,6 +5,7 @@ import {
   commonObstructionsPipeline,
   obstructionsPerImagePipeline,
 } from "./publicStats";
+import { TAXONOMY_CATEGORIES } from "@/util/taxonomy";
 
 /**
  * The few aggregation operators the rule uses ($and, $eq, $ne, $ifNull,
@@ -89,5 +90,9 @@ describe("what the landing page counts as an obstruction", () => {
     expect(average[1]).toEqual({ $project: { n: { $size: ANNOTATION_OBSTRUCTIONS } } });
     expect(JSON.stringify([common, average])).not.toContain("isObstruction");
     expect(common.at(-1)).toEqual({ $limit: 5 });
+  });
+
+  it("lists only the 18 categories, never a label someone typed", () => {
+    expect(commonObstructionsPipeline({})).toContainEqual({ $match: { "boxes.comment": { $in: TAXONOMY_CATEGORIES } } });
   });
 });

@@ -1,4 +1,5 @@
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
+import { TAXONOMY_CATEGORIES } from "@/util/taxonomy";
 
 /**
  * What the landing page's figures count as an obstruction: a box answered Yes, the
@@ -19,13 +20,17 @@ export const ANNOTATION_OBSTRUCTIONS = Object.freeze({
   },
 });
 
-/** The five most common obstructions, by category, among the annotations `filter` matches */
+/**
+ * The five most common obstructions among the annotations `filter` matches. Only the 18
+ * categories, since a typed label could put anyone's text on the public page.
+ */
 export function commonObstructionsPipeline(filter) {
   return [
     { $match: filter },
     { $project: { boxes: ANNOTATION_OBSTRUCTIONS } },
     { $unwind: "$boxes" },
-    { $group: { _id: { $ifNull: ["$boxes.comment", "Unknown"] }, count: { $sum: 1 } } },
+    { $match: { "boxes.comment": { $in: TAXONOMY_CATEGORIES } } },
+    { $group: { _id: "$boxes.comment", count: { $sum: 1 } } },
     { $sort: { count: -1 } },
     { $limit: 5 },
   ];

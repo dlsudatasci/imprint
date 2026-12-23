@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { connectToDatabase } from "@/util/mongodb";
 import { checkUnsubscribe } from "@/util/emailLinks.mjs";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/email/unsubscribe — stops or restarts the campaign emails for one account.
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ message: `Method ${req.method} Not Allowed` });
   }
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const body = requestBody(req);
   const u = typeof body.u === "string" ? body.u : req.query?.u;
   const t = typeof body.t === "string" ? body.t : req.query?.t;
   const turnOn = body.on === true;

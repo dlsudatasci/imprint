@@ -115,9 +115,12 @@ describe("package.json", () => {
     expect(ignored).toContain("package-lock.json");
   });
 
-  it("still allows only Node.js versions every upgraded package supports", () => {
-    // next 16.4 and sharp 0.35 need 20.9, nodemailer 10 needs 20
-    expect(pkg.engines.node).toBe(">=20.9.0");
+  it("allows only Node.js versions every package supports, and .nvmrc picks one of them", () => {
+    // jsdom 30, which the tests run in, has the narrowest range, and an
+    // install fails outside it. The site itself needs only 20.19 (mongodb 7)
+    const jsdom = JSON.parse(readFileSync(`${root}/node_modules/jsdom/package.json`, "utf8"));
+    expect(pkg.engines.node).toBe(jsdom.engines.node);
+    expect(pkg.engines.node).toContain(`^${readFileSync(`${root}/.nvmrc`, "utf8").trim()}.`);
   });
 });
 

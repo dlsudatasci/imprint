@@ -230,8 +230,7 @@ describe("DefaultInputSection", () => {
     });
   });
 
-  // The first pilot participants took the first Yes or No for the obstruction
-  // question
+  // The two Yes or No questions are easy to mix up, so each says which it is
   describe("which of the two questions is on screen", () => {
     const label = (html: string) => html.match(/<p data-question-step="(\d)" class="([^"]*)">([^<]*)<\/p>/);
 

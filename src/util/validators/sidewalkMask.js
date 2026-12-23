@@ -8,13 +8,13 @@
  *   { noSidewalk: false, polygons: [{ id: "w1", kind: "walk", points: [{ x, y }, ...] }, ...] }
  *
  * An outline is one or more walking-space polygons (kind "walk"), and the mask
- * it describes is their union. Cut outs were removed: they invited cutting
- * around objects standing on the sidewalk, which the outline must run under.
- * An image with no sidewalk or pedestrian path records { noSidewalk: true,
- * polygons: [] }, an empty mask kept as a negative example. The pixel masks
- * are drawn from these polygons outside IMPRINT. Model-development images get
- * an outline, and so do the 30 reference images flagged sidewalkAgreement:
- * true, for agreement between annotators only.
+ * it describes is their union. There are no cut outs: the outline runs under
+ * objects standing on the sidewalk. An image with no sidewalk or pedestrian
+ * path records { noSidewalk: true, polygons: [] }, an empty mask kept as a
+ * negative example. The pixel masks are drawn from these polygons outside
+ * IMPRINT. Model-development images get an outline, and so do the 30 reference
+ * images flagged sidewalkAgreement: true, for agreement between annotators
+ * only.
  */
 
 export const SIDEWALK_MASK_LIMITS = Object.freeze({ maxPolygons: 30, maxPoints: 300 });
@@ -158,8 +158,7 @@ export function normalizeSidewalkMask(mask, w, h) {
 function isValidPolygon(polygon, w, h) {
   if (polygon == null || typeof polygon !== "object") return false;
   if (typeof polygon.id !== "string" || polygon.id === "") return false;
-  // Walking space only. A "cutout" can only come from an old page, from
-  // before cut outs were removed.
+  // Walking space only. A "cutout" can only come from an old saved outline.
   if (polygon.kind !== "walk") return false;
   const { points } = polygon;
   if (!Array.isArray(points) || points.length < 3 || !points.every(isPoint)) return false;

@@ -22,8 +22,7 @@ const COPY = AUTH_COPY.register;
  * It does not need the consent boxes below it: a new Google account is only
  * created at /choose-username, which asks for consent and the age confirmation
  * itself, and the server refuses to create it without them. The missing tick
- * is reported at the boxes. Under the Submit button it was off screen, so
- * clicking seemed to do nothing.
+ * is reported at the boxes, where it can be seen.
  *
  * Wording from authCopy.js, a hint under the username and the password with
  * the rules the server applies (USERNAME_PATTERN, MIN_PASSWORD_LENGTH),
@@ -133,7 +132,7 @@ export default function Register() {
           setServerError(COPY.unexpected);
         }
       } catch (err) {
-        // A thrown fetch (offline, DNS, connection reset) used to skip both the
+        // A thrown fetch (offline, DNS, connection reset) would skip both the
         // error message and setLoading(false) below, leaving the button stuck
         // on "Registering..." with nothing said.
         console.error("Registration request failed:", err);

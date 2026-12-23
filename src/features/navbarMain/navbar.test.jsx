@@ -154,7 +154,7 @@ describe("notificationHistory", () => {
     expect(out.map((h) => h.text)).toEqual(["You finished 5 annotations", "You finished 4 annotations", "You finished 3 annotations"]);
   });
 
-  it("words registration and the profile as the old tray did, and skips entries it cannot place", () => {
+  it("words registration and the profile, and skips entries it cannot place", () => {
     const out = notificationHistory([
       { activity: "Registered to Imprint", tag: "register", date: "2026-10-01T00:00:00Z" },
       { activity: "Completed your profile", tag: "profile", date: "2026-10-02T00:00:00Z" },

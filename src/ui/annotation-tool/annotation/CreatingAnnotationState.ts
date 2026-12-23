@@ -82,10 +82,8 @@ export default class CreatingAnnotationState implements IAnnotationState {
       // negative size. Normalize the mark in place (both roles).
       const { mark, id } = data.getAnnotationData();
       Object.assign(mark, normalizeMark(mark));
-      // By id. A simulated click just inside the new box's corner selected the
-      // smallest box under that point, so a box drawn with its corner over a
-      // smaller box (a car box over the foot of a pole) opened the pole's
-      // panel instead of its own.
+      // By id. A simulated click inside the new box's corner could select a
+      // smaller box under that point instead.
       this.context.selectBoxById(id);
       this.context.notePracticeGeometry(id);
     }

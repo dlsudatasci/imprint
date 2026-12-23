@@ -22,10 +22,9 @@ import { Button, Card, Container } from "@/ui";
  *
  * Starting a session writes the batch to the session cache, then hands it to
  * `onStarted`, which the annotate page uses to show the first image without
- * reloading: the reload, the second sign-in check and the skeleton made a
- * session slow to start in the first pilot sessions. The first photo starts
+ * reloading, so the session starts quickly. The first photo starts
  * downloading as soon as the batch arrives. Without `onStarted` the page
- * reloads as before, and the annotate page picks the batch up from the cache.
+ * reloads, and the annotate page picks the batch up from the cache.
  *
  * A contributor whose email address is not confirmed is refused by
  * /api/annotationGet (403, EMAIL_NOT_VERIFIED) and sent to /check-email,

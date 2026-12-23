@@ -127,7 +127,7 @@ describe("RoadBarrierIcon", () => {
     expect(barrier(false).querySelector("[data-part='railing']")).toBeNull();
   });
 
-  it("is a 3D picture, not the old plan: no building line, no plan shapes, a person and a lane line", () => {
+  it("is a 3D picture, not a plan: no building line, no plan shapes, a person and a lane line", () => {
     for (const v of [false, true]) {
       const root = barrier(v);
       const svgEl = root.querySelector("svg")!;

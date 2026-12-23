@@ -8,8 +8,8 @@ import { NASA_TLX_SCALES, validateNasaTlxPayload } from "@/util/validators/nasaT
 /**
  * NASA-TLX, in jsdom: a tap on a scale where its thumb sits answers it, so
  * the middle can be chosen; Submit says Saving… while the save is under way;
- * a failed save keeps the answers; and a click on the backdrop no longer
- * throws them away.
+ * a failed save keeps the answers; and a click on the backdrop does not throw
+ * them away.
  */
 const SESSION_ID = "0123456789abcdef01234567";
 

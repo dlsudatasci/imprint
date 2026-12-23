@@ -46,13 +46,13 @@ export function onSidewalkPatch({ editable }) {
   return editable ? patch : { ...patch, selected: false, isRejected: false };
 }
 
-// askSeverity is false for annotators, who record no severity. A drawn box answered
-// Yes goes to the same severity picker as a suggestion, instead of a slider inside
-// its panel. askOnSidewalk: until a box is answered on the sidewalk, its panel
-// shows the sidewalk question ("sidewalk"), and only then the obstruction question.
-// Not an object boxes are never asked it. pathOnly: Step 1 says there is only a
-// path, so there is no sidewalk to be on and the panel goes straight to the
-// obstruction question.
+// askSeverity is false for annotators, who record no severity. A drawn box
+// answered Yes goes to the same severity picker as a suggestion. askOnSidewalk:
+// until a box is answered on the sidewalk, its panel shows the sidewalk
+// question ("sidewalk"), and only then the obstruction question. Not an object
+// boxes are never asked it. pathOnly: Step 1 says there is only a path, so
+// there is no sidewalk to be on and the panel goes straight to the obstruction
+// question.
 export function getSuggestionPanelMode({ editable, selected, obstructs, severity, comment, onSidewalk, askSeverity = true, askOnSidewalk = true, pathOnly = false }) {
   if (askOnSidewalk && !pathOnly && comment !== NOT_AN_OBJECT && onSidewalk !== true) return "sidewalk";
   if (askSeverity && obstructs === true && severity == null && (editable || selected)) return "severity";

@@ -124,9 +124,8 @@ function createAnswerClock() {
 }
 
 /**
- * What was done to an answered suggestion, in the manuscript's names. The
- * obstruction answer is not part of it: a No is an answer about an object,
- * not a removal.
+ * What was done to an answered suggestion. The obstruction answer is not part
+ * of it: a No is an answer about an object, not a removal.
  *   - removed: marked Not an object, a false detection
  *   - accepted: kept with the same category and the box within the 3 px tolerance
  *   - relabeled: the category changed to another of the 18
@@ -173,8 +172,7 @@ function suggestionDisposition(obj) {
  * One entry per answered suggestion: its id, the model's confidence, its
  * disposition and the obstruction answer (true, false, or null when none was
  * given). Unanswered suggestions and drawn boxes are left out, and drawn boxes
- * keep their own counts. disposition and obstructs replaced the single action
- * label, which called a contributor's No "deleted".
+ * keep their own counts.
  *
  * msToAnswer (contributors): a function from a suggestion's id to its time to
  * answer. Left out for annotators, whose entries carry no msToAnswer.

@@ -26,7 +26,6 @@
  * `proposedObstructs: true`, so the practice and the landing previews show the
  * model's hint on Question 2. The other two images have no obstruction, and a
  * proposal that something does not obstruct shows no hint, so they carry none.
- * Source MongoDB IDs saved in: tutorial-image-ids.txt
  */
 
 const TUTORIAL_IMAGES = [

@@ -17,7 +17,6 @@
  * while the site is not public, annotators sign up and go straight to the
  * annotator tutorial without an admin changing their role first. It must be
  * turned off before contributors open, or they would become annotators too.
- * Replaces the earlier local-only switch, so there is one role switch.
  *
  * SIGNUP_PILOT: SIGNUP_PILOT=true marks every new contributor as a pilot
  * account (isPilot: true), so the pilot's accounts can be told apart from the

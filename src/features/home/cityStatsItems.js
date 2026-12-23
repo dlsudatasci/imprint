@@ -7,11 +7,8 @@ import { CATEGORY_OPTIONS } from "@/util/categoryOptions";
  * - Annotations counts annotated images (one record per photo per person),
  *   not bounding boxes.
  * - Accessibility is the average answer to Step 3's Ease of Navigation
- *   (overallAccessibility, Step 2's Accessible to Me before then). It runs 1
- *   Fully obstructed to 5 Unobstructed, so higher is better
- *   (validators/sceneScale.mjs), and is shown with "/5". Now a score out of 5
- *   is what it is, and the caption says so plainly (it said "average, 1 not
- *   to 5 easily accessible").
+ *   (overallAccessibility). It runs 1 Fully obstructed to 5 Unobstructed, so
+ *   higher is better (validators/sceneScale.mjs), and is shown with "/5".
  * - Avg. Obstructions counts only boxes answered Yes (validators/publicStats.js).
  */
 export function cityStatsItems(stats) {

@@ -72,7 +72,7 @@ describe("public page copy", () => {
     expect(ABOUT_COPY.photos.text).not.toMatch(/dataset/i);
   });
 
-  it("keeps the old welcome on the onboarding pages", () => {
+  it("keeps the welcome on the onboarding pages", () => {
     expect(AUTH_COPY.username.title).toBe("Welcome to Imprint!");
     expect(AUTH_COPY.username.subtitle).toBe("Please choose a username to continue.");
     expect(AUTH_COPY.profile.title).toBe("Almost there!");
@@ -112,7 +112,7 @@ describe("Privacy Policy", () => {
     }
   });
 
-  it("no longer lists data the form never asked for, and states a retention period", () => {
+  it("lists no data the form does not ask for, and states a retention period", () => {
     const text = strings(PRIVACY_COPY).join(" ");
     expect(text).not.toMatch(/city of residence|mobility aids|public utility vehicle|being confirmed/i);
     const retention = PRIVACY_COPY.sections.find((s) => s.title === "How long it is kept");
@@ -135,7 +135,7 @@ describe("source files", () => {
     for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/["'`]https?:\/\/(www\.)?svgrepo\.com/);
   });
 
-  it("no longer point at the removed screen recordings", () => {
+  it("do not point at screen recordings", () => {
     for (const f of files) expect(readFileSync(f, "utf8"), f).not.toContain("/images/help/");
   });
 });

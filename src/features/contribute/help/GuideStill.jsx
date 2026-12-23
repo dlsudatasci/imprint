@@ -23,10 +23,9 @@ const TOUCH_FRAME = "relative mx-auto aspect-[9/16] w-full max-w-[400px] overflo
 
 /**
  * One of the landing page's preview stills, for the annotation guide. The
- * preview draws the task from the tool's own components (DemoStage), so a
- * still of it shows the tool as it is, and changes with it, where the screen
- * recordings it replaces went out of date. `index` is the preview's chapter
- * (STILL_TICKS, the same stills as reduced motion shows).
+ * preview draws the task from the tool's own components (DemoStage), so a still
+ * of it shows the tool as it is, and changes with it. `index` is the preview's
+ * chapter (STILL_TICKS, the same stills as reduced motion shows).
  *
  * On phones and tablets it is the phone and tablet preview's still instead
  * (TouchStage, TOUCH_STILL_TICKS), wherever the tool itself would use its phone

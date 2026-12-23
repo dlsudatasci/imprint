@@ -84,8 +84,7 @@ export const PRACTICE_COPY = Object.freeze({
       pointer: "Next is Step 3: questions about the sidewalk itself.",
       touch: "Next is Step 3: questions about the sidewalk itself. Tap the Step 3 line.",
     }),
-    // The tutorial is this photo alone: its button reads Finish Tutorial (it
-    // said Next Image, with photos 2 and 3 to come)
+    // The tutorial is this photo alone, so its button reads Finish Tutorial
     next: Object.freeze({
       pointer: "All done. Click Finish Tutorial.",
       touch: "All done. Tap Finish Tutorial.",

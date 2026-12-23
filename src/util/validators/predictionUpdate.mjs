@@ -3,18 +3,9 @@
  * the obstruction classifier's proposed judgments after each retraining
  * cycle.
  *
- * The manuscript keeps the detector's output fixed for the whole study and
- * refreshes only the classifier's: "The object detection and sidewalk
- * segmentation models are trained once and remain fixed for the entire study, so
- * the candidate boxes and masks a contributor sees never change" and "the
- * underlying candidate boxes and masks remain unchanged throughout, so the
- * proposed obstruction judgment is the only part of a suggestion that differs
- * from one cycle to the next" (Human-in-the-Loop Workflow). After each cycle
- * "the same batch process reruns only the obstruction classifier over every
- * image in the deployment pool, updating their stored obstruction judgments to
- * the current model version and recording that version alongside each judgment".
- * The script used to replace every image's suggestions with new boxes and new
- * ids instead.
+ * The detector and the sidewalk segmenter are trained once and do not change,
+ * so a photo keeps the same boxes and masks. Each cycle refreshes only the
+ * classifier's proposals, for the whole pool.
  *
  * So an update only adds, to suggestions the image already has, the
  * classifier's proposal for each: `proposedObstructs` (true or false) and

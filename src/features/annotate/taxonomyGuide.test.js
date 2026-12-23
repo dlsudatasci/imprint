@@ -11,7 +11,7 @@ describe("TAXONOMY_GUIDE", () => {
     expect([...values].sort()).toEqual([...TAXONOMY_CATEGORIES].sort());
   });
 
-  it("has 8 temporary and 10 permanent categories in the manuscript table's order", () => {
+  it("has 8 temporary and 10 permanent categories in the taxonomy's order", () => {
     expect(TAXONOMY_GUIDE.map((g) => g.group)).toEqual(["Temporary", "Permanent"]);
     expect(TAXONOMY_GUIDE[0].items.map((i) => i.value)).toEqual([
       "car", "motorcycle", "tricycle", "bicycle", "street_vendor_cart",

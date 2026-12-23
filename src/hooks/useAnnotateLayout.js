@@ -6,12 +6,11 @@ import { useEffect, useState } from "react";
  * px wide, and on every phone and tablet whatever its width. The desktop
  * layout from 1024 px with a mouse or trackpad as the primary pointer.
  *
- * By width alone, an iPad would be the sheet layout upright and the desktop
- * layout sideways, with touch added to it: two tools on one device, and a
- * tutorial with its beacons over a touch screen. Now a device with a finger as
- * its primary pointer is the sheet layout either way up. A laptop with a touch
- * screen has a mouse or trackpad as its primary pointer and keeps the desktop
- * layout, where a finger on the photo still works.
+ * By width alone, an iPad would switch between the two layouts as it is turned.
+ * So a device with a finger as its primary pointer gets the sheet layout either
+ * way up. A laptop with a touch screen has a mouse or trackpad as its primary
+ * pointer and keeps the desktop layout, where a finger on the photo still
+ * works.
  */
 
 /** The widest the sheet layout goes with a mouse, CSS px */

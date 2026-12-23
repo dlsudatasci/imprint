@@ -6,42 +6,15 @@ import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
  * Every string the annotation guide shows, so tests can check them: no em
  * dashes and no semicolons in user-facing copy.
  *
- * Rewritten from the tool as it is. Each step's wording here is the tool's
- * own: Let's Annotate! and Start Session (dashboard and session picker),
- * "Does ... obstruct the sidewalk?", Yes, No, Not an object, Delete box, Add
- * box and Other... (the box panel), the Step 3 questions (SceneQuestions),
- * Next Image and Previous, Pause and Stop (their dialogs). The pictures are
- * the landing page's preview at the same five moments, drawn from the tool's
- * components, so they change when the tool does. The first step's picture is
- * the session picker, drawn from its own words and size cards
- * (SessionPickerStill).
+ * The wording is the tool's own: its buttons, questions and dialogs, with the
+ * path question and what counts as the path from sidewalkQuestionCopy.js. The
+ * pictures are drawn from the tool's components (GuideStill,
+ * SessionPickerStill), so they change when the tool does. On phones and tablets
+ * they show the phone layout, so the text names where things are on both.
  *
- * On phones and tablets the pictures are the phone layout's, so the text
- * names where things are on both: the lists in the answers sheet, and the
- * Step 3 line that brings Step 3 up.
- *
- * The box panel asks first whether the object is on the sidewalk or the path
- * people walk on, in sidewalkQuestionCopy.js's words. The guide says a box is
- * only the model's guess, lists what counts as the path (pathPoints, under
- * the question: only the sidewalk nearest you counts), and says Step 2 rates
- * that same sidewalk. The guide names the two questions as the box panel
- * does, Question 1 and Question 2, in "Answer each suggestion" and "Mark
- * boxes with nothing in them", and no paragraph says to choose No without
- * naming which question it answers.
- *
- * The start step is one paragraph without Pause, Stop or the tutorial, a box
- * is only a suggested object, Question 2 asks if it is on the sidewalk, Not
- * an object (and where the box goes) is in the same paragraph as the two
- * Noes, there is no paragraph on the lists, it covers drawing the objects we
- * missed (obstructing or not), and the text never says "model".
- *
- * A new step first, "Say whether there is a sidewalk" (Step 1,
- * SidewalkPresence), with no picture. The objects are Step 2 and the sidewalk
- * questions Step 3, six of them, or two with only a path, whose boxes have no
- * Question 1.
- *
- * The tutorial is one practice photo, so the lead says "a practice photo" (it
- * said "practice photos").
+ * The steps follow the tool's. Step 1 asks whether there is a sidewalk, Step 2
+ * is the objects, and Step 3 is the questions about the sidewalk: six, or two
+ * with only a path, whose boxes have no Question 1.
  *
  * Nothing here names the study's hypotheses or the reference images.
  */

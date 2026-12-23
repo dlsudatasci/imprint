@@ -14,7 +14,7 @@ import { campaignRouteAllowed } from "@/util/campaigns/internalAccess.mjs";
  * CAMPAIGN_SECRET (internalAccess.mjs). Anything else is a 404.
  *
  * `campaign` may also be a family name ("milestone", "inactivity") or "all",
- * which the daily task now posts with `mode: "auto"`. The sender refuses
+ * which the daily task posts with `mode: "auto"`. The sender refuses
  * `exit-questionnaire` in `auto`, whatever CAMPAIGN_AUTOSEND says, so this
  * route can never send it on its own.
  *

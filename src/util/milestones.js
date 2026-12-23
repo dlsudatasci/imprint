@@ -1,13 +1,8 @@
 /**
- * Turns a contributor's photo count into a distance they can picture
- * (Motivational Features, relatedness): each photo counts as a fixed length
- * of sidewalk, and the total climbs a ladder of Philippine landmarks.
- *
- * A contributor can be served at most the 675 photos in the deployment pool,
- * and the thesis projects about 40 each, so the first milestones are short
- * enough to be reached. Now a photo counts 10 m, roughly the stretch of
- * sidewalk one street photo shows ahead, and three short Metro Manila
- * landmarks come first: about 40 photos reach the second.
+ * Turns a contributor's photo count into a distance they can picture: each
+ * photo counts as 10 m of sidewalk, roughly the stretch one street photo shows
+ * ahead, and the total climbs a ladder of Philippine landmarks. The first
+ * landmarks are short enough to be reached.
  *
  * Distances are motivational, not survey-grade. Kept in whole metres so the
  * comparisons have no floating-point edge.
@@ -18,9 +13,8 @@ export const METERS_PER_PHOTO = 10;
 
 /**
  * The ladder, shortest first. Every length is from the landmark's English
- * Wikipedia article, read 17 Oct 2026: the infobox figure, or for EDSA the
- * article's text (its page showed no infobox length). `place` reads after
- * "the length of".
+ * Wikipedia article: the infobox figure, or for EDSA the article's text (its
+ * page showed no infobox length). `place` reads after "the length of".
  *
  * "Manila to Tagaytay" and "Manila to Baguio" are not in it, since a route
  * distance has no single source.

@@ -65,7 +65,7 @@ describe("page shell", () => {
 });
 
 describe("footer", () => {
-  it("thanks the reader as the old footer did, and links the pages, the email and the code", () => {
+  it("thanks the reader, and links the pages, the email and the code", () => {
     const el = mount(<Footer />);
     expect(el.textContent).toContain("Thank you for joining us in knowing our streets better.");
     expect(el.textContent).toContain("Feel free to send us a message or view our repository.");
@@ -80,7 +80,7 @@ describe("footer", () => {
     expect(el.querySelector('img[src="/images/logo/imprint.png"]')).toBeNull();
   });
 
-  it("sits on the old footer's dark ground with white text and the old white outlined buttons", () => {
+  it("sits on a dark ground with white text and white outlined buttons", () => {
     const el = mount(<Footer />);
     const footer = el.querySelector("footer");
     expect(footer.className).toContain("bg-accent");

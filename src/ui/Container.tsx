@@ -29,13 +29,8 @@ export interface ContainerProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 /*
- * Side padding grows with the viewport.
- *
- * A flat px-5 was fine at phone widths and far too tight once the shell went
- * fluid: at ~1200 the content sat 20px off each edge, where the old stepped
- * `container` had been dropping to a 1024 max-width and leaving 88px of
- * accidental gutter. Same alignment, but room to breathe at the widths a
- * browser sidebar produces.
+ * Side padding grows with the viewport: px-5 suits a phone, and is too tight
+ * on a wider screen.
  */
 const SHELL = 'w-full mx-auto px-5 sm:px-6 lg:px-10';
 

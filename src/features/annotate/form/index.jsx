@@ -40,12 +40,11 @@ function useMediaQuery(query) {
 /**
  * The annotation screen: the progress, Pause and Stop, and the tool.
  *
- * Two layouts, for both roles. From 1024 CSS px wide with a mouse, the page
- * as it was: the progress strip, the title and the tool. Under 1024 px, and
- * on every phone and tablet, one screen covering the page: a slim top bar,
- * the photo filling the screen and the answers in a bottom sheet. The page
- * under it does not scroll while it is open, and the site's navbar and footer
- * are not rendered.
+ * Two layouts, for both roles. From 1024 CSS px wide with a mouse: the progress
+ * strip, the title and the tool. Under 1024 px, and on every phone and tablet,
+ * one screen covering the page: a slim top bar, the photo filling the screen
+ * and the answers in a bottom sheet. The page under it does not scroll while it
+ * is open, and the site's navbar and footer are not rendered.
  *
  * On phones and tablets the photo can also go full screen: no top bar, and the answers sheet
  * down to its handle, to be pulled up. A phone can be held sideways there. The tool stays
@@ -334,7 +333,7 @@ export default function AnnotateForm({
               await fetch("/api/annotationAbandon", { method: "POST" });
             }
             clearSession();
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- kept as a full page load, as it was before the Next.js upgrade brought this rule
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose
             window.location.href = "/contribute";
           } catch (e) {
             console.error(e);

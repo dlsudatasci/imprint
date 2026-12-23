@@ -672,9 +672,8 @@ function DeleteBoxButton({ variant, onDelete }: { variant: PanelVariant; onDelet
  * data-control is `control` with -yes and -no, or yes and no without it, which
  * the landing page's preview finds them by.
  *
- * `step`: the first pilot participants took the first Yes or No for the
- * obstruction question, so for contributors a small line above the question
- * says which of the two it is. No line without it.
+ * `step`: for contributors, a small line above the question says which of the
+ * two questions it is, since they are easy to mix up. No line without it.
  */
 function QuestionPanel({ variant, header, onHide, onClose, question, step, note, answer, disabled, onYes, onNo, allowed, control, footer }: {
   variant: PanelVariant;

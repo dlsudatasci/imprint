@@ -105,7 +105,7 @@ export default function Login() {
       });
     } catch (err) {
       // signIn reads every answer as JSON and throws on anything else, which
-      // used to leave the button on "Logging in..." with nothing said
+      // would leave the button on "Logging in..." with nothing said
       console.error("Sign-in request failed:", err);
       setFormNotice(COPY.failed);
       setLoading(false);
@@ -140,13 +140,11 @@ export default function Login() {
       <Container className="flex flex-col lg:flex-row lg:min-h-[calc(100vh_-_var(--nav-h))]">
 
         {/* Left Side: Interactive 3D Canvas (not loaded on small screens).
-            55/45 rather than the 58/50 this used to be — those totalled 108%,
-            so flex silently shrank both and the panel never got the width it
-            asked for. 55/45 is what was actually rendering, minus the overflow.
+            55/45, so the two sides add up to the full width.
 
             The explicit height is what keeps the scene on screen. The row is
             min-h-screen, but it starts *below* the navbar, so a stretched panel
-            ran 100vh + navbar tall and its bottom fell past the fold on short
+            would be 100vh + navbar tall, its bottom past the fold on short
             viewports. --nav-h is declared in globals.scss next to a note about
             where it comes from. */}
         <div className="hidden lg:block lg:w-[55%] lg:h-[calc(100vh_-_var(--nav-h))] relative">
@@ -154,8 +152,8 @@ export default function Login() {
         </div>
 
         {/* Right Side: Auth Form */}
-        {/* Vertical padding only: the shell owns the side gutter now, and adding
-            the column's own on top of it squeezed the card by 40px on a phone.
+        {/* Vertical padding only: the shell owns the side gutter, and adding
+            the column's own on top of it would squeeze the card by 40px on a phone.
             lg:pl-12 is the gap from the 3D panel. Right-aligned at lg so the
             card's edge is the shell's edge — the line the nav links end on —
             and centred below lg, where the panel is hidden and there is nothing

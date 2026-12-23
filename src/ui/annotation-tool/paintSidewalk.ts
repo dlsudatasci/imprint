@@ -3,10 +3,10 @@
  * canvas, before the boxes.
  *
  * The fill shows exactly what is stored: the union of the walking-space
- * polygons (cut outs were removed). The polygons are filled in opaque blue on
- * an offscreen canvas, which is copied onto the shapes canvas at the fill's
- * transparency. Filling each shape with a translucent colour instead would make
- * overlaps look darker, as if that area counted twice.
+ * polygons. The polygons are filled in opaque blue on an offscreen canvas,
+ * which is copied onto the shapes canvas at the fill's transparency. Filling
+ * each shape with a translucent colour instead would make overlaps look darker,
+ * as if that area counted twice.
  *
  *   "edit"     the Sidewalk step: fill, solid blue strokes, the selected
  *              shape's point and edge handles, and the shape being drawn

@@ -1,7 +1,6 @@
 /**
- * Device and input telemetry for each submitted image. The manuscript lists
- * device type as a covariate, and contributors can now annotate on phones and
- * tablets.
+ * Device and input telemetry for each submitted image, since contributors can
+ * annotate on phones and tablets as well as computers.
  *
  * The client adds the fields below to its telemetry. The server keeps each one
  * only with an allowed value (sanitizeDeviceTelemetry) and adds the browser

@@ -335,11 +335,10 @@ export function practiceTargets(step, state, words = "pointer") {
     case "drawPost":
       // Fitting the box is on the photo, also while the new box's panel is open
       if (!touch) return result({ rect: DRAW_TARGET });
-      // The new box open: the card above the post, clear of the box's
-      // corners, and the line says to drag its corners onto the outline while
-      // it does not yet cover the post. Add box is no longer ringed: it has
-      // been tapped.
-      // Lit: the post and the new box, so its corners can be dragged.
+      // The new box open: the card above the post, clear of the box's corners,
+      // and the line says to drag its corners onto the outline while it does
+      // not yet cover the post. Add box is ringed only until it is tapped. Lit:
+      // the post and the new box, so its corners can be dragged.
       if (openId) {
         const open = boxOf(state, openId);
         const fitting = Boolean(open?.editable) && drawTargetIoU(open.mark) < DRAW_MIN_IOU;

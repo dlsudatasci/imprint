@@ -1,10 +1,9 @@
 /**
- * Photos fetched ahead of when they are shown. The first pilot participants
- * found the photos slow to load, at the start of a session most of all. So the
- * session's first photo is fetched as soon as the batch arrives, and the next
- * ones while the current one is on screen. nginx serves the photos with a
- * 30-day immutable cache, so a photo fetched here comes from the disk after
- * Next Image's reload.
+ * Photos fetched ahead of when they are shown, since a photo can be slow to
+ * load, at the start of a session most of all. The session's first photo is
+ * fetched as soon as the batch arrives, and the next ones while the current one
+ * is on screen. nginx serves the photos with a 30-day immutable cache, so a
+ * photo fetched here comes from the disk after Next Image's reload.
  */
 
 // The urls already asked for on this page, so each is fetched once, with

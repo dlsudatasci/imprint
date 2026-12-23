@@ -232,7 +232,7 @@ export const authOptions = {
 
       // Only the fields the app reads, on every call. This is what keeps the
       // activity feed, the demographics and the password hash out of the
-      // cookie, and what shrinks a cookie minted before this change.
+      // cookie, and what shrinks an older, larger cookie.
       if (token.user) {
         token.user = toSessionUser(token.user);
       }

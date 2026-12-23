@@ -12,12 +12,11 @@ import {
 /**
  * The site footer, on every page that shows the navbar.
  *
- * Laid out on one centre line. Centred: a thank-you and an invitation (they
- * make it feel human) with Email and GitHub. Imprint's name and tagline and
- * the photo credit line were taken out. Each photo is credited where it is
- * annotated (PhotoCredit). Below a hairline, the old footer's bottom row: the
- * lab's logo on the left, the copyright in the middle, the site's pages on
- * the right. On a phone the row stacks, centred.
+ * Laid out on one centre line. Centred: a thank-you and an invitation, with
+ * Email and GitHub. Photos are credited where they are annotated (PhotoCredit),
+ * not here. Below a hairline, the bottom row: the lab's logo on the left, the
+ * copyright in the middle, the site's pages on the right. On a phone the row
+ * stacks, centred.
  *
  * A dark `accent` ground with white text and white outlined Email and GitHub
  * buttons. The lab's logo is drawn in cream for this ground.

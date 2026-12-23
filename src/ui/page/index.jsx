@@ -19,9 +19,8 @@ const THEME_COLOR = tokens.color.ground;
  * signed-in session and redirects to /login without one. Setting `contribute`
  * is therefore how a page declares itself sign-in only.
  *
- * The icon's path is absolute. It was "images/logo/browser.jpg", which a
- * browser resolves against the page's own folder, so every page under
- * /contribute asked for /contribute/images/logo/browser.jpg and got no icon.
+ * The icon's path is absolute, since a browser resolves a relative one against
+ * the page's own folder.
  */
 export default function Page({
   children, title, description, contribute,

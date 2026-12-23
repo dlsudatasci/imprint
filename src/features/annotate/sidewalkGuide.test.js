@@ -8,7 +8,7 @@ describe("SIDEWALK_GUIDE", () => {
     expect(SIDEWALK_GUIDE).toHaveLength(8);
   });
 
-  it("follows chapter 4: curb ramps, crosswalks, planting beds, the full footprint, No sidewalk", () => {
+  it("covers curb ramps, crosswalks, planting beds, the full footprint, No sidewalk", () => {
     expect(text).toMatch(/curb ramps/);
     expect(text).toMatch(/crosswalk/);
     expect(text).toMatch(/planting beds/);

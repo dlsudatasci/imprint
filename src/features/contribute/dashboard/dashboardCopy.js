@@ -5,11 +5,10 @@ import { formatDistance } from "@/util/milestones";
  * Every string the contributor dashboard shows, so tests can check them: no
  * em dashes and no semicolons in user-facing copy.
  *
- * What it shows are the thesis's motivational features: total contributions,
- * mean time per image, an active-day streak, the distance ladder with its
- * progress bar, recent sessions with thumbnails, an obstruction chart and the
- * color-coded mean accessibility answer. The features are held constant
- * across the field study.
+ * The dashboard shows total contributions, mean time per image, an active-day
+ * streak, the distance ladder with its progress bar, recent sessions with
+ * thumbnails, an obstruction chart and the color-coded mean accessibility
+ * answer.
  */
 export const DASHBOARD_COPY = Object.freeze({
   pageTitle: "Dashboard - Imprint",
@@ -81,11 +80,9 @@ const ACCESS_ANSWERS = SCENE_QUESTIONS.find((q) => q.name === "Ease of Navigatio
 
 /**
  * The answer word nearest a session's average Ease of Navigation
- * (overallAccessibility), so "3.6" reads as "Slightly obstructed". The old
- * label "Avg Score" did not say which question it averaged. The scale runs 1
- * Fully obstructed to 5 Unobstructed, higher is better, as a score reads
- * (validators/sceneScale.mjs). Rows stored before the rename have the same
- * field and scale, then called Accessible to Me.
+ * (overallAccessibility), so "3.6" reads as "Slightly obstructed". The scale
+ * runs 1 Fully obstructed to 5 Unobstructed, higher is better
+ * (validators/sceneScale.mjs).
  */
 export function accessWord(average) {
   const n = Number(average);

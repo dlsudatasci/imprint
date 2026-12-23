@@ -21,10 +21,9 @@ const nextConfig = {
   // The dev server never adds or changes files in the repository.
   agentRules: false,
 
-  // No `eslint` key: Next 16 removed it along with `next lint`, and rejects it as
-  // an unrecognized option. `next build` no longer runs ESLint at all, which is
-  // what `ignoreDuringBuilds: true` used to buy us. Linting stays a separate step
-  // (`yarn lint` — eslint + scripts/check-tokens.mjs).
+  // No `eslint` key: Next 16 rejects it as an unrecognized option, and `next
+  // build` does not run ESLint. Linting is a separate step (`yarn lint` —
+  // eslint + scripts/check-tokens.mjs).
 
   /**
    * Baseline security headers.

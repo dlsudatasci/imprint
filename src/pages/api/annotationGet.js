@@ -115,12 +115,10 @@ async function mergeUserAnnotations(db, userId, imgRecords) {
 }
 
 /**
- * The model-development part of a new annotator session. The earlier draw gave
- * every city a share of each session, so finished cities handed out images a
- * second and third time while 187 images nobody had done waited in the big
- * cities. Now the images no annotator has completed come first, those open in
- * nobody else's session before those that are, then the least-done
- * (pickAnnotatorModelDev has the order).
+ * The model-development part of a new annotator session. The images no
+ * annotator has completed come first, those open in nobody else's session
+ * before those that are, then the least-done (pickAnnotatorModelDev has the
+ * order).
  *
  * "Done" is read from the annotators' completed annotations, not from
  * annotationCount, which only moves when a session completes. "Open" is

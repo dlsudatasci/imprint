@@ -5,8 +5,7 @@ import { buildTourSteps } from "./tourSteps";
 
 /**
  * The tour's card: a contributor step reads as an intro, a numbered list and
- * a note, and the card never runs off the screen, which the Your Answers card
- * did on a phone in the first pilot session.
+ * a note, and the card never runs off the screen.
  */
 const decode = (html) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 const body = (step) => decode(renderToStaticMarkup(<TourStepBody step={step} />));

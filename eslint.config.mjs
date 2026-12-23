@@ -41,11 +41,8 @@ export default [
     },
 
     /**
-     * Design system guardrails.
-     *
-     * These exist because an unenforced convention doesn't survive: the app
-     * previously had a `baseButton` string copy-pasted into three files that
-     * had already drifted apart by the third copy.
+     * Design system guardrails. They keep screens on the shared components and
+     * tokens, so copies of the same style do not drift apart.
      */
     {
         files: ["src/**/*.{js,jsx,ts,tsx}"],

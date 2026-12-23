@@ -204,7 +204,7 @@ describe("the spotlight on the sheet layout", () => {
   const frames = () => act(async () => new Promise((resolve) => setTimeout(resolve, 80)));
   const page = () => [Math.max(document.documentElement.scrollWidth, window.innerWidth), Math.max(document.documentElement.scrollHeight, window.innerHeight)];
 
-  it("darkens everything but Add box and the white post's outline at step 7, and rings Add box in the old blue", async () => {
+  it("darkens everything but Add box and the white post's outline at step 7, and rings Add box in blue", async () => {
     const addBox = { left: 12, top: 500, width: 113, height: 44 };
     const post = { left: 257, top: 250, width: 21, height: 81 };
     place("button", { id: "add-box-button" }, addBox);

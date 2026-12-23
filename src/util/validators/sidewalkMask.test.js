@@ -120,7 +120,7 @@ describe("validateSidewalkMask", () => {
     expect(validateSidewalkMask({ noSidewalk: true, polygons: [] }, 640, 360)).toEqual({ valid: true });
   });
 
-  it("refuses a cut out, removed", () => {
+  it("refuses a cut out", () => {
     const withCutout = { noSidewalk: false, polygons: [walk("w1", square(10, 10, 100)), cutout("c1", square(40, 40, 20))] };
     expect(validateSidewalkMask(withCutout, 640, 360)).toEqual({ valid: false, message: SHAPE_MESSAGE });
   });

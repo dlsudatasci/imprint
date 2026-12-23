@@ -2,8 +2,8 @@
  * Rules for the admin Accounts tab (/api/admin/accounts).
  *
  * An admin can list every account, switch a person between contributor and
- * annotator, and delete an account with everything it recorded (the consent form,
- * Appendix C, lets participants ask for their data to be deleted). Admin accounts,
+ * annotator, and delete an account with everything it recorded (the consent
+ * form lets participants ask for their data to be deleted). Admin accounts,
  * including your own, cannot be changed or deleted here.
  */
 

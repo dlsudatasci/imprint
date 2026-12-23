@@ -210,7 +210,7 @@ describe("GET /api/recentSessions", () => {
       expect(res._json.sessions[0].averageScore).toBe("4.5");
     });
 
-    it("no longer averages in the fields from before sceneLevel", async () => {
+    it("does not average in the fields from before sceneLevel", async () => {
       const { annotationsCol } = setupMocks({ completedSessions: completed });
       annotationsCol.find.mockReturnValue({
         toArray: vi.fn().mockResolvedValue([

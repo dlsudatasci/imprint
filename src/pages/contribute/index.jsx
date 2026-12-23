@@ -57,9 +57,7 @@ export default function ContributePage({ session, liveUser = null }) {
   // and useSession refetches the token's copy in the background (on window
   // focus, for one), whose role and progress can be days old. So the database
   // values come as their own prop, liveUser, and always win (the same
-  // approach as isAnnotator on the tutorial page). Before this, an annotator
-  // made by changing the role in the database saw the contributor dashboard
-  // again as soon as the token was refetched.
+  // approach as isAnnotator on the tutorial page).
   const activeSession = session || clientSession;
   const user = { ...activeSession?.user, ...liveUser };
   const username = user.username || "";
@@ -262,8 +260,7 @@ export default function ContributePage({ session, liveUser = null }) {
                     <Button fullWidth>{COPY.resumeSession}</Button>
                   </Link>
                   {/* Stopping ends the session, so it asks first, as the
-                      annotation screen does. It used to stop on the first
-                      click. */}
+                      annotation screen does. */}
                   <Button variant="neutral" onClick={() => setConfirmStop(true)}>
                     {COPY.stopSession}
                   </Button>
@@ -310,8 +307,8 @@ export default function ContributePage({ session, liveUser = null }) {
 }
 
 export async function getServerSideProps(context) {
-  // getServerSession reads the cookie in-process. The old getSession(context)
-  // made an HTTP round trip back to our own /api/auth/session on every render.
+  // getServerSession reads the cookie in-process, with no HTTP round trip back
+  // to our own /api/auth/session.
   const session = await getServerSession(context.req, context.res, authOptions);
 
   if (!session || !session.user?._id) {

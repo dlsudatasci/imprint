@@ -1,9 +1,7 @@
 /**
  * Google's "G", for the Continue with Google buttons.
  *
- * Inline, so signing in no longer depends on a third-party image host: the
- * buttons used https://www.svgrepo.com/show/475656/google-color.svg, which
- * showed a broken image wherever that site was slow or blocked. The mark and
+ * Inline, so the buttons do not depend on another site's image. The mark and
  * its four colours are Google's own (Sign in with Google branding guidelines),
  * so it is not redrawn in the hand of src/ui/icons. Decorative: the button's
  * label says Google.

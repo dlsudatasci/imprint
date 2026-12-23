@@ -34,11 +34,10 @@ export function stepToward(shown, target, rate = 0.2) {
 }
 
 /**
- * Where the sticky frame sticks, in px from the top of the window. The public
- * pages' navbar became a sticky bar, so the frame now sticks under it (`top:
- * var(--nav-h)`) rather than at 0. The frame starts to stick when the track's
- * top reaches that line, so the track's position is measured from it. Anything
- * that is not a length (jsdom, `auto`) counts as 0.
+ * Where the sticky frame sticks, in px from the top of the window: under the
+ * public pages' sticky navbar (`top: var(--nav-h)`). The frame starts to stick
+ * when the track's top reaches that line, so the track's position is measured
+ * from it. Anything that is not a length (jsdom, `auto`) counts as 0.
  */
 export function stickyTop(frame) {
   if (typeof window === "undefined" || !frame) return 0;

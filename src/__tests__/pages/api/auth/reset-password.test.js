@@ -20,6 +20,7 @@ function setupMocks({ userExists = true, tokenValid = true, tokenExpired = false
       userExists
         ? {
             email: "user@example.com",
+            hashedPassword: "old-hash",
             resetPasswordToken: tokenValid ? HASHED_TOKEN : "wrong-hash",
             resetPasswordExpire: tokenExpired ? pastDate : futureDate,
           }
@@ -114,5 +115,16 @@ describe("POST /api/auth/reset-password address normalization", () => {
     expect(res._status).toBe(200);
     expect(mocks.usersCol.findOne).toHaveBeenCalledWith({ email: "user@example.com" });
     expect(mocks.usersCol.updateOne.mock.calls[0][0]).toEqual({ email: "user@example.com" });
+  });
+});
+
+describe("POST /api/auth/reset-password for a Google account", () => {
+  it("refuses, even with a valid token, and sets no password", async () => {
+    const { usersCol } = setupMocks();
+    usersCol.findOne.mockResolvedValue({ email: "user@example.com", resetPasswordToken: HASHED_TOKEN, resetPasswordExpire: new Date(Date.now() + 3600000) });
+    const res = createMockRes();
+    await handler(createMockReq({ body: validBody }), res);
+    expect(res._status).toBe(400);
+    expect(usersCol.updateOne).not.toHaveBeenCalled();
   });
 });

@@ -114,6 +114,10 @@ export default function handler(req, res) {
 
             return res.status(200).json({ message: "Username saved successfully" });
         } catch (error) {
+            // Someone else saved the same name between the check and the write
+            if (error?.code === 11000 && error.keyPattern?.username) {
+                return res.status(409).json({ message: "Username is already taken" });
+            }
             console.error("Error saving username:", error);
             return res.status(500).json({ message: "Internal server error" });
         }

@@ -82,6 +82,8 @@ const FIXED = {
   next: [{ line: "16.", min: "16.4.5" }],
   "next-auth": [{ line: "4.", min: "4.24.15" }],
   nodemailer: [{ line: "10.", min: "10.1.4" }],
+  // Below 7.8.0 a timed-out request could be answered with another user's data
+  mongodb: [{ line: "7.", min: "7.9.0" }],
   sharp: [{ line: "0.35.", min: "0.35.5" }],
   postcss: [{ line: "8.", min: "8.5.23" }],
   nanoid: [{ line: "3.", min: "3.3.18" }],

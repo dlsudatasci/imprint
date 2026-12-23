@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       $group: {
         _id: "$userId",
         totalAnnotations: { $sum: 1 },
-        lastActive: { $max: "$createdAt" },
+        lastActive: { $max: "$date" },
       },
     },
     {

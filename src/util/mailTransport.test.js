@@ -67,7 +67,7 @@ describe("nodemailer 10 (S7)", () => {
   });
 
   it("builds the password reset mail with a link whose token matches the stored hash", async () => {
-    const users = createMockCollection({ findOne: vi.fn().mockResolvedValue({ email: "user@example.com", username: "rans_test" }) });
+    const users = createMockCollection({ findOne: vi.fn().mockResolvedValue({ email: "user@example.com", username: "rans_test", hashedPassword: "hash" }) });
     connectToDatabase.mockResolvedValue({ db: createMockDb({ users }) });
     const res = createMockRes();
     await forgotPassword(createMockReq({ body: { email: " User@Example.com " } }), res);

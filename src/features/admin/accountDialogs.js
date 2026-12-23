@@ -11,6 +11,7 @@ const DELETION_ROWS = [
   ["telemetry_logs", "activity log entry", "activity log entries"],
   ["nasa_tlx", "NASA-TLX response", "NASA-TLX responses"],
   ["exit_surveys", "exit survey response", "exit survey responses"],
+  ["email_sends", "record of an email sent", "records of emails sent"],
   ["referenceImages", "reference image answer key entry", "reference image answer key entries"],
 ];
 

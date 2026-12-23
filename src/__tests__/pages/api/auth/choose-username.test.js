@@ -226,3 +226,14 @@ describe("POST /api/auth/choose-username email verification", () => {
     expect(update.$set.email).toBe("test@example.com");
   });
 });
+
+describe("POST /api/auth/choose-username, two people picking one name at once", () => {
+  it("says the username is taken when the database refuses the second one", async () => {
+    const { usersCol } = setupMocks();
+    usersCol.updateOne.mockRejectedValue(Object.assign(new Error("E11000 duplicate key"), { code: 11000, keyPattern: { username: 1 } }));
+    const res = createMockRes();
+    await handler(createMockReq({ body: { username: "newuser", consentAgreed: true, ageConfirmed: true } }), res);
+    expect(res._status).toBe(409);
+    expect(res._json.message).toBe("Username is already taken");
+  });
+});

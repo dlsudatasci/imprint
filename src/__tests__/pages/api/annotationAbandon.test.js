@@ -170,7 +170,7 @@ describe("POST /api/annotationAbandon", () => {
     await handler(req, res);
 
     expect(mocks.sessionsCol.updateOne).toHaveBeenCalledWith(
-      { _id: "session-1" },
+      { _id: "session-1", status: "active" },
       expect.objectContaining({ $set: expect.objectContaining({ status: "abandoned" }) })
     );
   });
@@ -309,5 +309,19 @@ describe("POST /api/annotationAbandon, the retraining-ready email (S26)", () => 
     }
     expect(console.error).toHaveBeenCalledTimes(2);
     console.error.mockRestore();
+  });
+});
+
+describe("POST /api/annotationAbandon, two requests at once", () => {
+  it("counts once: the request that did not close the session changes nothing", async () => {
+    const m = setupMocks();
+    m.sessionsCol.updateOne.mockResolvedValue({ modifiedCount: 0 });
+    const res = createMockRes();
+    await handler(createMockReq({ body: {} }), res);
+    expect(res._status).toBe(404);
+    expect(m.annotationsCol.updateMany).not.toHaveBeenCalled();
+    expect(m.annotationsCol.deleteMany).not.toHaveBeenCalled();
+    expect(m.imageCol.updateMany).not.toHaveBeenCalled();
+    expect(m.usersCol.updateOne).not.toHaveBeenCalled();
   });
 });

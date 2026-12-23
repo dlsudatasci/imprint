@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createMockReq, createMockRes, createMockCollection, createMockDb, mockAuthSession, MOCK_USER_ID } from "@/test-utils/api-helpers";
 import { ObjectId } from "mongodb";
 
@@ -169,5 +169,29 @@ describe("GET /api/admin/stats", () => {
       const empty = await run();
       expect(empty.res._json.avgSessionDurationMs).toBeNull();
     });
+  });
+});
+
+describe("GET /api/admin/stats, today and the model versions", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("starts today at midnight in the Philippines, whatever the server's time zone", async () => {
+    vi.useFakeTimers({ now: new Date("2026-11-20T17:30:00Z") }); // 1:30 AM on 21 Nov in Manila
+    const { telemetryCol } = setupAdminMocks();
+    await handler(createMockReq({ method: "GET" }), createMockRes());
+    const today = telemetryCol.aggregate.mock.calls.map(([p]) => p[0].$match).find((m) => m.event === "IMAGE_SUBMITTED");
+    expect(today.timestamp.$gte.toISOString()).toBe("2026-11-20T16:00:00.000Z");
+  });
+
+  it("counts annotations by the model version stored on them", async () => {
+    const { annotationsCol } = setupAdminMocks();
+    annotationsCol.aggregate.mockImplementation((pipeline) => ({
+      toArray: vi.fn().mockResolvedValue(
+        JSON.stringify(pipeline).includes("servedModelVersion") ? [{ _id: "v2-xgboost", count: 7 }] : [{ _id: null, users: ["u1"] }]
+      ),
+    }));
+    const res = createMockRes();
+    await handler(createMockReq({ method: "GET" }), res);
+    expect(res._json.modelVersions).toEqual([{ version: "v2-xgboost", count: 7 }]);
   });
 });

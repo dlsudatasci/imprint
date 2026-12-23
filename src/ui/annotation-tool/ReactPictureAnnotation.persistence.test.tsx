@@ -422,7 +422,6 @@ describe("the sidewalk question", () => {
     expect(noList().textContent).not.toContain("Car #1");
   });
 
-  // Back to Question 1 replaced Go back, which cleared both answers
   it("Back to Question 1 on the obstruction question shows the sidewalk question and changes no answer", () => {
     const tool = mount();
     act(() => {
@@ -2682,7 +2681,7 @@ describe("what a failed Next opens, the sheet's eye, and the contributors' chip 
     // A red warning sign, red-400 on the dark pill so it reads against it
     expect(card().querySelector("svg")!.getAttribute("class")).toContain("text-red-400");
     expect(card().querySelector("svg")!.getAttribute("class")).not.toContain("text-danger");
-    // Not in the page's flow above the buttons any more
+    // Outside the page's flow, not above the buttons
     expect(pill().closest(".grid")).toBeNull();
     act(() => vi.advanceTimersByTime(messageVisibleMs(message)));
     expect(tool.state.error).toBeNull();

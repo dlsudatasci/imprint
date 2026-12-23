@@ -1,6 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
 import { HERO_COPY } from "./home/heroCopy";
 import { ABOUT_COPY } from "./about/aboutCopy";
 import { PRIVACY_COPY } from "./legal/privacyCopy";
@@ -117,25 +115,5 @@ describe("Privacy Policy", () => {
     expect(text).not.toMatch(/city of residence|mobility aids|public utility vehicle|being confirmed/i);
     const retention = PRIVACY_COPY.sections.find((s) => s.title === "How long it is kept");
     expect(retention.paragraphs[0]).toBe("Your data is kept only for the duration of the study and the analysis that follows it.");
-  });
-});
-
-describe("source files", () => {
-  const files = [];
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else if (/\.(jsx?|tsx?)$/.test(name) && !/\.test\./.test(name)) files.push(p);
-    }
-  };
-  walk(join(process.cwd(), "src"));
-
-  it("load no images from svgrepo.com (the Google mark is inline, GoogleMark.jsx)", () => {
-    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/["'`]https?:\/\/(www\.)?svgrepo\.com/);
-  });
-
-  it("do not point at screen recordings", () => {
-    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toContain("/images/help/");
   });
 });

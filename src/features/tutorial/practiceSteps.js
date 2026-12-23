@@ -26,9 +26,6 @@ import { sceneProgress, requiredSceneKeys, isSceneAnswered } from "@/util/valida
 import { normalizeMark } from "@/util/boxGeometry";
 import { computeIoU } from "@/util/validators/qualityMetrics";
 
-/** The four suggestions on the practice photo, by what they are */
-export const PRACTICE_IDS = ids;
-
 /** The white post on the sidewalk the model missed, image px: the box drawn at step 7 is matched against it */
 export const DRAW_TARGET = Object.freeze({
   x: DRAW_FROM[0],

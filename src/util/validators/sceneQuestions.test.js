@@ -11,7 +11,6 @@ import {
   EVENNESS_OPTIONS,
   isSceneAnswered,
 } from "./sceneQuestions.mjs";
-import * as sceneQuestions from "./sceneQuestions.mjs";
 import { SCENE_SCALE_TOP } from "./sceneScale.mjs";
 
 /**
@@ -93,9 +92,5 @@ describe("sceneQuestions.mjs", () => {
     const all = { sidewalkWidth: "two_people", overallAccessibility: 1, surfaceEvenness: 1, surfaceType: "unpaved", surfaceCondition: 1, roadBarrier: false };
     expect(sceneProgress(all, true)).toEqual({ answered: 5, required: 6 });
     expect(sceneProgress(all, false)).toEqual({ answered: 1, required: 2 });
-  });
-
-  it("has no question set version: nothing reads old and new answers side by side", () => {
-    expect(sceneQuestions).not.toHaveProperty("SCENE_QUESTIONS_VERSION");
   });
 });

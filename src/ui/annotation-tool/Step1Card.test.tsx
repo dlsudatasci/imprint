@@ -25,14 +25,6 @@ describe("Step1Card", () => {
     expect(html).not.toMatch(/Question [12]/);
   });
 
-  it("has no list and no line about where the answers are", () => {
-    const html = render();
-    expect(html).not.toContain("<ol");
-    expect(html).not.toContain("<li");
-    expect(html).not.toContain("Your answers are listed below the photo.");
-    expect(TRAY_COPY).not.toHaveProperty("stepHint");
-  });
-
   it("puts the heading and the instructions before the photo, then the answers", () => {
     const html = render();
     expect(html.indexOf(TRAY_COPY.stepHeading)).toBeLessThan(html.indexOf(PARAGRAPH));

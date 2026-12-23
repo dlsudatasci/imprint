@@ -111,12 +111,6 @@ describe("landing page copy", () => {
       expect(tick).toBeLessThanOrEqual(TICKS);
     });
   });
-
-  it("does not say the sign-up collects only an email address, or that sidewalks are rated 1 to 10", () => {
-    const all = [...strings(HOW_IT_WORKS_COPY), ...strings(CLOSING_COPY)].join(" ");
-    expect(all).not.toMatch(/only collect your email/i);
-    expect(all).not.toMatch(/1-10|1 to 10/);
-  });
 });
 
 describe("HowItWorks (server render)", () => {

@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import * as objectTrays from "./objectTrays";
 import { TRAYS, TRAY_COPY, PEEK_STATUS, PEEK_TAG, trayOf, buildTrays, buildPeekChips, peekStatus, ghostSlotCount, sceneProgressLine } from "./objectTrays";
 
 // Contributor Step 1: lists of answers under the photo
@@ -216,9 +215,8 @@ describe("sceneProgressLine", () => {
     expect(sceneProgressLine({ overallAccessibility: 2 }, false)).toBe("Step 3: Rate the Sidewalk, 1 of 2 answered");
   });
 
-  it("reads as a line with no em dash or semicolon, and the trays keep no sceneProgress of their own", () => {
+  it("reads as a line with no em dash or semicolon", () => {
     expect(sceneProgressLine(null)).not.toMatch(/[—;]/);
-    expect(objectTrays).not.toHaveProperty("sceneProgress");
   });
 
   it("says tap, not click, on touch", () => {

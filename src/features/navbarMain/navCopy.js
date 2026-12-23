@@ -85,16 +85,7 @@ const ACTIVITY_VIEWS = {
   },
 };
 
-/**
- * The latest entries of the user's `activities` feed, newest first, at most
- * `limit`. Entries without a usable date or text are skipped.
- */
-export function notificationHistory(activities, limit = NOTIFICATION_HISTORY_LIMIT) {
-  return usableEntries(activities)
-    .slice(0, limit)
-    .map(viewOf);
-}
-
+/** The feed's entries that have text and a valid date, newest first. */
 function usableEntries(activities) {
   if (!Array.isArray(activities)) return [];
   return activities

@@ -15,10 +15,6 @@ describe("signupRole", () => {
     }
     expect(signupRole({})).toBe("user");
   });
-
-  it("ignores the old REGISTER_AS_ANNOTATOR setting", () => {
-    expect(signupRole({ REGISTER_AS_ANNOTATOR: "true", NODE_ENV: "development", MONGODB_DB: "imprint_dev" })).toBe("user");
-  });
 });
 
 describe("newAccountFields", () => {

@@ -5,7 +5,7 @@ import { SCENE_KEYS } from "@/util/validators/sceneQuestions.mjs";
 
 /**
  * Quality metrics: box matching by IoU, precision, recall and F1, agreement on
- * obstruction, severity and scene answers, and careless answering.
+ * obstruction and scene answers, and careless answering.
  *
  * On reference images, contributors' recall counts only the objects in their task
  * (inTaskObjects), since annotators boxed everything.
@@ -95,23 +95,6 @@ export function computeObstructionAgreement(matchedPairs) {
   };
 }
 
-export function computeSeverityMAE(matchedPairs) {
-  const withSeverity = matchedPairs.filter(
-    (p) => p.predicted.severity != null && p.groundTruth.severity != null
-  );
-  if (withSeverity.length === 0) return { mae: null, count: 0 };
-
-  let sum = 0;
-  for (const { predicted, groundTruth } of withSeverity) {
-    sum += Math.abs(predicted.severity - groundTruth.severity);
-  }
-
-  return {
-    mae: +(sum / withSeverity.length).toFixed(4),
-    count: withSeverity.length,
-  };
-}
-
 /**
  * The share of scene answers two people gave alike. Step 1 (`presence`, each one's
  * hasSidewalk) counts as one answer. The Step 3 questions count when both answered
@@ -152,36 +135,6 @@ function allBoxes(annotation) {
     ...(annotation.selectedObjectsID || []),
     ...(annotation.newObjects || []),
   ]);
-}
-
-export function computeReferencePerformance(contributorAnnotation, groundTruthAnnotation) {
-  const predBoxes = allBoxes(contributorAnnotation);
-  const gtBoxes = allBoxes(groundTruthAnnotation);
-
-  const { matched, unmatchedPredicted, unmatchedGroundTruth } =
-    matchBoxesByIoU(predBoxes, gtBoxes);
-
-  const prf1 = computePRF1(matched.length, predBoxes.length, gtBoxes.length);
-  const obstructionAgreement = computeObstructionAgreement(matched);
-  const severityMAE = computeSeverityMAE(matched);
-  // Both on the scale where higher is better, whichever each was answered on
-  const sceneLevelAgreement = computeSceneLevelAgreement(
-    sceneAnswersOf(contributorAnnotation),
-    sceneAnswersOf(groundTruthAnnotation),
-    { a: contributorAnnotation?.hasSidewalk, b: groundTruthAnnotation?.hasSidewalk }
-  );
-
-  return {
-    ...prf1,
-    matchedBoxes: matched.length,
-    contributorBoxCount: predBoxes.length,
-    groundTruthBoxCount: gtBoxes.length,
-    unmatchedContributor: unmatchedPredicted.length,
-    unmatchedGroundTruth: unmatchedGroundTruth.length,
-    obstructionAgreement,
-    severityMAE,
-    sceneLevelAgreement,
-  };
 }
 
 export function detectDegenerateFlags(annotations, telemetryEvents) {

@@ -39,13 +39,3 @@ export function annotatorStepHeading(key, steps = ANNOTATOR_STEPS) {
   const { enabled, index } = enabledIndex(key, steps);
   return `Step ${index + 1} of ${enabled.length}: ${enabled[index].title}`;
 }
-
-export function nextAnnotatorStep(key, steps = ANNOTATOR_STEPS) {
-  const { enabled, index } = enabledIndex(key, steps);
-  return enabled[index + 1]?.key ?? null;
-}
-
-export function previousAnnotatorStep(key, steps = ANNOTATOR_STEPS) {
-  const { enabled, index } = enabledIndex(key, steps);
-  return enabled[index - 1]?.key ?? null;
-}

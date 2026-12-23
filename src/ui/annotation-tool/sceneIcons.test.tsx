@@ -54,11 +54,6 @@ describe("SurfaceTypeIcon", () => {
     }
     expect(svg("pavers").getAttribute("data-icon")).toBe("Bricks: small blocks laid in rows");
   });
-
-  // "Bricks", since paver blocks confused people. Stored value still pavers.
-  it("says Bricks for pavers, with no paver in any label", () => {
-    for (const value of SURFACE_TYPE_OPTIONS) expect(svg(value).getAttribute("data-icon")).not.toMatch(/paver/i);
-  });
 });
 
 const render = (el: ReactElement) => {

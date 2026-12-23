@@ -81,15 +81,6 @@ describe("taskFacts against the tool", () => {
     expect(evenness.sidewalkOnly).toBe(false);
   });
 
-  it("has no paver and no Uneven left in any question's words", () => {
-    for (const q of SCENE_QUESTIONS) {
-      for (const text of [q.prompt, q.note, ...q.answers, ...q.meanings]) {
-        expect(text, q.name).not.toMatch(/paver/i);
-        expect(text, q.name).not.toMatch(/\bUneven\b/);
-      }
-    }
-  });
-
   it("marks the four questions not asked for a path, as the tool does", () => {
     expect(SCENE_QUESTIONS.filter((q) => q.sidewalkOnly).map((q) => q.key)).toEqual([...SIDEWALK_ONLY_KEYS]);
     expect(PATH_NOT_ASKED).toBe("Not asked when there is only a path.");

@@ -3,7 +3,6 @@ import TUTORIAL_IMAGES from "@/data/tutorialImages";
 import { DEMO_IMAGES, DEMO_IMAGE_SIZE, ids } from "@/features/home/howItWorks/demoScript";
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
 import {
-  PRACTICE_IDS,
   PRACTICE_STEPS,
   PRACTICE_STEP_COUNT,
   DRAW_TARGET,
@@ -64,16 +63,15 @@ describe("the practice's photo and boxes", () => {
 
   it("has every box a step names, by the preview's ids", () => {
     const onPhoto = PHOTO.annotationList.map((b) => b.id);
-    expect(PRACTICE_IDS).toBe(ids);
-    for (const id of Object.values(PRACTICE_IDS)) expect(onPhoto).toContain(id);
-    expect(PHOTO.annotationList.find((b) => b.id === PRACTICE_IDS.tree).comment).toBe("tree");
-    expect(PHOTO.annotationList.find((b) => b.id === PRACTICE_IDS.car).comment).toBe("car");
-    expect(PHOTO.annotationList.find((b) => b.id === PRACTICE_IDS.moto).comment).toBe("motorcycle");
-    expect(PHOTO.annotationList.find((b) => b.id === PRACTICE_IDS.lamp).comment).toBe("lamp_post");
+    for (const id of Object.values(ids)) expect(onPhoto).toContain(id);
+    expect(PHOTO.annotationList.find((b) => b.id === ids.tree).comment).toBe("tree");
+    expect(PHOTO.annotationList.find((b) => b.id === ids.car).comment).toBe("car");
+    expect(PHOTO.annotationList.find((b) => b.id === ids.moto).comment).toBe("motorcycle");
+    expect(PHOTO.annotationList.find((b) => b.id === ids.lamp).comment).toBe("lamp_post");
   });
 
   it("gives the tree the model's hint that step 4 shows", () => {
-    expect(PHOTO.annotationList.find((b) => b.id === PRACTICE_IDS.tree).proposedObstructs).toBe(true);
+    expect(PHOTO.annotationList.find((b) => b.id === ids.tree).proposedObstructs).toBe(true);
   });
 
   it("has the white post's target inside the photo, and clear of every suggestion", () => {

@@ -1,7 +1,7 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/images/logo/browser.jpg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logos/imprint-light.png">
   <img src="public/images/logo/imprint.png" alt="" height="96">
 </picture>
 

@@ -1,13 +1,4 @@
-/**
- * Every string the footer shows, so tests can check them: no em dashes and no
- * semicolons in user-facing copy.
- *
- * The thank-you line and the invitation make it feel human.
- *
- * Imprint's name, its tagline and the photo credit line are not in the
- * footer. The photos are credited one by one on the annotation screen and in
- * the tutorial (PhotoCredit).
- */
+/** Every string the footer shows. No em dashes and no semicolons (tested). */
 export const RESEARCHER_EMAIL = "francis_bawa@dlsu.edu.ph";
 export const REPOSITORY_URL = "https://github.com/dlsudatasci/imprint";
 export const LAB_URL = "https://dlsucomet.github.io/";

@@ -1,14 +1,7 @@
 /**
- * Imports the Step 3 image records into the `Image` collection.
- *
- * Reads image_records.json, validates every record
- * (src/util/validators/imageImport.mjs), sets each `url` to
- * <url-prefix><imageName>, and inserts them. Every image arrives with
- * poolStatus "unserved", so nothing is served until apply-roles.mjs assigns the
- * roles.
- *
- * Refuses to write into an Image collection that already holds documents, so
- * it can never mix the new corpus with old records or run twice by accident.
+ * Imports the image records into the `Image` collection, after checking every one
+ * (src/util/validators/imageImport.mjs). They arrive as "unserved", so nobody sees them
+ * until apply-roles.mjs runs. It refuses a collection that already has images.
  *
  * Options:
  *   --file <path>        image_records.json (required)

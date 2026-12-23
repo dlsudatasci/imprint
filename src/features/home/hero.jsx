@@ -4,11 +4,9 @@ import { useSession } from "next-auth/react";
 import { Display, P, Button, Container } from "@/ui";
 import { HERO_COPY as COPY } from "./heroCopy";
 
-// ssr:false is required, not an optimization — Leaflet reaches for `window` at
-// import time and throws during server rendering. The skeleton reserves the
-// map's height so the rest of the page doesn't jump when it arrives: the same
-// heights as MAP_HEIGHT_CLASS in CityMap.jsx, written out here so Tailwind
-// sees them without loading Leaflet.
+// ssr:false is required: Leaflet uses `window` on import. The skeleton keeps the
+// map's place. Its heights are MAP_HEIGHT_CLASS's (CityMap.jsx), written out so
+// Tailwind sees them without loading Leaflet.
 const CityMap = dynamic(() => import("./CityMap"), {
   ssr: false,
   loading: () => (
@@ -19,15 +17,8 @@ const CityMap = dynamic(() => import("./CityMap"), {
 });
 
 /**
- * The top of the landing page: what Imprint asks of a volunteer, the way in,
- * and the city map.
- *
- * The heading is display size with tracking that tightens as it grows, and
- * there is one filled button. Like the join card at the end of the page, that
- * button reads Start volunteering for visitors and Go to your dashboard for
- * anyone signed in, and shows nothing while the session is loading so the
- * wrong one never flashes. Its height is reserved, so nothing moves when it
- * appears.
+ * The top of the landing page. The button's height is kept while the session loads,
+ * so nothing moves and the wrong button never shows.
  */
 export default function Hero({ selectedCity, onCitySelect }) {
   const { status } = useSession();

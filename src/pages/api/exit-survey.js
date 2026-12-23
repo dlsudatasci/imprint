@@ -1,9 +1,6 @@
 /**
- * GET/POST /api/exit-survey — load or save a contributor's exit questionnaire.
- *
- * GET returns the existing survey for the authenticated user (or null). POST
- * validates and upserts the survey, logging EXIT_SURVEY_SUBMITTED. Annotators
- * get 403 for both methods.
+ * GET/POST /api/exit-survey — loads or saves a contributor's exit questionnaire.
+ * Annotators get 403.
  */
 import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";

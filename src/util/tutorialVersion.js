@@ -1,13 +1,7 @@
 /**
- * The tutorial's length and version, by role.
- *
- * Contributors' tutorial is one photo, the practice on photo 1 (version 2).
- * Contributors who finished an earlier one, with three photos, did version 1
- * and have no `tutorialVersion` on their account (the exports read a missing
- * one as 1). Annotators have three photos and the tour on each, version 1.
- *
- * completeTutorial stores the version with the date of the first completion,
- * so the analysis can use it as a covariate.
+ * The tutorial's length and version, by role. Contributors do one photo (version 2).
+ * Those who did the earlier one, with three photos, have no `tutorialVersion`, which
+ * counts as 1. Annotators do three photos (version 1).
  */
 export const TUTORIAL_IMAGE_COUNTS = Object.freeze({ contributor: 1, annotator: 3 });
 export const TUTORIAL_VERSIONS = Object.freeze({ contributor: 2, annotator: 1 });

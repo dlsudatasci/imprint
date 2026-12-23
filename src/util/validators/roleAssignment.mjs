@@ -1,11 +1,8 @@
 /**
- * Image role assignment. Pure helpers used by scripts/apply-roles.mjs, kept free
- * of "@/" imports so the script can load them.
- *
- * Each image gets exactly one role, recorded in roles.csv. The role decides who
- * may be served it:
+ * Image roles, for scripts/apply-roles.mjs, with no "@/" imports so the script can load
+ * it. Each image has exactly one role, which decides who may be served it:
  *   model_dev   annotators only (training, validation and test data)
- *   reference   annotators (drawn from scratch) and contributors (one in eight)
+ *   reference   annotators and contributors (one in eight)
  *   deployment  contributors only
  *   reserve     nobody, until a block is promoted to "served"
  */
@@ -67,10 +64,9 @@ export function validateRoleRows(rows, expected = {}) {
 }
 
 /**
- * Compares the rows with the images in the database. `dbImages` is a list of
- * { imageName, poolStatus, isReference }. Every image must be in both, and every
- * image must still be "unserved" (roles are applied once, to a fresh import).
- * Returns the image names grouped by role.
+ * Compares the rows with the images in the database ({ imageName, poolStatus,
+ * isReference }). Every image must be in both and still "unserved". Returns the image
+ * names by role.
  */
 export function planRoleUpdates(rows, dbImages) {
   const problems = [];
@@ -88,10 +84,7 @@ export function planRoleUpdates(rows, dbImages) {
   return { problems, byRole };
 }
 
-/**
- * After writing: every image's poolStatus and isReference must equal its role's
- * fields. `dbImages` as above. Returns the list of mismatches.
- */
+/** After writing: the images whose fields do not match their role. */
 export function verifyAppliedRoles(rows, dbImages) {
   const inDb = new Map(dbImages.map((d) => [d.imageName, d]));
   const mismatches = [];

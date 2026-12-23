@@ -14,21 +14,12 @@ import { Button, Card, Container } from "@/ui";
 // 40) and rejects any count not on their list.
 
 /**
- * The first screen of a new annotation session, asking how many images to take.
+ * The first screen of a new session: how many images to take, so there is an end in
+ * sight.
  *
- * Choosing a batch size up front gives contributors a finite target. "8 of 20"
- * is easier to finish than an open-ended queue, and it gives the progress bar
- * and the end-of-session screen something to count toward.
- *
- * Starting a session writes the batch to the session cache, then hands it to
- * `onStarted`, which the annotate page uses to show the first image without
- * reloading, so the session starts quickly. The first photo starts
- * downloading as soon as the batch arrives. Without `onStarted` the page
- * reloads, and the annotate page picks the batch up from the cache.
- *
- * A contributor whose email address is not confirmed is refused by
- * /api/annotationGet (403, EMAIL_NOT_VERIFIED) and sent to /check-email,
- * whether that comes from the first check or from Start.
+ * `onStarted` gets the batch, so the first image shows without a reload. Without it the
+ * page reloads and reads the batch from the session cache. A contributor whose email is
+ * not confirmed is sent to /check-email.
  */
 export default function AnnotationSessionSelection({ onStarted } = {}) {
   const router = useRouter();

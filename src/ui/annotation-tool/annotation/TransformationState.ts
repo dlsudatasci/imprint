@@ -4,10 +4,8 @@ import { IAnnotationState } from "./AnnotationState";
 import { DefaultAnnotationState } from "./DefaultAnnotationState";
 
 /**
- * Active while one of the eight resize handles is being dragged.
- *
- * The transformer already knows which handle was grabbed, so this forwards
- * cursor positions to it and does nothing else.
+ * Dragging a resize handle. The transformer knows which one, so this only passes the
+ * cursor on.
  */
 export default class TransformationState implements IAnnotationState {
   private readonly context: ReactPictureAnnotation;

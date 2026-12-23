@@ -1,7 +1,4 @@
-/**
- * Raw NASA-TLX workload assessment. Six scales (1-20 integer), trigger
- * formula, and payload validation for submit/dismiss actions.
- */
+/** The NASA-TLX: its six scales, when it is shown, and the checks on what is sent. */
 export const NASA_TLX_SCALES = [
   {
     key: "mentalDemand",

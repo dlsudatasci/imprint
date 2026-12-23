@@ -16,17 +16,10 @@ import { needsEmailVerification } from "@/util/validators/emailVerification.mjs"
 const COPY = AUTH_COPY.checkEmail;
 
 /**
- * "Check your inbox", where a new password account lands after signing up,
- * and where the dashboard and the annotate page send a contributor whose
- * email address is not confirmed yet. It names the address, sends a new link
- * (/api/auth/resend-verification, at most one per five minutes), and offers
- * the dashboard: the tutorial, the profile and the guide stay open while the
- * person waits. Only starting a session needs the confirmed address.
- *
- * Whether the address is confirmed is read from the database on every load, so
- * a link opened on another device shows here as confirmed, and the sign-in is
- * refreshed to match. Signed out goes to /login. Annotators and admins are
- * never held back, so they go straight to the dashboard.
+ * "Check your inbox", for contributors whose email address is not confirmed yet.
+ * Only starting a session needs that, so it also offers the dashboard. The state
+ * is read from the database on every load, since the link may be opened on
+ * another device.
  */
 export default function CheckEmail({ email = null, confirmed = false }) {
   const router = useRouter();

@@ -36,12 +36,9 @@ function computeStepTimings(mountTime, sceneStepStartMs, submitTime, { hasSceneS
   };
 }
 
-// Annotators: Objects, then Sidewalk (model-development images only), then
-// Obstructions. Each start time is the last time the annotator entered that
-// step, and the tool clears the start times of later steps whenever an earlier
-// step is entered, so mount <= sidewalk start <= obstruction start <= submit.
-// Time spent in a later step before going back counts toward the earlier one.
-// msSceneStep is null, since annotators have no scene step.
+// Annotators: Objects, Sidewalk (model-development images only), then Obstructions.
+// Each start time is the last time the step was entered, so time spent in a later step
+// before going back counts toward the earlier one.
 function computeAnnotatorStepTimings(mountTime, obstructionStepStartMs, submitTime, { sidewalkStepStartMs = null } = {}) {
   return {
     msObjectStep: (sidewalkStepStartMs ?? obstructionStepStartMs ?? submitTime) - mountTime,
@@ -51,21 +48,15 @@ function computeAnnotatorStepTimings(mountTime, obstructionStepStartMs, submitTi
   };
 }
 
-// For two of the quality checks: an image idle for more than 10 minutes then
-// submitted under 5 seconds after work resumed, and a session where every
-// suggestion was confirmed at a mean under 1 second. The model repository
-// computes the flags from the exported logs. The tool only records the times,
-// for contributors only (annotators are not screened).
+// Times for two of the quality checks: idle for over 10 minutes and then submitted
+// quickly, and suggestions answered too fast. The model repository applies the checks.
+// Contributors only.
 const IDLE_FLAG_MS = 10 * 60 * 1000;
 
 /**
- * The gaps between interactions on one image, from mount to submit. note() is
- * called on every pointer, key or touch event while the image is open. Times
- * default to Date.now(), so fake timers drive it in tests.
- *
- * summarize() gives msLongestIdle, the longest gap (mount and submit count as
- * its ends), and msFromLastIdleToSubmit, the time from the interaction that
- * ended that gap to submit when the gap was over 10 minutes, else null.
+ * The gaps between interactions on one image. summarize() gives msLongestIdle, and
+ * msFromLastIdleToSubmit, the time from the end of that gap to submit when it was over
+ * 10 minutes, else null.
  */
 function createIdleClock(startMs = Date.now()) {
   let last = startMs;
@@ -96,11 +87,9 @@ function createIdleClock(startMs = Date.now()) {
 }
 
 /**
- * When each suggestion was first shown with the photo and first answered
- * (Yes, No or Not an object) on one image. Later answers and Go back do not
- * move either time. A suggestion already answered when it is first shown (its
- * answer restored after a refresh) is marked unknown: its time to answer
- * cannot be known, so it stays null.
+ * When each suggestion was first shown and first answered. Later answers do not move
+ * either time. One already answered when first shown was restored after a refresh, so
+ * its time stays null.
  */
 function createAnswerClock() {
   const shownAt = new Map();
@@ -124,17 +113,14 @@ function createAnswerClock() {
 }
 
 /**
- * What was done to an answered suggestion. The obstruction answer is not part
- * of it: a No is an answer about an object, not a removal.
- *   - removed: marked Not an object, a false detection
+ * What was done to an answered suggestion. A No is an answer, not a removal.
+ *   - removed: marked Not an object
  *   - accepted: kept with the same category and the box within the 3 px tolerance
  *   - relabeled: the category changed to another of the 18
  *   - custom_category: the category changed to free text
  *   - modified: the box moved or resized beyond the tolerance
  *   - relabeled_and_modified, custom_category_and_modified: both changes
- *   - off_sidewalk: answered not on the sidewalk, a real object that does not
- *     obstruct, never removed
- * Categories are compared without case, with spaces and underscores alike.
+ *   - off_sidewalk: answered not on the sidewalk
  */
 const SUGGESTION_DISPOSITIONS = Object.freeze([
   "removed",
@@ -169,21 +155,9 @@ function suggestionDisposition(obj) {
 }
 
 /**
- * One entry per answered suggestion: its id, the model's confidence, its
- * disposition and the obstruction answer (true, false, or null when none was
- * given). Unanswered suggestions and drawn boxes are left out, and drawn boxes
- * keep their own counts.
- *
- * msToAnswer (contributors): a function from a suggestion's id to its time to
- * answer. Left out for annotators, whose entries carry no msToAnswer.
- *
- * The classifier's proposal, for the anchoring analysis: `proposedObstructs`,
- * the box's own from the record or null, and `proposalShown`, true only when
- * it has one and the box answered Question 1 Yes, so the hint was on screen.
- * Always false for annotators. The server sets both again from the record.
- * With only a path (hasSidewalk false) the hint is on the one question, so it
- * was shown for every answered suggestion proposed to obstruct but Not an
- * object.
+ * One entry per answered suggestion: its id, confidence, disposition, answer, the
+ * model's proposal and whether it was shown (proposalWasShown). Drawn boxes have their
+ * own counts. msToAnswer gives a suggestion's time to answer, for contributors only.
  *
  * @param {Array<object>} annotations
  * @param {{ msToAnswer?: (id: string) => number | null, isAnnotator?: boolean, hasSidewalk?: boolean | null }} [options]
@@ -268,16 +242,9 @@ const DISPOSITION_COUNT_FIELDS = Object.freeze({
 });
 
 /**
- * The image's counts. Every answered suggestion is counted once, under the
- * disposition its suggestionConfidences entry gets (suggestionDisposition), so
- * the counts and the entries never disagree. A No counts under its
- * disposition, usually accepted, Not an object under removed, and a suggestion
- * not on the sidewalk under off_sidewalk, as a real object that does not
- * obstruct.
- *
- * totalBoxesSubmitted counts every real object: drawn boxes and every answered
- * suggestion that is not Not an object, Yes or No alike. obstructionCount and
- * nonObstructionCount follow obstructs on those objects.
+ * The image's counts. Each answered suggestion counts once, under its
+ * suggestionDisposition. totalBoxesSubmitted counts every real object, and
+ * obstructionCount and nonObstructionCount follow their answers.
  */
 function buildSubmissionCounts(annotations) {
   const counts = { manualBoxCount: 0 };

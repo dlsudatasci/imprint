@@ -1,10 +1,7 @@
 /**
- * GET /api/admin/quality/degenerate — flag contributors with suspicious
- * annotation patterns.
- *
- * Scans contributors with 10+ completed annotations for: all-yes/all-no
- * obstruction judgments, constant severity, identical scene ratings across
- * images, and impossibly fast submissions (< 5s mean).
+ * GET /api/admin/quality/degenerate — contributors with 10 or more annotations whose
+ * answers look careless: all Yes or all No, one severity, identical scene ratings, or
+ * under 5 s an image.
  */
 import { requireAdmin } from "@/util/adminAuth";
 import { detectDegenerateFlags } from "@/util/validators/qualityMetrics";

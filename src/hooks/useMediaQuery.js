@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * A media query's live answer: `null` until it has run in the browser, then
- * `true` or `false`, updated when it changes (the window is resized, or the
- * reduced-motion setting is switched).
- *
- * `null` first, so the server's HTML and the browser's first render agree, and
- * a caller can wait for the real answer instead of flashing the wrong layout.
+ * A media query's live answer. `null` until it runs in the browser, so the
+ * server's HTML matches the first render and a caller can wait for the answer.
  */
 export function useMediaQuery(query) {
   const [match, setMatch] = useState(null);

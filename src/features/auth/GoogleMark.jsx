@@ -1,10 +1,6 @@
 /**
- * Google's "G", for the Continue with Google buttons.
- *
- * Inline, so the buttons do not depend on another site's image. The mark and
- * its four colours are Google's own (Sign in with Google branding guidelines),
- * so it is not redrawn in the hand of src/ui/icons. Decorative: the button's
- * label says Google.
+ * Google's "G", drawn inline so the buttons do not depend on another site's
+ * image. Its shape and colours are Google's own, so they are not restyled.
  */
 export default function GoogleMark({ size = 18 }) {
   return (

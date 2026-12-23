@@ -19,36 +19,18 @@ import { CATEGORY_OPTIONS } from "@/util/categoryOptions";
 import { DEMO_IMAGES, DEMO_IMAGE_SIZE } from "./demoScript";
 
 /**
- * The annotation screen as a contributor sees it on a phone or tablet, drawn
- * for the landing page's preview there (HowItWorks, played by
- * touchScript.js). The laptop preview is DemoStage.
+ * The annotation screen on a phone or tablet, for the landing page's preview there
+ * (touchScript.js plays it). DemoStage is the laptop one.
  *
- * The tool's sheet layout without its top bar (the step card takes its place, as the laptop preview
- * leaves out the progress strip and the title): the photo letterboxed on the dark screen, the
- * answers in a bottom sheet over it, and a finger. Built from the tool's own pieces wherever they
- * stand alone, so it matches what a contributor will meet: the panel in the sheet
- * (DefaultInputSection, SeverityPicker, variant "sheet"), the top of the sheet at rest
- * (ObjectTraysPeek, or Step 1 until it is answered), the lists and Step 3 under it (ObjectTrays
- * stacked, SceneQuestions "sheet"). Where the tool's piece cannot stand alone it is copied here,
- * kept in step by tests where it can be: the photo with its boxes (the canvas needs a session), Add
- * box and the full-screen button, the hint, the magnifier, the line above an open box's panel, the
- * sheet's frame and the open category list. The geometry is the tool's own, through its pure
- * helpers: where the sheet rests (snapPoints) and how it moves (springStep), how the photo is
- * fitted (fitImage) and moved clear of the sheet (keepPhotoInPlace, panLimits, ensureVisible),
- * where names go on the photo (placeLabel) and where the magnifier goes (loupePlacement,
- * loupeSource).
+ * It uses the tool's own components and geometry helpers where they stand alone.
+ * The rest is copied, and kept in step by tests where it can be: the photo with its
+ * boxes, the floating buttons, the magnifier, the sheet's frame and the category
+ * list.
  *
- * The screen is laid out at the size of the space it is shown in, so it is
- * the visitor's own screen, a little shorter. Below MIN_SCREEN_H (or
- * MIN_SCREEN_W) it is laid out at that size and scaled down to fit, so the
- * open panel's question and its Yes and No always show, as on a phone.
- *
- * Nothing in it can be focused or clicked: the parent marks it inert and
- * aria-hidden, and the captions carry the same content for screen readers.
- * The finger, the sheet, the photo's position, the sheet's scroll and the
- * magnifier are set straight on the DOM after each render, from the frame's
- * targets measured in the screen as it is, so they land on the real buttons
- * whatever the fonts, the wording or the screen's size.
+ * It is laid out at the size of its space. Below MIN_SCREEN_W or MIN_SCREEN_H it is
+ * scaled down instead, so the open panel always fits. The moving parts are placed on
+ * the DOM after each render, from measured positions. Nothing here can be focused or
+ * clicked: the parent marks it inert.
  */
 
 /** The shortest and narrowest screen the preview lays out, design px. Smaller spaces show it scaled. */
@@ -57,9 +39,8 @@ export const MIN_SCREEN_W = 320;
 /** The annotation screen's background on phones and tablets (.annotate-sheet-screen in Toolstyles.css) */
 export const SCREEN_BACKGROUND = "#0b0f14";
 /**
- * The tool's words over the photo (ADD_BOX_COPY and FOCUS_COPY in
- * ReactPictureAnnotation.tsx, checked equal by TouchStage.test.jsx). Copied
- * so the landing page does not load the whole tool for three strings.
+ * The tool's words over the photo, copied so the landing page does not load the
+ * whole tool for three strings (tested equal).
  */
 export const TOOL_COPY = Object.freeze({
   addBox: "Add box",
@@ -90,13 +71,9 @@ export function screenScale(view) {
 }
 
 /**
- * How far to scroll the sheet's list, design px, for what is in it.
- * `section`: Step 2 at the top, as the tool's scrollSheetTo puts it. `answer`:
- * from there, only as far as it takes to bring a Step 2 answer into view, as
- * a person scrolls (`from` is Step 2's top). `control`: a panel button that a
- * short screen cuts off, brought into view. `top` and `bottom` are the
- * element's place in the list, `view` the list's height and `max` the
- * furthest it scrolls.
+ * How far to scroll the sheet's list, design px. `section`: Step 2 at the top.
+ * `answer`: from there, only as far as brings the answer into view. `control`: a
+ * panel button that a short screen cuts off.
  */
 export function listScroll(kind, { top = 0, bottom = 0, view = 0, max = 0, from = 0 }) {
   const clamp = (v) => Math.max(0, Math.min(max, v));
@@ -108,11 +85,8 @@ export function listScroll(kind, { top = 0, bottom = 0, view = 0, max = 0, from 
 }
 
 /**
- * The element a finger target points at, or null when it is not on screen.
- * Found by tags the real components carry (data-control on the panel's
- * buttons, data-scene-option on Step 2's, the ids on the top of the sheet),
- * never by their wording, apart from Next, found by the tool's own word for
- * it (TRAY_COPY.next).
+ * The element a finger target points at, or null. Found by data attributes and ids,
+ * never by wording, apart from Next, found by the tool's own word for it.
  */
 export function findTouchTarget(root, target, boxes) {
   if (!root || !target) return null;
@@ -200,9 +174,8 @@ const PanelTitle = ({ label }) => (
 const FLOATING = "absolute z-10 h-11 inline-flex items-center justify-center rounded-full bg-surface text-ink text-sm font-bold border border-line shadow-md";
 
 /**
- * What the screen shows, re-rendered only when that changes (not on every
- * frame of a glide). The photo's place, the sheet's position and scroll are
- * set by the stage on the DOM.
+ * What the screen shows, rendered only when that changes. The stage sets positions
+ * and scrolling on the DOM.
  */
 const Screen = memo(function Screen({ view, geo, coarse, refs }) {
   const { imageIndex, boxes, selectedId, picker, dropdown, scene, saving, hint, hasSidewalk = null } = view;
@@ -396,11 +369,8 @@ const Screen = memo(function Screen({ view, geo, coarse, refs }) {
             <div ref={refs.content}>{body}</div>
           </div>
         </section>
-        {/* Not drawn while a box is open, as the tool's sheet drops its empty
-            footer then (renderActions): it measures 0, so the sheet's points
-            leave it out and the open panel has its room. Drawn under the
-            panel, it covered the panel's foot, and with the "Question 1 of 2"
-            line ran 24 px past the frame on a 375 x 667 phone. */}
+        {/* Not drawn while a box is open, as in the tool, so the open panel has
+            its room. */}
         <div ref={refs.footer} className={`absolute inset-x-0 bottom-0 z-20 bg-surface border-t border-line px-4 pt-3 pb-3${open ? " hidden" : ""}`}>
           {/* renderActions("sheet") for a contributor: Previous from the second photo on */}
           <div className="flex gap-2" data-demo="next">
@@ -507,10 +477,7 @@ export default function TouchStage({ frame, instant = false, coarse = false }) {
   geoRef.current = geo;
   useLayoutEffect(() => () => stopFrame(raf.current), []);
 
-  /**
-   * Screen px per design px as painted now: the screen's own scale and the
-   * frame's growing in as it arrives (HowItWorks), read off the screen's width
-   */
+  /** Screen px per design px as painted now, read off the screen's width. */
   const paintedScale = () => {
     const root = screenRef.current;
     const width = root ? root.getBoundingClientRect().width : 0;
@@ -566,10 +533,8 @@ export default function TouchStage({ frame, instant = false, coarse = false }) {
       }
       return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
     };
-    // Where the finger is going is found where it is now (the sheet may still
-    // be moving). Where it comes from is where it was when it got there: that
-    // can since have moved under the sheet, or be gone (the list closes on a
-    // tap, Yes turns into the slider), and the finger lifts from where it was
+    // The finger's target is measured now. Where it comes from is kept from when it
+    // got there, since that element may have moved or gone since.
     const pointOf = (target) => {
       const key = JSON.stringify(target);
       const point = resolve(target);
@@ -678,13 +643,9 @@ export default function TouchStage({ frame, instant = false, coarse = false }) {
     const snap = frame.snap;
     const cover = Math.max(0, (points[snap] ?? points.collapsed) - points.collapsed);
 
-    // Where the photo goes when a box opens, as the tool does it
-    // (onStageResize, keepSelectedInView): the photo area grows as the top of
-    // the sheet gets shorter, the photo stays where it was on the screen
-    // (keepPhotoInPlace), and then moves only as far as keeps the box clear of
-    // the sheet with the panel up (ensureVisible). Worked out once per box
-    // opened, so later changes to the panel (Yes, the severity) do not move it,
-    // as in the tool. Closed, it settles back (relaxView).
+    // Where the photo goes when a box opens, as in the tool: it stays where it was,
+    // then moves only as far as keeps the box clear of the sheet. Worked out once
+    // per box, so later changes to the panel do not move it.
     const open = frame.boxes.find((b) => b.id === frame.selectedId);
     let pan = { x: 0, y: 0 };
     if (open && snap === "panel" && fit) {

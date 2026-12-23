@@ -1,9 +1,4 @@
-/**
- * GET /api/admin/contributors — per-contributor annotation table.
- *
- * Returns username, total annotations, session count, average time per image,
- * and last active date for each contributor, sorted by annotations descending.
- */
+/** GET /api/admin/contributors — one row per contributor, most annotations first. */
 import { requireAdmin } from "@/util/adminAuth";
 
 export default async function handler(req, res) {

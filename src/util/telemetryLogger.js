@@ -1,25 +1,13 @@
 import { connectToDatabase } from "@/util/mongodb";
 
 /**
- * Appends one event to the `telemetry_logs` collection.
+ * Adds one event to `telemetry_logs`, the study's record of how people work.
  *
- * Imprint's research instrumentation: how long contributors spend per image and
- * how often they accept the model's suggested boxes rather than redrawing them.
- * /api/telemetryStats reads this collection to build the dashboard's speed and
- * streak figures.
- *
- * Two things to know before relying on it:
- *
- *   - The schema is open by design. Callers pass whatever fields their event
- *     needs, with `event` naming the type (SESSION_START, IMAGE_SUBMITTED,
- *     SESSION_END). Treat every field as optional when reading — older rows
- *     predate later additions. A photo sent again in the same session is
- *     IMAGE_RESUBMITTED, with IMAGE_SUBMITTED's fields, so a reader of
- *     IMAGE_SUBMITTED counts each photo once.
- *   - It never throws. Logging is a side effect of someone's real work, so a
- *     failure here must not cost them the annotation they just submitted;
- *     errors are recorded to the console and swallowed. That also means gaps
- *     are silent, so this is not a complete record of what happened.
+ * - The fields are open: `event` names the type, and the rest depends on it. Older rows
+ *   have fewer.
+ * - A photo sent again is IMAGE_RESUBMITTED, so IMAGE_SUBMITTED counts each photo once.
+ * - It never throws, since a failed log must not cost someone their work. So gaps are
+ *   silent.
  *
  * @param {Object} eventPayload - Event fields; `event` names the type.
  */

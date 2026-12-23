@@ -10,24 +10,14 @@ function settings() {
   return { uri, dbName };
 }
 
-// Cached so every call in one server process shares a single MongoClient and
-// its connection pool, rather than dialling per request.
-//
-// This holds the in-flight promise, not the resolved client. Caching the client
-// only takes effect once it has arrived, which leaves a gap on a cold start
-// where concurrent requests all see an empty cache and open their own
-// connection. Holding the promise makes later callers wait on the first
-// caller's connection instead.
+// One client for the whole server process. This holds the promise, not the client, so
+// requests at the same time on a cold start all wait for one connection.
 let cachedPromise = global.mongoConnection || null;
 
 /**
- * Returns the shared client and database handle, connecting on first use.
- *
- * Every API route and every getServerSideProps in Imprint goes through here.
- * The connection opens lazily rather than at import time, so a database that is
- * briefly unreachable doesn't stop the server from booting.
- *
- * A failed connection is not cached — the next call retries from scratch.
+ * The shared client and database, connecting on first use, so an unreachable database
+ * does not stop the server from starting. A failed connection is not kept, and the next
+ * call tries again.
  */
 export async function connectToDatabase() {
   if (!cachedPromise) {
@@ -46,10 +36,8 @@ export async function connectToDatabase() {
         throw err;
       });
 
-    // Hot reload throws away module state on every edit, so in development the
-    // connection is also parked on `global`, which survives. Without this a long
-    // dev session leaks a connection per file save until Mongo starts refusing
-    // them. Production keeps the module cache and doesn't need the escape hatch.
+    // Hot reload throws away module state, so in development the connection is also
+    // kept on `global`. Otherwise every saved file would open another one.
     if (process.env.NODE_ENV === "development") {
       global.mongoConnection = cachedPromise;
     }

@@ -1,29 +1,17 @@
 /**
  * /api/admin/accounts — the admin Accounts tab.
  *
- * GET   every account with username, email, role, sign-up date, whether the
- *       profile is complete, whether it is a pilot account (isPilot), whether
- *       the email address is confirmed (emailVerified), and number of
- *       annotations, plus signupRole: the role new sign-ups get from the
- *       server's SIGNUP_ROLE setting, so the tab can warn while every new
- *       account is an annotator, and signupPilot: whether the server's
- *       SIGNUP_PILOT setting marks new contributors as pilot accounts, so the
- *       tab can warn while the pilot runs.
- * POST  { action: "preview", userId }                    counts of what a deletion would remove
- *       { action: "delete",  userId, confirmName }        deletes the account and everything it
- *                                                         recorded; confirmName must be its username
- *                                                         (or email if it has none)
- *       { action: "role",    userId, role }               "user" (contributor) or "annotator"
+ * GET   every account, plus the server's SIGNUP_ROLE and SIGNUP_PILOT settings, so the
+ *       tab can warn while either is on
+ * POST  { action: "preview", userId }               counts of what a deletion would remove
+ *       { action: "delete",  userId, confirmName }  confirmName must be the username, or
+ *                                                   the email if there is none
+ *       { action: "role",    userId, role }         "user" (contributor) or "annotator",
+ *                                                   409 while a session is in progress
  *
- * Admin accounts, including the caller's own, cannot be changed or deleted here.
- * A role change is refused (409) while the person has a session in progress.
- *
- * A deletion removes the users document, the person's annotations, sessions,
- * telemetry, NASA-TLX and exit-survey responses, the record of emails sent to
- * them, and their entries in reference images' referenceGroundTruth. Image
- * annotationCount is left as it is. An ACCOUNT_DELETED event records who
- * deleted, when, and how many records were removed, but nothing that identifies
- * the deleted person.
+ * Admin accounts cannot be changed or deleted here. A deletion removes everything the
+ * person recorded, except from each image's annotationCount. ACCOUNT_DELETED logs who
+ * did it, when and how many records, but nothing that identifies the deleted person.
  */
 import { ObjectId } from "mongodb";
 import { requireAdmin } from "@/util/adminAuth";
@@ -37,8 +25,8 @@ import {
 import { signupRole, signupPilot } from "@/util/validators/newAccountRole";
 
 /**
- * Records are matched by account id. The username only finds old records that
- * carry no id, so a record of another account is never matched by its name.
+ * Records are matched by account id. The username only finds old records with no id, so
+ * another account's are never matched by its name.
  */
 function ownedBy(target) {
   const id = String(target._id);

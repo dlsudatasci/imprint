@@ -1,11 +1,7 @@
 /**
- * Route for /contribute/leaderboard — the contributors' leaderboard.
- * Signed-in contributors and admins: signed out goes to log in, and an
- * annotator goes back to the dashboard (the role read from the database,
- * since the login token keeps the one from sign-in).
- *
- * Signed out, the log in comes back here afterwards (the leaderboard
- * announcement's link): `/login?next=/contribute/leaderboard`.
+ * /contribute/leaderboard, for contributors and admins. Signed out goes to log in
+ * and comes back here. An annotator goes to the dashboard. The role is read from
+ * the database, since the token keeps the one from sign-in.
  */
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";

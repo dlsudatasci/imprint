@@ -1,17 +1,9 @@
 /**
- * Sets the suggestion threshold τ: only suggestions with a detector
- * confidence at or above it are shown. It is chosen on the validation-set
- * precision-recall curve at precision 0.80, once per detector.
+ * Sets the suggestion threshold τ, once per detector: only suggestions at or above it are
+ * shown. New sessions use it at once, and an open session keeps the one it started with.
+ * Logged as TAU_CHANGED (src/util/validators/tauSetting.mjs).
  *
- * Writes the `settings` document { _id: "tau", value, modelVersion, chosenAt,
- * validationPrecision, validationRecall } and logs TAU_CHANGED to
- * telemetry_logs with who ran it, the old value and the new
- * (src/util/validators/tauSetting.mjs). Sessions started after the write show
- * the new τ, with no deploy. A session already open keeps the τ it started
- * with, so nothing it showed changes under it.
- *
- * Without --apply it only checks the arguments and prints the stored value
- * and the new one, and writes nothing.
+ * Without --apply it only checks the arguments and prints the old and the new value.
  *
  * Options:
  *   --value <0 to 1>        The threshold (required)

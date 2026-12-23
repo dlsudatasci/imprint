@@ -1,21 +1,15 @@
 /**
- * Batch-size choices for the session picker (selection.jsx).
- *
- * The server decides which sizes a person may choose (contributors 5, 10, 20,
- * 40; annotators 10, 25, 50, see ALLOWED_SESSION_SIZES and
- * ANNOTATOR_SESSION_SIZES in src/util/validators/annotationGet.js) and sends
- * them as `sessionSizes`. Until that answer arrives, or if it is missing, the
- * contributor list is shown. The time estimates are for contributor sessions,
- * so sizes without one show none.
+ * The session picker's sizes. The server decides which ones a person may choose
+ * (validators/annotationGet.js) and sends them as `sessionSizes`. Until then the
+ * contributor list is shown. Sizes with no time estimate show none.
  */
 import { FIRST_SESSION } from "./firstSession.mjs";
 
 export { FIRST_SESSION };
 
 /**
- * The times allow just under a minute a photo, rounded, from how long
- * contributors take. The 5-photo range ends at FIRST_SESSION.minutes, the
- * figure the campaign emails give.
+ * The times allow just under a minute a photo, from how long contributors take. The
+ * emails give the 5-photo one too (FIRST_SESSION).
  */
 export const CONTRIBUTOR_OPTIONS = [
   { count: FIRST_SESSION.photos, label: "05", time: `4-${FIRST_SESSION.minutes} minutes` },

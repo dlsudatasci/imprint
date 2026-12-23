@@ -2,13 +2,9 @@ import React from 'react';
 import { cn } from './cn';
 
 /**
- * Heading and text components — every piece of text on the platform.
- *
- * Size and weight come from which component you pick, not from `className`,
- * which is for layout only. Choose by meaning: H1 for the page title, H2 for a
- * section, P for running copy, Meta for secondary text.
- *
- * Headings render in the display typeface, body text in the UI typeface.
+ * The heading and text components. Size and weight come from which one you pick:
+ * `className` is for layout only. H1 is the page title, H2 a section, P running copy and
+ * Meta secondary text.
  */
 
 type Props = {
@@ -26,14 +22,11 @@ export function H1({ className, children }: Props) {
 }
 
 /**
- * The display sizes: tracking tightens and leading closes up as the type
- * grows, so the size, tracking and leading are set together here rather than
- * at each call site. `cn` does not merge Tailwind classes, so a page passing
- * `text-6xl` to H1 could lose to H1's own `lg:text-5xl`. Use these instead of
- * resizing H1 and H2.
+ * The display sizes. Use these instead of resizing H1 and H2, since `cn` does not merge
+ * Tailwind classes.
  *
- * Display: the one big heading at the top of a public page (h1 by default).
- * Headline: a section's statement heading on a long-form page (h2 by default).
+ * Display: the one big heading at the top of a public page. Headline: a
+ * section's heading on a long page.
  */
 type DisplayProps = Props & { as?: 'h1' | 'h2' | 'h3'; id?: string };
 

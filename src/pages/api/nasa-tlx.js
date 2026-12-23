@@ -1,9 +1,6 @@
 /**
- * POST /api/nasa-tlx — save a NASA-TLX workload assessment after a session.
- *
- * Accepts either a full submission (6 scales, 0-100 each) or a dismissal.
- * Upserts to the nasa_tlx collection keyed on userId + sessionId. Annotators
- * get 403 and nothing is saved.
+ * POST /api/nasa-tlx — saves a NASA-TLX form after a session, or that it was dismissed.
+ * One per person and session. Annotators get 403.
  */
 import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";

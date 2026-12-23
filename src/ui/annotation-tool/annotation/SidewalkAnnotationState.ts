@@ -7,10 +7,7 @@ import {
 } from "@/features/annotate/sidewalkEditor";
 
 /**
- * Active during the annotator's Sidewalk step. Clicks outline the walking
- * space. It never touches the object boxes.
- *
- * A press, in order of priority:
+ * The Sidewalk step. A press, in order of priority:
  *   1. while drawing, closes the shape on its first point, else adds a point
  *   2. on a point of the selected shape, selects it and starts dragging it
  *   3. on an edge handle of the selected shape, adds a point there and drags it

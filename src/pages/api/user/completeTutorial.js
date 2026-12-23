@@ -5,25 +5,12 @@ import { ObjectId } from "mongodb";
 import { tutorialVersionFor } from "@/util/tutorialVersion";
 
 /**
- * POST /api/user/completeTutorial — records that a contributor has finished the
- * walkthrough.
+ * POST /api/user/completeTutorial — records that the signed-in person finished the
+ * tutorial, which unlocks annotating.
  *
- * The navbar and dashboard keep annotating locked until this is set, so it has
- * to be stored on the server. Keeping it only in the browser would make someone
- * repeat the tutorial on every new device.
- *
- * The first completion is also recorded once, so the analysis knows who did
- * which tutorial: `tutorialCompletedAt`, its date, and `tutorialVersion`, 2
- * for a contributor (the one-photo tutorial) and 1 for an annotator
- * (util/tutorialVersion.js). Both are set only on the first completion (no
- * `tutorialCompletedAt` and `hasCompletedTutorial` not yet true), so a replay
- * never changes them. Contributors who finished before versions were kept
- * have neither, and did version 1: a replay writes nothing new to them.
- *
- * The tutorial page calls this and then refreshes the signed-in session, since
- * the session token isn't re-read from the database on every request.
- *
- * Takes no request body; it only ever sets the flag for the current user.
+ * The first completion also stores `tutorialCompletedAt` and `tutorialVersion`
+ * (util/tutorialVersion.js), so the analysis knows who did which. A replay never
+ * changes them. Contributors with neither did version 1.
  */
 export default async function handler(req, res) {
   if (req.method !== "POST") {

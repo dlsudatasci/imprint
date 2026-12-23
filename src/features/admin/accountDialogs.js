@@ -1,7 +1,4 @@
-/**
- * Wording for the admin Accounts tab dialogs. Kept apart from the component so the
- * text and the delete summary can be tested without a browser.
- */
+/** The Accounts tab's dialog text, apart from the component so it can be tested. */
 import { accountLabel } from "@/util/validators/accountAdmin";
 
 /** What each count in a deletion preview stands for, in the order shown. */

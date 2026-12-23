@@ -1,13 +1,7 @@
 /**
- * Admin dashboard: Accounts tab.
- *
- * Lists every account with its email, role, sign-up date, profile state and
- * annotation count, whether its email address is confirmed, and a Pilot badge
- * on accounts created while the server's SIGNUP_PILOT setting was on. An
- * admin can switch a person between contributor and annotator, or delete an
- * account with everything it recorded after seeing what would be removed and
- * typing the username. All checks are repeated on the server in
- * /api/admin/accounts.
+ * Admin dashboard: every account, with its role, progress and email state. An
+ * admin can change a role or delete an account. Every check here is repeated on
+ * the server (/api/admin/accounts).
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, Badge, Skeleton, Button, Input, ConfirmDialog, cn } from "@/ui";

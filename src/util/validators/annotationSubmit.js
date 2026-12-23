@@ -49,12 +49,9 @@ const SCENE_MESSAGES = {
 };
 
 /**
- * Contributors' Step 3 (question set 2, validators/sceneQuestions.mjs). Every
- * key in requiredSceneKeys(hasSidewalk) must hold a valid answer: all six for
- * a sidewalk, Ease of Navigation and Evenness for a path, whose four
- * SIDEWALK_ONLY_KEYS must be null or absent. Any key outside SCENE_KEYS
- * (walkability among them) is refused. Gives { valid: true, sceneLevel } with
- * the six keys, null where not asked, which the route stores.
+ * Contributors' Step 3 answers. Every key in requiredSceneKeys(hasSidewalk) needs a
+ * valid answer, and with only a path the other four must be empty. Any other key is
+ * refused. Gives { valid: true, sceneLevel } with all six keys.
  */
 export function validateSceneLevel(sceneLevel, hasSidewalk) {
   if (!sceneLevel || typeof sceneLevel !== "object" || Array.isArray(sceneLevel)) {
@@ -92,10 +89,8 @@ function boxListProblem(selectedObjectsID, newObjects) {
 }
 
 /**
- * Contributors' boxes. hasSidewalk (Step 1) picks the rules: with a sidewalk
- * (true, the default) every real box says whether it is on it. With only a
- * path (false) Question 1 is never asked, so a real box must have no
- * onSidewalk at all. The obstructs and severity rules are the same for both.
+ * Contributors' boxes. With a sidewalk, every real box says whether it is on it. With
+ * only a path that is never asked, so a box must not have onSidewalk at all.
  */
 export const PATH_HAS_NO_SIDEWALK_ANSWER = "With only a path, objects have no sidewalk answer.";
 
@@ -147,14 +142,9 @@ export function validateBoxes(selectedObjectsID, newObjects, { requireSeverity =
   return { valid: true };
 }
 
-// Annotators answer the obstruction question in their Obstructions step, but
-// give no severity and no scene answers. Real boxes keep the obstructs answer
-// as sent (validateAnnotatorBoxes then requires a boolean), Not an object boxes
-// carry obstructs: null, every box gets severity: null, and the incoming
-// sceneLevel is discarded. The sidewalk outline (Sidewalk step) is returned
-// unchanged: the route normalizes and checks it once it knows the image's size
-// and whether the image needs one. Takes { sceneLevel, selectedObjectsID,
-// newObjects, sidewalkMask }. The input is not mutated.
+// Annotators give no severity and no scene answers, so any sent are dropped. Not an
+// object boxes get obstructs: null. The outline is returned as it is: the route checks
+// it once it knows the image. The input is not mutated.
 export function normalizeAnnotatorSubmission({ selectedObjectsID, newObjects, sidewalkMask }) {
   const clearJudgments = (boxes) =>
     Array.isArray(boxes)
@@ -178,12 +168,9 @@ const hasNumericMark = (box) =>
   ["x", "y", "width", "height"].every((k) => typeof box.mark[k] === "number" && Number.isFinite(box.mark[k]));
 
 /**
- * The annotator's rules. Objects step: every drawn box has one of the 18
- * categories, every suggestion is kept with one of the 18 or marked not an
- * object, and every box has a numeric mark. No free-text "Other" category,
- * since an "other" box cannot train an 18-class detector. Obstructions step:
- * every real box (drawn or kept) has obstructs true or false, the label the
- * classifier is trained on.
+ * The annotator's rules: every real box has one of the 18 categories and a Yes or No,
+ * and every suggestion is kept or marked Not an object. No free-text category, since it
+ * cannot train an 18-class detector.
  */
 export function validateAnnotatorBoxes(selectedObjectsID, newObjects) {
   const listProblem = boxListProblem(selectedObjectsID, newObjects);
@@ -223,9 +210,8 @@ export function validateAnnotatorBoxes(selectedObjectsID, newObjects) {
 const hasMarkObject = (box) => box?.mark != null && typeof box.mark === "object";
 
 /**
- * Both roles: copies of the boxes with each mark normalized (positive width and
- * height) and clipped to the image. initialState, the pipeline's own box, is
- * left alone. Not an object boxes and boxes with no mark are passed through.
+ * Copies of the boxes with each mark normalized and clipped to the image. initialState
+ * is left alone.
  */
 export function normalizeSubmittedMarks(boxes, imageWidth, imageHeight) {
   if (!Array.isArray(boxes)) return boxes;
@@ -242,15 +228,9 @@ export function hasEmptyBox(boxes) {
 }
 
 /*
- * The model's own values, from the image record. The detector's confidence
- * and its category and box (initialState) feed the analysis of trust and
- * anchoring and the retraining rows, so they are taken from the image record
- * by id, never from the browser: a stale tab, a bug or a crafted request
- * could send anything.
- *
- * The classifier's proposal is copied the same way. The record's proposals
- * change after each retraining cycle, so the stored annotation is the only
- * lasting record of what the contributor saw.
+ * The model's own values come from the image record by id, never from the browser,
+ * since the analysis and the retraining depend on them. The proposal is stored with the
+ * answer, since the record's changes with every cycle.
  */
 
 /** The fields of a proposal a request may not set: each comes from the record or is worked out here. */
@@ -280,18 +260,11 @@ function recordById(annotationList) {
 }
 
 /**
- * Both roles: each submitted suggestion matched to the image record's entry
- * of the same id, with its confidence and initialState (the model's comment
- * and mark) replaced by the record's. Every entry of selectedObjectsID is a
- * suggestion, so editable is false. A suggestion with an id the record does
- * not have is refused. Gives { valid, message } or { valid, boxes }.
+ * Matches each submitted suggestion to the record's by id, and takes its confidence,
+ * first state and proposal from there, whatever was sent. An unknown id is refused.
+ * `proposalShown` follows proposalWasShown.
  *
- * InitialState also carries the record's `proposedObstructs` and
- * `obstructionProbability` when the record has them, and `proposalShown` is
- * true only when the record has a proposal and the box answered Question 1
- * Yes, or with only a path was not marked Not an object (proposalWasShown).
- * Any of the three sent in the request is dropped. Annotators' boxes are
- * always `proposalShown: false`.
+ * Gives { valid, message } or { valid, boxes }.
  */
 export function applyRecordSuggestions(selectedObjectsID, annotationList, { isAnnotator = false, hasSidewalk = true } = {}) {
   if (!Array.isArray(selectedObjectsID)) return { valid: true, boxes: selectedObjectsID };
@@ -323,15 +296,9 @@ export function clearDrawnModelFields(newObjects) {
 }
 
 /**
- * A copy of the telemetry with each suggestionConfidences entry's confidence,
- * the hidden ones' included, taken from the image record by id. An entry
- * whose id the record does not have is dropped. Other fields pass through.
- *
- * Each entry's `proposedObstructs` (the record's, or null) and
- * `proposalShown` are set the same way, `proposalShown` by the rule the
- * stored box follows, read against `boxes`, the submitted suggestions of the
- * same ids. An entry with no submitted box (one hidden below tau) was never
- * shown. A tampered body cannot change either.
+ * The telemetry with each suggestion's confidence and proposal taken from the record by
+ * id. An unknown id is dropped, and `proposalShown` follows the rule for the stored
+ * box. One hidden below τ was never shown.
  */
 export function withRecordConfidences(telemetry, annotationList, { boxes = [], isAnnotator = false, hasSidewalk = true } = {}) {
   if (!telemetry || typeof telemetry !== "object" || !Array.isArray(telemetry.suggestionConfidences)) return telemetry;

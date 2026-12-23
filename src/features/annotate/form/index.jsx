@@ -40,22 +40,12 @@ function useMediaQuery(query) {
 /**
  * The annotation screen: the progress, Pause and Stop, and the tool.
  *
- * Two layouts, for both roles. From 1024 CSS px wide with a mouse: the progress
- * strip, the title and the tool. Under 1024 px, and on every phone and tablet,
- * one screen covering the page: a slim top bar, the photo filling the screen
- * and the answers in a bottom sheet. The page under it does not scroll while it
- * is open, and the site's navbar and footer are not rendered.
+ * With a mouse from 1024 px, it is part of the page. On phones, tablets and narrower
+ * windows it covers the page, with the answers in a bottom sheet, and the photo can go
+ * full screen. The tool stays mounted through every change, so nothing is lost.
  *
- * On phones and tablets the photo can also go full screen: no top bar, and the answers sheet
- * down to its handle, to be pulled up. A phone can be held sideways there. The tool stays
- * mounted through every change, so nothing is lost, and full screen is kept from one image to
- * the next. A phone held sideways outside full screen shows a notice with a way in.
- *
- * The photo comes first: until it is on screen, or for
- * PHOTO_READY_FALLBACK_MS, the progress strip leaves out the thumbnails of
- * the images still to come, which are full-size photos that took the
- * connection from it at the start of a session. Then the next two photos are
- * fetched, so Next Image finds the next one in the cache.
+ * The photo comes first: until it shows, or for PHOTO_READY_FALLBACK_MS, the strip
+ * leaves out the images still to come. Then the next two photos are fetched.
  */
 export default function AnnotateForm({
   data,
@@ -150,11 +140,8 @@ export default function AnnotateForm({
   }, []);
 
   /**
-   * Asks the browser for its own full screen, and on a phone a sideways lock,
-   * where they exist. Android Chrome has both, so a phone turns sideways and
-   * the browser's bars go. iPhone Safari has neither, so there the person
-   * turns the phone and Safari's bars stay. A tablet is never turned. Every
-   * failure is ignored. The browser only allows this from a tap.
+   * Asks for the browser's own full screen, and a sideways lock on a phone, where they
+   * exist (not in iPhone Safari). Only allowed from a tap. Failures are ignored.
    */
   const askBrowser = useCallback(async () => {
     const isPhoneNow = phoneRef.current === true;
@@ -193,10 +180,9 @@ export default function AnnotateForm({
     leaveBrowserFullScreen();
   }, [leaveBrowserFullScreen]);
 
-  // Next Image and Previous reload the page, which would drop full screen on
-  // every image. The page says when it is left in full screen, and a page
-  // that loads within a few seconds of that starts in it. The browser's own
-  // full screen cannot be asked for without a tap, so the first tap asks.
+  // Moving between images reloads the page, which drops full screen. So the page notes
+  // that it was left in full screen, and one that loads soon after starts in it. The
+  // browser's own needs a tap, so the first tap asks for it.
   const focusRef = useRef(focus);
   focusRef.current = focus;
   useEffect(() => {
@@ -268,10 +254,8 @@ export default function AnnotateForm({
     [leaveBrowserFullScreen]
   );
 
-  // The phone screen covers the page, but the site's navbar is `relative z-50`
-  // and was painted over the top bar: its logo over "Sidewalk 1 of 3" and its
-  // menu over Pause and Stop. So the navbar and footer are not rendered while
-  // the sheet layout is up, and come back on the desktop layout.
+  // The navbar would be painted over the top bar, so it is not rendered while the
+  // sheet layout is up.
   useHideSiteChrome(sheet);
 
   // The full-screen surface: the page under it must not scroll
@@ -306,9 +290,8 @@ export default function AnnotateForm({
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ currentAnnotationCount: current }),
             });
-            // The session cache is kept: it holds the current image's unsubmitted
-            // boxes and answers, which Resume restores on this device. The tool
-            // saves a waiting edit as the page is left.
+            // The session cache is kept, so Resume restores this image's unsent
+            // answers.
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose: the waiting edit is saved on pagehide
             window.location.href = "/contribute";
           } catch (e) {

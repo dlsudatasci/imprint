@@ -1,11 +1,4 @@
-/**
- * "What Counts as Walking Space", shown beside the canvas in the annotator's
- * Sidewalk step. What is and is not walking space, the full footprint, no
- * sidewalk as an empty mask, and keeping the outline on the sidewalk's edge.
- * There are no cut outs: a planting strip at the edge is traced around, a tree
- * and its box are drawn over like any object standing on the sidewalk, and a
- * planting bed in the middle gets one shape on each side.
- */
+/** "What Counts as Walking Space", beside the canvas in the Sidewalk step. */
 export const SIDEWALK_GUIDE = Object.freeze([
   "Outline the walking space: paved sidewalks and other clearly marked pedestrian paths, including curb ramps.",
   "A marked crosswalk counts. The road around it does not.",

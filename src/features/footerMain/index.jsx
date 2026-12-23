@@ -12,17 +12,8 @@ import {
 /**
  * The site footer, on every page that shows the navbar.
  *
- * Laid out on one centre line. Centred: a thank-you and an invitation, with
- * Email and GitHub. Photos are credited where they are annotated (PhotoCredit),
- * not here. Below a hairline, the bottom row: the lab's logo on the left, the
- * copyright in the middle, the site's pages on the right. On a phone the row
- * stacks, centred.
- *
- * A dark `accent` ground with white text and white outlined Email and GitHub
- * buttons. The lab's logo is drawn in cream for this ground.
- *
- * The year is fixed at build time rather than read from the clock, so the
- * server's HTML and the browser's first render always agree.
+ * The year is fixed rather than read from the clock, so the server's HTML and
+ * the browser's first render always agree.
  */
 const YEAR = 2026;
 

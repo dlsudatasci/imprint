@@ -4,16 +4,11 @@ import { RESEARCHER_EMAIL } from "@/features/footerMain/footerCopy";
 export { RESEARCHER_EMAIL };
 
 /**
- * Every string the sign-in and onboarding screens show, so tests can check
- * them: no em dashes and no semicolons in user-facing copy.
+ * Every string the sign-in and onboarding screens show. No em dashes and no
+ * semicolons (tested).
  *
- * Labels say what happens (specific labels): "Log in" is the verb (the button
- * said "Login"), "Create account" says what Submit did, and both pages say
- * "Continue with Google", which Google's branding allows and which is true
- * whether or not the person already has an account.
- *
- * The consent and age lines are not here. They repeat the consent form word
- * for word and stay in the pages that ask them.
+ * The consent and age lines are not here: they repeat the consent form word for
+ * word and stay in the pages that ask them.
  */
 export const AUTH_COPY = Object.freeze({
   // Shown on a 429 from the request limit on sign-in, sign-up and password

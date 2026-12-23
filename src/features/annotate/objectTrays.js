@@ -3,24 +3,12 @@ import { formatLabel } from "@/util/buildDisplayLabels";
 import { sceneProgress } from "@/util/validators/sceneQuestions.mjs";
 
 /**
- * Contributor Step 2: the lists of answers under the photo (contributors
- * only).
+ * The contributor's lists of answers under the photo: which list each box is in, and
+ * the lists' words. Every box is in exactly one: still to decide, Not obstructions,
+ * Obstructions or Not an object.
  *
- * Every object sits in exactly one place: still to decide, Not obstructions
- * (answered No), Obstructions (answered Yes), or Not an object. Suggestions and
- * boxes the contributor drew share the lists, and drawn boxes are marked as
- * drawn.
- *
- * Pure logic for ObjectTrays.tsx: which list each box belongs to, the lists,
- * and every string they show. Nothing stored or submitted changes.
- *
- * A box answered not on the sidewalk or the path people walk on is not an
- * obstruction, so it is listed under Not obstructions with the other No
- * answers, and its box is off the photo. A box counts as answered only once
- * it has its sidewalk answer.
- *
- * Step 1 asks whether there is a sidewalk. With only a path (`pathOnly`) no
- * box has a sidewalk answer, so a box goes by its obstruction answer alone.
+ * A box that is not on the sidewalk is not an obstruction, so it is listed with the
+ * other No answers. With only a path (`pathOnly`) boxes have no sidewalk answer.
  */
 
 export const TRAYS = Object.freeze({
@@ -53,10 +41,8 @@ export const TRAY_COPY = Object.freeze({
 });
 
 /**
- * "Step 3: Rate the Sidewalk, 1 of 6 answered", the line at the top of the
- * answers sheet. It counts by sceneQuestions.mjs: six questions for a
- * sidewalk, two for a path ("2 of 2"), roadBarrier false counting as an
- * answer.
+ * "Step 3: Rate the Sidewalk, 1 of 6 answered", counted by sceneQuestions.mjs. A
+ * roadBarrier of false counts as an answer.
  */
 export function sceneProgressLine(sceneLevel, hasSidewalk = true) {
   const { answered, required } = sceneProgress(sceneLevel, hasSidewalk);
@@ -64,13 +50,9 @@ export function sceneProgressLine(sceneLevel, hasSidewalk = true) {
 }
 
 /**
- * Which list a box belongs to. Not an object first, then a box answered not on
- * the sidewalk, which is a Not obstruction whatever else it carries. A box
- * with no sidewalk answer is still to decide. Otherwise suggestions use the
- * same states as validateAnnotationForSubmit (undecided is not editable, not
- * selected and not rejected), and drawn boxes go by their Yes or No answer.
- * null for anything that is not a box. With only a path (`pathOnly`) there is
- * no sidewalk answer to wait for.
+ * Which list a box belongs to, or null for anything that is not a box. A box with no
+ * sidewalk answer is still to decide, unless there is only a path. The rest follows
+ * validateAnnotationForSubmit.
  */
 export function trayOf(box, { pathOnly = false } = {}) {
   if (box == null || typeof box !== "object") return null;
@@ -87,17 +69,6 @@ export function trayOf(box, { pathOnly = false } = {}) {
   return TRAYS.toDecide;
 }
 
-/**
- * The lists for a set of boxes, in the order given (the caller passes them
- * sorted by id). Each item is { id, label, drawn, offSidewalk }, offSidewalk
- * true for a box answered not on the sidewalk, whose box is off the photo.
- * total counts every box except those marked Not an object, and answered
- * counts the two answer lists.
- * Does not mutate the boxes.
- *
- * @param {Array<object> | null | undefined} boxes
- * @param {{ labels?: Map<string, string | null>, pathOnly?: boolean }} [options]
- */
 /** A box's name in the lists. A Not an object box is named by the model's own category ("Car"), since its label only repeats that. */
 function trayLabel(box, tray, labels) {
   const original = box.initialState?.comment;
@@ -106,6 +77,10 @@ function trayLabel(box, tray, labels) {
 }
 
 /**
+ * The lists for a set of boxes, in the order given. Each item is { id, label, drawn,
+ * offSidewalk }. `total` leaves out the boxes marked Not an object, and `answered`
+ * counts the two answer lists.
+ *
  * @param {Array<object> | null | undefined} boxes
  * @param {{ labels?: Map<string, string | null>, pathOnly?: boolean }} [options]
  */
@@ -126,12 +101,9 @@ export function buildTrays(boxes, { labels, pathOnly = false } = {}) {
 }
 
 /**
- * Empty slots after a list's chips, so each list shows that answers will go
- * there: three while it is empty, one once it has chips, none when nothing is
- * left to decide. An image with no objects at all (no suggestions, nothing
- * drawn yet, none marked Not an object) shows three in each list, since the
- * boxes the contributor draws will go there; before, its lists were blank.
- * objectCount is buildTrays' total plus the boxes marked Not an object.
+ * Empty slots after a list's chips, which show that answers will go there: three while
+ * it is empty, one once it has chips, none when nothing is left to decide.
+ * `objectCount` includes the boxes marked Not an object.
  */
 export function ghostSlotCount(itemCount, toDecideCount, objectCount) {
   if (objectCount === 0) return 3;
@@ -140,16 +112,13 @@ export function ghostSlotCount(itemCount, toDecideCount, objectCount) {
 }
 
 /**
- * Contributors on a phone or tablet: the top of the answers sheet shows every
- * object in one row of chips, as the annotators' does, instead of the Not
- * obstructions and Obstructions rows. What is left comes first, so going
- * through the suggestions is a matter of the first chip, and each chip says
- * what it is. The lists themselves are still there with the sheet pulled up.
+ * What each chip at the top of a phone's answers sheet says about its box:
  *
- *   toDecide        no answer yet (a drawn box with no category included)
+ *   toDecide        no answer yet
  *   noSeverity      answered Yes with no severity, which also stops Next Image
- *   obstruction     answered Yes notObstruction  answered No, to either
- *   question removed         Not an object
+ *   obstruction     answered Yes
+ *   notObstruction  answered No, to either question
+ *   removed         Not an object
  */
 export const PEEK_STATUS = Object.freeze({
   toDecide: "toDecide",
@@ -180,9 +149,8 @@ export function peekStatus(box, { askSeverity = true, pathOnly = false } = {}) {
 }
 
 /**
- * The chips, in the order given (the caller passes the lists' order), with
- * what is left first. Each is { id, label, drawn, status }. `left` counts what
- * is left and `nextId` is the first of it, for Next. Does not mutate the boxes.
+ * The chips, { id, label, drawn, status }, what is left to answer first. `left` counts
+ * those and `nextId` is the first of them, for Next.
  *
  * @param {Array<object> | null | undefined} boxes
  * @param {{ labels?: Map<string, string | null>, askSeverity?: boolean, pathOnly?: boolean }} [options]

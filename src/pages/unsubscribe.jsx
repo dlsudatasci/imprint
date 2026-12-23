@@ -4,9 +4,8 @@ import { UNSUBSCRIBE_COPY } from "@/features/email/unsubscribeCopy";
 import { checkUnsubscribe } from "@/util/emailLinks.mjs";
 
 /**
- * /unsubscribe?u=...&t=..., opened from the stop link in a campaign email. No
- * sign-in. The signature is checked here, on the server, so the secret never
- * reaches the browser. The page itself is UnsubscribeView.
+ * The stop link in a campaign email, with no sign-in. The signature is checked on
+ * the server, so the secret never reaches the browser.
  */
 export default function Unsubscribe(props) {
   return (

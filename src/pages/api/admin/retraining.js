@@ -1,20 +1,10 @@
 /**
- * GET /api/admin/retraining — retraining cycle history and readiness.
+ * GET /api/admin/retraining — past retraining cycles, images per model version, the
+ * threshold τ in use, and the count toward the next cycle.
  *
- * Returns past retraining cycles (from MODEL_PREDICTIONS_UPDATED telemetry),
- * model version distribution across Image documents, the suggestion threshold
- * τ in use with the detector it was chosen for, and how far the contributors
- * are toward the next retraining cycle.
- *
- * The count toward the next cycle is in contributor judgments, the rows the
- * retraining export (`export-data.mjs --retraining`) would write for completed
- * annotations whose source is not "annotator". It calls the export's own
- * buildRetrainingRows, so the two never disagree: reference images, Not an
- * object, free-text categories, boxes under the minimum size and boxes without
- * a Yes or No are left out. Contributors flagged by quality control are not
- * removed here, which is done on the training VM at each cycle. Only counts
- * are returned, never usernames, ids or rows. The counting is in
- * src/util/retrainingProgress.js.
+ * The count uses the export's own buildRetrainingRows, so the two never disagree.
+ * Contributors flagged by quality control are not taken out here. Only counts are
+ * returned.
  */
 import { requireAdmin } from "@/util/adminAuth";
 import { readTauSetting, tauSummary } from "@/util/validators/tauSetting.mjs";
@@ -57,10 +47,8 @@ export default async function handler(req, res) {
     readTauSetting(db),
   ]);
 
-  // Update-predictions.mjs writes only the classifier's proposals and never
-  // clears or replaces an image's suggestions, so a cycle reports the
-  // proposals written, the images skipped as already current, and the served
-  // images left out of a partial run
+  // An update writes only the classifier's proposals and never replaces suggestions, so a
+  // cycle reports the proposals written, the images already current and those left out.
   const retrainingCycles = cycles.map((c) => ({
     modelVersion: c.modelVersion,
     timestamp: c.timestamp,

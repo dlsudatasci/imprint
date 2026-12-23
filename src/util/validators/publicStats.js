@@ -1,15 +1,8 @@
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
 
 /**
- * What the landing page's figures count as an obstruction.
- *
- * Every box a contributor submits carries their answer to "does it obstruct
- * the sidewalk?" as `obstructs: true | false`, the model's suggestions in
- * selectedObjectsID (answered Yes or No) and their own boxes in newObjects
- * (annotationSubmit requires the answer on both). An obstruction is a box
- * answered Yes.
- *
- * Both figures use the one rule below, so they cannot disagree.
+ * What the landing page's figures count as an obstruction: a box answered Yes, the
+ * model's or the contributor's own. Both figures use this one rule.
  */
 
 /** The rule as a MongoDB expression over one box, `$$b` */

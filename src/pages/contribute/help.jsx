@@ -1,7 +1,4 @@
-/**
- * Route for /contribute/help — the annotation guide for signed-in
- * contributors. The same guide is available publicly at /demo.
- */
+/** /contribute/help: the annotation guide, signed in. /demo is the public one. */
 import Page from '@/ui/page';
 import HelpDirectory from '@/features/contribute/help';
 

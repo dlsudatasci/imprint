@@ -21,11 +21,8 @@ export const ANNOTATION_EXPERIENCE = ["Yes", "No"];
 export const TEMPORARY_MOBILITY_ANSWERS = ["No", "Yes", "Prefer not to say"];
 
 /**
- * Every demographic answer validateDemographics requires, with its allowlist.
- * The profile form (src/features/profile/profileFields.js) is built from this
- * map and its tests check the form sends every key, so a field added here cannot
- * be missing from the form. temporaryMobility once was: the server required it
- * while the form never asked it, so no new profile could be saved.
+ * Every demographic answer the server requires, with its allowed values. The profile
+ * form is built from this, so a field added here is in the form too.
  */
 export const DEMOGRAPHIC_ALLOWLISTS = Object.freeze({
   age: AGE_GROUPS,

@@ -1,14 +1,9 @@
 import { sitePath } from "./notifications.mjs";
 
 /**
- * The exit questionnaire invitation on the site. Plain module, the database
- * handed in.
- *
- * One fact decides both the dashboard's Exit Questionnaire button and the
- * bell message's link: the person was sent `exit-questionnaire` and has no
- * response in `exit_surveys`. Both go once they submit. A preview writes no
- * send, so it never brings the button, and its bell message links until that
- * admin answers.
+ * The exit questionnaire invitation on the site. The dashboard's button and the bell
+ * message's link both show while the person was sent `exit-questionnaire` and has not
+ * answered. Plain module, with the database handed in.
  */
 export const EXIT_CAMPAIGN_ID = "exit-questionnaire";
 

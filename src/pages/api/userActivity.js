@@ -4,15 +4,10 @@ import { authOptions } from "./auth/[...nextauth]";
 import { ObjectId } from "mongodb";
 
 /**
- * POST /api/userActivity — appends one entry to a contributor's activity feed.
+ * POST /api/userActivity — adds one entry to the signed-in person's own activity feed.
  *
- * The feed is what the dashboard shows as a record of what someone has done on
- * the platform. Only the signed-in contributor's own feed can be written.
- *
- * Entries are capped in two ways: length limits on the text, and only the most
- * recent hundred are kept. Both matter because the feed lives inside the user
- * record, which stops being writable at all if it grows past the database's
- * document size limit.
+ * The text has a length limit and only the newest hundred entries are kept, since the
+ * feed is inside the user record, which has a size limit.
  */
 const handler = async (req, res) => {
   if (req.method !== "POST") {

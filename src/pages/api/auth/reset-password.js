@@ -5,21 +5,11 @@ import { hashToken } from "@/util/hashToken";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
 /**
- * POST /api/auth/reset-password — the second step, redeeming the emailed token.
+ * POST /api/auth/reset-password — sets the new password. The token is hashed and
+ * compared with the stored hash, must not have expired, and works once. Every failure
+ * gets the same message, so it gives nothing away.
  *
- * Hashes the token from the request and compares it with the stored hash, so
- * the token itself only ever exists in the email and the link. A token that
- * matches but has expired is refused, and a successful reset clears it, so a
- * forwarded email can't be used a second time.
- *
- * Every failure returns the same message. Telling "wrong token" apart from
- * "expired token" or "no such account" would give an attacker something to
- * probe with.
- *
- * One limitation worth knowing: sign-in sessions are self-contained tokens with
- * no server-side record, so existing sessions stay valid after a reset. If
- * someone resets because their account was taken over, the intruder stays
- * signed in until their session expires on its own.
+ * Existing sign-ins stay valid after a reset, since they are not recorded on the server.
  */
 const handler = async (req, res) => {
     if (req.method !== "POST") {

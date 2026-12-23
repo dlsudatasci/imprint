@@ -1,25 +1,16 @@
 /**
- * Where the answers sheet rests on phones and tablets. Pure: BottomSheet
- * passes the heights it measured. A position is the sheet's visible height in
- * px, footer included.
+ * Where the answers sheet rests, as its visible height in px, footer included.
+ * BottomSheet passes the heights it measured.
  *
- *   collapsed  the header (handle and the answers at a glance) and the footer
+ *   collapsed  the header and the footer
  *   half       half the screen below the top bar
  *   full       all of it but 8 px, so the top bar's edge still shows
  *   panel      while a box is open: its panel and the footer, at most 60%
  *
- * `compact` is the sheet under the full-screen photo: collapsed is the handle
- * alone, above the home indicator (`inset`), so the photo keeps the screen,
- * and the footer comes up with the sheet. A phone held sideways is about 390
- * px tall, so there half would show next to nothing between the handle and the
- * footer and goes to full instead, and a box's panel takes the height it
- * needs.
+ * With `compact` (the full-screen photo), collapsed is the handle alone. On a phone held
+ * sideways, half goes to full, since it would show next to nothing.
  *
- * The sheet never rests higher than its content needs: half and full stop
- * where the content ends, so pulling a short panel or list up leaves no empty
- * space under it. A release lands where its speed carries it (projectRelease,
- * as a scroll view decelerates) and the sheet moves there on a critically
- * damped spring that starts at the finger's speed (springStep).
+ * The sheet never rests higher than its content needs.
  */
 
 export const SNAP_ORDER = Object.freeze(["collapsed", "half", "full"]);
@@ -33,9 +24,8 @@ export const MIN_HALF_BODY_PX = 160;
 /** The scrolling part's top border, px, which its height includes */
 export const BODY_EDGE_PX = 1;
 /**
- * How fast a release slows, per ms (Apple's Designing Fluid Interfaces: 0.998
- * is a scroll view's, 0.99 the snappier rate for a sheet). The release lands
- * velocity × rate / (1 − rate) px on, 99 ms worth of its speed.
+ * How fast a release slows, per ms. A scroll view's is 0.998. The release lands velocity
+ * × rate / (1 − rate) px further on.
  */
 export const DECELERATION_RATE = 0.99;
 /** The spring's response, s: how quickly it reaches its point. No bounce. */
@@ -80,11 +70,9 @@ export function projectRelease(position, velocity) {
 }
 
 /**
- * Where the sheet goes when the finger lifts: the point of `names` nearest
- * where the release would come to rest (projectRelease), so a quick throw
- * carries further than a slow drag. A flick (|velocity| over 0.5 px/ms,
- * positive upwards) always goes at least one step from `from` in its
- * direction, as it did before. Points at the same height count as one.
+ * Where the sheet goes when the finger lifts: the point nearest where the release would
+ * come to rest. A flick (over 0.5 px/ms, positive upwards) always goes at least one step
+ * from `from`.
  */
 export function nearestSnap(position, velocity, points, from, names = SNAP_ORDER) {
   const ordered = [...names].sort((a, b) => points[a] - points[b]);
@@ -108,10 +96,8 @@ export function nearestSnap(position, velocity, points, from, names = SNAP_ORDER
 }
 
 /**
- * One step of a critically damped spring: `displacement` from its point, px,
- * and `velocity`, px per s, after `dt` s. Exact, so the step size does not
- * change the path. No overshoot: a sheet that went past its point would open
- * a gap above the footer.
+ * One step of a critically damped spring, exact whatever `dt` is (s). No overshoot, which
+ * would open a gap above the footer.
  */
 export function springStep(displacement, velocity, dt, response = SPRING_RESPONSE_S) {
   const w = (2 * Math.PI) / response;

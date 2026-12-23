@@ -5,10 +5,8 @@ import { Badge, Button, Checkbox, CloseIcon, Container, IconButton, Skeleton } f
 import { LEADERBOARD_COPY as COPY } from "./leaderboardCopy";
 
 /**
- * The one-time question: show the username, or a number instead. Either
- * button saves the choice. Closing it (the X, Escape or a click outside)
- * saves nothing, so the person stays hidden and is asked again next time.
- * Laid out as ConfirmDialog is, which could not be used here: its second
+ * The one-time question: show the username, or a number instead. Closing it saves
+ * nothing, so the person stays hidden and is asked again. Not ConfirmDialog, whose second
  * button is its close.
  */
 function NameQuestion({ busy, onChoose, onClose }) {
@@ -77,13 +75,8 @@ function Row({ row, as: Tag = "li" }) {
 }
 
 /**
- * The leaderboard page's content: the top 20 contributors by photos annotated
- * properly, the viewer's own place, and their choice to show their username
- * or a number.
- *
- * Everything comes from GET /api/leaderboard. `you` is null for an admin, who
- * sees the board alone. A contributor who has never chosen (`nameChoice`
- * null) is asked once, before the board.
+ * The leaderboard page: the top 20 contributors and the viewer's own place. `you` is null
+ * for an admin. A contributor who has never chosen how to be named is asked first.
  */
 export default function LeaderboardView() {
   const [board, setBoard] = useState(null);
@@ -198,12 +191,8 @@ export default function LeaderboardView() {
               </div>
             )}
 
-            {/* The way to a better place: a small card like the one that ends
-                the landing page (ClosingSection), the words on the left and
-                the button beside them, under them on a phone. Someone on the
-                board has finished a session, so the button starts one.
-                Someone not yet on it goes to the dashboard, which shows their
-                next step. */}
+            {/* The next step: someone on the board can start a session. Anyone else
+                goes to the dashboard, which shows what they still have to do. */}
             {you && (
               <section
                 aria-labelledby="leaderboard-nudge-title"

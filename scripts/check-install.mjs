@@ -1,8 +1,7 @@
 /**
- * Checks a new local install by using it: signs in with each sample account,
- * finishes a contributor's session, and opens an annotator's session and the
- * admin figures. It leaves that session in the database, so run it on a new
- * install only (`docker compose down -v` starts one over).
+ * Checks a new local install by using it with each sample account. It leaves a session
+ * in the database, so run it on a new install only (`docker compose down -v` starts one
+ * over).
  *
  * Usage:  node scripts/check-install.mjs [http://localhost:3000]
  */

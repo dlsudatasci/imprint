@@ -1,10 +1,7 @@
 /**
- * Rules for the admin Accounts tab (/api/admin/accounts).
- *
- * An admin can list every account, switch a person between contributor and
- * annotator, and delete an account with everything it recorded (the consent
- * form lets participants ask for their data to be deleted). Admin accounts,
- * including your own, cannot be changed or deleted here.
+ * Rules for the admin Accounts tab. An admin can change a role or delete an account
+ * with everything it recorded, but never an admin account. The consent form lets
+ * participants ask for their data to be deleted.
  */
 
 /** Roles an admin can switch between from the dashboard. "user" is a contributor. */
@@ -25,12 +22,11 @@ export function roleOf(user) {
 }
 
 /**
- * Checks whether `actorId` may perform `action` ("preview", "delete" or "role")
- * on `target`. Returns { ok: true } or { ok: false, status, message }.
+ * Whether `actorId` may "preview", "delete" or change the "role" of `target`: { ok:
+ * true } or { ok: false, status, message }.
  *
- * A role change waits until the person has no session in progress: a session keeps
- * the images drawn for the old role, while annotationSubmit tags each answer with
- * the current role, so switching mid-session would mix the two pools.
+ * A role change waits until no session is in progress. Its images were drawn for the
+ * old role, but its answers would be stored under the new one.
  */
 export function checkAccountAction({ actorId, target, action, confirmName, role, hasActiveSession = false } = {}) {
   if (!["preview", "delete", "role"].includes(action)) {
@@ -67,11 +63,7 @@ export function checkAccountAction({ actorId, target, action, confirmName, role,
   return { ok: true };
 }
 
-/**
- * The users-collection update for a role change. Same fields as scripts/set-role.mjs:
- * annotators get annotatorPass 1 (single-pass annotation) and annotatorActive true,
- * contributors lose both.
- */
+/** The update for a role change, with the same fields as scripts/set-role.mjs. */
 export function roleUpdate(role, now = new Date()) {
   if (role === "annotator") {
     return { $set: { role, annotatorPass: 1, annotatorActive: true, updatedAt: now } };
@@ -79,12 +71,7 @@ export function roleUpdate(role, now = new Date()) {
   return { $set: { role, updatedAt: now }, $unset: { annotatorPass: "", annotatorActive: "" } };
 }
 
-/**
- * One row of the Accounts table. isPilot is true only for an account created
- * while SIGNUP_PILOT=true (see newAccountRole.js), which the tab marks with a
- * Pilot badge. emailVerified is whether the address is confirmed
- * (emailVerifiedAt set).
- */
+/** One row of the Accounts table. */
 export function summarizeAccount(user, annotationCount = 0, actorId = null, hasActiveSession = false) {
   const role = roleOf(user);
   return {

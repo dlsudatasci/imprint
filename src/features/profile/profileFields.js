@@ -1,16 +1,9 @@
 import { DEMOGRAPHIC_ALLOWLISTS, DEMOGRAPHIC_FIELDS } from "@/util/validators/completeProfile";
 
 /**
- * Questions and answer options for the demographic profile form
- * (src/pages/complete-profile.jsx).
- *
- * The answer options are built from the same allowlists the server checks
- * (DEMOGRAPHIC_ALLOWLISTS in src/util/validators/completeProfile.js), and the
- * request body is built by buildProfileBody from the same field list, so the
- * form cannot silently leave out a field the server requires.
- *
- * walkingFrequency asks about walking for any purpose, not only exercise or
- * leisure.
+ * The profile form's questions and answers. They are built from the lists the
+ * server checks (validators/completeProfile.js), so the form cannot leave out a
+ * field the server requires.
  */
 export const PROFILE_QUESTIONS = Object.freeze({
   frequentlyWalkedCities: {
@@ -60,11 +53,8 @@ export function optionsFor(field) {
 }
 
 /**
- * Builds the POST body for /api/auth/complete-profile.
- *
- * `answers` holds the raw form values: frequentlyWalkedCities (array of strings),
- * occupation (string) and one value per demographic field. Returns the body and
- * the list of required fields still missing, in form order.
+ * Builds the body for /api/auth/complete-profile from the raw form values.
+ * Returns it with the required fields still missing, in form order.
  */
 export function buildProfileBody(answers = {}) {
   const a = answers || {};

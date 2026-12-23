@@ -1,9 +1,5 @@
 /**
- * Moves reserve images into the served pool.
- *
- * Reserve images sit in `poolStatus: "reserve"` until the active pool runs
- * low. This script promotes them to "served" so annotationGet starts handing
- * them out.
+ * Moves reserve images into the served pool, for when it runs low.
  *
  * Options:
  *   --city <slug>    Only promote reserves for this city

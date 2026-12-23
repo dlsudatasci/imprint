@@ -1,40 +1,24 @@
 /**
- * The practice on the first tutorial photo: instead of the tour's cards, the
- * contributor does each action themselves, guided by one short line at a time
- * (practiceCopy.js). The line moves on only once the action is done, which
- * practiceStepDone decides from the annotation tool's state, never from the
- * screen.
+ * The practice on the first tutorial photo: the contributor does each action, and
+ * the step ends once practiceStepDone sees it in the tool's state.
  *
- * The photo and its boxes are the home page preview's (demoScript.js): the
- * tree, the car, the motorcycle and the lamp post by `ids`, and the white post
- * the preview draws a box around (DRAW_FROM to DRAW_TO). The preview's answers
- * are the practice's steps, but only two answers are directed: the tree is on
- * the path (step 3) and the car is not (step 6), which the photo settles.
- * Whether the tree obstructs, and how much, is the contributor's own answer
- * (step 4), since its panel shows the model's hint and a practice that made
- * everyone choose Yes there would teach them to follow it.
+ * Only the answers the photo settles are directed: there is a sidewalk, the tree is
+ * on the path and the car is not. Whether the tree obstructs is the person's own
+ * answer, since making everyone choose Yes would teach them to follow the hint.
  *
- * The tool's state, as the tool sends it with each practice event
- * (ReactPictureAnnotation's onPracticeEvent):
+ * The state the tool sends (onPracticeEvent):
  *
  *   { boxes: [{ id, comment, editable, mark, onSidewalk, obstructs, severity,
  *               selected, isRejected }],
- *     openId: the id of the box whose panel is open, or null, scene: Step 3's
- *     answers (SceneQuestions' sceneLevel), hasSidewalk: Step 1's answer,
- *     true, false or null }
+ *     openId: the open box's id or null, scene: Step 3's answers,
+ *     hasSidewalk: Step 1's answer, true, false or null }
  *
- * The first step is Step 1 (`presence`), done once it is answered Yes, since
- * the practice photo has a sidewalk raised on a curb. Its lock opens no box
- * and allows no drawing, as the tool's own rule "Step 2 waits for Step 1"
- * does anyway. Every step allows only Yes at Step 1 (`allowPresence`), so the
- * practice never turns into the path's questions. The practice has eleven
- * steps.
- *
- * Each step's lock is the tool's `practiceLock`: which boxes open (`openable`, a list or "all", and
- * drawn boxes whenever drawing is allowed), whether a box can be drawn (`canDraw`), whether the
- * photo's button works (`canSubmit`: Finish Tutorial), and which answer the box panel allows
- * (`allowAnswers`: null for any, or an object naming the one allowed answer to a question, with Not
- * an object off). Everything else on the photo is inert until its step.
+ * Each step's lock is the tool's `practiceLock`:
+ *   openable       which boxes open, a list or "all"
+ *   canDraw        whether a box can be drawn
+ *   canSubmit      whether Finish Tutorial works
+ *   allowAnswers   the one answer allowed to a question, or null for any
+ *   allowPresence  the answer allowed at Step 1, always Yes
  */
 import { ids, DRAW_FROM, DRAW_TO } from "@/features/home/howItWorks/demoScript";
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
@@ -103,10 +87,8 @@ const sceneQuestion = (key) => `[data-scene-question='${key}']`;
 
 const S = PRACTICE_SELECTORS;
 
-// The tree's steps keep its Question 1 at Yes, so Back to Question 1 cannot
-// take it off the path. Allowed from step 2, as the check mark shows for half
-// a second after its panel opens.
-// Step 1 allows only Yes on every step: the photo has a sidewalk.
+// The tree's Question 1 stays at Yes, so Back to Question 1 cannot take it off the
+// path. Step 1 allows only Yes on every step: the photo has a sidewalk.
 const PRESENCE_LOCK = Object.freeze({ openable: Object.freeze([]), canDraw: false, canSubmit: false, allowAnswers: Object.freeze({}), allowPresence: true });
 const TREE_LOCK = Object.freeze({ openable: Object.freeze([ids.tree]), canDraw: false, canSubmit: false, allowAnswers: Object.freeze({ onSidewalk: true }), allowPresence: true });
 const DRAW_LOCK = Object.freeze({ openable: Object.freeze([]), canDraw: true, canSubmit: false, allowAnswers: Object.freeze({}), allowPresence: true });
@@ -136,9 +118,8 @@ const boxOf = (state, id) => state?.boxes?.find((box) => box.id === id) ?? null;
 const hasCategory = (box) => Boolean(box?.comment) && box.comment !== "---" && box.comment !== NOT_AN_OBJECT;
 
 /**
- * A box with its answers: off the path, or on it and answered whether it
- * obstructs, with a severity when it does. A suggestion marked Not an object
- * is answered too.
+ * Whether a box has its answers: off the path, or on it with the obstruction answer
+ * and, for a Yes, a severity. Not an object counts too.
  */
 export function boxAnswered(box) {
   if (!box) return false;
@@ -218,9 +199,8 @@ export function nextPracticeStep(index, state) {
 }
 
 /**
- * The step to stay on after the tool's state changed. Only one step goes
- * back: the drawn box deleted, or fitted away from the post, at step 8
- * brings back step 7, so the line never asks to answer a box that is not there.
+ * The step to be on after the state changed. If the drawn box is deleted or moved off
+ * the post at step 8, step 7 comes back.
  */
 export function practiceStepFor(index, state) {
   if (keyOf(index) === "answerDrawn" && !practiceStepDone("drawPost", state)) return index - 1;
@@ -236,52 +216,19 @@ export function practiceLockFor(step) {
 /**
  * What a step points at, for the tool and the guide:
  *
- *   highlight  the tool's outlines on the photo (`practiceHighlight`): a box,
- *              two boxes or the white post's dashed outline, and the open box
- *              marked with no outline (`avoidBoxIds`)
- *   spotlight  what stays lit while the rest of the screen is dimmed, as the
- *              tour does: the photo for every step on the photo (on a laptop
- *              the box panel is on it), on touch the answers sheet and the
- *              open box while a panel is the step, the next Step 3 question,
- *              and Next Image. Empty: nothing is dimmed. On touch a step on
- *              the photo lights only what it outlines (the box or boxes, the
- *              white post's outline, Add box before it is tapped, the new box
- *              after), with everything else dark.
- *   rings      the controls that get a pulsing ring: Question 1's Yes at step
- *              3, Yes and No at step 4 (back), Confirm at step 5, No at step
- *              6, Add box on touch, the category field at step 8, Next Image.
- *              Never the model's line or the severity slider.
- *   cardNear   what the card is kept next to, on touch at step 7: the Add box
- *              button until it is tapped, then the white post's outline, kept
- *              clear of the new box's corners (`avoidBoxIds`). Otherwise it
- *              would go to the bottom of the screen when Add box opens the
- *              new box's panel in the sheet. Add box is ringed only until it
- *              is tapped.
- *   fallback   on touch at step 10, the Step 3 line at the top of the answers
- *              sheet (lit and ringed) until the sheet is pulled up
- *              (`unless` is on the page)
- *   avoid      what the card also keeps clear of: the top bar on touch
- *   cardOff    what the card must not cover, as it must not cover the rings:
- *              on touch at Step 1, the picture and Step 1's heading and line,
- *              with only the photo's black margins and its darkened buttons
- *              between them on a small phone
- *   keepInView on a laptop, the photo and the question it is asked with
- *              (`{ photo, question }`), scrolled so both are on screen, or
- *              the question and as much of the photo as fits
- *              (photoAndQuestionScroll): Step 1, and each of Step 3's
- *              questions. Null: the lit part is centred.
- *   cardWide   on touch at Step 1: the card at its full width on a small
- *              phone too, so its line takes two lines and the card fits
- *              between the picture and Step 1 at 360 by 740
- *   line       another of the step's lines for this state (practiceLine's
- *              `variant`), or null: on touch at step 7, "touchFit" once the
- *              new box is open and does not yet cover the post
- *
- * Step 1 lights the photo with its question, so nobody is asked about a dark
- * photo: the whole photo on a laptop and the picture alone on touch (not its
- * floating buttons, which stay dark and take no presses). Step 3's questions
- * light the photo with them on a laptop only: on a phone they are answered
- * with the answers sheet pulled up over the photo.
+ *   highlight   the outlines the tool draws on the photo
+ *   spotlight   what stays lit while the rest is dimmed. Empty: nothing is dimmed
+ *   rings       the controls with a pulsing ring, never the model's hint or the
+ *               severity slider
+ *   cardNear    what the card is kept next to
+ *   fallback    on touch at step 10, the Step 3 line until the sheet is pulled up
+ *   avoid       what the card keeps clear of if it can
+ *   cardOff     what the card must not cover, besides the rings
+ *   keepInView  on a laptop, `{ photo, question }`, both kept on screen. Null: the
+ *               lit part is centred
+ *   cardWide    on touch at Step 1, the card at full width, so it fits on a small
+ *               phone
+ *   line        another of the step's lines (practiceLine's `variant`), or null
  *
  * A step about a panel points at its box while the panel is closed.
  */
@@ -335,10 +282,8 @@ export function practiceTargets(step, state, words = "pointer") {
     case "drawPost":
       // Fitting the box is on the photo, also while the new box's panel is open
       if (!touch) return result({ rect: DRAW_TARGET });
-      // The new box open: the card above the post, clear of the box's corners,
-      // and the line says to drag its corners onto the outline while it does
-      // not yet cover the post. Add box is ringed only until it is tapped. Lit:
-      // the post and the new box, so its corners can be dragged.
+      // The new box is open: its corners and the post stay lit, so it can be fitted.
+      // Add box is ringed only until it is tapped.
       if (openId) {
         const open = boxOf(state, openId);
         const fitting = Boolean(open?.editable) && drawTargetIoU(open.mark) < DRAW_MIN_IOU;

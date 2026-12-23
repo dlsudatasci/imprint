@@ -11,24 +11,14 @@ import { needsEmailVerification, EMAIL_NOT_VERIFIED_RESPONSE } from "@/util/vali
 import { notifyRetrainingReady } from "@/util/retrainingNotice";
 
 /**
- * POST /api/annotationComplete — called when a contributor finishes a full
- * batch.
+ * POST /api/annotationComplete — a contributor finishes a batch. Its annotations go from
+ * "pending" to "completed" here, so an interrupted session counts for nothing.
  *
- * Annotations are saved one image at a time as "pending" and only become
- * "completed" here, so an interrupted session never inflates anyone's count.
- * Stopping early goes through /api/annotationAbandon instead, which counts only
- * the images actually finished.
+ * - 409 { code: "SESSION_NOT_FINISHED" } when a photo has not been sent.
+ * - 403 { code: "EMAIL_NOT_VERIFIED" } for a contributor whose email is not confirmed.
+ * - A second call for a finished session gets a 200 and counts nothing again.
  *
- * The session must have every photo sent, or nothing is changed and the answer
- * is 409 { code: "SESSION_NOT_FINISHED" }. A second call for a session already
- * finished (a double request, or a reload) gets a 200 and counts nothing again.
- *
- * The new total is recounted from the database rather than taken from the
- * request. The count stored on the user record is a cached copy of that number,
- * kept because the dashboard reads it on every page load.
- *
- * A contributor whose email address is not confirmed gets 403 { code:
- * "EMAIL_NOT_VERIFIED" } before anything is changed.
+ * The total is recounted from the database. The one on the user record is a cached copy.
  */
 const handler = async (req, res) => {
     if (req.method === "POST") {
@@ -141,12 +131,9 @@ const handler = async (req, res) => {
                 imagesCompleted: finishedCount,
             });
 
-            // Annotators are not prompted for the NASA-TLX. The session is
-            // already committed at this point, so a failed role lookup must
-            // not turn it into a 500. It skips the prompt instead: a missed
-            // questionnaire costs one response, while a prompt shown to an
-            // annotator would mix their answers into the contributor workload
-            // data.
+            // Annotators get no NASA-TLX. The session is already saved, so a failed
+            // role lookup only skips the form: showing it to an annotator would mix
+            // their answers into the contributors' data.
             let takesInstruments = false;
             try {
                 const userRecord = await db.collection("users").findOne(

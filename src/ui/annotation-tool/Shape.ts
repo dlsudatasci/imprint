@@ -1,9 +1,8 @@
 import { IAnnotation } from "./Annotation";
 
 /**
- * "obstructions" is the annotator's Obstructions step: Not an object boxes
- * are hidden, marked objects are red and the rest grey. "default" is every
- * other view, contributors and the Objects step included.
+ * "obstructions" is the annotator's Obstructions step: marked objects are red, the rest
+ * grey, and Not an object is hidden. "default" is every other view.
  */
 export type PaintVariant = "default" | "obstructions";
 
@@ -24,26 +23,16 @@ export const defaultShapeStyle: IShapeStyle = {
   transformerSize: 10,
 };
 
-/**
- * The style of a box drawn by the contributor or annotator. Shared by a box
- * dragged out with the mouse (DefaultAnnotationState) and one placed with Add
- * box on touch, so the two look the same.
- */
+/** The style of a box the person drew, with the mouse or Add box. */
 export const drawnBoxStyle: IShapeStyle = {
   ...defaultShapeStyle,
   shapeStrokeStyle: "#16a34a",
 };
 
 /**
- * A box's outline colour in the default view, which encodes who made it:
- * green drawn by the user, amber a suggestion, dashed until answered and solid
- * after (boxIsSolid). The touch corner handles are ringed in the same colour.
- *
- * Drawn boxes are green: the brand blue got lost against shadows, dark
- * vehicles and the sky. They took the green that confirmed obstructions had,
- * and an answered suggestion, Yes or No, stays amber, solid. Suggestions off
- * the path or marked Not an object leave the photo, and the lists say each
- * answer.
+ * A box's color in the default view: green if the person drew it, amber for a
+ * suggestion. Not the brand blue, which is lost against shadows, dark vehicles and the
+ * sky.
  */
 export function boxStrokeColor({ editable }: { selected?: boolean; isRejected?: boolean; editable?: boolean }) {
   if (editable) return "#16a34a"; // green — user-drawn box
@@ -51,20 +40,15 @@ export function boxStrokeColor({ editable }: { selected?: boolean; isRejected?: 
 }
 
 /**
- * Whether a box's outline is solid in the default view: a drawn box once it
- * has a category, a suggestion once it is answered. Dashed otherwise. Shared
- * with the landing page's preview of the task, so the two cannot drift.
+ * Whether a box's outline is solid: a drawn box once it has a category, a suggestion
+ * once it is answered. Shared with the landing page's preview.
  */
 export function boxIsSolid({ selected, isRejected, editable, comment }: { selected?: boolean; isRejected?: boolean; editable?: boolean; comment?: string }) {
   if (editable) return Boolean(comment);
   return Boolean(selected || isRejected);
 }
 
-/**
- * A box's outline in the default view: 3 px and solid once decided (see
- * boxIsSolid), the style's line width and dashed 5 on 5 before. Shared with
- * the landing page's preview.
- */
+/** A box's line: solid once decided (boxIsSolid), dashed before. */
 export function boxLineStyle(data: { selected?: boolean; isRejected?: boolean; editable?: boolean; comment?: string }, lineWidth = defaultShapeStyle.lineWidth) {
   return boxIsSolid(data) ? { width: 3, dash: [] as number[] } : { width: lineWidth, dash: [5, 5] };
 }
@@ -110,16 +94,9 @@ export interface IShapeData extends IShapeBase {
 }
 
 /**
- * Where a box's name goes on the photo, given the names already placed. The
- * first free spot of three:
- *   1. its box's top-left corner, where names have always been,
- *   2. just above its box, left edges aligned, when the corner is taken by an
- *      earlier name (boxes side by side, a row of parked motorcycles),
- *   3. below the earlier names it would cover, left edge on its box.
- * A spot above the top of the canvas is not used. If none is free (only when
- * names pile up past every check) it stays at the corner. The caller places
- * names in the lists' order, so a name never moves when another box is
- * clicked.
+ * Where a box's name goes, given the names already placed. The first free spot of
+ * three: the box's top-left corner, just above the box, or below the names it would
+ * cover. If none is free it stays at the corner.
  */
 export function placeLabel(
   box: IShapeBase,
@@ -168,16 +145,9 @@ export interface IShape {
 }
 
 /**
- * A rectangle drawn on the canvas, wrapping the annotation data behind it.
- *
- * Holds a direct reference to that data and edits it in place, so dragging a
- * box updates the original object rather than a copy. That lets the component
- * read current positions straight off the shapes array with no syncing step.
- *
- * Rejected boxes are frozen — dragging and resizing both do nothing once
- * `isRejected` is set. Rejecting a suggestion is a judgement about the box as
- * the model drew it, so moving it afterwards would make that judgement
- * meaningless.
+ * A box on the canvas. It edits the annotation data in place, so the component can read
+ * positions straight from it. A rejected box cannot be moved or resized, since the
+ * judgment is about the box as the model drew it.
  */
 export class RectShape implements IShape {
   private readonly annotationData: IAnnotation<IShapeData>;
@@ -223,12 +193,8 @@ export class RectShape implements IShape {
   };
 
   /**
-   * Is this point inside the box?
-   *
-   * Each axis is compared both ways round because width and height can be
-   * negative — drawing up and to the left produces that, and the values are
-   * never normalised. Checking both orderings means the box registers hits
-   * whichever direction it was drawn in.
+   * Is this point inside the box? Compared both ways round, since a box drawn up or to
+   * the left has a negative width or height.
    */
   public checkBoundary = (positionX: number, positionY: number) => {
     const {
@@ -244,28 +210,21 @@ export class RectShape implements IShape {
   };
 
   /**
-   * Draws the box and its label, and returns the on-screen rect so the caller
-   * can position the popup input beneath it.
+   * Draws the box and its label, and returns its rect on the screen.
    *
-   * Colour and line style encode the box's status at a glance, which is the
-   * whole visual language of the tool:
+   *   amber dashed   a suggestion not answered yet
+   *   amber solid    an answered suggestion
+   *   green          drawn by the person, dashed until it has a category
    *
-   *   yellow dashed  a suggestion nobody has ruled on yet — the only state the
-   *                  form refuses to submit on
-   *   yellow solid   an answered suggestion, an obstruction or not
-   *   green          drawn by the user (dashed until they pick a label)
-   *
-   * In the "obstructions" variant (the annotator's Obstructions step) the boxes
-   * are locked and only the obstruction answer is shown:
+   * In the "obstructions" variant:
    *
    *   red solid      marked as obstructing
    *   grey solid     not marked
-   *   (hidden)       Not an object; still returns its position for callers
+   *   (hidden)       Not an object
    *
-   * `selectedAnnotation` means "currently clicked", which is different from the
-   * annotation's own `selected` flag — that one is the user's verdict. When a
-   * box is clicked its label is suppressed in favour of a fill, because the
-   * popup input is about to cover that spot anyway.
+   * `selectedAnnotation` is the clicked box, not the annotation's own `selected`, which
+   * is the person's answer. The clicked box has a fill and no label, since its panel
+   * covers that spot.
    */
   public paint = (
     canvas2D: CanvasRenderingContext2D,
@@ -373,11 +332,7 @@ export class RectShape implements IShape {
     return { width, height: fontSize + paddingY * 2 };
   };
 
-  /**
-   * A box's label: the text on a rounded rectangle at the box's top-left
-   * corner. Shared by the default view and the Obstructions view so labels look
-   * the same in both.
-   */
+  /** A box's label, on a rounded rectangle at its top-left corner. */
   private paintLabel = (
     canvas2D: CanvasRenderingContext2D,
     x: number,
@@ -441,12 +396,9 @@ export class RectShape implements IShape {
   };
 
   /**
-   * Cheap identity-and-geometry check used by syncAnnotationData to decide
-   * whether incoming props still describe the shapes it already has.
-   *
-   * Compares position and label only — the verdict flags are deliberately left
-   * out, since those change constantly through user interaction and shouldn't
-   * trigger a full rebuild of the shapes array.
+   * Whether the data still describes this shape, by position and label only. The
+   * answers are left out, since they change all the time and should not rebuild the
+   * shapes.
    */
   public equal = (data: IAnnotation) => {
     return (

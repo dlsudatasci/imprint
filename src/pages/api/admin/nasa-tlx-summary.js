@@ -1,10 +1,6 @@
 /**
- * GET /api/admin/nasa-tlx-summary — aggregated NASA-TLX workload scores.
- *
- * Returns submitted/dismissed counts, dismissal rate, and average score for
- * each of the six NASA-TLX scales across all contributor submissions. Rows
- * written by annotator accounts are left out, since annotators are not
- * prompted and any existing rows predate that.
+ * GET /api/admin/nasa-tlx-summary — how many NASA-TLX forms were sent or dismissed, and
+ * the average of each scale. Annotators' rows are left out.
  */
 import { requireAdmin } from "@/util/adminAuth";
 import { NASA_TLX_SCALES } from "@/util/validators/nasaTlx";

@@ -1,19 +1,9 @@
 /**
- * Where a session may stand. The position is 1-based, as the client's
- * currentAnnotationCount, annotationGet's currentCount and reachedCountOf all
- * are: 1 is the session's first photo, `total` its last, and `total + 1` the
- * finished screen, which the last photo's Next Image stores and a resume
- * reads to show it.
+ * Where a session may stand, 1-based: 1 is its first photo, `total` its last and `total
+ * + 1` the finished screen.
  *
- * Only annotationSubmit adds to completedImageIDs, and only for a photo of
- * the session the person has reached. A photo is reached only by sending
- * every photo before it, so `completedCount + 1` is the next unfinished
- * photo. No position past it is stored or served, or a hand-made request
- * could open the strip to photos never seen.
- *
- * The cap is `total + 1`, not `total`: that would turn a finished session
- * back to its last photo on a resume. It is reachable only once every photo
- * is sent.
+ * Never past the next unfinished photo (`completedCount + 1`), or a hand-made request
+ * could open photos never seen.
  */
 
 /** The session's photo count: its images as served, or the size chosen for a session without them */
@@ -29,10 +19,8 @@ export function completedCount(session) {
 }
 
 /**
- * The position to store or serve for `requested`: never past the next
- * unfinished photo, nor past the finished screen. A request over it is
- * clamped, not refused, so a page with an old cache keeps working. 0 and
- * anything at or under the cap pass through unchanged.
+ * The position to store or serve. One over the limit is lowered, not refused, so an
+ * older page still works.
  */
 export function capPosition(requested, { total, completedCount: done }) {
   const next = (Number.isInteger(done) && done >= 0 ? done : 0) + 1;

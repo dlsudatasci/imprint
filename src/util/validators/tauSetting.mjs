@@ -1,28 +1,13 @@
 /**
- * The suggestion threshold τ.
- *
- * "A configurable threshold, τ, on the detection model's confidence score
- * determines which candidate objects are presented", chosen on the
- * validation-set precision-recall curve at precision 0.80. Every box with
- * confidence 0.1 or more is stored and only those at or above τ are shown, so
- * τ is a setting, not a constant in the browser bundle.
- *
- * It is one document in the `settings` collection, versioned with the
- * detector and shown on the admin Retraining tab:
+ * The suggestion threshold τ: only boxes at or above this confidence are shown. It is
+ * one document in `settings`, written by scripts/set-tau.mjs:
  *
  *   { _id: "tau", value, modelVersion, chosenAt, validationPrecision, validationRecall }
  *
- * written only by scripts/set-tau.mjs, which logs TAU_CHANGED. With no valid
- * document the threshold is 0.5.
+ * With no valid document it is 0.5. Each session keeps the τ it started with, so all of
+ * its images are treated alike.
  *
- * Each session keeps the τ it started with (`tau` on the session document),
- * so a batch shows the same suggestions from its first image to its last, and
- * annotationSubmit checks against what was shown. A new session reads the
- * stored value, so changing it changes what new sessions show, with no
- * deploy. Older sessions have no `tau` and use the stored value.
- *
- * `.mjs` with no `@/` imports, because the script imports it directly with
- * Node. Tests import it normally.
+ * No `@/` imports, since the script loads this with plain Node.
  */
 
 export const DEFAULT_TAU = 0.5;
@@ -58,8 +43,8 @@ export async function sessionTau(db, session) {
 }
 
 /**
- * What the admin Retraining tab shows: the value in use, and where it came
- * from. `isDefault` is true when nothing valid is stored.
+ * What the admin Retraining tab shows. `isDefault` is true when nothing valid is
+ * stored.
  */
 export function tauSummary(doc) {
   if (!isValidTau(doc?.value)) {
@@ -79,8 +64,8 @@ export function tauSummary(doc) {
 export const DETECTOR_VERSION_PATTERN = /^[A-Za-z0-9][\w.-]*$/;
 
 /**
- * The problems with set-tau.mjs's arguments, as given on the command line
- * (strings). An empty list means they can be written.
+ * The problems with set-tau.mjs's arguments, given as text. An empty list means they
+ * are fine.
  */
 export function validateTauArgs({ value, modelVersion, precision, recall } = {}) {
   const problems = [];
@@ -113,11 +98,8 @@ export function buildTauSetting({ value, modelVersion, precision, recall }, now 
 }
 
 /**
- * The write step of set-tau.mjs, for valid arguments. Reads the stored value
- * first. Without `apply` it writes nothing. With it, replaces the settings
- * document (creating it the first time) and logs TAU_CHANGED with who ran it,
- * the old value and model version (null when none was stored) and the new.
- * Returns { previous, next, written }.
+ * Writes τ and logs TAU_CHANGED. Without `apply` it only reads. Returns { previous,
+ * next, written }.
  */
 export async function runSetTau(db, args, { apply = false, changedBy = null, now = new Date() } = {}) {
   const previous = await readTauSetting(db);

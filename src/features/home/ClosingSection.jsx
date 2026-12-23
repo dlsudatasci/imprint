@@ -4,16 +4,8 @@ import { Button, Container, H2, P } from "@/ui";
 import { CLOSING_COPY as COPY } from "./closingCopy";
 
 /**
- * The end of the landing page, after the task preview: the way in.
- *
- * One plain card (replacing the "Sidewalk conditions in Metro Manila" and
- * "What your work goes toward" sections that sat here): the heading and its
- * line, and the button beside them on a laptop, under them on a phone.
- * Border-led, no shadow, nothing else.
- *
- * The button reads Start volunteering for visitors and Go to your dashboard
- * for anyone signed in. Nothing shows while the session is still loading, so
- * a signed-in visitor never sees the sign-up button flash.
+ * The join card at the end of the landing page. No button shows while the session
+ * loads, so a signed-in visitor never sees the sign-up one.
  */
 export default function ClosingSection() {
   const { status } = useSession();

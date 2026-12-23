@@ -2,11 +2,8 @@ import Image from 'next/image';
 import { cn } from '../cn';
 
 /**
- * The Imprint wordmark: the glyph plus an optional text label.
- *
- * next/image sends the glyph at about the size it is shown, since the file
- * itself is 1563 px wide. It is asked for at twice the shown height, so it
- * stays sharp on phones with very dense screens.
+ * The Imprint logo with an optional label. Asked for at twice its height, so it stays
+ * sharp on phones with dense screens.
  */
 export default function Logo({ subTitle, height = 40, src = '/images/logo/imprint.png' }) {
   const isWordmark = subTitle === 'Imprint';

@@ -1,14 +1,10 @@
 /**
- * Every string the landing page's task preview shows (HowItWorks). Kept here so tests can check
- * them: no em dashes and no semicolons in user-facing copy. One caption per chapter of
- * demoScript.js, in the same order, and one per chapter of touchScript.js for phones and tablets
- * (touchChapters). Not an object is offered for the model's boxes only (a box you drew is deleted
- * instead, annotationSubmit refuses it otherwise), so it is in chapter 2, not 3. The first three
- * chapters, laptop and phone alike, name the two questions on every box: on the sidewalk, then in
- * your way. The phone's first chapter names them too, the path question first, and both "Rate the
- * sidewalk" texts say it is the sidewalk nearest you, as the tour and the guide do. The copy says
- * "we", not "the model", and the drawing chapter is about the objects we missed, obstructing or
- * not.
+ * Every string the task preview shows. No em dashes and no semicolons (tested). One
+ * caption per chapter of demoScript.js, and one per chapter of touchScript.js
+ * (touchChapters), in the same order.
+ *
+ * Not an object is in chapter 2, not 3: only the model's boxes have it, since a box
+ * you drew is deleted instead.
  */
 export const HOW_IT_WORKS_COPY = Object.freeze({
   eyebrow: "How contributing works",
@@ -42,12 +38,8 @@ export const HOW_IT_WORKS_COPY = Object.freeze({
     }),
   ]),
   /**
-   * The same chapters on phones and tablets, where the preview plays the tool's phone layout
-   * (touchScript.js): the same titles, shorter text in the tool's words for a finger (tap, Next,
-   * Add box, the Step 3 line), at most two lines on a phone. The first chapter, desktop and touch,
-   * begins with Step 1, whether there is a sidewalk. All three name the two questions on every box:
-   * on the walking path, then in your way. The first question is "on the sidewalk", as the box
-   * panel asks it once Step 1 says there is a sidewalk.
+   * The same chapters on phones and tablets, in the tool's words for a finger, at
+   * most two lines each on a phone.
    */
   touchChapters: Object.freeze([
     Object.freeze({

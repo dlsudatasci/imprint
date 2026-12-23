@@ -1,16 +1,10 @@
 /**
- * The checks, the plan and the write behind scripts/write-detector-boxes.mjs,
- * which puts the frozen detector's boxes on every image a contributor can be
- * served, once, before the first contributor.
+ * The checks, the plan and the write behind scripts/write-detector-boxes.mjs, which
+ * puts the trained detector's boxes on every image a contributor can be served. The
+ * suggestions they replace are kept in `step3AnnotationList`.
  *
- * Contributors must see the trained detector's boxes. Until this runs, the
- * served and reserve images carry the Step 3 suggestions (ATLAS-3 labels and
- * Mapillary detections). Those stay on record in `step3AnnotationList`, the
- * starting point annotators were shown on reference images.
- * update-predictions.mjs cannot do this: it only adds the classifier's
- * proposals to the suggestions an image already has and keeps their ids.
- *
- * The file the model-training repository writes (scripts/phase6_s1_file.py):
+ * The file the model repository writes, with every reference, deployment and reserve
+ * image and every box at or above the storage floor:
  *
  *   {
  *     "detectorVersion": "det-v1-rfdetr-medium",
@@ -31,19 +25,14 @@
  *     ]
  *   }
  *
- * It holds every reference, deployment and reserve image and every box at or
- * above the storage floor. `mark` is in pixels of the served display copy.
- * `modelVersion` starts with `v0-` because no classifier proposal exists yet,
- * and the first classifier cycle replaces it.
+ * `mark` is in the photo's own pixels. `modelVersion` starts with `v0-`, since no
+ * classifier has run yet.
  *
- * Nothing is written unless every check passes: every image in the file
- * exists, is served or reserve and has the file's size, every served and
- * reserve image is in the file, no contributor has answered it, and nothing
- * else has written `step3AnnotationList`. An image already at the file's
- * `detectorVersion` is skipped, so a second run changes nothing.
+ * Nothing is written unless every check passes: each image exists, can be served and
+ * has the file's size, none is missing from the file, and no contributor has answered
+ * one. An image already at this `detectorVersion` is skipped.
  *
- * `.mjs` with no `@/` imports, because the script imports it directly with
- * Node. Tests import it normally.
+ * No `@/` imports, since the script loads this with plain Node.
  */
 import { MODEL_VERSION_PATTERN, countBlockingSessions, activeSessionCheck, sessionLogFields } from "./predictionUpdate.mjs";
 import { TAXONOMY_18 } from "./imageImport.mjs";
@@ -171,10 +160,8 @@ export function toStoredSuggestion(s) {
 }
 
 /**
- * What the plan needs from the database: every image in the file and every
- * served and reserve image (only the fields in IMAGE_PROJECTION), and the
- * ids of those images a contributor has answered. Reads nothing else, so no
- * username or answer leaves the database.
+ * What the plan needs from the database: the images, and the ids of those answered. No
+ * username or answer.
  */
 export async function readDetectorBoxesState(db, data) {
   const fileIDs = data.images.map((e) => e.imageID);
@@ -191,17 +178,9 @@ export async function readDetectorBoxesState(db, data) {
 }
 
 /**
- * What a run would write, checked against the images as they are.
- *
- * `images` holds every image in the file and every served and reserve image
- * (IMAGE_PROJECTION). `answeredImageIDs` lists those a contributor has
- * answered. Returns `problems` (nothing may be written while there are any),
- * `updates` (one per image to write: its imageID, the modelVersion and the
- * annotationList it had, and its new annotationList) and `counts`.
- *
- * An image already at the file's detectorVersion is skipped. An answered
- * image is a problem, unless `skipAnswered` is set, when it is left as it is
- * and counted (staging after the pilot only).
+ * What a run would write: `problems` (nothing may be written while there are any),
+ * `updates` (one per image) and `counts`. An answered image is a problem, unless
+ * `skipAnswered` is set.
  */
 export function planDetectorBoxes(data, images, answeredImageIDs = [], { skipAnswered = false } = {}) {
   const problems = [];
@@ -284,11 +263,8 @@ export function planDetectorBoxes(data, images, answeredImageIDs = [], { skipAns
 }
 
 /**
- * The bulkWrite operation for one planned image. It keeps the current
- * annotationList in step3AnnotationList and writes the detector's boxes and
- * versions, and matches the image only while it still has the modelVersion
- * and the annotationList length it was planned from and no
- * step3AnnotationList, so nothing changed since it was read is overwritten.
+ * The write for one image. It matches the image only as it was when planned, so a
+ * change made since is never overwritten.
  */
 export function detectorBoxesOperation(update, data, now = new Date()) {
   const filter = {
@@ -315,8 +291,8 @@ export function detectorBoxesOperation(update, data, now = new Date()) {
 }
 
 /**
- * The stored τ and a reminder when it is not for this detector. The order is
- * the detector's boxes, then τ, so a stale τ is not a problem.
+ * The stored τ, and a reminder when it is not for this detector. τ is set after the
+ * boxes.
  */
 export function tauReminder(tauDoc, data) {
   const summary = tauSummary(tauDoc);
@@ -329,20 +305,12 @@ export function tauReminder(tauDoc, data) {
 }
 
 /**
- * The write step of write-detector-boxes.mjs, for a plan with no problems.
- * Counts the sessions first, as update-predictions.mjs does: a session in use
- * holds the old suggestion ids. Without `apply`, or with any session that had
- * activity in the last INACTIVE_SESSION_HOURS, nothing is written. Sessions
- * inactive for longer are left open and ignored, since the new modelVersion
- * makes the site load their photos again. Otherwise writes every planned
- * image in one bulkWrite and, when any image changed, logs
- * DETECTOR_BOXES_WRITTEN with the session counts.
+ * Writes a plan with no problems and logs DETECTOR_BOXES_WRITTEN. Without `apply`, or
+ * while any session is in use (countBlockingSessions), it writes nothing.
  *
- * Returns { activeSessions, blockingSessions, inactiveSessions,
- * inactiveSessionIds, sessionsLine, message, refused, written, modified,
- * unchanged, suggestionsWritten, logged }, where unchanged is the number of
- * planned images that changed between the read and the write and were left
- * alone.
+ * Returns the session counts and { message, refused, written, modified, unchanged,
+ * suggestionsWritten, logged }. `unchanged` images were changed by someone else
+ * meanwhile, and left alone.
  */
 export async function runDetectorBoxes(db, { data, updates, counts }, { apply = false, now = new Date() } = {}) {
   const sessions = await countBlockingSessions(db, { now });

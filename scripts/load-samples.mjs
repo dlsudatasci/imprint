@@ -1,10 +1,7 @@
 /**
  * Adds three sample accounts and the tutorial's photos to a new local install
- * (src/util/sampleData.mjs), so every part of the site can be tried at once.
- *
- * Only for a site on your own computer: the password is in the README. It adds
- * accounts only when there are none and photos only when there are none, so it
- * never changes a database in use.
+ * (src/util/sampleData.mjs). Only for your own computer, since the password is in the
+ * README. It adds nothing to a database that already has accounts or photos.
  *
  * Usage:  SAMPLE_PASSWORD=... node --env-file=.env scripts/load-samples.mjs
  */

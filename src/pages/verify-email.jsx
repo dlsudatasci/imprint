@@ -12,19 +12,10 @@ import { LINK_EXPIRED, LINK_USED } from "@/util/validators/emailVerification.mjs
 const COPY = AUTH_COPY.verify;
 
 /**
- * Opened by the link in "Confirm your email for IMPRINT":
- * /verify-email?token=...&email=...
- *
- * Opening the page changes nothing on its own. It posts the token to
- * /api/auth/verify-email once, so a mail scanner that only opens the link does
- * not use it up. Then it says what happened:
- *
- *   confirmed   and, when signed in on this browser, refreshes the sign-in so
- *               the dashboard and the navbar know at once
- *   expired, not valid
- *               why, with a way to send a new link (signed in) or to log in
- *               and send one (signed out)
- *   used        the address is already confirmed, nothing more to do
+ * Opened by the link that confirms an email address. The page posts the token
+ * itself, so a mail scanner that only opens the link does not use it up. Then it
+ * says whether the address is confirmed, was already confirmed, or needs a new
+ * link.
  */
 export default function VerifyEmail() {
   const router = useRouter();

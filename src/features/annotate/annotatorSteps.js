@@ -1,13 +1,7 @@
 /**
  * The annotator's steps on one image, one per model: Objects for the detector,
- * Sidewalk for the segmentation model, Obstructions for the classifier.
- *
- * All three are enabled (Sidewalk), but only model-development images get the
- * Sidewalk step. Reference images are never used to train, tune or test a
- * model, so they keep two steps. annotatorStepsFor({ askSidewalk }) gives the
- * list for one image, and the helpers take it as their optional last argument:
- * "Step 2 of 3: Sidewalk" on a model-development image, "Step 2 of 2:
- * Obstructions" on a reference image.
+ * Sidewalk for the segmentation model, Obstructions for the classifier. Reference
+ * images never train a model, so most have no Sidewalk step.
  */
 /** @typedef {{ key: string, title: string, enabled: boolean }} AnnotatorStepEntry */
 
@@ -19,7 +13,7 @@ export const ANNOTATOR_STEPS = Object.freeze([
 ]);
 
 /**
- * The steps for one image: Sidewalk only when the image needs an outline. A new frozen list.
+ * The steps for one image: Sidewalk only when it needs an outline. A new frozen list.
  * @returns {ReadonlyArray<Readonly<AnnotatorStepEntry>>}
  */
 export function annotatorStepsFor({ askSidewalk }) {

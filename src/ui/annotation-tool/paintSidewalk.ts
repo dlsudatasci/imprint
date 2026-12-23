@@ -1,20 +1,10 @@
 /**
- * Paints the annotator's sidewalk outline (Sidewalk step) on the shapes
- * canvas, before the boxes.
+ * Paints the sidewalk outline, before the boxes. The shapes are filled opaque on an
+ * offscreen canvas, which is then copied see-through. Filling each one see-through
+ * would make overlaps look darker, as if that area counted twice.
  *
- * The fill shows exactly what is stored: the union of the walking-space
- * polygons. The polygons are filled in opaque blue on an offscreen canvas,
- * which is copied onto the shapes canvas at the fill's transparency. Filling
- * each shape with a translucent colour instead would make overlaps look darker,
- * as if that area counted twice.
- *
- *   "edit"     the Sidewalk step: fill, solid blue strokes, the selected
- *              shape's point and edge handles, and the shape being drawn
+ *   "edit"     the Sidewalk step: fill, strokes, handles and the shape being drawn
  *   "overlay"  the Obstructions step: a faint fill only, as a guide
- *
- * With `touch` (annotators on a phone or tablet) the handles are round and
- * large enough for a finger, sized in CSS px so they keep their size at any
- * zoom. See sidewalkHandleRadii.
  */
 
 type Point = { x: number; y: number };
@@ -47,17 +37,9 @@ const WALK = "#2563eb";
 const HANDLE = 6;
 
 /**
- * The outline's handle sizes in stage px.
- *
- * Without `touch`, the mouse's sizes: a 6 px square on each point of the
- * selected shape, a 3 px dot in the middle of each edge and on each point of
- * the shape being drawn, and a 7 px first point while the pointer is near
- * enough to close the shape.
- *
- * With `touch`, circles sized in CSS px (divided by the display scale): 8 px
- * for a point, 6 for an edge dot and a point of the shape being drawn, and 12
- * for the first point once the shape has 3 points, since a phone has no hover
- * to grow it.
+ * The outline's handle sizes in stage px. With `touch` they are sized in CSS px for a
+ * finger, and the first point is large once the shape can be closed, since a phone has
+ * no hover to grow it.
  */
 export function sidewalkHandleRadii({ touch = false, displayScale = 1 }: { touch?: boolean; displayScale?: number } = {}) {
   if (!touch) return { touch: false, pointSquare: HANDLE, pointRadius: HANDLE / 2, edgeRadius: 3, draftRadius: 3, firstRadius: 7 };

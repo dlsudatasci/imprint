@@ -3,32 +3,12 @@ import { requestImage } from "@/util/imageNavigation";
 import { HelpIcon, PauseIcon, StopIcon } from "@/ui/icons";
 
 /**
- * Netflix-style scrollable image strip showing annotation progress.
+ * A scrolling strip of the session's images. Every image up to `reached`, the
+ * furthest one, can be opened again. A click asks the tool for the image, which
+ * first sends the one on screen if it has changed.
  *
- * Each image in the session is a thumbnail card with a numbered circle overlay.
- * Completed images (green circle) are clickable to navigate back; future images
- * (gray circle) are not. Left/right arrows scroll the strip and hide at the edges.
- *
- * The thumbnails are the session's full-size photos. With `deferUpcoming`
- * (while the current photo loads) the images still to come are drawn as their
- * numbered grey card, with no photo, so they do not take the connection from
- * the current one. The current image's thumbnail is the same url as the
- * photo, and the completed ones are cached, so those show at once and nothing
- * flickers on Next Image. Every thumbnail loads at low priority.
- *
- * In the tutorial, `onShowTour` adds a ? button beside Stop Tutorial that runs
- * the tour again (in place of the beacons on each point), as the phone's top
- * bar has. A contributor's session has it too, beside Pause and Stop, with the
- * same label and look.
- *
- * `reached` (the tutorial and every session): the furthest image reached.
- * After going back, the images up to it stay as they were: those before it
- * done, and every one of them can be opened, forward as well as back. Without
- * it, only the images before the one on screen are done.
- *
- * A click asks the annotation tool for the image (imageNavigation.js): the
- * tool sends the image on screen again first if it was already sent and has
- * changed since, so no answer is left only in this browser.
+ * The thumbnails are full-size photos, so `deferUpcoming` leaves out those still to
+ * come while the current photo loads.
  */
 export default function ProgressStrip({ images, current, reached, onPause, onStop, onShowTour, tourButton = null, isTutorial = false, deferUpcoming = false }) {
   const furthest = Math.max(current, reached ?? current);
@@ -82,10 +62,8 @@ export default function ProgressStrip({ images, current, reached, onPause, onSto
 
   return (
     <div className="mb-6">
-      {/* Session controls — visually grouped with gray background. The panel
-          fits its contents (snug around a 5-image session or the 3-image
-          tutorial) and grows to the full width only when the thumbnails need
-          to scroll. */}
+      {/* Session controls. The panel fits its contents, and is full width only
+          when the thumbnails need to scroll. */}
       <div className="w-fit max-w-full mx-auto bg-gray-300 border border-gray-400 rounded-card px-4 py-3">
       {/* Strip with arrows */}
       <div className="relative flex items-center gap-2">

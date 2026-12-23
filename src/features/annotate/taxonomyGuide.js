@@ -1,9 +1,6 @@
 /**
- * The "What to Box" list beside the canvas for annotators.
- *
- * Groups and order match TAXONOMY_BY_PERMANENCE (src/util/taxonomy.js).
- * Annotators box these objects anywhere in the image, so no description says
- * "on the sidewalk".
+ * The annotators' "What to Box" list, in TAXONOMY_BY_PERMANENCE's order. Annotators box
+ * these anywhere in the image, so no description says "on the sidewalk".
  */
 const entry = (value, label, description) => Object.freeze({ value, label, description });
 

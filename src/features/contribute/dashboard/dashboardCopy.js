@@ -1,15 +1,7 @@
 import { SCENE_QUESTIONS } from "@/features/contribute/help/taskFacts";
 import { formatDistance } from "@/util/milestones";
 
-/**
- * Every string the contributor dashboard shows, so tests can check them: no
- * em dashes and no semicolons in user-facing copy.
- *
- * The dashboard shows total contributions, mean time per image, an active-day
- * streak, the distance ladder with its progress bar, recent sessions with
- * thumbnails, an obstruction chart and the color-coded mean accessibility
- * answer.
- */
+/** Every string the dashboard shows. No em dashes and no semicolons (tested). */
 export const DASHBOARD_COPY = Object.freeze({
   pageTitle: "Dashboard - Imprint",
   welcomeBack: "Welcome back,",
@@ -79,10 +71,8 @@ export const DASHBOARD_COPY = Object.freeze({
 const ACCESS_ANSWERS = SCENE_QUESTIONS.find((q) => q.name === "Ease of Navigation").answers;
 
 /**
- * The answer word nearest a session's average Ease of Navigation
- * (overallAccessibility), so "3.6" reads as "Slightly obstructed". The scale
- * runs 1 Fully obstructed to 5 Unobstructed, higher is better
- * (validators/sceneScale.mjs).
+ * The answer word nearest a session's average Ease of Navigation, so 3.6 reads as
+ * "Slightly obstructed". Higher is better (validators/sceneScale.mjs).
  */
 export function accessWord(average) {
   const n = Number(average);

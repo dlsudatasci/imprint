@@ -5,13 +5,8 @@ import { createMailTransport, linkMailHtml, mailFrom, siteOrigin } from "@/util/
 import { VERIFY_LINK_TTL_MS } from "@/util/validators/emailVerification.mjs";
 
 /**
- * The verification mail, server side only: the token, its hash, the link and
- * the message. Built like the password reset in forgot-password.js: 32 random
- * bytes go in the link and only their SHA-256 is stored, so anyone able to
- * read the users collection still cannot confirm an address with it. The link
- * is built from NEXTAUTH_URL, never from the request's Host header.
- *
- * The rules (expiry, resend wait, the gate) are in
+ * The verification mail: the token, its hash, the link and the message. Only the hash
+ * is stored, so reading the database does not help confirm an address. The rules are in
  * src/util/validators/emailVerification.mjs.
  */
 
@@ -57,10 +52,7 @@ export function buildVerificationMail({ to, username, url, from }) {
   };
 }
 
-/**
- * Sends the mail. Throws when it could not be sent, so the caller decides what
- * that means.
- */
+/** Sends the mail. Throws when it could not be sent. */
 export async function sendVerificationEmail({ to, username, token }) {
   await createMailTransport().sendMail(buildVerificationMail({ to, username, url: verifyEmailUrl(token, to) }));
 }

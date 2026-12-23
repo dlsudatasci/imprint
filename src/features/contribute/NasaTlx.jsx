@@ -18,27 +18,16 @@ export const NASA_TLX_COPY = Object.freeze({
 });
 
 /**
- * The NASA Task Load Index after a session: six scales from 1 to 20, each
- * starting at the middle with a dash for its number until it is answered.
+ * The NASA Task Load Index after a session: six scales from 1 to 20.
  *
- * - Any touch of a scale answers it at the value it then shows: a pointer
- *   down or a click on it, or a key that moves it, so the middle can be
- *   chosen. Focus alone (tabbing past) does not count. Nothing is filled in
- *   for the participant: Submit waits for all six.
- * - While saving, Submit reads Saving… and both buttons are disabled. A
- *   failed submit says so and keeps the answers. Skip and Escape close
- *   whatever the save does.
- * - A click on the backdrop does not close it, so a stray tap on a phone
- *   cannot throw the answers away.
+ * - Any touch of a scale answers it at the value it shows, so the middle can be chosen.
+ *   Focus alone does not count. Nothing is filled in for the participant.
+ * - A failed submit says so and keeps the answers, and a click on the backdrop does not
+ *   close the form.
  *
- * Some phone browsers (DuckDuckGo, Brave) run their own scripts in the page,
- * which can keep a scale's moves from React. Two things guard against that:
- * - A touch, drag or scale key is heard by listeners on the scale itself, so
- *   it counts even when React's shared listener never receives the event.
- * - While the form is open, each scale's position is compared with what was
- *   recorded every NASA_TLX_SYNC_MS. A scale the browser moved without telling
- *   anyone counts at the value it shows. Focus does not count, and nothing is
- *   filled in: a scale nobody moved or touched stays unanswered.
+ * Some phone browsers (DuckDuckGo, Brave) can keep a scale's moves from React. So the
+ * scale has its own listeners, and its position is compared with what was recorded every
+ * NASA_TLX_SYNC_MS.
  */
 export default function NasaTlx({ open, sessionNumber, sessionId, onComplete }) {
   const [responses, setResponses] = useState({});

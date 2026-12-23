@@ -1,19 +1,10 @@
 /**
- * Every string the About page shows, so tests can check them: no em dashes and
- * no semicolons in user-facing copy.
+ * Every string the About page shows. No em dashes and no semicolons (tested).
  *
- * Written in general terms: the page explains what volunteers do and why their
- * view matters, not what the study measures. It has to match what Imprint does:
- * - Only the obstruction classifier is retrained, so no line says volunteers
- *   "train the models".
- * - It names only what Imprint records: the 18 categories and the questions
- *   about the sidewalk.
- * - ATLAS-3 is described, not named, as photos from an earlier research group.
- * - Taking part follows the consent form (18 or older, voluntary, unpaid, stop
- *   any time).
- *
- * It leaves out the study's hypotheses and that some photos are reference
- * images.
+ * It has to match what Imprint does: only the obstruction classifier is
+ * retrained, only the 18 categories and the sidewalk questions are recorded,
+ * and taking part follows the consent form. It leaves out the study's
+ * hypotheses and that some photos are reference images.
  */
 export const ABOUT_COPY = Object.freeze({
   eyebrow: "About Imprint",

@@ -1,20 +1,9 @@
 import React from 'react';
 
 /**
- * SVG filter definitions behind Imprint's hand-drawn illustration style.
- *
- * `cr-rough` nudges whatever it is applied to out of true, so no line is quite
- * straight. `cr-b1`, `cr-b2` and `cr-b3` are the same effect at three different
- * noise seeds; the `crayon-boil` keyframes in globals.scss step between them so
- * outlines wobble the way hand-drawn animation does.
- *
- * Shared by the loading animation and the scene on the login page. Because
- * these apply through CSS `filter: url(#cr-rough)`, they work on a <canvas>
- * too, which is how the WebGL scene matches the illustrations.
- *
- * Mount once per page, above anything referencing the ids. Mounting twice is
- * harmless — the definitions are identical, so a repeated id resolves to the
- * same filter.
+ * The SVG filters behind the hand-drawn look. `cr-rough` makes lines uneven. `cr-b1` to
+ * `cr-b3` are the same with different noise, and the `crayon-boil` keyframes step between
+ * them so outlines wobble. Mount once per page. They work on a <canvas> too.
  */
 export default function CrayonFilters() {
   const boil = (id: string, seed: number) => (

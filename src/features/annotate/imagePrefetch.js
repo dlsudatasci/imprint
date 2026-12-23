@@ -1,19 +1,13 @@
 /**
- * Photos fetched ahead of when they are shown, since a photo can be slow to
- * load, at the start of a session most of all. The session's first photo is
- * fetched as soon as the batch arrives, and the next ones while the current one
- * is on screen. nginx serves the photos with a 30-day immutable cache, so a
- * photo fetched here comes from the disk after Next Image's reload.
+ * Fetches photos before they are shown, since they can be slow to load. nginx lets
+ * the browser cache them, so they are there after Next Image's reload.
  */
 
 // The urls already asked for on this page, so each is fetched once, with
 // their Image, kept so nothing collects it before it has loaded
 const requested = new Map();
 
-/**
- * The urls of the `count` images after the 1-based `current`, in order,
- * leaving out missing urls and any url already in the list.
- */
+/** The urls of the `count` images after the 1-based `current`, without repeats. */
 export function upcomingImageUrls(images, current, count = 2) {
   if (!Array.isArray(images) || !Number.isInteger(current) || current < 0) return [];
   const urls = [];
@@ -24,10 +18,7 @@ export function upcomingImageUrls(images, current, count = 2) {
   return urls;
 }
 
-/**
- * Starts fetching each url, low priority by default, once per page. Nothing is
- * fetched when the browser asks to save data.
- */
+/** Fetches each url once per page, unless the browser asks to save data. */
 export function prefetchImages(urls, { priority = "low" } = {}) {
   if (typeof window === "undefined" || typeof Image === "undefined") return;
   if (navigator.connection?.saveData === true) return;

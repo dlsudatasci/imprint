@@ -1,24 +1,12 @@
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
 
 /**
- * The obstruction classifier's proposal as a hint.
- * scripts/update-predictions.mjs writes it onto each suggestion of the image
- * record: `proposedObstructs` (true or false, already at the calibrated
- * threshold) and `obstructionProbability` (0 to 1). Before the first trained
- * classifier, suggestions have neither field, and that is the switch: no
- * setting and no flag.
+ * The obstruction classifier's proposal as a hint. scripts/update-predictions.mjs
+ * writes it onto each suggestion: `proposedObstructs` and `obstructionProbability`.
+ * Without them there is no hint, and no setting is needed.
  *
- * Only a proposal that the object obstructs is shown: the hint shows for a
- * suggestion exactly when its record's `proposedObstructs` is true. A
- * proposal of false shows nothing, as no proposal does, but is still stored
- * and logged.
- *
- * The hint is never a pre-selected answer. It shows only on Question 2, "Does
- * {label} obstruct the sidewalk?", so only for a contributor's suggestion
- * answered Yes to Question 1. The probability is never shown, only the Yes or
- * No. With only a path (Step 1 answered No) there is no Question 1: the one
- * question, "Does {label} obstruct the path?", carries the hint, worded for
- * the path.
+ * It shows only on the obstruction question, and only for a proposal that the object
+ * obstructs. It never picks an answer, and the probability is never shown.
  */
 
 /** The panel's line, and the tutorial's sentence. No em dashes, no semicolons. */
@@ -26,10 +14,7 @@ export const PROPOSAL_HINT_COPY = Object.freeze({
   obstructs: "The model thinks this obstructs the sidewalk.",
   // Only a path: the obstruction question is about the path
   obstructsPath: "The model thinks this obstructs the path.",
-  /**
-   * The guide's answer step and the tour's Check Each Box, right after the
-   * obstruction question, shown whether or not proposals exist yet
-   */
+  /** For the guide and the tour, shown whether or not proposals exist yet. */
   tutorial: "Sometimes, you will see what the model thinks. It can be wrong, so answer for you and from what you can see in the photo.",
 });
 
@@ -52,17 +37,10 @@ export function recordProbability(entry) {
 }
 
 /**
- * Whether the hint was on screen for a submitted box: the record's suggestion
- * proposes that it obstructs, and the box answered Question 1 Yes
- * (`onSidewalk === true`), so Question 2 and its hint were shown. False for a
- * box off the path, a box marked Not an object (no sidewalk answer), a drawn
- * box (no record entry), a suggestion whose proposal is false or missing,
- * and every annotator's box.
- *
- * With only a path (`hasSidewalk: false`) a box is asked one question,
- * whether it obstructs the path, and the hint is on it, so the hint was shown
- * for every suggestion proposed to obstruct that is not marked Not an object.
- * A sidewalk (`hasSidewalk` true, the default) keeps the rule above.
+ * Whether the hint was on screen for a submitted box: the record proposes that it
+ * obstructs, and the person reached the obstruction question. With only a path that is
+ * the only question, so it was shown unless the box is Not an object. Always false for
+ * annotators.
  *
  * `recordEntry` is always the image record's suggestion, never the request's.
  */

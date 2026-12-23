@@ -1,12 +1,9 @@
 import { AUTH_COPY } from "./authCopy";
 
 /**
- * Reading the answers of the auth routes in the browser.
- *
- * Sign-in, sign-up and the password reset routes sit behind a request limit in
- * nginx (deploy/coolify/nginx.conf), which answers 429 itself, before the app. So a
- * form checks the status first and never relies on the body being the app's
- * JSON: readJson gives {} for anything that is not JSON.
+ * Reads the auth routes' answers. nginx's request limit answers 429 itself,
+ * before the app, so a form checks the status first and never counts on JSON:
+ * readJson gives {} for anything else.
  */
 export const RATE_LIMITED = 429;
 
@@ -26,9 +23,8 @@ export async function readJson(res) {
 }
 
 /**
- * The message for a 429. The app's own 429s carry a message of their own (the
- * five-minute wait on resend-verification), which is kept. The limit's says to
- * wait a minute.
+ * The message for a 429. The app's own 429s carry their own message, which is
+ * kept. nginx's do not, so they get one that says to wait a minute.
  */
 export function rateLimitMessage(data) {
   return typeof data?.message === "string" && data.message ? data.message : AUTH_COPY.tooManyAttempts;

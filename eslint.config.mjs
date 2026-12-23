@@ -73,12 +73,9 @@ export default [
     },
 
     /**
-     * Page width and side padding belong to <Container>, not to screens.
-     *
-     * Tailwind's `container` is what caused the misalignment this rule exists to
-     * prevent: unconfigured it uses *stepped* max-widths, so the shell snaps
-     * between breakpoints instead of resizing, and any element not using it
-     * drifts out of alignment below 1280. See docs/design-system/README.md §3.
+     * Page width and side padding belong to <Container>, not to screens. Tailwind's
+     * `container` snaps between widths, so anything not using it goes out of line. See
+     * docs/design-system/README.md §3.
      */
     {
         files: ["src/pages/**/*.{js,jsx,ts,tsx}", "src/features/**/*.{js,jsx,ts,tsx}"],
@@ -108,9 +105,8 @@ export default [
     },
 
     /**
-     * Raw <button> belongs in the component library, not in screens. Every
-     * screen-level button should come from @/ui so there is one place to
-     * change how a button looks.
+     * A raw <button> belongs in the component library, not in screens, so there is one
+     * place to change how a button looks.
      */
     {
         files: ["src/pages/**/*.{js,jsx,ts,tsx}", "src/features/**/*.{js,jsx,ts,tsx}"],

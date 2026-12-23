@@ -5,12 +5,8 @@ import { IAnnotationState } from "./AnnotationState";
 import { DefaultAnnotationState } from "./DefaultAnnotationState";
 
 /**
- * Active while a contributor drags out a new box.
- *
- * The zero-sized box already exists by this point — DefaultAnnotationState
- * creates it on the initial press. Movement stretches it, and releasing decides
- * whether this was a real drag or just a click on empty canvas, in which case
- * the box has no size and is discarded.
+ * Dragging out a new box, which DefaultAnnotationState creates with no size on the
+ * press. If the press was only a click, the box is thrown away on release.
  */
 export default class CreatingAnnotationState implements IAnnotationState {
   private readonly context: ReactPictureAnnotation;
@@ -50,12 +46,8 @@ export default class CreatingAnnotationState implements IAnnotationState {
     const data = shapeIndex !== -1 ? shapes.splice(shapeIndex, 1)[0] : undefined;
 
     let makeNewBox = false;
-    // Zero on either axis means the mouse never actually moved: a click, not a
-    // drag. Keeping it would litter the image with invisible boxes that still
-    // block submission for being unlabeled.
-    //
-    // A box thinner than a few screen pixels counts as a click too: it was
-    // too small to click afterwards, so it could never be labelled or deleted.
+    // No size means a click, not a drag. A box a few pixels thin counts as one too: it
+    // would be too small to click, so it could never be labelled or deleted.
     if (
       data &&
       !isTooSmallToKeep(data.getAnnotationData().mark, this.context.scaleState.scale)

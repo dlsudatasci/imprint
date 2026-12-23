@@ -1,13 +1,8 @@
 import { categoryKey } from "@/util/categoryOptions";
 
 /**
- * Moving between a session's images from the progress strip.
- *
- * The strip asks, and the annotation tool moves: only the tool knows whether
- * the image on screen has changes the server does not have yet. An image
- * already sent and changed since is sent again first, so going back and
- * jumping forward never leaves a change only in this browser. The tutorial
- * goes the same way, against its mocked endpoints.
+ * Moving between a session's images. The progress strip asks and the tool moves, since
+ * only the tool knows whether this image has changes to send first.
  */
 
 /** The window event the strip sends, with the image to open (1-based) as its detail */
@@ -22,15 +17,10 @@ export function requestImage(target) {
 const round = (n) => (typeof n === "number" && Number.isFinite(n) ? Math.round(n * 10) / 10 : null);
 
 /**
- * A short text that is the same exactly when the answers on an image are the
- * same: every answered or drawn box (its category, place and answers) and,
- * where they are asked, Step 3's answers, contributors' Step 1 (hasSidewalk,
- * so changing it counts as a change) and the sidewalk outline. Box order does
- * not count (the tool reorders boxes on every click), nor do suggestions not
- * answered yet, which are never sent. A category is read as its option's
- * value (categoryKey), so "Utility Post" and `utility_post`, which the panel
- * turns into each other when it opens, are one category. One typed in with
- * Other... is compared as written.
+ * A text that is the same exactly when an image's answers are the same: its answered
+ * and drawn boxes, Step 1, Step 3 and the outline. Box order does not count, since it
+ * changes on every click, nor do suggestions not answered yet. A category is read as
+ * its option's value (matchCategory).
  */
 export function answerSignature({ boxes = [], scene = null, hasSidewalk = null, mask = null } = {}) {
   const answered = (Array.isArray(boxes) ? boxes : [])
@@ -51,12 +41,11 @@ export function answerSignature({ boxes = [], scene = null, hasSidewalk = null, 
 }
 
 /**
- * What leaving an image takes:
- *   "stay"   nowhere to go: the image on screen, outside the session, or past the furthest reached
- *   "send"   an image already sent, changed since: send it again, then go
- *   "finish" the same for an annotator, whose image is sent from its last step: they finish it first
- *   "go"     nothing to send: go at once
- * `current` and `target` are 1-based, `reached` the furthest image reached.
+ * What leaving an image takes. All numbers are 1-based:
+ *   "stay"   nowhere to go: this image, outside the session, or past the furthest reached
+ *   "send"   sent before and changed since: send it again, then go
+ *   "finish" the same for an annotator, who finishes it from its last step
+ *   "go"     nothing to send
  */
 export function leaveAction({ current, target, reached, total, changed, isAnnotator = false }) {
   if (!Number.isInteger(target) || target < 1 || target === current) return "stay";

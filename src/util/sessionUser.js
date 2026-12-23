@@ -1,37 +1,18 @@
 /**
- * What the login cookie holds about the signed-in person.
+ * What the login cookie holds about the person: only the fields the app reads from the
+ * session. The browser sends it on every request, and with the whole user record
+ * NextAuth would split it into several cookies, which nginx refuses with a 502.
  *
- * The session is a JWT kept in an encrypted cookie that the browser sends on
- * every request. It carries only the fields the app reads from session.user or
- * token.user, so it stays small and holds no password hash, demographics or
- * token hashes. With the whole users document in it, the activity feed (up to
- * 100 entries) included, NextAuth would split it into several Set-Cookie
- * headers, and nginx would answer 502 ("upstream sent too big header") at
- * sign-in.
- *
- * Each field and where it is read:
- *
- *   _id                     every API route and getServerSideProps that finds
- *                           the account (as a string), and the admin pages
- *   username                annotationGet, annotationSubmit, annotationComplete,
- *                           annotationAbandon, the annotate form, the finished
- *                           screen, the navbar, the dashboard, the _id backfill
- *   email                   choose-username and complete-profile (the upsert
- *                           key), the navbar's account menu, /check-email
- *   name, image             choose-username and complete-profile (the Google
- *                           profile saved on the account)
+ *   _id                     every API route that finds the account, as a string
+ *   username                the annotation routes, the navbar and the dashboard
+ *   email                   the onboarding routes, the account menu, /check-email
+ *   name, image             the onboarding routes (the Google profile)
  *   role                    the dashboard, when the database cannot be read
  *   hasCompletedTutorial    the navbar and the dashboard
  *   isNewGoogleUser         /choose-username and the dashboard's redirect
- *   isProfileIncomplete     the navbar, /complete-profile, the finished screen
- *                           and the dashboard
+ *   isProfileIncomplete     the navbar, /complete-profile and the dashboard
  *   needsEmailVerification  the navbar, /check-email and the dashboard
- *   emailVerifiedAt         set with needsEmailVerification when a page reports
- *                           the address confirmed (the jwt update branch)
- *
- * Not kept: totalAnnotations (the dashboard reads it from the database),
- * isPilot (nothing reads it from the session), age (only used to work out
- * isProfileIncomplete at sign-in), and everything else in the document.
+ *   emailVerifiedAt         set with needsEmailVerification
  */
 export const SESSION_USER_FIELDS = Object.freeze([
   "_id",
@@ -47,10 +28,7 @@ export const SESSION_USER_FIELDS = Object.freeze([
   "emailVerifiedAt",
 ]);
 
-/**
- * Never sent to the browser, even if one is added to SESSION_USER_FIELDS by
- * mistake: the session callback removes them.
- */
+/** Never sent to the browser, even if one is added to SESSION_USER_FIELDS by mistake. */
 export const NEVER_IN_SESSION = Object.freeze([
   "hashedPassword",
   "activities",
@@ -61,11 +39,7 @@ export const NEVER_IN_SESSION = Object.freeze([
   "resetPasswordExpire",
 ]);
 
-/**
- * The cookie's copy of a person: only SESSION_USER_FIELDS, _id as a string,
- * and no field that is undefined. Anything that is not an object is returned
- * as it is.
- */
+/** The cookie's copy of a person: SESSION_USER_FIELDS only, with _id as a string. */
 export function toSessionUser(user) {
   if (!user || typeof user !== "object") return user;
   const out = {};

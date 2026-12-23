@@ -1,30 +1,17 @@
 import { IShapeData } from "./Shape";
 
 /**
- * The shape of one box drawn on an image.
+ * One box on an image.
  *
- * Boxes come from two sources, and `editable` tells them apart:
+ *   editable: true   the person drew it, and can move or delete it
+ *   editable: false  the model suggested it, and it can only be judged
  *
- *   editable: true   the contributor drew it. Freely movable and deletable.
- *   editable: false  the detection model suggested it. It can't be deleted,
- *                    only judged — whether the model was right is itself
- *                    research data worth keeping.
+ * A suggestion's judgment is in `selected` and `isRejected`: neither is unanswered,
+ * `selected` means it obstructs, `isRejected` that it does not. For annotators
+ * `selected` means kept as a real object, and `obstructs` comes in a later step.
  *
- * For a suggestion, `selected` and `isRejected` carry that judgement, giving
- * three meaningful states: both false means untouched (drawn as a yellow dashed
- * box, and the form won't submit while any remain), `selected` means it does
- * block the path, `isRejected` means it doesn't. For annotators (Step 1
- * Objects) `selected` means "kept as a real object" instead, and every box
- * carries `obstructs: null` until the obstruction step exists.
- *
- * `comment` holds the obstruction label, such as "tree" or "parked_car". It is
- * underscored because it doubles as a machine-readable class; the interface
- * title-cases it for display.
- *
- * `initialState` snapshots the suggestion as the model gave it, before any
- * edits. Comparing against it at submit time is how telemetry distinguishes a
- * suggestion accepted as-is from one the user had to nudge into place — that
- * ratio is a direct read on how good the model actually is.
+ * `comment` is the label, underscored ("parked_car"). `initialState` is the suggestion
+ * as the model gave it, to tell later whether the person changed it.
  */
 export interface IAnnotation<T = IShapeData> {
   comment?: string;
@@ -39,9 +26,8 @@ export interface IAnnotation<T = IShapeData> {
   onSidewalk?: boolean;
   confidence?: number | null;
   /**
-   * The obstruction classifier's proposal, from the image record, once a
-   * trained classifier's proposals are loaded. Shown as a hint on Question 2,
-   * never as an answer. Absent before then and on drawn boxes.
+   * The obstruction classifier's proposal, from the image record. A hint on Question 2,
+   * never an answer. Absent on drawn boxes.
    */
   proposedObstructs?: boolean;
   obstructionProbability?: number;

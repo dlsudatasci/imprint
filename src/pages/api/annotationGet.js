@@ -29,45 +29,25 @@ import { serverTimer } from "@/util/serverTiming";
 import { capPosition, completedCount as sentCount } from "@/util/validators/sessionPosition";
 
 /**
- * POST /api/annotationGet — gives the annotate page a batch of images to work
- * through.
+ * POST /api/annotationGet — gives the annotate page a batch of images.
  *
- * Called in two ways, told apart by whether the request carries a count:
+ *   {}                            is a session in progress? Never creates one
+ *   { annotationTotalCount: 10 }  start a new batch of this size
  *
- *   {}                            "is anything already in progress?" Used by
- *                                 the navbar and dashboard to decide whether to
- *                                 offer Resume. Never creates a session.
- *   { annotationTotalCount: 10 }  "start a new batch of this size"
- *
- * A contributor has at most one active session, and an existing one always
- * wins — the requested count is ignored until the current batch is finished or
- * abandoned.
- *
- * Because the images and the progress position are stored server-side, a
- * session survives signing out or moving to another computer.
+ * A person has at most one active session, and an existing one always wins. It is
+ * stored on the server, so it survives signing out or changing computers.
  *
  * Who sees what:
- *   annotators    reference images first, then model-development images
- *                 (poolStatus "model_dev": the training, validation and test data),
- *                 the ones no annotator has done before any image twice, with no
- *                 city shares (see drawAnnotatorModelDev)
- *   contributors  deployment images (poolStatus "served", not reference) with
- *                 reference images mixed in at one in eight
+ *   annotators    reference images first, then model-development ones (poolStatus
+ *                 "model_dev")
+ *   contributors  deployment images (poolStatus "served"), with reference images mixed in
+ *                 at one in eight
  *   nobody        reserve images (poolStatus "reserve") until promoted
- * Annotators see the pre-annotation suggestions on every image they are served,
- * reference images included. Contributors must never be served a
- * model-development image, so every new session is also checked image by image
- * with canServeImage after the draw.
+ * Contributors must never get a model-development image, so a new session is also checked
+ * image by image (canServeImage).
  *
- * A contributor whose email address is not confirmed gets 403 { code:
- * "EMAIL_NOT_VERIFIED" } for both kinds of call, read from the database on
- * every request. Annotators and admins are never refused.
- *
- * For speed, the answers carry a Server-Timing header (auth, check, draw,
- * prepare, save; durations only), every draw sorts ids rather than whole
- * records (leastAnnotatedPipeline), and the reads that do not depend on each
- * other run together. Which images can be drawn, and what is saved, is
- * unchanged.
+ * A contributor whose email is not confirmed gets 403 { code: "EMAIL_NOT_VERIFIED" }. The
+ * Server-Timing header says how long each part took.
  */
 
 function ensureModelVersion(imgRecords) {
@@ -115,14 +95,9 @@ async function mergeUserAnnotations(db, userId, imgRecords) {
 }
 
 /**
- * The model-development part of a new annotator session. The images no
- * annotator has completed come first, those open in nobody else's session
- * before those that are, then the least-done (pickAnnotatorModelDev has the
- * order).
- *
- * "Done" is read from the annotators' completed annotations, not from
- * annotationCount, which only moves when a session completes. "Open" is
- * another user's active session: the annotator's own would have been resumed.
+ * The model-development part of an annotator's session: images nobody has done first,
+ * then the least done (pickAnnotatorModelDev has the order). "Done" is read from the
+ * completed annotations, since annotationCount moves only when a session completes.
  */
 async function drawAnnotatorModelDev(db, userId, completedImageIDs, requested) {
   if (requested <= 0) return [];
@@ -250,22 +225,16 @@ const handler = async (req, res) => {
         ? existingSession.completedImageIDs.length
         : 0;
 
-      // Prefer the explicitly saved position — someone who clicked Previous is
-      // sitting on an image they've already submitted, so counting completions
-      // would jump them forward again. Falling back to "one past the last
-      // completed" covers sessions saved before currentCount was tracked.
-      // Never past the next unfinished photo, also for a position stored
-      // before the server capped it, or a furthest reached from photos sent
-      // out of order by a hand-made request
+      // The saved position first: someone who clicked Previous is on an image already
+      // sent, so counting would jump them forward. Older sessions have none, so count
+      // those. Never past the next unfinished photo.
       const cap = (n) => capPosition(n, { total: sortedImgRecords.length, completedCount: sentCount(existingSession) });
       const currentCount = cap(existingSession.currentCount
         || Math.min(completedCount + 1, existingSession.totalCount));
 
-      // referenceGroundTruth (other annotators' answers, the contributors'
-      // answer key) never leaves the server (both roles), nor
-      // step3AnnotationList
-      // The suggestion threshold the session started with, or the stored one
-      // for a session that has none
+      // Never send referenceGroundTruth, which is the answer key, or
+      // step3AnnotationList. The threshold is the one the session started with, or the
+      // stored one if it has none.
       sendTiming();
       return res.json({
         imgRecords: sortedImgRecords.map(toClientImage),
@@ -321,10 +290,8 @@ const handler = async (req, res) => {
       .find({ userId, status: "completed" }, { projection: { imageID: 1 } })
       .toArray()
       .then((docs) => docs.map((d) => d.imageID));
-    // Mix reference images into contributor sessions at one in eight. The
-    // rate is held over the contributor's whole participation: the count
-    // comes from every image they were served in earlier sessions, so short
-    // sessions do not over- or under-sample reference images.
+    // One reference image in eight, held over all of the contributor's sessions, so
+    // short ones do not get too many or too few.
     const priorServedRead = isAnnotator ? Promise.resolve([]) : db
       .collection("sessions")
       .aggregate([
@@ -337,13 +304,8 @@ const handler = async (req, res) => {
     let imgRecords;
 
     if (isAnnotator) {
-      // Annotators complete all 150 reference images before moving on to
-      // model-dev images. Both kinds keep their pre-annotation suggestions,
-      // which annotators verify. Model-dev images carry poolStatus
-      // "model_dev", which no contributor query matches. The model-dev images
-      // nobody has done come before any image twice and cities get no share:
-      // each annotator was asked for 200, which covers all 1,002 only without
-      // repeats (drawAnnotatorModelDev).
+      // Annotators finish every reference image before the model-development ones
+      // (drawAnnotatorModelDev).
 
       // Local testing only: ANNOTATOR_MODEL_DEV_FIRST=true skips the
       // reference images so the whole session is model-dev (see
@@ -380,10 +342,8 @@ const handler = async (req, res) => {
         [imgRecords[i], imgRecords[j]] = [imgRecords[j], imgRecords[i]];
       }
     } else {
-      // Mix reference images into contributor sessions at one in eight. These
-      // are indistinguishable in the UI but let us measure contributor
-      // reliability by comparing their answers to the annotator ground truth.
-      // The images served in earlier sessions were read above.
+      // Reference images look like any other, but have the annotators' answers, so they
+      // measure how reliable a contributor is.
       const priorServed = priorServedResult[0]?.served ?? 0;
       const refCount = calculateReferenceCount(annotationTotalCount, priorServed);
       const regularCount = annotationTotalCount - refCount;

@@ -1,13 +1,7 @@
 import React from 'react';
 import { cn } from './cn';
 
-/**
- * Small status pill, used for session states and counts.
- *
- * Pick `tone` for what the badge means, not for the colour you want — the
- * colour follows from the meaning. That keeps success and failure reading the
- * same way everywhere on the platform.
- */
+/** Small status pill. Pick `tone` for what it means, not for its color. */
 export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {

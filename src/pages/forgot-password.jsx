@@ -9,19 +9,8 @@ import { isRateLimited, readJson, rateLimitMessage } from "@/features/auth/authR
 const COPY = AUTH_COPY.forgot;
 
 /**
- * Requests a password reset link by email.
- *
- * The confirmation message is deliberately vague ("if that email exists") and
- * appears whether or not the address is registered. The endpoint answers
- * identically in both cases, so this page can't be used to find out who has an
- * account.
- *
- * Only applies to password accounts. Someone who signed up with Google has no
- * password to reset and receives nothing, which the page says under the
- * form, so they are not left waiting for an email.
- *
- * The same AuthScreen as the other auth pages, wording from authCopy.js,
- * autocomplete, and the result announced to screen readers.
+ * Requests a password reset link. The page and the endpoint answer the same
+ * whether or not the address is registered, so neither shows who has an account.
  */
 export default function ForgotPassword() {
     const [email, setEmail] = useState("");

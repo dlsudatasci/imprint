@@ -1,9 +1,6 @@
-// The NASA-TLX and the exit questionnaire are contributor instruments.
-// Annotators are never prompted and cannot submit either.
-//
-// The role passed in must come from the database, not session.user.role,
-// because an admin can change it after sign-in. A missing role counts as a
-// contributor, the same way isAnnotator is computed everywhere else.
+// The NASA-TLX and the exit questionnaire are for contributors only. The role must come
+// from the database, since an admin can change it after sign-in. A missing role is a
+// contributor.
 export function takesContributorInstruments(role) {
   return role !== "annotator";
 }

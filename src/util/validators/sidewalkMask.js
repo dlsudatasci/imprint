@@ -1,20 +1,12 @@
 /**
- * The annotator's sidewalk outline (Step 2), shared by the annotation tool and
- * the submit route. No DOM.
- *
- * The outline is a set of simple polygons in the display copy's pixels, the
- * same space as the box marks and Image.width and Image.height:
+ * The annotator's sidewalk outline, shared by the tool and the submit route:
  *
  *   { noSidewalk: false, polygons: [{ id: "w1", kind: "walk", points: [{ x, y }, ...] }, ...] }
  *
- * An outline is one or more walking-space polygons (kind "walk"), and the mask
- * it describes is their union. There are no cut outs: the outline runs under
- * objects standing on the sidewalk. An image with no sidewalk or pedestrian
- * path records { noSidewalk: true, polygons: [] }, an empty mask kept as a
- * negative example. The pixel masks are drawn from these polygons outside
- * IMPRINT. Model-development images get an outline, and so do the 30 reference
- * images flagged sidewalkAgreement: true, for agreement between annotators
- * only.
+ * The points are in the photo's own pixels, and the mask is the union of the polygons.
+ * The outline runs under objects standing on the sidewalk, so there are no cut outs. A
+ * photo with no sidewalk has { noSidewalk: true, polygons: [] }, kept as a negative
+ * example.
  */
 
 export const SIDEWALK_MASK_LIMITS = Object.freeze({ maxPolygons: 30, maxPoints: 300 });
@@ -29,11 +21,9 @@ const MESSAGES = Object.freeze({
 });
 
 /**
- * Model-development images get an outline, for training and evaluation.
- * Reference images get none, except the 30 marked sidewalkAgreement: true,
- * whose outlines measure agreement between annotators and are never used to
- * train, tune or test a model. Only the literal true counts. The flag is set
- * when the data is prepared, not by the site.
+ * Model-development images get an outline. Reference images get none, except those
+ * flagged sidewalkAgreement: true, whose outlines only measure agreement between
+ * annotators and never train a model.
  */
 export function requiresSidewalkMask(image) {
   if (!image) return false;
@@ -85,10 +75,7 @@ export function segmentsIntersect(a, b, c, d) {
   return false;
 }
 
-/**
- * At least 3 points, no zero-length edge, and no two non-adjacent edges
- * intersecting (touching included). O(n²), fine at 300 points.
- */
+/** At least 3 points, no zero-length edge, and no two edges crossing or touching. */
 export function isSimplePolygon(points) {
   if (!Array.isArray(points) || points.length < 3 || !points.every(isPoint)) return false;
   const n = points.length;
@@ -136,10 +123,8 @@ function normalizePoints(points, w, h) {
 }
 
 /**
- * A copy with every point clamped to the image (when its size is known) and
- * rounded, and consecutive duplicate points removed. null stays null, and a
- * value that is not a mask object is returned as it is for validation to
- * refuse. Does not mutate.
+ * A copy with every point clamped to the image and rounded, without repeats. Anything
+ * that is not a mask is returned as it is, for validation to refuse.
  */
 export function normalizeSidewalkMask(mask, w, h) {
   if (mask === null) return null;

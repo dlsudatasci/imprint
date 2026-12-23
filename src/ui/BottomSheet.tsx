@@ -2,40 +2,17 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { snapPoints, clampSheet, nearestSnap, springStep, SNAP_ORDER } from "./sheetSnap";
 
 /**
- * The answers sheet on phones and tablets: the photo fills the screen above
- * it and stays usable, and the sheet is pulled up to show more.
+ * The answers sheet on phones and tablets. Written here since the libraries' sheets are
+ * modal or cover the screen, and the photo above this one must stay usable.
  *
- * Written here rather than taken from a library: it must not be modal, and it
- * shares the screen with the photo's own touch handling. vaul is built on a
- * modal dialog and react-modal-sheet covers the whole screen.
+ * - A header, a body that scrolls and a footer. Only the header drags the sheet. It rests
+ *   at the points in sheetSnap.js, and the caller holds which one.
+ * - It slides with a transform, so the photo's canvas is not rebuilt.
+ * - `compact` is the sheet under the full-screen photo: at rest, only the handle.
  *
- * Three parts: a header (the handle and what the caller puts under it, always
- * in view), a body that scrolls, and a footer that is always in view (the
- * action bar). Only the header drags the sheet. It allows sideways scrolling,
- * so rows of chips in it still scroll while a vertical drag moves the sheet.
- * The sheet rests at the points from sheetSnap.js: collapsed, half, full, and
- * panel while a box is open. It is controlled: the caller holds the snap.
- *
- * The sheet slides with a transform and the photo above it never resizes, so
- * the photo's canvas is not rebuilt during a drag. No animation with reduced
- * motion.
- *
- * It moves like a sheet on iOS: it follows the finger 1:1, a release lands
- * where its speed carries it, and it gets there on a critically damped spring
- * that starts at the finger's speed. It can be grabbed again mid-way and
- * follows the finger from where it is on the screen. It never rests higher than
- * its content needs (sheetSnap.js), and the content shows as it is pulled up.
- *
- * `compact` is the sheet under the full-screen photo: at rest only the handle
- * shows, and the footer comes up with the sheet. The same elements in the
- * same places, so nothing is rebuilt when it changes.
- *
- * Only the body scrolls (`data-sheet-scroll`). The container clips the sheet
- * while it is slid down, and must never scroll itself: a browser asked to
- * bring something into view scrolls a hidden-overflow box too, which shifts
- * the whole screen and leaves it shifted. So it uses `overflow: clip`, which
- * cannot be scrolled, with `hidden` for browsers without it, and is marked
- * `data-no-scroll` for the caller's guard.
+ * Only the body may scroll. A browser bringing something into view also scrolls a box
+ * with hidden overflow, which would shift the whole screen. So the container uses
+ * `overflow: clip`, and `data-no-scroll` for the caller's guard.
  */
 
 export type SheetSnap = "collapsed" | "half" | "full" | "panel";
@@ -60,9 +37,8 @@ export interface BottomSheetProps {
 }
 
 /**
- * `overflow: clip` clips like `hidden` but makes no scroll container, so
- * nothing can scroll the box. A browser that does not know it ignores the
- * inline value and keeps the class's `overflow: hidden`.
+ * `overflow: clip` clips like `hidden` but cannot be scrolled. A browser that does not
+ * know it keeps the class's `overflow: hidden`.
  */
 export const NO_SCROLL_STYLE: React.CSSProperties = { overflow: "clip" };
 

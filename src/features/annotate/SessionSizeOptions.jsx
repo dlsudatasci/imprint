@@ -1,7 +1,6 @@
 /**
- * The session picker's words and its size cards, shared by the picker itself
- * (selection.jsx) and the annotation guide's picture of it, so the guide
- * shows the picker as it is and changes with it.
+ * The session picker's words and size cards, shared with the annotation guide's
+ * picture of it, so the two always match.
  */
 export const SESSION_PICKER_COPY = Object.freeze({
   title: "How many images would you like to annotate?",
@@ -11,10 +10,7 @@ export const SESSION_PICKER_COPY = Object.freeze({
   starting: "Starting...",
 });
 
-/**
- * One selectable card per session size. `onSelect` is optional: without it
- * the cards are a picture (the guide), not controls.
- */
+/** One card per session size. Without `onSelect` they are a picture, not controls. */
 export default function SessionSizeOptions({ options, selected, onSelect, disabled = false }) {
   return (
     <div className="flex flex-wrap justify-center gap-5 mt-2">

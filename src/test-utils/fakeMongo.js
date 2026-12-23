@@ -1,11 +1,9 @@
 /**
- * A small in-memory stand-in for the MongoDB driver, for code that is handed a `db`, such as the
- * campaign sender. It keeps documents in arrays and supports what that code uses: equality
- * (ObjectIds and dates compared by value, null matching a missing field), `$in`, `$lt`, `$gte`,
- * `$exists`, `$ne` and `$or` in filters, `$set`, `$unset`, `$inc` and `$push` with `$each` and
- * `$slice` in updates, `upsert` on findOneAndUpdate, unique indexes made with createIndex (a
- * duplicate insert throws code 11000, as the driver does), find with a projection, findOne,
- * findOneAndUpdate (the updated document, or null), distinct and countDocuments.
+ * A small in-memory stand-in for the MongoDB driver, for code that is handed a `db`. It
+ * supports only what that code uses:
+ * - filters: equality, `$in`, `$lt`, `$gte`, `$exists`, `$ne`, `$or`
+ * - updates: `$set`, `$unset`, `$inc`, `$push` with `$each` and `$slice`, `upsert`
+ * - unique indexes: a duplicate insert throws code 11000, as the driver does
  */
 
 const isObjectId = (v) => v && typeof v === "object" && typeof v.toHexString === "function";

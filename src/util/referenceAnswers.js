@@ -1,14 +1,9 @@
 import { SCENE_SCALE } from "@/util/validators/sceneScale.mjs";
 
 /**
- * Copies an annotator's answers on a session's reference images to the Image
- * records (referenceGroundTruth), which contributors are later scored against.
- * Called when a session ends, finished or stopped early. A contributor's
- * answers are not copied and stay in the annotations collection.
- *
- * The sidewalk outline is deliberately not copied: contributors are never
- * scored on outlines, and the agreement outlines on flagged reference images
- * are read from the annotations collection.
+ * Copies an annotator's answers on reference images onto the Image records
+ * (referenceGroundTruth), which contributors are scored against. Called when a session
+ * ends. The sidewalk outline is not copied, since contributors are never scored on it.
  *
  * @param {import("mongodb").Db} db
  * @param {{ userId: string, sessionImageIDs: unknown[], sentImageIDs?: unknown[], submittedAt?: Date }} options

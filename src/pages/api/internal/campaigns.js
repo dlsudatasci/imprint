@@ -4,22 +4,14 @@ import { sendCampaign } from "@/util/campaigns/sendCampaign.mjs";
 import { campaignRouteAllowed } from "@/util/campaigns/internalAccess.mjs";
 
 /**
- * POST /api/internal/campaigns: runs a participant email campaign. Body `{
- * campaign, mode, previewTo?, limit?, pauseMs? }`, answered with the sender's
- * counts as JSON (src/util/campaigns/sendCampaign.mjs).
+ * POST /api/internal/campaigns — runs a participant email campaign
+ * (src/util/campaigns/sendCampaign.mjs).
  *
- * It is called from the app's terminal in Coolify, and the daily scheduled
- * task calls it with `mode: "auto"`, both with one `node -e` line that posts
- * to http://127.0.0.1:3000. It works only from inside the container and with
- * CAMPAIGN_SECRET (internalAccess.mjs). Anything else is a 404.
+ * Body `{ campaign, mode, previewTo?, limit?, pauseMs? }`, answered with counts.
+ * `campaign` is an id, a family name or "all".
  *
- * `campaign` may also be a family name ("milestone", "inactivity") or "all",
- * which the daily task posts with `mode: "auto"`. The sender refuses
- * `exit-questionnaire` in `auto`, whatever CAMPAIGN_AUTOSEND says, so this
- * route can never send it on its own.
- *
- * A run of 50 with the 1.5 s pause takes about two minutes, which the
- * standalone server allows.
+ * It works only from inside the container and with CAMPAIGN_SECRET
+ * (internalAccess.mjs). Anything else is a 404.
  */
 
 function notFound(res) {

@@ -16,27 +16,15 @@ import { CATEGORY_OPTIONS } from "@/util/categoryOptions";
 import { DEMO_IMAGES, DEMO_IMAGE_SIZE, TICKS, demoFrame, tickOf } from "./demoScript";
 
 /**
- * The annotation screen as the preview draws it (HowItWorks).
+ * The annotation screen as the preview draws it (HowItWorks), from the tool's own
+ * components where they stand alone, so it matches the tool. The photo is an <img>
+ * with the boxes drawn over it, since the tool's canvas needs a session.
  *
- * Built from the tool's own pieces wherever they stand alone, so the preview
- * matches what a contributor will meet: the box panel (DefaultInputSection,
- * SeverityPicker), the answers under the photo (ObjectTrays) and Step 2
- * (SceneQuestions), all with the real buttons and wording. The photo is an
- * <img> with the boxes drawn over it in the canvas's colours (Shape.ts), since
- * the tool's canvas needs a contributor's session.
+ * It is laid out at a fixed width and filmed by a camera. The cursor and the camera
+ * are placed on the DOM after each render, from the elements' measured positions,
+ * so they stay on the real buttons whatever the wording.
  *
- * Laid out at a fixed design width, without the session thumbnails and the
- * "Sidewalk #n" title, and filmed by a camera that fills the preview's frame:
- * close in on the photo while objects are answered and drawn, back out to the
- * whole page for Step 2 and Next Image. The step card sits over the
- * bottom-left corner, and fades while the action passes under it (where the
- * script says, and wherever else it happens): the camera never moves for it.
- * Nothing in it can be focused or clicked: the parent marks it inert and
- * aria-hidden, and the captions carry the same content for screen readers.
- *
- * The cursor and the camera are positioned straight on the DOM after each
- * render (useLayoutEffect), from the frame's targets, measured in the page as
- * it is. That keeps them on the real buttons whatever the fonts or wording.
+ * Nothing here can be focused or clicked: the parent marks it inert.
  */
 
 export const STAGE_WIDTH = 1200;
@@ -73,12 +61,8 @@ const LABEL_H = BOX.fontSize + BOX.paddingY * 2;
 const DRAFT_LINE = boxLineStyle({ editable: true });
 
 /**
- * The element a cursor target points at, or null when it is not on screen.
- * Found by tags the real components carry (data-control on the panel's
- * buttons, data-scene-option on Step 2's), never by their wording, so
- * rewording a button in the tool does not lose the cursor. A box or an image
- * point gives the photo. DemoStage.test.jsx checks every target the script
- * uses can be found when the cursor goes to it.
+ * The element a cursor target points at, or null. Found by data attributes, never
+ * by wording, so rewording a button does not lose the cursor.
  */
 export function findTarget(root, target, boxes) {
   if (!target) return null;
@@ -96,11 +80,9 @@ export function findTarget(root, target, boxes) {
 }
 
 /**
- * The first photo's answer lists at their fullest in the run (every object
- * answered, Lamp Post #2 drawn). Laid out invisibly under the real lists, so
- * the close shot can be framed for their tallest from the start and the
- * camera never moves as they grow. Its ids are dropped as it mounts, so the
- * page has one of each.
+ * The answer lists at their fullest in the run. Laid out invisibly under the real
+ * ones, so the close shot fits them from the start and the camera never moves as
+ * they grow.
  */
 const FULLEST_BOXES = demoFrame(tickOf("drawn-confirm", "end") / TICKS).boxes;
 const FULLEST_TRAYS = buildTrays(FULLEST_BOXES, { labels: buildDisplayLabels(FULLEST_BOXES) });
@@ -348,12 +330,8 @@ function lerp(a, b, t) {
 }
 
 /**
- * The camera for a region: the scale that fits it, with a margin, in the
- * screen, never smaller than the scale that fits the whole stage and never
- * over MAX_ZOOM, and the offset that centres it. The stage is not held
- * inside the screen: beyond its edges is the same ground colour, so nothing
- * shows. The step card takes no room from the camera, and the camera never
- * moves for it (it fades instead, see cardCovers).
+ * The camera for a region: the scale that fits it with a margin, between the whole
+ * stage's scale and MAX_ZOOM, and the offset that centres it.
  */
 export function cameraFor(region, view, stage) {
   const base = Math.min(view.w / stage.w, view.h / stage.h);
@@ -371,9 +349,8 @@ export function cameraFor(region, view, stage) {
 const COVERED_OPACITY = 0.3;
 
 /**
- * Whether the step card is in the way (screen px): the cursor near it, or
- * more than `share` of a box, panel or list under it. A corner brushing the
- * card does not count, so it does not fade for nothing.
+ * Whether the step card is in the way: the cursor near it, or more than `share` of
+ * a box, panel or list under it. A corner brushing it does not count.
  */
 export function cardCovers(card, { pointer = null, areas = [] }, { gap = 8, share = 0.05 } = {}) {
   if (!card) return false;
@@ -387,10 +364,8 @@ export function cardCovers(card, { pointer = null, areas = [] }, { gap = 8, shar
 }
 
 /**
- * The camera, panned down so nothing above design y `top` shows: the close
- * shot of the photo starts at the photo's grey well, without the Step 1
- * heading and a cut-off line of its instructions. Never so far that the top
- * of `region` itself goes off the screen.
+ * The camera, panned down so nothing above `top` shows, but never so far that the
+ * top of `region` goes off the screen.
  */
 export function keepBelow(camera, top, region) {
   const highest = -top * camera.z;
@@ -399,14 +374,9 @@ export function keepBelow(camera, top, region) {
 }
 
 /**
- * The close shot of the work: `region` is the Step 1 card from the inside of
- * the photo's grey well down to the foot of its answer lists at their
- * fullest, so the photo and the lists under it. The shot shows all of its
- * width, nothing cropped (cropping cut the lists' words), as much of its
- * height as fits, centred in the frame, so the room above and below is the
- * same. Above, that room shows the foot of Step 1's instructions, which
- * DemoStage blurs (showsAbove). Never past MAX_ZOOM. It is the same all
- * through the run, so the camera holds still.
+ * The close shot: the photo and the lists under it, at full width so no words are
+ * cut, centred in the frame. The same all through the run, so the camera holds
+ * still.
  */
 export function workShot(region, view) {
   const z = Math.min(MAX_ZOOM, view.w / region.w, view.h / region.h);
@@ -419,10 +389,8 @@ export function showsAbove(top, camera) {
 }
 
 /**
- * Whether design y `top` (Next Image's) would show in the frame with this
- * camera. In the close shot Next Image is faded out while it would, so the
- * room under the lists is plain ground, not a cut-off button, and back in as
- * the camera goes out to the whole page.
+ * Whether `top` (Next Image's) would show with this camera. In the close shot Next
+ * Image fades out while it would, instead of showing cut off.
  */
 export function showsBelow(top, camera, view) {
   return top * camera.z + camera.y < view.h;
@@ -437,11 +405,8 @@ const CARD_EDGE = 24;
 const CARD_INSET = 16;
 
 /**
- * Where the step card sits on a laptop: inside the photo's bottom-left
- * corner, CARD_INSET px in, as the close shot of the photo shows it. From the
- * layout and the frame's size only, not from the frame being played, so the
- * card stays put. Never off the frame's edges. Returns the card's left and
- * its bottom, in px from the frame's edges.
+ * Where the step card sits on a laptop: the photo's bottom-left corner in the close
+ * shot. From the layout only, not the moment being played, so the card stays put.
  */
 export function captionPlace(photo, wellTop, view, stage, card) {
   const shot = keepBelow(cameraFor(photo, view, stage), wellTop, photo);
@@ -473,11 +438,9 @@ export default function DemoStage({ frame, instant = false, captionRef = null })
   const camShown = useRef(null);
   const camRaf = useRef(0);
 
-  // The camera eases toward its target on its own clock, so a region change
-  // (a panel opening, a new chapter) glides instead of jumping
-  // will-change only while the camera moves. Left on, Chrome left the
-  // frame's rounded corners unpainted in testing, and a layer kept for a
-  // transform can keep the scale it was drawn at, softening zoomed text.
+  // The camera eases on its own clock, so a change of region glides. will-change
+  // only while it moves: left on, Chrome leaves the frame's corners unpainted and
+  // zoomed text soft.
   const paintCamera = (moving = false) => {
     const c = camShown.current;
     const el = cameraRef.current;
@@ -673,10 +636,8 @@ export default function DemoStage({ frame, instant = false, captionRef = null })
     }
     const target = centred;
 
-    // The camera never moves for the card (panning around it made the view
-    // shake while scrolling). When the cursor, the open box, the box being
-    // drawn, its panel or the category list passes under the card, the card
-    // fades instead, and comes back once it has passed
+    // The card fades when the action passes under it. The camera does not move for
+    // it, which would make the view shake while scrolling.
     if (caption) {
       const toScreen = (r) => r && { x: r.x * target.z + target.x, y: r.y * target.z + target.y, w: r.w * target.z, h: r.h * target.z };
       const open = frame.boxes.find((b) => b.id === frame.selectedId);

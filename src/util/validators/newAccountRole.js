@@ -1,30 +1,16 @@
 /**
- * The fields a new account starts with, for password sign-up
- * (/api/auth/register), Google sign-up (/api/auth/choose-username) and a
- * Google account that completes its profile before choosing a username
- * (/api/auth/complete-profile). All three spread newAccountFields(), so these
- * two switches cover every way an account is created.
+ * The fields a new account starts with. Every way of creating one uses
+ * newAccountFields(), so two settings in the server's .env cover them all. They never
+ * change an existing account and can never make an admin. The Accounts tab shows a
+ * notice while either is on.
  *
- * Two server settings in the server's .env decide them. Turning either on or
- * off is an edit to the .env and a restart, with no deploy. They only decide
- * the fields an account is created with. Existing accounts are never changed,
- * and admin can never be given this way. The admin Accounts tab shows a notice
- * while either is on.
+ * SIGNUP_ROLE=annotator makes every new account an annotator, so annotators can sign up
+ * before the site is public. Turn it off before contributors join. Anything else makes
+ * contributors.
  *
- * SIGNUP_ROLE: SIGNUP_ROLE=annotator makes every new account an annotator.
- * Anything else (missing, empty, "user", a typo, even "admin") makes
- * contributors, which is the default. It works on the live site on purpose:
- * while the site is not public, annotators sign up and go straight to the
- * annotator tutorial without an admin changing their role first. It must be
- * turned off before contributors open, or they would become annotators too.
- *
- * SIGNUP_PILOT: SIGNUP_PILOT=true marks every new contributor as a pilot
- * account (isPilot: true), so the pilot's accounts can be told apart from the
- * annotators' and test accounts on staging. Anything else (missing, empty,
- * "TRUE", "1", a typo) is off, and then no isPilot field is written at all. It
- * never marks an annotator, so with SIGNUP_ROLE=annotator also on, new accounts
- * are annotators without isPilot. Set on staging only, after the freeze dump,
- * and removed when the pilot ends. Production never gets it.
+ * SIGNUP_PILOT=true marks new contributors as pilot accounts (isPilot: true), so a
+ * trial run's accounts can be told apart. Never set it on production. Anything else is
+ * off.
  */
 export const SIGNUP_ROLE_SETTING = "SIGNUP_ROLE";
 export const SIGNUP_PILOT_SETTING = "SIGNUP_PILOT";
@@ -42,11 +28,8 @@ export function signupPilot(env = process.env) {
 }
 
 /**
- * The fields a new account starts with. Annotators get the same fields the
- * admin Accounts tab sets (roleUpdate in accountAdmin.js): single-pass
- * annotation (annotatorPass 1) and annotatorActive true, and are never pilot
- * accounts. Contributors get role "user", plus isPilot true while SIGNUP_PILOT
- * is on.
+ * The fields a new account starts with. An annotator's are the same as roleUpdate's
+ * (accountAdmin.js).
  */
 export function newAccountFields(env = process.env) {
   if (signupRole(env) === ANNOTATOR_ROLE) {
@@ -59,9 +42,8 @@ export function newAccountFields(env = process.env) {
 }
 
 /**
- * What a Google account starts with, for `$setOnInsert`. Either page a new
- * Google sign-in reaches first, the username or the profile, can create the
- * account. On insert only, so an existing account keeps its role and fields.
+ * What a Google account starts with, for `$setOnInsert`, since either the username or
+ * the profile page may create it. An existing account keeps its fields.
  */
 export function newGoogleAccountFields(now = new Date()) {
   return {

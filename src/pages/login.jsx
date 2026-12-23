@@ -26,20 +26,8 @@ const InteractiveObstructions = dynamic(
 const SCENE_QUERY = "(min-width: 1024px)";
 
 /**
- * Sign-in page, offering both a password account and Google.
- *
- * The two identify people differently: password login asks for a username,
- * while Google works from an email address. Username is what annotations are
- * credited to, so that is what contributors are asked to remember.
- *
- * The animated scene alongside the form shows boxes being drawn around
- * obstructions, so a visitor can see what contributing involves before signing
- * up.
- *
- * Wording from authCopy.js, the Google mark drawn inline rather than loaded
- * from another site, autocomplete on both fields so password managers fill
- * them, and a row under the fields that wraps instead of breaking "Forgot
- * password?" over two lines on a phone.
+ * Sign-in with a password or Google. The password form asks for a username, since
+ * that is what annotations are credited to.
  */
 export default function Login() {
   const [loadingForm, setLoading] = useState(false);
@@ -49,11 +37,8 @@ export default function Login() {
   // that could not finish
   const [formNotice, setFormNotice] = useState(null);
 
-  /*
-   * Drives the scene's reactions. The id increments on every fire so the same
-   * reaction can repeat — two failed logins in a row, or tabbing between the
-   * fields — where comparing the type alone would swallow the second one.
-   */
+  // Drives the scene's reactions. The id goes up every time, so the same reaction
+  // can repeat, as after two failed logins in a row.
   const [reaction, setReaction] = useState({ id: 0, type: null });
   const fireReaction = useCallback(
     (type) => setReaction((r) => ({ id: r.id + 1, type })),
@@ -72,11 +57,9 @@ export default function Login() {
       ? COPY.usePassword
       : null;
 
-  // The request limit, a sign-in that could not finish, or the Google refusal above,
-  // shown as one wrapping alert (a Badge stays on one line, so the Google sentence
-  // would run past the card on a phone). TooManyAttempts in the address is where
-  // NextAuth sends a sign-in the limit refused while redirecting (the url in
-  // deploy/coolify/nginx.conf's 429), as after creating an account.
+  // One wrapping alert for every refusal, since a Badge stays on one line.
+  // NextAuth puts TooManyAttempts in the address when the request limit refuses a
+  // sign-in.
   const tooMany = router.query.error === TOO_MANY_ATTEMPTS_ERROR ? AUTH_COPY.tooManyAttempts : null;
   const notice = formNotice || tooMany || providerNotice;
 
@@ -133,31 +116,19 @@ export default function Login() {
       description="Log in to Imprint to keep annotating sidewalks."
       contribute={false}
     >
-      {/* On the page shell, not full-bleed: that is what puts the 3D panel's
-          left edge under the logo and the auth card's right edge under the nav
-          links. Bleeding to the viewport edge put this page on its own grid,
-          so nothing here lined up with the navbar above it. */}
+      {/* On the page shell, not full width, so the panel and the card line up
+          with the navbar above. */}
       <Container className="flex flex-col lg:flex-row lg:min-h-[calc(100vh_-_var(--nav-h))]">
 
-        {/* Left Side: Interactive 3D Canvas (not loaded on small screens).
-            55/45, so the two sides add up to the full width.
-
-            The explicit height is what keeps the scene on screen. The row is
-            min-h-screen, but it starts *below* the navbar, so a stretched panel
-            would be 100vh + navbar tall, its bottom past the fold on short
-            viewports. --nav-h is declared in globals.scss next to a note about
-            where it comes from. */}
+        {/* Left side: the 3D scene, not loaded on small screens. The explicit
+            height keeps it on screen: the row starts below the navbar, so a
+            stretched panel would run past the fold. */}
         <div className="hidden lg:block lg:w-[55%] lg:h-[calc(100vh_-_var(--nav-h))] relative">
           {showScene && <InteractiveObstructions showPassword={showPassword} reaction={reaction} />}
         </div>
 
-        {/* Right Side: Auth Form */}
-        {/* Vertical padding only: the shell owns the side gutter, and adding
-            the column's own on top of it would squeeze the card by 40px on a phone.
-            lg:pl-12 is the gap from the 3D panel. Right-aligned at lg so the
-            card's edge is the shell's edge — the line the nav links end on —
-            and centred below lg, where the panel is hidden and there is nothing
-            to align to. */}
+        {/* Right side: the form. Vertical padding only, since the shell has the
+            side padding. */}
         <div className="w-full lg:w-[45%] pt-8 pb-20 sm:pt-12 lg:pl-12 relative flex flex-col items-center lg:items-end justify-start z-10">
 
           <AuthCard

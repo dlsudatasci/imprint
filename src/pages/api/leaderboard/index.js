@@ -5,19 +5,13 @@ import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { buildLeaderboard, shouldLogView, toUserId } from "@/util/leaderboard.mjs";
 
 /**
- * GET /api/leaderboard — the contributors' leaderboard.
+ * GET /api/leaderboard — the contributors' leaderboard, for contributors and admins.
+ * Annotators get 403.
  *
- * Signed-in contributors and admins. Annotators get 403: they are paid, are
- * never on the board and have no use for it.
+ * Answers `{ updatedAt, top: [{ rank, name, photos, isYou }], you }`. No account id,
+ * email or city. The name is the username only for someone who chose to show it.
  *
- * Answers `{ updatedAt, top: [{ rank, name, photos, isYou }], you }`
- * (util/leaderboard.mjs). A row is a name and a count and nothing else: no
- * account id, email or city. The name is the username only for someone who
- * chose to show it, otherwise "Imprint Contributor #" and their number.
- *
- * Each view by a contributor is logged as LEADERBOARD_VIEWED with their rank
- * and count, at most once per person in 10 minutes, so the analysis can tell
- * when each contributor first saw the board.
+ * A contributor's view is logged (LEADERBOARD_VIEWED) at most once in 10 minutes.
  */
 export default async function handler(req, res) {
   if (req.method !== "GET") {

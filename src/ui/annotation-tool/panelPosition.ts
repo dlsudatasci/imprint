@@ -1,26 +1,15 @@
-/**
- * The floating box panel's width, its usual gap from the box, and the room it
- * keeps above the photo's bottom. The width is the panel card's own
- * (`w-[280px]` in DefaultInputSection and ObjectInputSection).
- */
+/** The floating panel's width, the panel card's own (`w-[280px]`). */
 export const PANEL_WIDTH = 280;
 export const PANEL_MARGIN = 10;
 export const PANEL_ROOM_BELOW = 220;
 
 /**
- * Where the open box's floating panel goes, in the photo's px: `margin` px to
- * the right of the box, or to its left when it would run off the photo on the
- * right and fits on the left. Its top is level with the box's top, but never
- * less than PANEL_ROOM_BELOW px above the photo's bottom. Shared by the tool
- * (syncPanel) and the landing page's preview, so the panel opens in the same
- * place in both.
+ * Where the floating panel goes, in the photo's px: right of the box, or left of it
+ * when only that fits. When neither does, it takes the side with more room. Never
+ * outside the photo, where the frame would cut it off, and at least PANEL_ROOM_BELOW px
+ * above its bottom.
  *
- * Never outside the photo: when neither side fits, it goes on the side with more
- * room, and `left` is always clamped to the photo, so the panel may cover part of
- * a wide box (it fades while the box is dragged). If it always stayed on the
- * right it would run off the photo, where the frame cuts it off. `photo.left` is
- * where the photo starts, for a photo letterboxed narrower than the frame (0 by
- * default), and `photo.width` its width from there.
+ * `photo.left` is where the photo starts, for one narrower than the frame.
  */
 export function panelPosition(
   box: { x: number; y: number; width: number },
@@ -42,24 +31,17 @@ export function panelPosition(
 }
 
 /**
- * The floating panel's top once its real height is known: moved up just
- * enough that it ends at the photo's bottom, never above the photo's top.
- * panelPosition keeps PANEL_ROOM_BELOW px for the panel, but a panel can be
- * taller (a box answered Yes shows its severity row, a long category wraps
- * the question), and the tool's photo frame clips whatever runs past its
- * bottom. All in the photo's px.
+ * The panel's top once its real height is known: moved up just enough to end at the
+ * photo's bottom, and never above its top. In the photo's px.
  */
 export function fitPanelTop(top: number, panelHeight: number, photoHeight: number) {
   return Math.max(0, Math.min(top, photoHeight - panelHeight));
 }
 
 /**
- * The floating panel's top kept clear of the zoom controls at the photo's top
- * right on a laptop, all in the photo's px. `corner` is the controls' area:
- * everything right of `left` and above `bottom`, or null when there are none
- * (a phone, the practice). A panel reaching into that area across goes down to
- * just below it, unless it would then run past the photo's bottom
- * (`panelHeight`, 0 when not yet known), where it stays.
+ * The panel's top kept clear of the zoom buttons. `corner` is their area, everything
+ * right of `left` and above `bottom`, or null. The panel goes just below it, unless it
+ * would then run past the photo's bottom.
  */
 export function clearOfCorner(
   position: { left: number; top: number },

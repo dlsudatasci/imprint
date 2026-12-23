@@ -10,15 +10,9 @@ import { AUTH_COPY } from "@/features/auth/authCopy";
 const COPY = AUTH_COPY.username;
 
 /**
- * Asks someone who signed in with Google to choose a username.
- *
- * Google supplies an email address and a real name, and neither belongs on
- * public annotations. Contributors are credited by username instead — a real
- * name is far more identifying than most people expect when the work involves
- * labelling photos of streets near where they live.
- *
- * The welcome is in authCopy.js, and the username rule is shown as a hint.
- * The consent and age lines are the consent form's.
+ * Asks someone who signed in with Google to choose a username, so that
+ * annotations are never credited to their real name or email. The consent and
+ * age lines are the consent form's.
  */
 export default function ChooseUsername() {
     const [loadingForm, setLoading] = useState(false);

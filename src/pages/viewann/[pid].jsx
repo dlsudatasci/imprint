@@ -57,12 +57,8 @@ export default function ViewAnnotation({ data }) {
 }
 
 /**
- * Displays one submitted annotation, identified by its id in the URL.
- *
- * Loads the record from the database directly on the server rather than calling
- * /api/getAnnotation. A page calling the app's own API has to know its own
- * address and forward the visitor's cookies, and getting either wrong fails
- * quietly. Querying here avoids both problems and saves a round trip.
+ * One submitted annotation, by the id in the URL. Read straight from the database,
+ * since calling our own API would need its address and the visitor's cookies.
  */
 export const getServerSideProps = async (context) => {
   const session = await getServerSession(context.req, context.res, authOptions);

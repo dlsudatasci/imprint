@@ -4,20 +4,12 @@ import { isTaxonomyCategory } from "@/util/taxonomy";
 import { HideButton, type PanelVariant } from "./DefaultInputSection";
 
 /**
- * The box panel for annotators, Step 1 Objects.
+ * The annotators' box panel in the Objects step: keep a suggestion or mark it Not an
+ * object, and give a drawn box one of the 18 categories. No "Other", since such a box
+ * cannot train an 18-class detector.
  *
- * Annotators record boxes and categories only: each suggestion is kept or
- * marked Not an object, and each drawn box gets one of the 18 categories. There
- * is no Yes/No question, no severity and no free-text "Other" category, since
- * an "other" box cannot train an 18-class detector.
- *
- * Kept apart from DefaultInputSection (contributors) so that panel does not
- * grow more role branches. The mode comes from getObjectPanelMode.
- *
- * Like that panel it has two variants: "floating", the card beside the box on
- * the desktop photo, and "sheet", in the answers sheet on a phone or tablet:
- * full width with no shadow, buttons at least 44 px tall, and a 16 px category
- * list so iOS does not zoom the page.
+ * Apart from DefaultInputSection, which has the same two variants, so that panel gets no
+ * more role branches.
  */
 export type ObjectPanelMode = "decide" | "kept" | "not_an_object" | "drawn";
 

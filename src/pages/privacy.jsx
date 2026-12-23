@@ -1,10 +1,4 @@
-/**
- * Route for /privacy — how Imprint collects and handles contributor data.
- *
- * Shares its layout with /terms-of-use (informed consent) through LegalShell,
- * so the two read as a pair. The text is in features/legal/privacyCopy.js,
- * which says where each line comes from.
- */
+/** /privacy. The text is in features/legal/privacyCopy.js. */
 import Page from '@/ui/page';
 import Link from 'next/link';
 import { LegalShell, LegalSection } from '@/features/legal';

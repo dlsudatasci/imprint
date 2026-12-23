@@ -1,12 +1,6 @@
 /**
- * The fixed 18-category obstruction taxonomy from Table 4.1.
- *
- * Values match the `comment` field stored on annotation boxes.
- * All 18 appear in the category dropdown (src/util/categoryOptions.js) and in
- * model predictions (v0-mapillary).
- *
- * Annotations with a category NOT in this list (free-text "Other" entries)
- * are excluded from the retraining feed but kept in the full research export.
+ * The 18 obstruction categories, as stored in a box's `comment`. A free-text "Other"
+ * category is left out of the retraining data but kept in the full export.
  */
 export const TAXONOMY_CATEGORIES = [
   "bench",
@@ -36,10 +30,8 @@ export function isTaxonomyCategory(category) {
 }
 
 /**
- * The taxonomy grouped by permanence, for the About page and the annotation
- * guide. Temporary objects come and go with daily street use, permanent ones
- * are fixed infrastructure. taxonomy.test.js checks the two groups hold every
- * category exactly once.
+ * The taxonomy grouped by permanence: temporary objects come and go with daily use,
+ * permanent ones are fixed. A test checks that every category is there once.
  */
 export const TAXONOMY_BY_PERMANENCE = Object.freeze({
   temporary: Object.freeze([

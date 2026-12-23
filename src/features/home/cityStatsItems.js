@@ -1,15 +1,10 @@
 import { CATEGORY_OPTIONS } from "@/util/categoryOptions";
 
 /**
- * The figures under the map (CityStats), from /api/publicStats.
- *
- * What each number is:
- * - Annotations counts annotated images (one record per photo per person),
- *   not bounding boxes.
- * - Accessibility is the average answer to Step 3's Ease of Navigation
- *   (overallAccessibility). It runs 1 Fully obstructed to 5 Unobstructed, so
- *   higher is better (validators/sceneScale.mjs), and is shown with "/5".
- * - Avg. Obstructions counts only boxes answered Yes (validators/publicStats.js).
+ * The figures under the map, from /api/publicStats.
+ * - Annotations: one per photo per person, not boxes.
+ * - Accessibility: the average Ease of Navigation answer, higher is better.
+ * - Avg. Obstructions: only boxes answered Yes.
  */
 export function cityStatsItems(stats) {
   if (!stats) return [];
@@ -25,9 +20,8 @@ export function cityStatsItems(stats) {
 const CATEGORY_LABELS = new Map(CATEGORY_OPTIONS.map((o) => [o.value, o.label]));
 
 /**
- * A Common Obstructions entry's name, as the box panel's category list names
- * it ("Street Vendor Cart"). A label typed in with "Other..." is not a
- * taxonomy value and is shown as typed, underscores turned to spaces.
+ * An obstruction's name as the category list shows it. A label typed in with
+ * "Other..." is shown as typed.
  */
 export function obstructionLabel(type) {
   if (typeof type !== "string") return "";

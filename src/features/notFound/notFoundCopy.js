@@ -1,7 +1,4 @@
-/**
- * The 404 page's strings, so tests can check them: no em dashes and no
- * semicolons in user-facing copy.
- */
+/** The 404 page's strings. No em dashes and no semicolons (tested). */
 export const NOT_FOUND_COPY = Object.freeze({
   code: "404",
   title: "This page isn't here.",

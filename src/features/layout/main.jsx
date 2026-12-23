@@ -1,13 +1,6 @@
 /**
- * Layout for the public pages: navbar, page content, footer.
- *
- * The counterpart to contribute.jsx, which adds the sign-in requirement. Pages
- * choose between them through the `contribute` flag on <Page>.
- *
- * The navbar here is sticky (a translucent bar the page scrolls under), and a
- * "Skip to content" link is the first thing Tab reaches, since a bar that is
- * always there is also always first in the tab order. The contributor layout
- * keeps the bar in the page.
+ * Layout for the public pages: a sticky navbar, the page and the footer.
+ * contribute.jsx is the one for signed-in pages.
  *
  * It sets no <title>: next/head keeps the last one rendered, so a title here
  * would replace the one <Page> sets.

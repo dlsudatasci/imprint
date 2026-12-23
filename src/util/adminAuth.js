@@ -1,9 +1,6 @@
 /**
- * Shared admin auth guard for all /api/admin/* routes.
- *
- * Verifies the session is authenticated and the user's role in the database
- * (not just the JWT) is "admin". Returns { session, db } on success or
- * sends 401/403 and returns null.
+ * The guard for every /api/admin/* route. The role is read from the database, not only
+ * the sign-in. Returns { session, db }, or sends 401 or 403 and returns null.
  */
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";

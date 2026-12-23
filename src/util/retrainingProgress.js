@@ -1,32 +1,20 @@
 /**
- * How far the contributors are toward the next retraining cycle, shared by the
- * admin Retraining tab (`/api/admin/retraining`) and the email sent when a
- * cycle is ready (`retrainingNotice.js`), so the two never disagree.
+ * How far the contributors are toward the next retraining cycle, for the admin
+ * Retraining tab and the "cycle ready" email.
  *
- * The count is in contributor judgments, the rows the retraining export
- * (`export-data.mjs --retraining`) would write for completed annotations whose
- * source is not "annotator". It calls the export's own buildRetrainingRows:
- * reference images, Not an object, free-text categories, boxes under the
- * minimum size and boxes without a Yes or No are left out. Contributors flagged
- * by quality control are not removed here, which is done on the training VM at
- * each cycle. Only counts are returned, never usernames, ids or rows.
+ * It counts with the export's own buildRetrainingRows, so the two never disagree.
+ * Contributors flagged by quality control are not taken out here. Only counts are
+ * returned.
  */
 import { buildRetrainingRows } from "@/util/validators/retrainingExport.mjs";
 
 /**
- * A retraining cycle runs every 1,750 verified object judgments: cycle 1 at
- * 1,750, cycle 2 at 3,500.
- *
- * The Retraining tab (`/api/admin/retraining`) and the "cycle ready" email
- * (`retrainingNotice.js`) both read it through retrainingProgress, and the
- * tests read it too, so a change is this one line.
+ * A cycle runs every 1,750 judgments. The tab, the email and the tests all read it from
+ * here.
  */
 export const RETRAINING_INCREMENT = 1750;
 
-/**
- * The starting model, trained on the annotators' data and loaded at launch.
- * Its MODEL_PREDICTIONS_UPDATED events are not a retraining cycle.
- */
+/** The starting model, trained on the annotators' data, so not a retraining cycle. */
 export const INITIAL_MODEL_VERSION = "v1-xgboost";
 
 /** What buildRetrainingRows reads from an annotation, and nothing else. */
@@ -37,9 +25,8 @@ const ANNOTATION_PROJECTION = {
 const IMAGE_PROJECTION = { _id: 0, imageID: 1, isReference: 1, width: 1, height: 1 };
 
 /**
- * Cycles run: the distinct model versions written by update-predictions.mjs,
- * leaving out the starting model. A version written in several partial runs
- * counts once. The next cycle is at (cycles run + 1) increments.
+ * Cycles run are the distinct model versions written, without the starting model. The
+ * next one is at (cycles run + 1) increments.
  */
 export function retrainingProgress(judgments, cycleVersions) {
   const versions = new Set(cycleVersions.filter((v) => v && v !== INITIAL_MODEL_VERSION));
@@ -73,10 +60,7 @@ export async function countContributorJudgments(db) {
   };
 }
 
-/**
- * The counts and the progress together, as the Retraining tab shows them. It
- * reads the model versions from the MODEL_PREDICTIONS_UPDATED events itself.
- */
+/** The counts and the progress together, as the Retraining tab shows them. */
 export async function readRetrainingProgress(db) {
   const [judgments, cycles] = await Promise.all([
     countContributorJudgments(db),

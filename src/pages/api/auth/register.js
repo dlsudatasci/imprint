@@ -12,22 +12,13 @@ import { normalizeEmail, verificationExpiry } from "@/util/validators/emailVerif
 import { createVerificationToken, sendVerificationEmail } from "@/util/verificationEmail";
 
 /**
- * POST /api/auth/register — creates a password account.
+ * POST /api/auth/register — creates a password account and emails a link to confirm the
+ * address, which works for 24 hours. A contributor cannot annotate until then. If the
+ * mail cannot be sent the account is still created, with emailSent false.
  *
- * The address is stored trimmed and lowercased, so the unique index on
- * users.email allows one account per address whatever its case. The account
- * starts unconfirmed (emailVerifiedAt null) and this sends "Confirm your email
- * for IMPRINT" with a link to /verify-email that works for 24 hours. Until the
- * link is opened a contributor cannot annotate (needsEmailVerification). If the
- * mail cannot be sent the account is still created, emailSent is false, and the
- * person can send a new link from /check-email at once.
- *
- * Signing in with Google still will not attach itself to an account created
- * here, confirmed or not: the password account was made by whoever typed the
- * address first.
- *
- * Only creates the account. The browser signs in straight afterwards and goes to
- * /check-email, and the demographic questions come later at /complete-profile.
+ * The address is stored in lower case, so the unique index allows one account per
+ * address. A Google sign-in never attaches itself to an account made here, confirmed or
+ * not.
  */
 const handler = async (req, res) => {
   if (req.method !== "POST") {
@@ -72,13 +63,11 @@ const handler = async (req, res) => {
 
     // ---------------------------
 
-    // Checked separately so the form can highlight the field that's actually
-    // the problem. Both leak whether an account exists, which is the accepted
-    // trade for a usable signup — the reset flow is where that's guarded.
+    // Checked one by one, so the form can point at the right field. This does say
+    // whether an account exists, as any sign-up does.
     //
-    // Two simultaneous signups can both pass these checks. The unique indexes
-    // on users.email and users.username (scripts/ensure-indexes.mjs) refuse the
-    // second one, which is answered with the same 409 in the catch below.
+    // Two sign-ups at once can both pass. The unique indexes refuse the second, which
+    // gets the same 409 below.
     const existingEmail = await db.collection("users").findOne({ email });
     if (existingEmail) {
       return res.status(409).json({ message: "This email is already registered." });

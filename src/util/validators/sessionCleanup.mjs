@@ -1,10 +1,6 @@
 /**
- * What scripts/remove-admin-sessions.mjs removes and puts back: an admin's
- * own annotation sessions, done to see the contributor screens. The annotate
- * flow treats an admin as a contributor, so those answers were stored as
- * contributor data and counted everywhere real answers are.
- *
- * Kept apart from the script so the arithmetic is tested.
+ * What scripts/remove-admin-sessions.mjs removes and puts back, apart from the script
+ * so the arithmetic can be tested.
  */
 
 /** Telemetry a session writes. An admin's own actions (ROLE_CHANGED, ACCOUNT_DELETED, MODEL_PREDICTIONS_UPDATED) are kept. */
@@ -35,11 +31,9 @@ export function ownedFilter(user, ObjectId) {
 }
 
 /**
- * How much each photo's annotationCount went up for these sessions, to take
- * back off. A finished session counted every photo it was given, by Image
- * _id (annotationComplete); a stopped one counted the photos finished, by
- * imageID (annotationAbandon); an active one has counted nothing yet.
- * Returns { byId: [[_id, n]], byImageID: [[imageID, n]] }.
+ * How much these sessions added to each photo's annotationCount, to take back off: {
+ * byId: [[_id, n]], byImageID: [[imageID, n]] }. A finished session counted every photo
+ * by _id, a stopped one its finished photos by imageID, and an active one nothing yet.
  */
 export function annotationCountReversal(sessions = []) {
   const byId = new Map();

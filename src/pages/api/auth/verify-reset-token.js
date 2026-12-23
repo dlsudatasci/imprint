@@ -3,16 +3,12 @@ import { hashToken } from "@/util/hashToken";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
 /**
- * POST /api/auth/verify-reset-token — checks a reset link without using it up.
+ * POST /api/auth/verify-reset-token — says whether a reset link still works, so the page
+ * can tell before someone types a new password. It changes nothing, and the reset itself
+ * (/api/auth/reset-password) checks again.
  *
- * Exists purely so /reset-password can say "this link has expired" as the page
- * opens, rather than after someone has typed a new password twice. It changes
- * nothing, and /api/auth/reset-password runs the same check again, so this
- * endpoint being skipped or wrong cannot let a bad token through.
- *
- * Always answers 200 with a valid flag. Errors come back as invalid, because
- * from the page's point of view a database problem and an expired token call
- * for the same thing: ask for a fresh link.
+ * Always 200 with a valid flag. An error counts as invalid, since the way out is the
+ * same: a new link.
  */
 const handler = async (req, res) => {
     if (req.method !== "POST") {

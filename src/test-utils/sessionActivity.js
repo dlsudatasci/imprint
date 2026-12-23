@@ -3,11 +3,8 @@ import { ObjectId } from "mongodb";
 import { createMockCollection } from "@/test-utils/api-helpers";
 
 /**
- * The three collections countBlockingSessions reads, held in memory: the
- * active sessions, the telemetry events and the pending answers. The userId
- * match is as strict as MongoDB's, so an id stored as an ObjectId is found
- * only by an ObjectId and one stored as text only by text. `logs` is also
- * where an update logs its entry (insertOne).
+ * The collections countBlockingSessions reads, in memory. The userId match is as strict
+ * as MongoDB's: an ObjectId finds only an ObjectId, and text only text.
  */
 const sameId = (a, b) => (a instanceof ObjectId || b instanceof ObjectId ? a instanceof ObjectId && b instanceof ObjectId && a.equals(b) : a === b);
 const idMatches = (filter, doc) => (filter.userId?.$in || []).some((id) => sameId(id, doc.userId));

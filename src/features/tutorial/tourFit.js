@@ -1,10 +1,4 @@
-/**
- * Keeping a tour card beside its target. On a phone, Add a Box and Your
- * Answers highlight their targets, and a card as tall as its text would cover
- * them on a small screen. fitBesideTarget caps the card at the room on its
- * side of the target, and its text scrolls instead (TourCard reads
- * `--tour-max-h`).
- */
+/** Keeps a tour card beside its target: the card shrinks and its text scrolls. */
 // The card's gap from its target (the arrow and spotlight padding) and from the screen's edge, px
 export const CARD_GAP_PX = 28;
 export const SCREEN_EDGE_PX = 10;
@@ -12,9 +6,8 @@ export const SCREEN_EDGE_PX = 10;
 export const CARD_MIN_PX = 180;
 
 /**
- * The most room on one side of a target, px, for a card placed there:
- * between the target and the screen's edge, less the gaps, never under
- * CARD_MIN_PX. `side` is the card's side of the target, "top" or "bottom".
+ * The room for a card on one side of a target ("top" or "bottom"), px, less the gaps
+ * and never under CARD_MIN_PX.
  */
 export function roomBeside(target, side, viewportHeight) {
   const room = side === "top"
@@ -24,10 +17,8 @@ export function roomBeside(target, side, viewportHeight) {
 }
 
 /**
- * A Floating UI middleware for a step whose highlight must stay in view: the
- * card is no taller than the room on its side of the target, so it does not
- * cover it, and its text scrolls instead (TourCard reads `--tour-max-h`).
- * After the library's flip picks the side with the most room.
+ * A Floating UI middleware that caps the card at the room beside its target. It runs
+ * after the library picks the side with the most room.
  */
 export const fitBesideTarget = {
   name: "fitBesideTarget",
@@ -46,12 +37,9 @@ export const STILL_FRAMES = 6;
 export const STILL_MAX_MS = 2000;
 
 /**
- * Resolves once the element `selector` finds has kept the same place and height
- * for STILL_FRAMES frames in a row, or after STILL_MAX_MS. The tour library
- * measures a step's highlight once, when the step shows, and the answers sheet
- * moves by transform, which it does not see, so a step measured while the sheet
- * slides would have its highlight in the wrong place. `frame` and `now` are for
- * tests.
+ * Resolves once the element has kept still for STILL_FRAMES frames, or after
+ * STILL_MAX_MS. The tour library measures a highlight once, so a step measured while
+ * the answers sheet slides would have it in the wrong place.
  */
 export function whenStill(selector, { frame = (f) => requestAnimationFrame(f), now = () => performance.now() } = {}) {
   return new Promise((resolve) => {

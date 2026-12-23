@@ -11,19 +11,13 @@ import {
 import { createVerificationToken, sendVerificationEmail } from "@/util/verificationEmail";
 
 /**
- * POST /api/auth/resend-verification — sends a new confirmation link.
+ * POST /api/auth/resend-verification — sends a new confirmation link to the signed-in
+ * person, at most once per RESEND_INTERVAL_MS. The wait is part of the update, so two
+ * clicks at once send one mail. Only the newest link works.
  *
- * Signed in only, for the person's own account. At most one mail per five
- * minutes per account (RESEND_INTERVAL_MS), plus the nginx limit on this
- * path. The wait is enforced in the update itself: it only matches when the
- * last mail is older than the cutoff, so two clicks at once send one mail.
- *
- * A new link replaces the old one, so only the newest link works. If the mail
- * cannot be sent, the send time is cleared again so the person can retry at
- * once, and the answer is 502.
- *
- * Answers: 200 sent, 409 { code: "used" } already confirmed, 429 { retryAfter }
- * in seconds while the wait runs, 401 signed out, 404 no account.
+ * Answers: 200 sent, 409 { code: "used" } already confirmed, 429 { retryAfter } in
+ * seconds, 401 signed out, 404 no account, 502 when the mail could not be sent, with no
+ * wait before trying again.
  */
 const handler = async (req, res) => {
   if (req.method !== "POST") {

@@ -1,9 +1,6 @@
 /**
- * GET /api/admin/pool — image pool status by city.
- *
- * Returns served/reserve counts per city, image coverage buckets (how many
- * images have 0, 1, 2, or 3+ annotations), and exhaustion warnings for
- * cities with fewer than 50 served images remaining.
+ * GET /api/admin/pool — images by city: served, in reserve, and by number of annotations,
+ * with a warning for cities under 50 served images.
  */
 import { requireAdmin } from "@/util/adminAuth";
 

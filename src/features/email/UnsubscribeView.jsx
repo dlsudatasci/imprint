@@ -5,14 +5,9 @@ import { AuthCard, AuthScreen, Button } from "@/ui";
 import { UNSUBSCRIBE_COPY as COPY } from "./unsubscribeCopy";
 
 /**
- * The stop page a campaign email links to: /unsubscribe?u=<account
- * id>&t=<signature>.
- *
- * Opening it changes nothing, since mail scanners open links. The button
- * posts the pair to /api/email/unsubscribe, then the page says it is done and
- * offers to turn the emails back on (the same route with `on: true`). The
- * server checked the signature before rendering, and a link that fails says
- * only that it does not work, nothing about any account.
+ * The page a campaign email's stop link opens. Opening it changes nothing, since
+ * mail scanners open links: only the button does. A link that fails says nothing
+ * about any account.
  */
 export default function UnsubscribeView({ valid, u = null, t = null }) {
   // "ask" (the first screen), "off" (stopped) or "on" (turned back on)

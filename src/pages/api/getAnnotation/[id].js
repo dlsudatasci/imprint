@@ -5,12 +5,8 @@ import { ObjectId } from "mongodb";
 import { sceneAnswersOf } from "@/util/validators/sceneScale.mjs";
 
 /**
- * GET /api/getAnnotation/[id] — one submitted annotation, combined with the
- * image it belongs to.
- *
- * Returns the boxes a contributor drew, their judgements on the model's
- * suggestions, and their accessibility rating, alongside the image's own
- * details. Contributors can only read their own annotations.
+ * GET /api/getAnnotation/[id] — one submitted annotation with its image. People can
+ * only read their own.
  */
 const handler = async (req, res) => {
   if (req.method !== "GET") {

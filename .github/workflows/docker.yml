@@ -1,0 +1,44 @@
+# Installs the site on a clean computer the way the README says, then uses it.
+name: Docker install
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEV: -f docker-compose.yml -f docker-compose.dev.yml
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Start the site
+        run: docker compose up -d --build
+
+      - name: Use the site
+        run: node scripts/check-install.mjs
+
+      - name: Setting up again changes nothing
+        run: docker compose run --rm setup
+
+      - name: Show the logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Start over in development mode
+        run: |
+          docker compose down -v
+          docker compose $DEV up -d --build
+
+      - name: Use the site in development mode
+        run: node scripts/check-install.mjs
+
+      - name: Show the development logs
+        if: failure()
+        run: docker compose $DEV logs --no-color

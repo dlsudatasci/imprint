@@ -1,29 +1,28 @@
-version: '3.9'
-
+# For changing the code: the same site, with edits showing up as you save.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+# It also opens the database to this computer on port 27017, for `yarn dev` and
+# the scripts.
 services:
-  web:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
+  mongo:
     ports:
-      - "3000:3000"
+      - "127.0.0.1:27017:27017"
+
+  app:
+    build:
+      dockerfile: Dockerfile.dev
+    command: ["sh", "-c", "export NEXTAUTH_SECRET=$$(cat /secrets/nextauth) && exec yarn dev"]
+    # Straight to the app, since nginx tells browsers to keep files that change
+    # while developing
+    ports:
+      - "127.0.0.1:${IMPRINT_PORT:-3000}:3000"
+    environment:
+      CORPUS_IMAGES_ORIGIN: http://web
     volumes:
       - .:/app
       - /app/node_modules
-    environment:
-      - NEXTAUTH_URL=${NEXTAUTH_URL}
-      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
-      - MONGODB_URI=${MONGODB_URI}
-      - MONGODB_DB=${MONGODB_DB}
-    depends_on:
-      - mongo
+      - /app/.next
 
-  mongo:
-    image: mongo:6.0
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb-data:/data/db
-
-volumes:
-  mongodb-data:
+  web:
+    ports: !reset []

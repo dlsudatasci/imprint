@@ -1,5 +1,7 @@
 # Deploying Imprint
 
+This is for a public server. To run Imprint on your own computer, see the [README](README.md).
+
 Imprint runs on Coolify from one compose file, `deploy/coolify/docker-compose.yml`, with three services:
 
 | Service | What it does |

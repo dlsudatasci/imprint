@@ -15,8 +15,6 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Next inlines NEXT_PUBLIC_* at build time; nothing here is public, but the
-# build still needs to not crash on a missing MONGODB_URI at import time.
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 # The homepage map's tile key is written into the build (NEXT_PUBLIC_), so it
@@ -24,6 +22,14 @@ ENV NODE_ENV=production
 ARG NEXT_PUBLIC_CARTO_KEY
 ENV NEXT_PUBLIC_CARTO_KEY=$NEXT_PUBLIC_CARTO_KEY
 RUN yarn build
+
+# ---- tools ------------------------------------------------------------------
+# The database scripts, which the runtime image leaves out. docker-compose.yml
+# uses this stage for its `setup` service.
+FROM deps AS tools
+COPY package.json ./
+COPY scripts ./scripts
+COPY src ./src
 
 # ---- runtime ----------------------------------------------------------------
 FROM node:22-alpine AS runner

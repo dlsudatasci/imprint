@@ -1,18 +1,13 @@
 import { MongoClient } from "mongodb";
 
-const uri = process.env.MONGODB_URI;
-const dbName = process.env.MONGODB_DB;
-
-if (!uri) {
-  throw new Error(
-    "Please define the MONGODB_URI environment variable inside .env.local"
-  );
-}
-
-if (!dbName) {
-  throw new Error(
-    "Please define the MONGODB_DB environment variable inside .env.local"
-  );
+/** Read on the first connection, not on import: the production build imports every route and has no database. */
+function settings() {
+  const uri = process.env.MONGODB_URI;
+  const dbName = process.env.MONGODB_DB;
+  if (!uri || !dbName) {
+    throw new Error("Please set MONGODB_URI and MONGODB_DB (see .env.example)");
+  }
+  return { uri, dbName };
 }
 
 // Cached so every call in one server process shares a single MongoClient and
@@ -36,6 +31,7 @@ let cachedPromise = global.mongoConnection || null;
  */
 export async function connectToDatabase() {
   if (!cachedPromise) {
+    const { uri, dbName } = settings();
     const client = new MongoClient(uri);
 
     cachedPromise = client

@@ -16,18 +16,16 @@ export function mailFrom(address = process.env.EMAIL_USER || "no-reply@imprint.c
 }
 
 /**
- * The site's own address for links in an email, with no slash at the end. It
- * comes from NEXTAUTH_URL and never from the request's Host header, which a
- * stranger could set to send someone a link to another site.
+ * The site's own address for links in an email. From NEXTAUTH_URL, never the request's
+ * Host header, which a stranger could set.
  */
 export function siteOrigin(baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000") {
   return String(baseUrl).replace(/\/+$/, "");
 }
 
 /**
- * The page of an email with one button: a heading, a greeting, a sentence, the
- * button, a closing line, and the link again as text. Every value is HTML
- * already, so the caller escapes what came from a person.
+ * An email with one button. Every value is HTML already, so the caller escapes user
+ * text.
  */
 export function linkMailHtml({ heading, greeting, body, button, url, ignore, fallback }) {
   return `

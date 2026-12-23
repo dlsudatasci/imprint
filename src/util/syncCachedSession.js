@@ -2,14 +2,12 @@ import { readSessionData, readCurrentCount, writeSession, writeTutorialFlag, cle
 import { cachedSessionCheck } from "@/util/validators/sessionSync";
 
 /**
- * Brings the browser's saved copy of a session into step with the server's.
- * A session finished on a phone can still look open in a laptop's saved copy,
- * so the dashboard and the navbar show the copy at once and then ask.
+ * Brings the browser's saved session into step with the server's, since it may have
+ * been finished on another device. The dashboard and the navbar show the saved copy at
+ * once and then call this.
  *
- * Asks /api/annotationGet (an empty body only reports what is active) and
- * keeps, replaces or clears the saved copy (validators/sessionSync.js).
- * Resolves to { active: false }, or { active: true, current, total }, or null
- * when the server could not be asked, in which case nothing is changed.
+ * Resolves to { active: false }, { active: true, current, total }, or null when the
+ * server could not be asked, and then nothing changes.
  */
 export async function syncCachedSession() {
   let server = null;

@@ -16,18 +16,11 @@ export interface TapHandlers {
 }
 
 /**
- * Answers a finger's tap when it is let go, not when the browser's click comes
- * (Step 3 on phones). A phone can let a light tap go without a click: a tap
- * that only stops the sheet gliding after a flick, or one it takes for a
- * hover. The answer was then left untouched while the button kept its hover
- * colour, which looked half chosen. Here a finger or pen that goes down and
- * comes up on the same answer, within TAP_SLOP_PX, with no pointercancel (the
- * browser sends one when the touch becomes a scroll), answers at once, and the
- * click that follows it is not counted again. A mouse and the keyboard answer
- * on click.
+ * Answers a finger's tap when it is let go, not on the browser's click, which a phone
+ * can leave out after a light tap. The press must end on the same answer, within
+ * TAP_SLOP_PX. The click that follows is not counted again.
  *
- * `tap(key, onTap)` gives one button's handlers. `key` names the answer, so a
- * press that starts on one answer and ends on another answers neither.
+ * `tap(key, onTap)` gives one button's handlers. `key` names the answer.
  */
 export function useTouchTap() {
   const press = useRef<Press | null>(null);

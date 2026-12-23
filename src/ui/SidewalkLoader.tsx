@@ -3,40 +3,20 @@ import { cn } from './cn';
 import CrayonFilters from './CrayonFilters';
 
 /**
- * Imprint's loading animation: a walk down an obstructed sidewalk.
+ * The loading animation: a walk down an obstructed sidewalk, drawn in crayon.
  *
- * Puts the platform's own subject matter on screen while people wait — the
- * walker squeezes past a cone, hops some dumped trash, rounds a pole, skirts a
- * tree, then meets two friends up the block.
+ * One loop runs `scroll → approach → greet → out → in`. `onLoopComplete` fires at the end
+ * of the greeting, the earliest it can be dismissed without cutting the walk short.
  *
- * The hand-drawn look is intentional: thick crayon lines, soft brown outlines,
- * and a turbulence filter that "boils" between three noise seeds so the strokes
- * never sit still. That accounts for the SVG filter definitions below and the
- * two keyframes in globals.scss.
- *
- * One loop runs `scroll → approach → greet → out → in`, then starts over.
- * `onLoopComplete` fires at the end of the greeting, which is the earliest the
- * loader can be dismissed without cutting the walk short. Left alone, it fades
- * out and restarts.
- *
- * Notes for anyone changing this:
- *
- *   - Animation happens through direct style writes on refs inside one
- *     requestAnimationFrame loop. React state holds only the two lines of text.
- *     Driving transforms through state would re-render 60 times a second.
- *   - `speed` is the only dial worth turning; course length and greeting
- *     duration are constants above.
- *   - Under prefers-reduced-motion it paints a single static frame and calls
- *     `onLoopComplete` straight away.
+ *   - It writes styles on refs in one requestAnimationFrame loop. Through state it would
+ *     render 60 times a second.
+ *   - With reduced motion it shows one still frame and calls `onLoopComplete` at once.
  */
 
 export interface SidewalkLoaderProps {
   /** Walking speed in px/s. Default 118; the scene reads well from 40 to 220. */
   speed?: number;
-  /**
-   * Fires when the greeting ends and the loader can be dismissed. The caller
-   * owns the exit transition from here.
-   */
+  /** Fires when the greeting ends. The caller owns the exit from here. */
   onLoopComplete?: () => void;
   /** Layout classes only. */
   className?: string;
@@ -95,14 +75,8 @@ const INK = '#1f4fa8';
 /** Outline on the props, a soft brown rather than black. */
 const OUTLINE = '#4a3b28';
 /**
- * The ground the scene sits on.
- *
- * The canvas drew this on warm paper (#fdf6e6), but the loader covers the
- * landing page and then lifts off it — so a cream ground meant the whole screen
- * changed colour on dismissal, and a full viewport of saturated yellow is tiring
- * to sit in front of. This tracks the app's own page background instead, so the
- * handoff is invisible. It shows as the sky above the skyline and as the strip
- * below the hedge.
+ * The scene's ground: the page's own background, so nothing changes color when it
+ * lifts.
  */
 const GROUND = 'var(--c-ground, #f8f7f9)';
 

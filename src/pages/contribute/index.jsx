@@ -23,23 +23,11 @@ import ContentSkeleton from "@/features/layout/contentSkeleton";
 /**
  * The contributor dashboard, where everyone lands after signing in.
  *
- * Its words come from dashboardCopy.js and Stop Session asks first.
+ * It keeps the order of onboarding: username, tutorial, profile, confirmed email,
+ * then annotating. The main button is always the next step.
  *
- * It also enforces the order of onboarding: choose a username (Google sign-ins
- * only), finish the tutorial, complete the profile, confirm the email address
- * (contributors with a password account), then annotate. The main button
- * always shows whichever step is still outstanding, so there is one obvious
- * next action at any point. While the address is not confirmed a notice says
- * so from the start and links to /check-email.
- *
- * A contributor who was sent the exit questionnaire invitation and has not
- * answered it sees a neutral Exit Questionnaire button beside Replay
- * Tutorial, until they submit.
- *
- * The values read from the database on the server (liveUser) take precedence
- * over the session held in the browser. The browser's copy comes from the login
- * token, which can be out of date for anything that changes outside signing in,
- * such as the role an admin sets.
+ * liveUser, read from the database, wins over the browser's session, which can be
+ * out of date.
  */
 export default function ContributePage({ session, liveUser = null }) {
   const { data: clientSession, status, update } = useSession();
@@ -53,11 +41,9 @@ export default function ContributePage({ session, liveUser = null }) {
   const [isTutorialSession, setIsTutorialSession] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
 
-  // _app hands `session` to SessionProvider and never passes it to the page,
-  // and useSession refetches the token's copy in the background (on window
-  // focus, for one), whose role and progress can be days old. So the database
-  // values come as their own prop, liveUser, and always win (the same
-  // approach as isAnnotator on the tutorial page).
+  // useSession refreshes the token's copy in the background, whose role and
+  // progress can be days old. So the database's values come as their own prop,
+  // liveUser, and always win.
   const activeSession = session || clientSession;
   const user = { ...activeSession?.user, ...liveUser };
   const username = user.username || "";
@@ -92,10 +78,9 @@ export default function ContributePage({ session, liveUser = null }) {
 
     if (status !== "authenticated") return;
 
-    // A Google user without a username can't be credited for anything they
-    // annotate, so this step isn't skippable. location.replace rather than
-    // router.push keeps the dashboard out of history — Back would bounce them
-    // right back here.
+    // Without a username a Google user cannot be credited, so this step cannot be
+    // skipped. location.replace keeps the dashboard out of history, or Back would
+    // return here.
     if (activeSession?.user?.isNewGoogleUser) {
       window.location.replace("/choose-username");
       return;
@@ -321,10 +306,8 @@ export async function getServerSideProps(context) {
     const { db } = await connectToDatabase();
     const dbUser = await db.collection("users").findOne({ _id: new ObjectId(session.user._id) });
 
-    // Read the live values. The JWT is only refreshed at login or on an
-    // explicit update() call, so these can be stale by days — and all of
-    // them gate what the page offers. Finishing the tutorial in
-    // another tab should light up "Let's Annotate" here on the next load.
+    // Read the live values: the token's can be days old, and all of these decide
+    // what the page offers.
     if (dbUser) {
       liveUser = {
         totalAnnotations: dbUser.totalAnnotations || 0,

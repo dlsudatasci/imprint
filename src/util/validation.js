@@ -1,10 +1,6 @@
 /**
- * Input rules shared by the endpoints that create or rename an account.
- *
- * Password signup (/api/auth/register) and the Google username step
- * (/api/auth/choose-username) both write `users.username`, so they have to
- * agree on what counts as valid. Keep these here rather than in either
- * endpoint, or a name rejected by one route sneaks in through the other.
+ * Input rules shared by the routes that create or rename an account, so a name refused
+ * by one cannot get in through another.
  */
 
 // No '$' and no whitespace: these values reach Mongo queries, and a username

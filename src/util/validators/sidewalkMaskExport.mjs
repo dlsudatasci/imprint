@@ -1,23 +1,16 @@
 import { pseudonymize } from "./retrainingExport.mjs";
 
 /**
- * Rows for `scripts/export-data.mjs --masks`. Plain .mjs with no "@/"
- * imports, since the script imports it with Node.
+ * Rows for `scripts/export-data.mjs --masks`. No "@/" imports, since the script loads
+ * this with plain Node.
  *
- *   rows            completed annotator outlines on non-reference images
- *                   (model-development), for training and evaluation
- *   agreementRows   completed annotator outlines on the 30 reference images
- *                   flagged sidewalkAgreement: true, for agreement between
- *                   annotators only, never for training
+ *   rows            outlines on model-development images, for training and evaluation
+ *   agreementRows   outlines on the reference images flagged sidewalkAgreement: true, for
+ *                   agreement between annotators only, never for training
  *
- * An outline on any other reference image should not exist (the server stores
- * null there) and is excluded and counted.
- *
- * The polygons are passed through as stored (display-copy pixels). The pixel
- * masks are drawn from them outside IMPRINT: the mask is the union of the
- * walking-space polygons, and an empty mask for noSidewalk. letterbox maps the display
- * copy to the 640 by 640 model copy. date is the annotation's date as an ISO
- * string, or null, so the review script can sort by it.
+ * The polygons are as stored, in the photo's own pixels. letterbox maps them to the
+ * model's 640 by 640 copy. An outline on any other reference image should not exist,
+ * and is counted and left out.
  */
 function isoDate(value) {
   if (value == null) return null;

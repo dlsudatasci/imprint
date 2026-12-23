@@ -6,35 +6,15 @@ import { PRACTICE_COPY } from "@/features/tutorial/practiceCopy";
 import { placeCard, spotlightPath, centringScroll, photoAndQuestionScroll } from "@/features/tutorial/practiceCard";
 
 /**
- * The practice's card, its spotlight and its rings, over the tutorial's first
- * photo. It looks and moves as the tour does:
+ * The practice's card, spotlight and rings, over the tutorial's first photo.
  *
- *   - The screen is dimmed except what the step lights up, and nothing is
- *     dimmed when a step lights nothing (on touch, the steps on the photo)
- *     (`targets.spotlight`: the photo, the panel, a Step 2 question, Next
- *     Image) and the card. Presses on the dimmed part do nothing: only the
- *     lit part and the card take them.
- *   - The lit part is brought to the middle of the screen when the practice
- *     starts and whenever it changes. On a laptop the page itself does not
- *     scroll while the practice runs (Skip practice gives it back), so
- *     nothing slides under the rings. On a phone the screen never scrolls,
- *     and a Step 2 question is brought to the middle of the answers sheet.
- *   - A step that lights the photo with a question (`targets.keepInView`: Step
- *     1, and each of Step 3's questions on a laptop) scrolls so both are on
- *     screen, or the question and as much of the photo as fits
- *     (photoAndQuestionScroll), instead of centring everything lit.
- *   - Controls in `targets.rings` get a ring, and every ring and outline
- *     pulses for as long as it shows (motion-safe).
+ * - Everything but the lit part and the card is dimmed and takes no presses.
+ * - The lit part is brought to the middle, or, with `keepInView`, the photo and its
+ *   question are both kept on screen. The page itself does not scroll meanwhile.
+ * - The card has no Next and no ×: a step ends when its action is done.
  *
- * The card shows "Practice n of 10", the step's line, Skip practice, and a
- * check mark for a moment after a step (`done`). No Next and no ×. While the
- * fallback targets are in use the card shows `fallbackLine` if there is one
- * (on touch at step 9, "Tap the Step 2 line" until the sheet is up).
- *
- * Everything here is in the page's own coordinates (absolute, in a portal on
- * the body), so it moves with the page exactly. Positions are measured every
- * frame and set on the elements directly, without a render, since the photo
- * zooms and the answers sheet slides without telling anyone.
+ * Positions are measured every frame and set on the elements directly, since the
+ * photo zooms and the sheet slides without telling anyone.
  */
 
 const RING_GAP = 4;
@@ -114,9 +94,8 @@ function firstRect(selector) {
 }
 
 /**
- * The lit part to the middle: of the page on a laptop, of the answers sheet's
- * list on a phone. With `keepInView` ({ photo, question }, a laptop's page
- * only) the photo and the question are kept on screen instead.
+ * Brings the lit part to the middle of the page, or of the answers sheet on a phone.
+ * With `keepInView`, the photo and the question are kept on screen instead.
  */
 export function bringToMiddle(selectors, layout, reducedMotion, keepInView = null) {
   const behavior = reducedMotion ? "auto" : "smooth";
@@ -296,10 +275,8 @@ export default function PracticeGuide({ step, total, line, fallbackLine, note = 
   if (!host) return null;
   return createPortal(
     <div data-practice-layer className="absolute left-0 top-0 z-[70]" style={{ width: 0, height: 0 }}>
-      {/* The dimmed screen, as the tour's overlay. Presses there do nothing,
-          and on a phone a finger there neither scrolls nor zooms the page
-          (half a pinch on the dark part zoomed the whole page once the touch
-          steps were dimmed). */}
+      {/* The dimmed screen. Presses there do nothing, and a finger there
+          neither scrolls nor zooms the page. */}
       <svg ref={svgRef} aria-hidden="true" className="absolute left-0 top-0 pointer-events-none touch-none" width="0" height="0">
         <path ref={pathRef} d="" fill="rgba(0, 0, 0, 0.5)" fillRule="evenodd" style={{ pointerEvents: "auto", touchAction: "none" }} />
       </svg>

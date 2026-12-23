@@ -1,45 +1,20 @@
 /**
- * Writes the obstruction classifier's proposed judgments into the Image
- * records after a retraining cycle, and sets each image's modelVersion so new
- * sessions serve, and annotations record, the retrained model.
+ * Writes the classifier's proposals onto the image records after a retraining cycle, and
+ * sets each image's modelVersion. The suggestions themselves never change. The input file
+ * and every check are in src/util/validators/predictionUpdate.mjs. If one check fails,
+ * nothing is written.
  *
- * Only the proposals change. Each suggestion an image already has keeps its
- * id, category, box and confidence, and gains `proposedObstructs` and
- * `obstructionProbability`. The detector's boxes are written once, before
- * deployment, and never change. New boxes or ids would lose the answers of
- * resumed sessions (annotationGet merges them by box id) and refuse
- * annotators' submissions (annotationSubmit checks the ids against the image).
+ * It refuses to write while any session had activity in the last 12 hours, with no way to
+ * override it: answers given on the old proposals would be stored under the new model.
+ * Sessions with no activity for that long are left open. The site then refuses an answer
+ * given on the old suggestions (MODEL_UPDATED) and loads the photos again.
  *
- * The input file and every check are described in
- * src/util/validators/predictionUpdate.mjs. In short: every image in the file
- * must exist, every suggestion of each image must get exactly one proposal,
- * each proposal must agree with the decision threshold, and every image
- * served to contributors must be in the file, since the whole pool is
- * recomputed each cycle. If anything fails, nothing is written.
- *
- * It never writes while anyone may be answering. annotationSubmit stores each
- * contributor answer with the image record's modelVersion, so an image
- * updated under a session in use would label the answers given on the old
- * model's proposals with the new model. With --apply it reads the sessions
- * whose status is "active" just before writing, and if any had activity in
- * the last 12 hours (INACTIVE_SESSION_HOURS: its createdAt, any telemetry
- * event of its user since, or a pending answer of its user) it prints only
- * the counts, writes nothing and exits with code 1. There is no option to
- * override it: run again later. Sessions with no activity for 12 hours or
- * more are left open and ignored, so their owners can resume them. The site
- * then refuses an answer given on suggestions that have since changed
- * (MODEL_UPDATED) and loads the photos again, so no answer is stored under a
- * model its contributor was not shown. The counts line is printed on every
- * run, and MODEL_PREDICTIONS_UPDATED records the ignored sessions' ids.
- *
- * Without --apply it only checks and reports, and writes nothing.
+ * Without --apply it only checks and reports.
  *
  * Options:
  *   --input <file>     Path to the predictions JSON (required)
- *   --apply            Write the update (refused while any session had
- *                      activity in the last 12 hours)
- *   --dry-run          The default, check and report without writing (still
- *                      accepted, so older command lines never write)
+ *   --apply            Write the update
+ *   --dry-run          The default, check and report without writing
  *   --force            Write images already at this modelVersion too
  *   --allow-partial    Allow served images to be missing from the file (to
  *                      finish a run that was split on purpose)

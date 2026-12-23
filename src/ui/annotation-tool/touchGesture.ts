@@ -1,14 +1,7 @@
 /**
- * Touch and pen gestures on the photo.
- *
- * A pure reducer in the style of features/annotate/sidewalkEditor.js: no DOM
- * and no canvas. The tool works out what a press landed on (a corner handle of
- * the selected box, the inside of the selected box, another box, or empty
- * photo), passes that in with the press, and carries out the effect that comes
- * back. Positions are CSS px relative to the photo area, which is what the
- * slop is measured in.
- *
- * The mouse never comes here. It keeps its own handlers and state classes.
+ * Touch and pen gestures on the photo, as a pure reducer. The tool passes in what a
+ * press landed on and carries out the effect that comes back. Positions are CSS px. The
+ * mouse never comes here.
  */
 
 /** Under this many CSS px a gesture is a tap, past it a drag. */

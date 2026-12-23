@@ -40,7 +40,7 @@ describe("TAXONOMY_GUIDE", () => {
 });
 
 describe("TAXONOMY_RULES", () => {
-  it("covers the codebook rules and the sign decision", () => {
+  it("covers the annotation rules and the sign decision", () => {
     expect(TAXONOMY_RULES).toHaveLength(8);
     const text = TAXONOMY_RULES.join(" ");
     expect(text).toMatch(/on the sidewalk or not/);

@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * Whether the page has scrolled past `threshold` px.
- *
- * The navbar uses it for its scroll-edge line: a bar floating over the page
- * needs an edge only once content is actually under it. `false` on the server
- * and on the first render, so the HTML and the first paint agree. The scroll
- * listener is passive and only sets state when the answer changes.
+ * Whether the page has scrolled past `threshold` px. `false` on the server and
+ * on the first render, so the two agree.
  */
 export function useScrolled(threshold = 0) {
   const [scrolled, setScrolled] = useState(false);

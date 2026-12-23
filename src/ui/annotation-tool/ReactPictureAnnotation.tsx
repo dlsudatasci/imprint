@@ -174,10 +174,8 @@ import {
 import { buildDisplayLabelsInOrder, orderOfAppearance, formatLabel } from "@/util/buildDisplayLabels";
 import { isProposal } from "@/util/modelProposal";
 
-// Sent with every submit so the analysis can tell marks made on the fixed canvas
-// from those made while .rp-image had a 5px border that put the photo up to 5
-// stage px away from the boxes. A page loaded before that deploy sends no
-// canvasVersion.
+// Sent with every submit, so the analysis can tell these marks from older ones, which a
+// border on the photo put up to 5 stage px off. Those have no canvasVersion.
 export const CANVAS_VERSION = 2;
 
 /** How long the screen must stop changing before an opened box is moved clear of the sheet, ms */
@@ -251,20 +249,13 @@ const SIDEWALK_BLUE = "#2563eb";
 const SIDEWALK_CLOSE_PX = 12;
 
 /**
- * How long after a finger or pen a mouse event on the photo is taken to be the
- * browser's copy of the tap, and ignored. iOS Safari sends those copies even
- * though the tap's pointerdown is cancelled, so in Obstructions a tap marked a
- * box and the copied mousedown unmarked it straight away.
+ * How long after a touch a mouse event is taken to be the browser's copy of the tap, and
+ * ignored. iOS Safari sends those copies, which would undo what the tap did.
  */
 const COMPAT_MOUSE_MS = 1000;
 // How far a mouse press moves before the floating panel fades for it
 const MOUSE_DRAG_SLOP_PX = 3;
-/**
- * The events that count as an interaction for the idle check: any pointer,
- * key or touch event on the page while an image is open, the photo, the
- * panels, the answer lists and Step 2 alike. A wheel or trackpad scroll
- * through the lists counts too.
- */
+/** The events that count as an interaction for the idle check, anywhere on the page. */
 export const INTERACTION_EVENTS = Object.freeze(["pointerdown", "pointermove", "pointerup", "keydown", "touchstart", "touchmove", "wheel"] as const);
 
 /** How near the first tap, in CSS px, the second of a double tap lands (isDoubleTap) */
@@ -289,10 +280,8 @@ function practiceOutlineStyle(rect: { x: number; y: number; width: number; heigh
 }
 
 /**
- * The tutorial's practice on its first photo, and only there: the tool says
- * what changed, after each change, with its state (onPracticeEvent), and the
- * practice locks what is not yet its step (practiceLock) and outlines what is
- * (practiceHighlight). Without these props the tool is exactly.
+ * For the tutorial's practice only: the tool reports each change (onPracticeEvent), locks
+ * what is not yet its step (practiceLock) and outlines what is (practiceHighlight).
  */
 export type PracticeEventType =
   | "open" | "close" | "onSidewalk" | "obstructs" | "severity" | "notAnObject"
@@ -339,13 +328,9 @@ export interface PracticeLock {
 }
 
 /**
- * An outline on the photo: boxes by id, or a dashed rectangle in image px.
- * `pulse` restarts its pulse when it changes. `avoidBoxIds` are boxes marked
- * on the page with no outline, for the practice's card to keep clear of (the
- * open box while its panel is the step). `picture` marks the photo's picture
- * itself, without its black margins or the floating buttons, for the practice
- * to light on touch at Step 1: a rectangle with no outline,
- * `data-practice-picture`, kept inside the photo area when zoomed.
+ * Outlines on the photo: boxes by id, or a dashed rectangle in image px. A new `pulse`
+ * restarts the pulse. `avoidBoxIds` are marked with no outline, for the practice's card
+ * to keep clear of. `picture` marks the photo itself, without its black margins.
  */
 export interface PracticeHighlight {
   boxId?: string;
@@ -424,10 +409,7 @@ interface IReactPictureAnnotationProps {
   // "sheet" on phones and tablets under 1024 px (both roles): the photo fills the
   // screen and the answers sit in a bottom sheet
   layout?: "desktop" | "sheet";
-  // The full-screen photo on phones and tablets: in the sheet layout the
-  // photo fills the screen, with no top bar and the answers sheet down to its
-  // handle.
-  // AnnotateForm holds it and passes the two callbacks on phones and tablets.
+  // The full-screen photo on phones and tablets. AnnotateForm holds it.
   focus?: boolean;
   onEnterFocus?: () => void;
   onExitFocus?: () => void;
@@ -469,32 +451,19 @@ const defaultState: IStageState = {
 };
 
 /**
- * The annotation workspace: the canvas, plus the three questions asked about
- * each image. This is the core of what contributors actually do on Imprint.
+ * The annotation tool: the canvas, and the questions about each image.
  *
- * Three things about the implementation are worth knowing before changing it:
+ * - There are two stacked canvases, so a drag repaints the boxes many times a second
+ *   without repainting the photo.
+ * - It is a class so that `shapes`, `selectedId` and `scaleState` can be plain fields: a
+ *   drag updates them without a render per frame. Only what the page shows goes through
+ *   setState.
+ * - The next image is a full page reload, so the canvas always starts clean. Unsent work
+ *   must be in the session cache first (cacheCurrentImageEdits).
  *
- *   - There are two stacked canvases. The photo is painted once on the lower
- *     one and left alone; boxes are cleared and redrawn on the upper one many
- *     times a second while dragging. A single canvas would mean repainting the
- *     photo on every mouse movement.
- *   - It is a class component because the drawing loop needs state it can
- *     change immediately. `shapes`, `selectedId` and `scaleState` are plain
- *     instance fields, so a drag updates them at pointer speed without
- *     triggering a re-render per frame. Only things the page displays — the
- *     popup, the slider, the error — go through setState.
- *   - Moving to the next image is a full page reload rather than client-side
- *     navigation. That guarantees the canvas is rebuilt cleanly each time, but
- *     it means unsaved work must be written to the session cache first. See
- *     cacheCurrentImageEdits.
- *
- * The mouse drives the canvas through the state classes in annotation/. A
- * finger or a pen works too, on any device, for both roles. Pointer handlers
- * beside the mouse ones run the touch gestures (touchGesture.ts for boxes,
- * sidewalkTouch.ts for the outline), Add box places boxes, and on phones and
- * tablets the answers sit in a bottom sheet (layout "sheet"). On phones the
- * photo can also fill the whole screen (the `focus` prop). The mouse tool is
- * unchanged.
+ * The mouse works through the state classes in annotation/. Touch and pen have their
+ * own gestures (touchGesture.ts, sidewalkTouch.ts). On phones and tablets the answers
+ * are in a bottom sheet (layout "sheet").
  */
 
 export default class ReactPictureAnnotation extends React.Component<IReactPictureAnnotationProps> {
@@ -632,11 +601,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
   set selectedId(value: string | null) {
     const { onSelect } = this.props;
-    // The resize handles belong to the selected box. Drop them whenever the
-    // selection changes: left in place, a deselected box's invisible handles
-    // would catch the next click and start a resize instead of selecting a box.
-    // A new handle set is made for the newly selected box
-    // (DefaultAnnotationState, onShapeChange).
+    // Drop the resize handles whenever the selection changes. Left in place, a deselected
+    // box's invisible handles would catch the next click.
     const previous = this.selectedIdTrueValue;
     if (value !== previous) this.currentTransformer = null;
     this.selectedIdTrueValue = value;
@@ -666,18 +632,14 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   // currentAnnotationData is the plain data mirrored out of it for submission.
   private currentAnnotationData: IAnnotation[] = [];
   private hiddenSuggestions: IAnnotation[] = [];
-  // Unsubmitted edits are saved to the session cache shortly after they stop,
-  // so a refresh or a pause keeps them. Not before the image's boxes and
-  // cached answers have been restored, or an empty first paint would
-  // overwrite them.
+  // Edits are saved to the session cache shortly after they stop. Not before the image's
+  // cached answers are restored, or an empty first paint would overwrite them.
   private editsRestored = false;
   // Set from the moment an image is sent until the page moves on
   private submitInFlight = false;
-  // The answers the server has for this image, as an answerSignature: read once
-  // the image's cached answers are restored, kept in the cache with the edits
-  // so a refresh mid-change still knows, and cleared when the image is sent.
-  // Leaving an image already sent with answers that differ sends it again
-  // first, so nothing changed stays only in this browser.
+  // The answers the server has for this image, as an answerSignature. Leaving an image
+  // whose answers now differ sends it again first, so no change stays only in this
+  // browser.
   private sentSignature: string | null = null;
   private editSaver = createEditSaver(() => this.cacheCurrentImageEdits(), 400);
   private flushEdits = () => this.editSaver.flush();
@@ -707,10 +669,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private obstructionStepStartMs: number | null = null;
   // The last time the annotator entered the Sidewalk step
   private sidewalkStepStartMs: number | null = null;
-  // The sidewalk editor's state. Like the shapes, it lives outside React state
-  // so a drag or the drawing preview repaints at pointer speed without a
-  // re-render per frame. state.sidewalk is a copy for rendering, updated on
-  // every action except MOVE_PREVIEW and DRAG_POINT.
+  // Outside React state, like the shapes, so a drag repaints without a render per frame.
+  // state.sidewalk is a copy for rendering, not updated on MOVE_PREVIEW and DRAG_POINT.
   private sidewalkState = initialSidewalkState(null);
 
   // ── Phones and tablets (contributors) ── The letterbox fit, and the touch zoom and
@@ -802,9 +762,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * A box, the photo, Add box or a name in the answers pressed before Step 1:
-   * the message, and Step 1 brought into view (on a phone it is already the
-   * top of the sheet). True when that happened.
+   * Something was pressed before Step 1 was answered: shows the message and brings Step 1
+   * into view. True when that happened.
    */
   private askStep1First() {
     if (!this.awaitingPresence) return false;
@@ -838,11 +797,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * True for a box hidden on the photo. Only in Step 1: every box shows in the
-   * other steps. While a box is open it is also the only one shown
-   * (focusedBoxId), except the box a drag on the photo is drawing. For
-   * contributors the box being drawn is itself the open one, so it is the only
-   * box shown.
+   * True for a box not shown on the photo. Only in Step 1. While a box is open it is the
+   * only one shown (focusedBoxId), besides one being drawn.
    */
   public isBoxHidden = (id: string) => {
     if (!this.inBoxStep) return false;
@@ -851,11 +807,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     return focused !== null && id !== focused && !this.isBeingDrawn(id);
   };
 
-  /**
-   * The box a mouse drag is drawing (CreatingAnnotationState keeps it last in
-   * shapes). A drag on the photo while a box is open draws a new box, and the
-   * new box shows as it grows.
-   */
+  /** The box a mouse drag is drawing (CreatingAnnotationState keeps it last in shapes). */
   private isBeingDrawn(id: string) {
     if (!(this.currentAnnotationState instanceof CreatingAnnotationState)) return false;
     const last = this.shapes[this.shapes.length - 1];
@@ -863,12 +815,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The box a contributor's mouse drag is drawing, once it is big enough to
-   * be kept on release: the size isTooSmallToKeep sets, 5 screen px each way.
-   * Smaller, a release throws it away as a click, so a plain click on the
-   * photo hides nothing and no box flickers. Annotators keep every box in
-   * view while they draw. The desktop layout only: phones and tablets add a
-   * box with Add box, which opens it at once.
+   * The box a contributor is drawing with the mouse, once it is big enough to be kept
+   * (isTooSmallToKeep). Before that it may be a plain click, which must hide nothing.
    */
   private get drawingBoxId(): string | null {
     if (this.annotatorObjectStep || this.isSheet) return null;
@@ -880,14 +828,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Contributors, a box set aside, off the photo, neither drawn nor picked by a
-   * click or a tap, except while its panel is open (from its chip), so its
-   * answer can be changed. Not hidden: hiddenBoxIds and Show all never bring
-   * it back.
-   *
-   * - A box answered not on the sidewalk, listed under Not obstructions.
-   * - A suggestion marked Not an object, listed under Not an object, where
-   *   Restore brings it back. Annotators' stay drawn.
+   * A contributor's box that has left the photo: answered not on the sidewalk, or marked
+   * Not an object. Its panel shows it again. It is not a hidden box, so Show all does not
+   * bring it back.
    */
   private isSetAsideClosed(id: string) {
     if (this.annotatorObjectStep || id === this.selectedId) return false;
@@ -899,18 +842,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   public isOffPhoto = (id: string) => this.isBoxHidden(id) || this.isSetAsideClosed(id);
 
   /**
-   * Step 1: the open box, a suggestion tapped or a box just added, is the
-   * only box on the photo until it closes. Every other box is neither drawn
-   * nor tapped meanwhile, so a tap or a click where one was closes the open
-   * box. The boxes hidden with the eye stay hidden after; this is not stored
-   * in hiddenBoxIds.
-   *
-   * Phones and tablets, both roles. The desktop layout too for contributors.
-   * Annotators on the desktop see every box.
-   *
-   * A contributor's new box counts as open from the moment a drag has made it
-   * big enough to keep (drawingBoxId), not only once the mouse is released,
-   * even while another box is open. Its panel opens on release.
+   * Step 1: the open box is the only one on the photo until it closes, so a click where
+   * another box was closes it. Not for annotators on the desktop, who see every box. A
+   * box being drawn counts once it is big enough to keep.
    */
   private get focusedBoxId(): string | null {
     if (!this.inBoxStep) return null;
@@ -932,27 +866,17 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     return "default";
   }
 
-  /**
-   * The Sidewalk step shows no object boxes, so the annotator outlines the
-   * walking space without them in the way. They come back in Obstructions.
-   */
+  /** The Sidewalk step shows no boxes, so they are not in the way of the outline. */
   private get paintsBoxes() {
     return !this.inSidewalkStep;
   }
 
-  /**
-   * On a phone or tablet, for both roles: the photo fills the screen and the
-   * answers sit in a sheet.
-   */
+  /** Phones and tablets: the photo fills the screen and the answers are in a sheet. */
   private get isSheet() {
     return this.props.layout === "sheet";
   }
 
-  /**
-   * Touch and pen on the photo, for both roles. A finger gets the touch
-   * interaction on any layout. The mouse keeps its own handlers and is
-   * unchanged.
-   */
+  /** Touch and pen on the photo, on any layout. The mouse has its own handlers. */
   private get touchEnabled() {
     return true;
   }
@@ -962,12 +886,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     return this.isSheet && this.props.focus === true;
   }
 
-  /**
-   * Whether the words say "tap": on the sheet layout, and on the desktop layout
-   * when a finger is the primary pointer (an iPad held sideways). With a mouse
-   * or trackpad as the primary pointer the desktop copy is used. The same rule
-   * as the tours' wording (tourWordsFor).
-   */
+  /** Whether the words say "tap", by the same rule as the tours' (tourWordsFor). */
   private get touchWords() {
     return this.isSheet || this.state.coarsePointer;
   }
@@ -982,10 +901,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The stage's size in stage px. Every read of it goes through here: the
-   * desktop stage is the fixed 960 by 600 from the props, shrunk with a CSS
-   * scale. In the sheet layout the stage is the photo area, in CSS px, so
-   * labels, handles and every pixel threshold keep their size.
+   * The stage's size in stage px. The desktop stage is a fixed 960 by 600 shrunk with
+   * CSS. The sheet layout's is the photo area in CSS px, so labels and handles keep
+   * their size.
    */
   public stageSize() {
     if (this.isSheet && this.state.sheetStage) return this.state.sheetStage;
@@ -1003,18 +921,16 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The mouse's reach to the first point to close a shape: 12 CSS px, in image
-   * px. The 8 stage px tolerance would be smaller than the dot on a laptop,
-   * where CSS scales the desktop stage down.
+   * The mouse's reach to the first point to close a shape: 12 CSS px, in image px. The
+   * usual 8 stage px would be smaller than the dot on a laptop.
    */
   private sidewalkCloseReach() {
     return cssToImage(SIDEWALK_CLOSE_PX, this.scaleState.scale, this.displayScale);
   }
 
   /**
-   * True when a press at this image point closes the shape being drawn. One
-   * test for the click, the enlarged first point under the mouse, and touch,
-   * so what the first point promises is what a press does.
+   * True when a press here closes the shape being drawn. One test for the click, touch
+   * and the enlarged first point, so they always agree.
    */
   public sidewalkClosesDraft(point: Point, reach = this.sidewalkCloseReach()) {
     const { width, height } = this.imageSize();
@@ -1030,10 +946,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     return this.sidewalkState;
   }
 
-  /**
-   * Runs the sidewalk editor's reducer with the image size and tolerance filled
-   * in, then repaints. Pointer-speed actions repaint without a re-render.
-   */
+  /** Runs the sidewalk editor's reducer and repaints. Drags repaint without a render. */
   public dispatchSidewalk = (action: { type: string; [key: string]: unknown }) => {
     const { width, height } = this.imageSize();
     const next = sidewalkReducer(this.sidewalkState, {
@@ -1048,10 +961,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     const pointerSpeed = action.type === "MOVE_PREVIEW" || action.type === "DRAG_POINT";
     if (!pointerSpeed) this.setState({ sidewalk: next });
     this.onShapeChange({ quiet: pointerSpeed });
-    // Save the outline whenever it changes (a shape closed, edited or deleted,
-    // No sidewalk ticked), so a refresh mid-step keeps it. A drag changes it
-    // point by point, so it is saved once, when the drag ends. A half-drawn
-    // shape is not part of the outline and is not saved.
+    // Save the outline whenever it changes, so a refresh keeps it. A drag is saved once,
+    // when it ends. A half-drawn shape is not part of the outline.
     if (!pointerSpeed && (next.mask !== prev.mask || action.type === "END_DRAG")) {
       this.cacheCurrentImageEdits();
     }
@@ -1112,11 +1023,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
           if (currentRecord.userPavementType !== undefined) {
             this.setState({ pavementType: currentRecord.userPavementType });
           }
-          // annotationGet copies a stored sceneLevel into userSceneLevel, and
-          // that is null for annotators. Only restore a real answer object, or
-          // reads of this.state.sceneLevel.sidewalkWidth would throw.
-          // A cached answer with no userSceneScale is on the old scale, 1 the
-          // best answer, so it is turned round (validators/sceneScale.mjs)
+          // null for annotators, so only a real answer is restored. A cached answer
+          // with no userSceneScale is on the old scale, so it is turned round
+          // (validators/sceneScale.mjs).
           const savedScene = currentRecord.userSceneLevel;
           if (savedScene && typeof savedScene === "object") {
             this.setState({ sceneLevel: toCurrentScale(savedScene, currentRecord.userSceneScale) });
@@ -1262,12 +1171,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * The desktop photo's floating panel, kept inside the photo once it has
-   * rendered. panelPosition keeps PANEL_ROOM_BELOW px for it, but a panel can
-   * be taller (fitPanelTop), and the photo's frame clips what runs past its
-   * bottom: on a box low on the photo the panel's foot, with Not an object,
-   * was cut off. Moves it up just enough, and only when needed, so a panel
-   * that fits is where it always was.
+   * Moves the floating panel up once it has rendered, if it runs past the photo's bottom,
+   * where the frame would cut it off.
    */
   private keepPanelOnPhoto() {
     const element = this.floatingPanelRef.current;
@@ -1282,11 +1187,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Entering or leaving the full-screen photo (phones). The tool stays
-   * mounted, so the selection, the zoom and every edit carry over. On leaving,
-   * a selected box's panel opens in the sheet with the box kept in view,
-   * otherwise the sheet comes back collapsed. Counts the entries and the time
-   * for telemetry.
+   * Entering or leaving the full-screen photo. The tool stays mounted, so the selection,
+   * zoom and edits carry over. Counts the entries and the time for telemetry.
    */
   private onFocusChange(wasInFocus: boolean) {
     const now = this.inFocus;
@@ -1335,12 +1237,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     }
   };
 
-  /**
-   * Keyboard shortcuts in the Sidewalk step only, and never while typing in a
-   * field: Enter closes the shape, Escape cancels it or clears the selection,
-   * Backspace removes the last point drawn or the selected point, Delete
-   * removes the selected point or shape.
-   */
+  /** The Sidewalk step's keyboard shortcuts (sidewalkKeyAction), never while typing. */
   private onSidewalkKeyDown = (event: KeyboardEvent) => {
     if (!this.inSidewalkStep) return;
     const target = event.target as HTMLElement | null;
@@ -1608,10 +1505,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
           {/* ── Right: Step 3 (35%) for contributors, the "What to Box" list for annotators ── */}
           {askScene ? (
-          // No overflow-y-auto: the column grows with Step 3 and never
-          // scrolled, but the tour library took it for Step 3's scrolling box
-          // and scrolled the page to the top for the tour's Step 3 card, so
-          // the card was not level with the section
+          // No overflow-y-auto: the tour library would take this column for Step 3's
+          // scrolling box and scroll the page to the top.
           <div style={{ flex: '35 1 0%' }} className="min-w-0">
             {this.renderSceneQuestions("desktop")}
           </div>
@@ -1631,10 +1526,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The buttons under the image: back (Previous, or back a step for
-   * annotators) and the submit button, which the tutorial points at in every
-   * step. One copy for both layouts. In the sheet layout (contributors on a
-   * phone) they sit in the sheet's footer, the submit button full width.
+   * The buttons under the image, or in the sheet's footer. The tutorial points at the
+   * submit button in every step.
    */
   private renderActions(variant: "desktop" | "sheet") {
     const { annotatorObjectStep, inObstructionStep, inSidewalkStep, askSidewalk } = this;
@@ -1712,11 +1605,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     );
   }
 
-  /**
-   * Contributors' Step 3, the six questions about the sidewalk, or two for a
-   * path (SceneQuestions, shared with the landing page's preview). The first
-   * answer starts the Step 3 timer.
-   */
+  /** Contributors' Step 3. The first answer starts its timer. */
   private renderSceneQuestions(variant: "desktop" | "sheet") {
     return <SceneQuestions sceneLevel={this.state.sceneLevel} variant={variant} pathOnly={this.pathOnly} onAnswer={this.onSceneAnswer} />;
   }
@@ -1727,11 +1616,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Step 1 answered. Only a path clears the four Step 3 questions that need a built
-   * sidewalk, and a sidewalk again leaves them on and empty. Boxes answered under
-   * the other answer are reset (applyPresenceChange), with "Some boxes need
-   * answering again." when any must be answered again. An open box panel closes
-   * first, so it never shows the other answer's questions.
+   * Step 1 answered. A change resets the boxes and the Step 3 answers that no longer fit
+   * (applyPresenceChange), and says so. An open panel closes first, so it never shows the
+   * other answer's questions.
    */
   private onPresenceAnswer = (value: boolean) => {
     if (!this.askScene) return;
@@ -1774,10 +1661,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   // ── Phones and tablets (contributors) ──
 
   /**
-   * The sheet layout: the photo area from the top bar down to the top of the
-   * collapsed sheet, and the answers sheet over the rest. Expanding the sheet
-   * covers the bottom of the photo, as in Grab: the photo area never resizes
-   * during a drag, so the canvas is not rebuilt.
+   * The sheet layout. The sheet covers the bottom of the photo as it is pulled up, and
+   * the photo area never resizes during a drag, so the canvas is not rebuilt.
    */
   private renderSheetLayout(
     canvasArea: React.ReactElement,
@@ -1854,13 +1739,10 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     // (renderSheetMessage), so the sheet never changes height for it
     const footer = this.renderActions("sheet");
 
-    // The full-screen photo: no top bar, and the sheet at rest is its handle
-    // alone, so the photo has the screen either way up. Pulled up (the handle,
-    // or Details and Answers on the photo) it is the same sheet across the whole
-    // width, with everything inside the part that scrolls: a phone held sideways
-    // is about 390 px tall, too short to keep the top of the sheet in view as
-    // well. The same elements in the same places as outside full screen, so
-    // nothing is rebuilt on the way in or out.
+    // The full-screen photo: at rest the sheet is its handle alone. Pulled up,
+    // everything is in the part that scrolls, since a phone held sideways is too short
+    // for more. The elements stay in the same places, so nothing is rebuilt on the way
+    // in or out.
     const focus = this.inFocus;
     if (focus) {
       body = showInput ? (
@@ -1902,9 +1784,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The line above an open box's panel in the sheet: its name, and Hide on
-   * photo at the other end (both roles). It is apart from every answer, so a
-   * tap meant for an answer does not hide the box. Box step only.
+   * The line above an open box's panel in the sheet: its name, and Hide on photo, apart
+   * from the answers so a tap meant for one does not hide the box.
    */
   private renderSheetPanelTitle(label: string, className: string) {
     return (
@@ -1926,12 +1807,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Annotators on a phone or tablet: the top of the answers sheet for the
-   * step, always in view. The step heading, then what the step needs at hand:
-   * Objects, what is left to decide with Next and every object as a chip.
-   * Sidewalk, the drawing tools and a one-line hint. Obstructions, the
-   * objects as chips that toggle, and the confirmation. Every row has a fixed
-   * height, so the photo area does not resize as the content changes.
+   * Annotators on a phone or tablet: the top of the answers sheet, with what the step
+   * needs at hand. Every row has a fixed height, so the photo does not resize.
    */
   private renderAnnotatorSheetHeader(sortedAnnotations: IAnnotation[], displayLabels: Map<string, string>) {
     const steps = this.annotatorSteps;
@@ -2081,10 +1958,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The magnifier, over the photo while a box's corner or edge is dragged:
-   * with a finger (corners) or the mouse (any of the eight handles), so it is
-   * the same on every device. It sits outside the box (showLoupe,
-   * loupePlacement). Never takes a press.
+   * The magnifier while a box's corner or edge is dragged, outside the box
+   * (loupePlacement). It never takes a press.
    */
   private renderLoupe() {
     const { loupe } = this.state;
@@ -2107,10 +1982,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Over the photo: Add box (bottom left, the box step), the full-screen button on phones or Exit
-   * in full screen (bottom right), Fit while zoomed (top right, on a laptop beside Zoom in and Zoom
-   * out), the Add box hint (top centre), and in full screen a status chip (top left). In full
-   * screen every position keeps clear of the notch and the home indicator.
+   * The buttons over the photo: Add box, full screen, zoom and the status chip. In full
+   * screen they keep clear of the notch and the home indicator.
    */
   private renderPhotoOverlays() {
     const { zoomed, addBoxHintId, showInput } = this.state;
@@ -2216,12 +2089,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The full-screen photo's status chip, top left. It says where things stand, and
-   * its button pulls the answers sheet up from the bottom (later: before, Details
-   * left full screen, and nothing could be answered in it). A selected box's name,
-   * with Delete for a box the person drew and Details. With nothing selected, how
-   * many objects are left to decide and Answers. In the Sidewalk step the drawing
-   * tools, and in Obstructions how many objects are marked.
+   * The full-screen photo's status chip: the selected box, or what is left to do, with a
+   * button that pulls the answers sheet up.
    */
   private renderFocusChip() {
     const chip = "inline-flex items-center gap-1 rounded-full bg-surface text-ink text-sm font-semibold border border-line shadow-md";
@@ -2295,10 +2164,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     );
   }
 
-  /**
-   * Full screen: Details and Answers on the photo pull the sheet up, to the
-   * open box's panel or to the answers.
-   */
+  /** Full screen: pulls the sheet up, to the open box's panel or to the answers. */
   private pullSheetUp = () => {
     if (!this.inFocus) return;
     const openId = this.state.showInput ? this.selectedId : null;
@@ -2330,19 +2196,12 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The stage changed size: the canvases were resized (which clears them and
-   * their scaling), or the layout changed. Recomputes the fit and keeps the
-   * zoom, with the photo point at the centre of the old stage at the centre of
-   * the new one, then repaints the photo and the boxes. Repainting with the
-   * old fit after a size change would put boxes in the wrong place.
+   * The stage changed size, which clears the canvases. Works out the fit again, keeps the
+   * zoom and the centre, then repaints.
    *
-   * With a box open in the answers sheet the photo stays where it is on the screen
-   * instead, as far as the limits allow, and then moves only as far as keeps the box
-   * clear of the sheet. Opening a box makes the photo area taller, since the top of the
-   * sheet gets shorter. If the photo were re-centred lower in it, the move worked out a
-   * moment earlier, for the shorter area, would either be added on top (the photo
-   * jumped when it did not need to) or, with reduced motion, thrown away (the box ended
-   * up partly under the sheet). `keepPhoto` is false when the layout itself changed.
+   * With a box open in the sheet (`keepPhoto`), the photo stays where it is on the
+   * screen, then moves only as far as keeps the box clear of the sheet. Re-centring it
+   * would make it jump, since opening a box changes the photo area's height.
    */
   private onStageResize(previous: { width: number; height: number }, { keepPhoto = false }: { keepPhoto?: boolean } = {}) {
     this.setCanvasDPI();
@@ -2389,10 +2248,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Where the photo was on the screen when the open box opened, stage px, or
-   * null once the person moves the photo themselves. keepSelectedInView works
-   * from it, so the move comes out the same whatever order the sheet and the
-   * photo area report their new sizes in.
+   * Where the photo was when the open box opened, or null once the person moves it.
+   * keepSelectedInView works from it, so the sheet and the photo area can report their
+   * new sizes in any order.
    */
   private panelAnchor: { id: string; x: number; y: number } | null = null;
 
@@ -2403,10 +2261,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private keepInViewTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
-   * keepSelectedInView once the screen stops changing: the sheet reports its
-   * panel's height a frame or two after its new top, and the photo area grows
-   * after that. Without the wait, on a tablet the move was first worked out
-   * for the lists' height. Every call restarts the wait.
+   * keepSelectedInView once the screen stops changing: the sheet and the photo area
+   * report their sizes a few frames apart. Every call restarts the wait.
    */
   private scheduleKeepSelectedInView() {
     if (this.keepInViewTimer !== null) clearTimeout(this.keepInViewTimer);
@@ -2416,11 +2272,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     }, KEEP_IN_VIEW_WAIT_MS);
   }
 
-  /**
-   * Whether the photo area and the stage measured from it have caught up with
-   * where the sheet rests (photoAreaSettled). Not yet, and a view worked out
-   * now is redone by onStageResize once they have.
-   */
+  /** Whether the photo area has caught up with where the sheet rests (photoAreaSettled). */
   private sheetAreaSettled() {
     if (!this.isSheet) return true;
     return photoAreaSettled({
@@ -2471,12 +2323,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * The tutorial moves the sheet: up before a tour step whose target is in the
-   * part pulled down, and back after it, and down before a tour starts. The
-   * detail is a snap name, or { snap, scrollTo } with the selector of the
-   * element the step points at. Any request closes an open box first: the tour
-   * points at the top of the sheet, which shows the box panel instead while a
-   * box is open.
+   * The tour moves the sheet (moveSheet in useTour.jsx). An open box closes first, since
+   * its panel takes the place of the part of the sheet the tour points at.
    */
   private onSheetRequest = (event: Event) => {
     const detail = (event as CustomEvent).detail;
@@ -2501,10 +2349,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * The sheet follows the panel: opening a box moves it to its panel height
-   * and pans the photo so the box stays in view, and closing it (X, No,
-   * Confirm, Delete box, Not an object, a tap on empty photo) brings the
-   * answers back at the collapsed height.
+   * The sheet follows the panel: opening a box moves it to its panel height and keeps the
+   * box in view, and closing it brings the answers back.
    */
   private followPanel() {
     const openId = this.state.showInput ? this.selectedId : null;
@@ -2524,9 +2370,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Pans the photo, by the smallest shift, so the selected box is clear of the
-   * sheet. Waits while the photo area is still changing size: onStageResize
-   * calls it again once it has.
+   * Pans the photo by the least that keeps the selected box clear of the sheet. Waits
+   * while the photo area is changing size: onStageResize calls it again.
    */
   private keepSelectedInView() {
     if (!this.isSheet || !this.fit) return;
@@ -2626,11 +2471,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     if (this.state.zoomed || this.state.atMaxZoom) this.setState({ zoomed: false, atMaxZoom: false });
   }
 
-  // ── Zoom on a laptop ──
-  // Zoom in and Zoom out at the photo's top right, Fit beside them once zoomed
-  // in, Ctrl with the wheel or a trackpad pinch zooming at the pointer, and the
-  // wheel or a two-finger scroll moving a zoomed photo. Never in the practice,
-  // which lights fixed places on the photo. Phones and tablets keep pinch.
+  // ── Zoom on a laptop ── Buttons, Ctrl with the wheel or a trackpad pinch, and the
+  // wheel to move a zoomed photo. Never in the practice, which lights fixed places on
+  // the photo.
 
   /** The laptop's zoom: the desktop layout, outside the practice */
   private get desktopZoom() {
@@ -2643,9 +2486,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The zoom controls' area at the photo's top right, stage px: right of
-   * `left` and above `bottom`. Fit beside the two buttons once zoomed in.
-   * null where there are none.
+   * The zoom buttons' area, stage px: right of `left`, above `bottom`. Null without
+   * them.
    */
   private zoomControlsCorner(): { left: number; bottom: number } | null {
     if (!this.desktopZoom) return null;
@@ -2685,12 +2527,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private zoomOut = () => this.zoomByStep(-1);
 
   /**
-   * The wheel over the laptop's photo. Ctrl with the wheel, and a trackpad
-   * pinch (a wheel with ctrlKey), zoom at the pointer, and never let the page
-   * zoom. Without Ctrl, a zoomed photo moves, and the page scrolls only when
-   * the photo is already at its edge that way. Not zoomed in, the page
-   * scrolls. During a drag the wheel never zooms. Over the box panel it is
-   * left alone.
+   * The wheel over the laptop's photo. With Ctrl, or a trackpad pinch, it zooms the photo
+   * and never the page. Without, it moves a zoomed photo, and the page scrolls once the
+   * photo is at its edge.
    */
   private onPhotoWheel = (event: WheelEvent) => {
     if (!this.desktopZoom || !this.fit) return;
@@ -2727,9 +2566,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * + or = zooms in, - zooms out and 0 fits, with the pointer over the photo
-   * or the focus in it, never while typing in a field, and never with Ctrl or
-   * Cmd, which zoom the page.
+   * + or = zooms in, - zooms out and 0 fits, while the pointer or the focus is on the
+   * photo. Never while typing, or with Ctrl or Cmd, which zoom the page.
    */
   private onZoomKeyDown = (event: KeyboardEvent) => {
     if (!this.desktopZoom || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -2755,11 +2593,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     this.pointerOverPhoto = false;
   };
 
-  /**
-   * The wheel listener on the photo area, not passive, so it can stop the page
-   * scrolling or zooming (React's onWheel is passive). Moved to the new element
-   * when the layout changes.
-   */
+  /** The wheel listener, not passive (React's is), so it can stop the page scrolling. */
   private bindZoomArea() {
     const element = this.canvasWrapperRef.current;
     if (element === this.zoomArea) return;
@@ -2781,10 +2615,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     this.pointerOverPhoto = false;
   }
 
-  /**
-   * Contributors on a phone or tablet: every object as a chip at the top of the
-   * sheet, what is left first. `sorted` is in the lists' order.
-   */
+  /** The chips at the top of a contributor's sheet. `sorted` is in the lists' order. */
   private contributorPeek(sorted: IAnnotation[], labels?: Map<string, string>) {
     return buildPeekChips(sorted, { labels: labels ?? buildDisplayLabelsInOrder(sorted), askSeverity: this.askSeverity, pathOnly: this.pathOnly });
   }
@@ -2796,11 +2627,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Scrolls the sheet's own list, and nothing else, so the target is at its
-   * top. Never `scrollIntoView`: it scrolls every box around the target that
-   * can scroll, and while the sheet was still sliding up that included the
-   * phone screen's clipped containers. The whole screen shifted, with the dark
-   * background showing and the buttons displaced, and stayed so.
+   * Scrolls the sheet's own list, and nothing else. Never `scrollIntoView`, which also
+   * scrolls the screen's clipped containers and leaves the whole screen shifted.
    */
   private scrollSheetTo(selector: string) {
     if (typeof document === "undefined") return;
@@ -2818,10 +2646,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The phone screen's containers must never scroll (see scrollSheetTo). They
-   * use `overflow: clip` where the browser has it. This puts back any that
-   * scrolled anyway, such as an older browser bringing a focused field into
-   * view. Listens in the capture phase, since scroll events do not bubble.
+   * Puts back any of the phone screen's containers that scrolled anyway, as in a browser
+   * without `overflow: clip`. In the capture phase, since scroll events do not bubble.
    */
   private onStrayScroll = (event: Event) => {
     const target = event.target;
@@ -2834,12 +2660,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     this.scrollSheetTo("#scene-level-section");
   }
 
-  /**
-   * Laptop, a message about Step 3: its heading is brought into view below the
-   * message pill when it is under the pill, above the screen or low on it. Its
-   * section's top scroll margin (SceneQuestions) is the photo's, so it lands where
-   * the photo does. Left where it is when it is already in view below the pill.
-   */
+  /** Brings Step 3's heading into view under the message about it, unless it already is. */
   private revealSceneOnDesktop() {
     if (typeof document === "undefined") return;
     const section = document.getElementById("scene-level-section");
@@ -2865,11 +2686,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     this.showSection("scene");
   };
 
-  /**
-   * Shows the part of the screen a submit error is about (sheet layout):
-   * Step 3 with the sheet at full, or the answers with the sheet collapsed, so
-   * the Still to decide line and its Next button are in view.
-   */
+  /** Sheet layout: shows the part of the screen a submit error is about. */
   private showSection(section?: string) {
     if (!this.isSheet) {
       if (section === "scene") this.revealSceneOnDesktop();
@@ -2888,9 +2705,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Add box (contributors' box step, touch): a new drawn box in the middle of
-   * the visible photo, selected so its panel opens (category first) with its
-   * four corners showing. Dragging a finger on empty photo never draws a box.
+   * Add box: a new box in the middle of the visible photo, with its panel open. A
+   * finger's drag on empty photo never draws one.
    */
   public addBoxFromButton = () => {
     if (this.askStep1First()) return;
@@ -2982,11 +2798,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     return { corner, insideSelected, boxId: boxId === this.selectedId ? null : boxId };
   }
 
-  /**
-   * Obstructions on touch: the real object a finger picks at this point (image
-   * px). The smallest one under it, as the mouse does (pickJudgeTarget), or a
-   * small one near it with a finger's tolerances.
-   */
+  /** Obstructions on touch: the object at this point (image px), or a small one near it. */
   private touchJudgeTargetAt(point: Point): string | null {
     const labelled = this.judgeLabelAt(point);
     if (labelled) return labelled;
@@ -3004,9 +2816,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * The box a finger picks at this point (image px), as the mouse does: the
-   * smallest box under it, or a small box near it with a finger's tolerances.
-   * Hidden boxes are skipped.
+   * The box a finger picks here (image px): the smallest under it, or a small one near
+   * it.
    */
   private touchBoxAt(point: Point): string | null {
     return this.boxAtAmong(point, (id) => !this.isOffPhoto(id) && this.canOpenBox(id));
@@ -3041,11 +2852,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     return near === null ? null : this.shapes[near].getAnnotationData().id;
   }
 
-  /**
-   * Touch and pen on the photo (contributors). The mouse keeps its own
-   * handlers: every pointer handler returns at once for a mouse, and for
-   * annotators, without preventDefault, so their tool is exactly.
-   */
+  /** Touch and pen on the photo. Every pointer handler returns at once for a mouse. */
   private onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (event.pointerType === "mouse" || !this.touchEnabled) return;
     // Stops the browser's compatibility mouse events, so a tap is not handled
@@ -3153,10 +2960,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Carries out a Sidewalk gesture with the editor's own actions, the ones the
-   * mouse uses, so its rules apply unchanged. Snapping to the photo's edge
-   * keeps its tolerance (dispatchSidewalk passes it). The 22 px hit distance is
-   * only for what a finger lands on.
+   * Carries out a Sidewalk gesture with the mouse's own editor actions, so its rules
+   * apply.
    */
   private applySidewalkTouchEffect(effect: SidewalkTouchEffect) {
     const editor = this.sidewalkState;
@@ -3295,11 +3100,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     this.setBoxDragging(!this.isSheet && (state.phase === "corner" || state.phase === "moveBox"));
   }
 
-  /**
-   * Step 1: a second tap on empty photo, soon after and near the first, shows
-   * the hidden box under it again (isDoubleTap). The first tap did what a tap
-   * on empty photo does, closing an open box.
-   */
+  /** Step 1: a double-tap where a hidden box was shows it again (isDoubleTap). */
   private showHiddenOnDoubleTap() {
     const image = this.touchStart?.downImage;
     if (!this.inBoxStep || !image) return;
@@ -3466,11 +3267,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private loupeSide: LoupeSide | null = null;
 
   /**
-   * The magnifier for the point being dragged: a box's corner, any handle with
-   * the mouse, or a Sidewalk point. For a box it sits outside the box, clear of
-   * the finger or pointer and, on the desktop photo, of the box's panel when it
-   * can. For a Sidewalk point it goes above the finger (below it near the top).
-   * `finger` is CSS px on the canvas, `point` image px.
+   * The magnifier for the point being dragged. `finger` is CSS px on the canvas, `point`
+   * image px. loupePlacement keeps it clear of the box, the finger and the panel.
    */
   private showLoupe(finger: Point, point: Point, target: LoupeTarget, input: "touch" | "mouse" = "touch") {
     const area = this.loupeArea();
@@ -3491,10 +3289,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     });
   }
 
-  /**
-   * The part of the photo area the magnifier may use, CSS px from its top-left
-   * corner: the whole stage, less what a pulled-up answers sheet covers.
-   */
+  /** Where the magnifier may go, CSS px: the stage, less what the sheet covers. */
   private loupeArea() {
     const stage = this.stageSize();
     const ds = this.displayScale;
@@ -3502,10 +3297,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * What the magnifier keeps clear of while a box is fitted, CSS px: the box as
-   * it is now, the point being dragged (image px in), and the box's floating
-   * panel when it is open on the desktop photo. Its size is read from the page,
-   * or taken as the panel's usual width and room when the page has none.
+   * What the magnifier keeps clear of, CSS px: the box, the dragged point and the
+   * panel.
    */
   private loupeAvoid(id: string, point: Point) {
     const shape = this.shapes.find((s) => s.getAnnotationData().id === id);
@@ -3533,11 +3326,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Paints the magnifier: the photo around the dragged point at 2.5 times its
-   * current display scale, drawn from the source image so it is sharp, dark
-   * past the photo's edge, the box's outline (at a corner its two edges meet
-   * in the middle, at an edge handle one edge runs through it), and a
-   * crosshair on the point.
+   * Paints the magnifier: the photo around the point at 2.5 times its size on screen,
+   * from the source image so it is sharp, with the box's outline and a crosshair.
    */
   private paintLoupe() {
     const canvas = this.loupeCanvasRef.current;
@@ -3651,11 +3441,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     };
   }
 
-  /**
-   * Step 1, both roles: a point in the empty band beside the photo is moved
-   * onto its edge, so boxes are drawn and resized on the photo only.
-   * Unchanged before the image has loaded.
-   */
+  /** Step 1: moves a point beside the photo onto its edge, so boxes stay on the photo. */
   public clampToPhoto = (x: number, y: number) => {
     const { width, height } = this.imageSize();
     return clampPointToImage(x, y, width, height);
@@ -3750,8 +3536,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * The practice's outlines on the photo, stage px, with their keys: a box id,
-   * "rect", or "avoid:" and a box id for a box only marked for the card
+   * The practice's outlines, stage px. The key is a box id, "rect", or "avoid:" and an
+   * id.
    */
   private practiceHighlightRects() {
     const highlight = this.props.practiceHighlight;
@@ -3772,11 +3558,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     return rects;
   }
 
-  /**
-   * The picture as drawn, stage px: the image at the current fit and zoom,
-   * cut to the stage, so it never reaches the black margins or past the photo
-   * area when zoomed in. Null before the image has loaded.
-   */
+  /** The photo as drawn, stage px, cut to the stage. Null before it has loaded. */
   private pictureRect() {
     const { width: iw, height: ih } = this.imageSize();
     if (!iw || !ih) return null;
@@ -3793,22 +3575,14 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private practiceHighlightRef = React.createRef<HTMLDivElement>();
 
   /**
-   * How far the open box's mark reaches outside it. On touch the practice
-   * lights the open box by this mark with the rest of the screen dark, so it
-   * reaches as far as a finger can grab a corner (TOUCH_HANDLE_HIT_PX): a
-   * press on a handle's outer part is never on the dark part. Elsewhere the
-   * outline's gap.
+   * How far the open box's mark reaches outside it. On touch, as far as a finger can
+   * grab a corner, so a press on a handle never lands on the practice's dark part.
    */
   private get practiceAvoidGap() {
     return this.touchWords ? TOUCH_HANDLE_HIT_PX : PRACTICE_OUTLINE_GAP;
   }
 
-  /**
-   * The practice's outlines, over the photo and under the box panel. They let
-   * every press through to the photo. They pulse for as long as they show,
-   * from the start again on a press elsewhere (a new `pulse`), and stay as a
-   * steady outline with reduced motion (motion-safe).
-   */
+  /** The practice's pulsing outlines. They let every press through to the photo. */
   private renderPracticeHighlight() {
     const highlight = this.props.practiceHighlight;
     if (!highlight) return null;
@@ -3851,10 +3625,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * What a press on a box does to select it: it becomes the selected box, gets
-   * resize handles, and moves to the end of the list so it paints on top (and
-   * so DraggingAnnotationState drags it). Shared by DefaultAnnotationState and
-   * selectBoxById. Returns the shape.
+   * Selects a box: it gets handles and moves to the end of the list, so it paints on
+   * top and DraggingAnnotationState drags it. Returns the shape.
    */
   public selectShapeAt = (index: number) => {
     const shape = this.shapes[index];
@@ -3866,11 +3638,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Selects the box with this id and opens its panel, as a click on it does,
-   * wherever it sits among other boxes. Selecting by a simulated click at a
-   * point just inside the box's corner opened the wrong panel when a smaller
-   * box covered that corner, such as a pole over the corner of a car, since a
-   * click picks the smallest box under it.
+   * Selects the box with this id and opens its panel. Not by a simulated click, which
+   * picks the smallest box under it and could open another one.
    */
   public selectBoxById = (id: string) => {
     const index = this.shapes.findIndex((shape) => shape.getAnnotationData().id === id);
@@ -3897,11 +3666,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Boxes can be hidden in the box step, but never in the tutorial's
-   * practice. The practice darkens all but the photo and the dark layer takes
-   * the clicks, so a box hidden there lost its outline, could not be pressed,
-   * and Show all and the list's eyes were under the dark layer: the step
-   * waiting on it could never be done.
+   * Boxes can be hidden in the box step, but never in the practice: Show all would be
+   * under its dark layer, and the step waiting on that box could never be done.
    */
   private get canHideBoxes() {
     return this.inBoxStep && !this.props.practiceLock;
@@ -3943,16 +3709,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Annotators: the "Objects in This Image" card under the canvas. Keeps the
-   * box-review-section id, which the tutorial points at.
-   */
-  /**
-   * An annotator box's status, as its chip shows it: To decide, Kept, Not an
-   * object or No category, or null for a drawn box with a category. A drawn
-   * box has the contributors' pencil before its name instead of a Drawn tag,
-   * and a box still needing a category (a box just added, or a kept
-   * suggestion whose category is not on the list) says so, in the same red as
-   * To decide, since both are left to do.
+   * An annotator box's status, as its chip shows it, or null for a drawn box with a
+   * category.
    */
   private objectTag(box: IAnnotation): { text: string; className: string } | null {
     const noCategory = { text: "No category", className: "bg-danger-soft text-danger" };
@@ -3963,9 +3721,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * `variant` is "desktop" or "sheet": in the answers sheet on a phone or
-   * tablet the card is full width, its chips and buttons at least 44 px tall
-   * and no text under 12 px. The other annotator cards take the same variant.
+   * Annotators: the "Objects in This Image" card. In the "sheet" variant its buttons
+   * are at least 44 px tall. Keep the box-review-section id, which the tutorial points
+   * at.
    */
   private renderObjectsCard(sortedAnnotations: IAnnotation[], displayLabels: Map<string, string>, variant: CardVariant = "desktop") {
     const sheet = variant === "sheet";
@@ -4085,11 +3843,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Annotators: move from Objects to Obstructions. Runs the Objects check
-   * first, and submits straight away when no objects are left to judge. The
-   * confirmation always starts unticked. `restoring` is a reload in the middle
-   * of Obstructions, which neither shows the Objects error, submits nor caches.
-   * The tutorial is still told the step, so its tour matches the screen.
+   * Annotators: from Objects to Obstructions, after the Objects check. Submits at once
+   * when no object is left to judge. `restoring` is a reload in the middle of the step,
+   * which shows no error, and neither submits nor caches.
    */
   public enterObstructionStep = ({ restoring = false }: { restoring?: boolean } = {}) => {
     if (!this.annotatorObjectStep) return;
@@ -4132,10 +3888,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * An annotator step's error. When it is about boxes the first of them opens
-   * (openFirstUnfinished). Otherwise, on a phone or tablet, the sheet
-   * collapses and any panel closes, so the top of the sheet (what is left to
-   * decide, the drawing tools or the confirmation) is in view with the message.
+   * An annotator step's error. It opens the first box it is about. Otherwise the sheet
+   * collapses, so what is left to do is in view with the message.
    */
   private showStepError(error: string | undefined, boxIds?: string[]) {
     this.showMessage(error ?? null);
@@ -4144,12 +3898,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
   private messageTimer: ReturnType<typeof setTimeout> | null = null;
 
-  /**
-   * Shows a message under the photo, or over it on a phone or tablet, which goes
-   * by itself after it has been read (stepMessage.js). The same message shown
-   * again, by trying again, stays its full time again. Every message goes through
-   * here, so none stays for the rest of the image.
-   */
+  /** Shows a message, which goes by itself after it has been read (stepMessage.js). */
   private showMessage(error: string | null) {
     if (error) this.lastMessage = error;
     this.setState({ error, errorSeq: this.state.errorSeq + 1 });
@@ -4159,12 +3908,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private lastMessage = "";
 
   /**
-   * Desktop: the message as a dark pill at the top of the screen, under the top
-   * bar, with the phone's red warning sign: the place and look of the
-   * tutorial's "Click Tour at the top of the page to see the tour again." Fixed
-   * to the screen, so it is in view wherever the page is, and it moves nothing.
-   * It fades in and out over 0.3 s (a plain fade with reduced motion), and
-   * never takes a click.
+   * Desktop: the message as a pill fixed to the top of the screen, so it is always in
+   * view and moves nothing. It never takes a click.
    */
   private renderDesktopMessage() {
     const shown = Boolean(this.state.error);
@@ -4190,13 +3935,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Phones and tablets: the message floats over the top of the photo, a frosted
-   * card. Not in the sheet's footer, where coming and going would change the
-   * sheet's height and so the photo's. It materializes, fading in as it
-   * grows from 96% and comes into focus, and leaves the same way, over 0.3 s; a
-   * cross-fade with reduced motion, and a solid card with reduced transparency.
-   * It sits below the controls at the top of the photo (Fit, and in full screen
-   * the status chip), so it covers none of them. It never takes a tap.
+   * Phones and tablets: the message floats over the top of the photo. In the sheet's
+   * footer it would change the sheet's height, and so the photo's. It never takes a
+   * tap.
    */
   private renderSheetMessage(focus: boolean) {
     const shown = Boolean(this.state.error);
@@ -4240,15 +3981,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * After a failed Next or Next Image (both roles, every layout): opens the
-   * first box the message is about, in the lists' order (the order the chips
-   * and Next use), so it is plain which box is left and its panel is there to
-   * finish it. On a phone or tablet the sheet comes up to the box's panel,
-   * with the message in its footer, also in full screen; on the desktop photo
-   * its panel opens beside it and the photo is scrolled into view if it is out
-   * of view. A hidden box shows again. False when there is no such box (Step
-   * 2, the outline, the Obstructions confirmation), for the caller to show the
-   * message.
+   * After a failed Next: opens the first box the message is about, so it is plain which
+   * one is left. A hidden box shows again. False when it is not about a box, for the
+   * caller to show the message.
    */
   private openFirstUnfinished(boxIds?: string[]): boolean {
     if (!this.inBoxStep || !boxIds || boxIds.length === 0) return false;
@@ -4273,9 +4008,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * After a step change: the desktop layout scrolls the photo into view. The
-   * sheet layout does not scroll (the page is fixed there) and goes back to
-   * the whole photo, since a zoom on one box says nothing about the next step.
+   * After a step change: the desktop scrolls to the photo, and the sheet layout zooms
+   * out.
    */
   private afterStepChange() {
     if (!this.isSheet) {
@@ -4311,11 +4045,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Annotators on model-development images: enter the Sidewalk step. Needs the
-   * Objects check to pass. Clears the Obstructions start time, so the step
-   * timings describe the last pass through each step. `restoring` is a reload
-   * in the middle of the step, which neither shows an error nor caches. The
-   * tutorial is still told the step, so its tour matches the screen.
+   * Annotators: enter the Sidewalk step, after the Objects check. Clears the
+   * Obstructions start time, so the timings are of the last pass. `restoring` is a
+   * reload in the middle of the step, which neither shows an error nor caches.
    */
   public enterSidewalkStep = ({ restoring = false }: { restoring?: boolean } = {}) => {
     if (!this.askSidewalk) return;
@@ -4368,10 +4100,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Annotators, Obstructions step: marks or unmarks one real object. Public so
-   * JudgingAnnotationState can call it. Does nothing in any other step, for Not
-   * an object boxes or for an unknown id. The confirmation stays ticked, since
-   * the annotator can see the marks they are confirming.
+   * Obstructions step: marks or unmarks one real object. The confirmation stays ticked,
+   * since the annotator can see the marks. Public for JudgingAnnotationState.
    */
   public toggleObstruction = (id: string) => {
     if (!this.inObstructionStep) return;
@@ -4386,10 +4116,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Obstructions: the real object whose label is under this image point, or
-   * null. A label is drawn over the boxes, so it is checked before them, by
-   * the mouse (JudgingAnnotationState) and a finger alike. Public so
-   * JudgingAnnotationState can call it.
+   * Obstructions: the object whose label is under this point, or null. Checked before the
+   * boxes, since labels are drawn over them. Public for JudgingAnnotationState.
    */
   public judgeLabelAt(point: Point): string | null {
     const { originX, originY, scale } = this.scaleState;
@@ -4401,21 +4129,12 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Annotators, Sidewalk step: the drawing tools (replacing a row of six
-   * buttons above the photo that were mostly greyed out). Only the tools for
-   * what is happening show (sidewalkTools.js): Finish, Undo and Cancel while a
-   * shape is drawn, Delete point, Delete shape and Done while one is selected,
-   * none otherwise. Photo only, a view setting, is always there.
+   * Sidewalk step: the drawing tools, only those for what is happening
+   * (sidewalkTools.js).
    *
-   *   "desktop"  a bar at the top of the photo's card: what is happening on the
-   *              left, the tools on the right. One line at a fixed height, so
-   *              the photo never moves as the tools change.
-   *   "sheet"    at the top of the answers sheet on a phone or tablet: 44 px
-   *              buttons with an icon and a label, in a row of a fixed height.
-   *   "compact"  icons only, on the full-screen photo.
-   *
-   * The editor's messages (a refused shape, an undone drag) stay under the
-   * photo, next to where the drawing happens.
+   *   "desktop"  a bar above the photo, one line at a fixed height, so the photo never moves
+   *   "sheet"    44 px buttons at the top of the answers sheet
+   *   "compact"  icons only, on the full-screen photo
    */
   private renderSidewalkToolbar(variant: "desktop" | "sheet" | "compact" = "desktop") {
     const { sidewalk, hideSidewalkFill } = this.state;
@@ -4536,12 +4255,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     );
   }
 
-  /**
-   * Annotators, Sidewalk step: the shapes under the canvas, and No sidewalk.
-   * Each shape is a chip, like the boxes in "Objects in This Image": clicking it
-   * selects the shape on the photo, where its points can be dragged, and the ×
-   * deletes it (the shapes were large buttons with no hint of what they did).
-   */
+  /** Sidewalk step: the shapes as chips under the canvas, and No sidewalk. */
   private renderSidewalkShapesCard(variant: CardVariant = "desktop") {
     const sheet = variant === "sheet";
     const { sidewalk } = this.state;
@@ -4741,13 +4455,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private onPrevious = () => this.goToImage(this.props.currentAnnotationCount - 1);
 
   /**
-   * Opens image `target` (1-based) of the session: Previous, and the progress
-   * strip, back or forward up to the furthest image reached. An image already
-   * sent and changed since is sent again first, with the same checks as Next
-   * Image, and then the page goes to `target` rather than the next image; if
-   * something is missing the message says what and the page stays. An
-   * annotator finishes such an image with Next Image first. Otherwise the
-   * edits are kept in the session cache.
+   * Opens image `target` (1-based), up to the furthest one reached. If this image was
+   * sent and has changed since, it is sent again first, with Next Image's checks.
+   * Otherwise the edits stay in the session cache.
    */
   private goToImage = async (target: number) => {
     if (this.submitInFlight) return;
@@ -4786,14 +4496,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     Router.reload();
   };
 
-  /**
-   * Validates the three steps, derives telemetry, and posts the annotation.
-   *
-   * Validation is strict on purpose — an image submitted with an unresolved
-   * suggestion or a missing surface type is a hole in the dataset that nobody
-   * will ever come back to fill.
-   */
-  /** Next Image: sends the image and opens the next one */
+  /** Next Image: checks and sends the image, then opens the next one. */
   private submit = () => {
     // The practice keeps Next Image for its last step
     if (this.props.practiceLock?.canSubmit === false) return;
@@ -4801,10 +4504,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Sends the image on screen, then opens image `nextCount` (1-based): the
-   * next one for Next Image, any image up to the furthest reached when an
-   * image already sent and changed since is left from the strip or with
-   * Previous.
+   * Checks the steps, sends the image, then opens image `nextCount` (1-based). The
+   * checks are strict, since nobody comes back later to fill a gap in the data.
    */
   private sendImage = async (nextCount: number) => {
     // One submit at a time. A double click on Next Image, or Enter and a click,
@@ -4813,10 +4514,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     const durationMs = Date.now() - this.mountTime;
 
     const username = this.props.username;
-    // Annotators send every decided suggestion (kept or Not an object) and
-    // every drawn box, with the confirmed obstruction answers: marked objects
-    // obstruct, every other real object does not. Contributors send the
-    // suggestions they answered Yes or No.
+    // Annotators send every decided suggestion and drawn box, with the confirmed
+    // obstruction answers. Contributors send the suggestions they answered.
     const objectStep = this.annotatorObjectStep;
     const imageSize = this.imageSize();
     // The outline as the server stores it: clamped to the image and rounded.
@@ -4980,11 +4679,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
       return;
     }
     if (res.status === 200) {
-      // Fold the current UI state into the cached batch so 'Previous' can
-      // restore it without another round trip. An annotator's finished image
-      // reopens at Objects, with the answers as submitted. A waiting edit
-      // save is dropped, so it cannot write over what was sent, and the image
-      // is marked as the server has it.
+      // Put what was sent into the cached batch, so Previous can restore it. A waiting
+      // edit save is dropped first, or it could write over it.
       this.editSaver.cancel();
       this.cacheCurrentImageEdits(
         objectStep ? { annotatorStep: "objects", annotations: answered, sidewalkMask: submittedMask, sent: true } : { sent: true }
@@ -5015,14 +4711,10 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
           message = null;
         }
       }
-      // The session this photo belongs to was stopped, finished or replaced in
-      // another tab or on another device (a phone left overnight). Nothing
-      // here can be saved to it, so say so, and load the account's current
-      // session: with the saved copy gone the annotate page asks the server
-      // (validators/sessionSync.js). The same when the photo's suggestions
-      // were updated since the page loaded them: the server sends the same
-      // session with the updated photos, and this photo is answered again.
-      // Photos already sent stay saved.
+      // The session was stopped or replaced elsewhere, or this photo's suggestions were
+      // updated. Nothing can be saved to it, so say so and load the current session:
+      // with the saved copy gone, the page asks the server. Photos already sent stay
+      // saved.
       if (isSessionChanged(body)) {
         this.showMessage(body?.code === SESSION_CHANGED_CODES.modelUpdated ? MODEL_UPDATED_MESSAGE : SESSION_CHANGED_MESSAGE);
         window.setTimeout(() => {
@@ -5037,11 +4729,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     }
   };
 
-  /**
-   * Writes the boxes, rating, and surface choice for the image on screen back
-   * into the cached batch. Called before navigating in either direction so the
-   * page reload that follows picks the work back up.
-   */
+  /** Writes this image's answers into the cached batch, before the page reloads. */
   private cacheCurrentImageEdits = ({
     annotatorStep,
     annotations,
@@ -5078,13 +4766,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Where each box's name goes on the photo. Names painted at their boxes'
-   * corners would cover each other when boxes are side by side, so they are
-   * placed before painting, in the lists' order, each moved down below an
-   * earlier name it would cover (placeLabel). The order is the lists', not the
-   * drawing order, which changes on every click, so no name moves when a box
-   * is clicked. The selected box keeps its spot though its name is not
-   * painted, for the same reason.
+   * Where each box's name goes on the photo, so that names of boxes side by side do not
+   * cover each other (placeLabel). In the lists' order, not the drawing order, which
+   * changes on every click, so no name moves when a box is clicked.
    */
   private labelSpots(labels: Map<string, string>, variant: string): Map<string, { x: number; y: number }> {
     const spots = new Map<string, { x: number; y: number }>();
@@ -5229,13 +4913,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Shows the selected box's panel with its answers (moved out of the painting
-   * code). On the desktop photo the panel sits beside the box: to its right,
-   * or to its left when it would run off the stage.
-   */
-  /**
-   * The part of the stage the photo covers across, stage px: the panel stays inside
-   * it. All of the stage when the photo fills it or is zoomed past it.
+   * The part of the stage the photo covers across, stage px, which the panel stays
+   * inside. All of the stage when the photo fills it.
    */
   private photoExtent(stage: { width: number; height: number }) {
     const image = this.currentImageElement;
@@ -5281,9 +4960,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Starts each suggestion's time to answer once the photo shows. A
-   * suggestion already answered by then had its answer restored after a
-   * refresh, so its time is unknown.
+   * Starts each suggestion's time to answer once the photo shows. One already answered
+   * was restored after a refresh, so its time is unknown.
    */
   private noteSuggestionsShown() {
     if (!this.photoShown) return;
@@ -5296,9 +4974,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   }
 
   /**
-   * Rebuilds the shapes array from props, but only when something actually
-   * differs — a blanket rebuild on every update would discard the user's
-   * in-progress work along with the current selection.
+   * Rebuilds the shapes from props, only when something differs: otherwise every update
+   * would lose the person's work and selection.
    */
   private syncAnnotationData = () => {
     const { annotationData } = this.props;
@@ -5458,9 +5135,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Annotators: keep the selected suggestion as a real object. Refused while
-   * its category is not one of the 18, and for drawn boxes, which are always
-   * kept. Closes the panel like the contributor's No does.
+   * Annotators: keep the selected suggestion as a real object. Refused while its
+   * category is not one of the 18.
    */
   private onKeep = () => {
     if (!this.annotatorObjectStep) return;
@@ -5481,9 +5157,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Deselects the box, which closes its panel. Not done with a simulated click
-   * off the photo, which could land on the box's own resize handle. In Sidewalk
-   * and Obstructions the step keeps its own click handling.
+   * Deselects the box, which closes its panel. Not with a simulated click off the
+   * photo, which could land on the box's own resize handle.
    */
   private closePanel = () => {
     this.selectedId = null;
@@ -5533,9 +5208,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Contributors: a confirmed obstruction's severity changed on its severity
-   * scale, saved when the slider is let go. Sets it as onSetSeverity does, but
-   * the panel stays open on the new value.
+   * A confirmed obstruction's severity, saved when the slider is let go. The panel
+   * stays open.
    */
   private onChangeSeverity = (severity: number) => {
     if (this.annotatorObjectStep || !this.askSeverity) return;
@@ -5549,11 +5223,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     this.notePractice("severity", data.id, severity);
   };
 
-  /**
-   * Contributors: the severity picker's Go back after a first Yes. Takes the
-   * Yes back so the box is unanswered again and the panel shows the question.
-   * Go back never records a No.
-   */
+  /** The severity picker's Go back: takes the Yes back, and never records a No. */
   private onClearObstruction = () => {
     if (this.annotatorObjectStep) return;
     const target = this.shapes.find((shape) => shape.getAnnotationData().id === this.selectedId);
@@ -5571,12 +5241,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Contributors: the first question, whether the object is on the sidewalk or
-   * the path people walk on. No records a real object that does not obstruct,
-   * closes the panel, takes the box off the photo and lists it under Not
-   * obstructions. It is the suggestion's final answer, so its time to answer
-   * stops there. Yes clears any earlier answer and leaves the panel open on the
-   * obstruction question, which gives the time to answer.
+   * The first question: is the object on the sidewalk? No records a real object that
+   * does not obstruct and takes it off the photo. Yes clears any earlier answer and
+   * asks the next question, which is the one that is timed.
    */
   private onSetOnSidewalk = (onSidewalk: boolean) => {
     if (this.annotatorObjectStep || !this.practiceAllows("onSidewalk", onSidewalk)) return;
@@ -5600,10 +5267,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     if (!onSidewalk) this.closePanel();
   };
 
-  /**
-   * Contributors: Undo on a suggestion marked Not an object. It gets the
-   * model's category back and no answer, so it is still to decide.
-   */
+  /** Restore on a Not an object suggestion: the model's category back, and no answer. */
   private onRestoreObject = () => {
     if (this.annotatorObjectStep) return;
     const target = this.shapes.find((shape) => shape.getAnnotationData().id === this.selectedId);
@@ -5667,16 +5331,11 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Paints the photo onto the lower canvas, loading it first if needed.
+   * Paints the photo on the lower canvas. The first call only starts loading it, and
+   * the load handler works out the fit and calls this again.
    *
-   * Calls itself once: the first pass has no image element, so it starts a load
-   * and returns. The load handler works out the scale and offsets that letterbox
-   * the photo into the canvas — comparing aspect ratios to decide whether width
-   * or height is the binding constraint — then calls back in to actually draw.
-   *
-   * That scale is also what calculateMousePosition inverts, so clicks map back
-   * to coordinates in the original image rather than the displayed one. Boxes
-   * are therefore stored in image space and survive a different canvas size.
+   * calculateMousePosition inverts that fit, so boxes are stored in the photo's own
+   * pixels.
    */
   private onImageChange = () => {
     this.cleanImage();
@@ -5717,11 +5376,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     }
   };
 
-  /**
-   * True for a mouse event the browser made from a finger or pen: one while a
-   * finger is down or within COMPAT_MOUSE_MS of one, or one the browser says
-   * came from touch. A real mouse right after a tap is rare enough to lose.
-   */
+  /** True for a mouse event the browser made from a touch (see COMPAT_MOUSE_MS). */
   private isMouseFromTouch(event?: React.MouseEvent<HTMLCanvasElement>) {
     const capabilities = (event?.nativeEvent as (MouseEvent & { sourceCapabilities?: { firesTouchEvents?: boolean } }) | undefined)?.sourceCapabilities;
     return this.pointers.size > 0 || Date.now() - this.lastTouchAt < COMPAT_MOUSE_MS || capabilities?.firesTouchEvents === true;
@@ -5786,15 +5441,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Step 1, a mouse press on the photo: until it is released, the window, not
-   * the canvas, follows the mouse. Otherwise the canvas's mouseleave would
-   * end a drag, and the floating panel sits over the canvas, so resizing a
-   * box towards its panel would drop it. Window listeners rather than pointer
-   * capture, since the mouse drag runs on mouse events and the canvas's
-   * offsetX: a move anywhere is turned into canvas px from the canvas's rect,
-   * and clamped to the photo. In the capture phase, so the panel's
-   * stopPropagation cannot hide them. A release anywhere, or the window
-   * losing focus, ends the drag as a release on the photo does.
+   * Step 1: from a press to its release the window follows the mouse, not the canvas,
+   * or a drag would end at the canvas's edge or over the panel. In the capture phase,
+   * so the panel's stopPropagation cannot hide the moves.
    */
   private mouseDragCanvas: HTMLCanvasElement | null = null;
   // The window ended the press, so the canvas's own mouseup that follows is skipped
@@ -5852,11 +5501,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     if (this.state.boxDragging !== boxDragging) this.setState({ boxDragging });
   }
 
-  /**
-   * The magnifier while a resize handle is dragged with the mouse (both
-   * roles, box step), as a finger fitting a corner gets on touch. `offsetX`,
-   * `offsetY` are stage px on the canvas.
-   */
+  /** The magnifier while a handle is dragged with the mouse. Offsets are stage px. */
   private followMouseLoupe(offsetX: number, offsetY: number) {
     if (!(this.currentAnnotationState instanceof TransformationState)) return;
     const point = this.currentTransformer?.activeHandlePoint?.();

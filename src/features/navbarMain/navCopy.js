@@ -1,8 +1,8 @@
 import { isUnreadMessage, sitePath } from "@/util/notifications.mjs";
 
 /**
- * Every string the navbar shows, and the rule for its annotate shortcut, so
- * tests can check them: no em dashes and no semicolons in user-facing copy.
+ * Every string the navbar shows, and its rules, apart from the component so they
+ * can be tested. No em dashes and no semicolons.
  */
 export const NAV_COPY = Object.freeze({
   navLabel: "Main",
@@ -38,10 +38,8 @@ export const PUBLIC_LINKS = Object.freeze([
 export const LEADERBOARD_LINK = Object.freeze({ href: "/contribute/leaderboard", label: NAV_COPY.leaderboard });
 
 /**
- * Whether the bar shows the leaderboard's link: a contributor's sign-in, a
- * role of "user" or none. Annotators and admins are never on the board. The
- * role is the sign-in's, so an annotator whose role was set since they signed
- * in may still see the link, and the page then sends them to the dashboard.
+ * Whether to show the leaderboard link: contributors only. The role is the one
+ * from sign-in, so it can be out of date, and the page checks it again.
  */
 export function showsLeaderboardLink(user) {
   return !!user && (user.role == null || user.role === "user");
@@ -51,17 +49,9 @@ export function showsLeaderboardLink(user) {
 const SHORTCUT_HIDDEN_ON = new Set(["/contribute", "/contribute/annotate", "/contribute/tutorial"]);
 
 /**
- * The signed-in shortcut into annotating, or null when there is none.
- *
- * Shown only once the profile and the tutorial are both complete, the same
- * condition as the dashboard's own button, so the bar cannot skip onboarding.
- * Its label follows the session in browser storage: Resume Tutorial, Resume
- * Session, or Let's Annotate! (the dashboard's wording).
- *
- * The phone menu uses the same rule as the laptop bar.
- *
- * While a contributor's email address is not confirmed only Resume Tutorial is
- * offered: a session cannot start yet, and the dashboard says why.
+ * The signed-in shortcut into annotating, or null when there is none. It follows
+ * the dashboard button's conditions, so the navbar cannot skip onboarding. Until
+ * a contributor's email is confirmed, only Resume Tutorial is offered.
  */
 export function annotateShortcut({ pathname, profileIncomplete, hasCompletedDemo, isTutorialSession, hasActiveSession, needsEmailVerification = false }) {
   if (SHORTCUT_HIDDEN_ON.has(pathname) || profileIncomplete || !hasCompletedDemo) return null;
@@ -74,10 +64,8 @@ export function annotateShortcut({ pathname, profileIncomplete, hasCompletedDemo
 export const NOTIFICATION_HISTORY_LIMIT = 3;
 
 /**
- * Tags the server writes to a user's `activities` feed, and how the tray shows
- * each. A session's own line is shown as stored. "email" is written when the
- * address is confirmed (/api/auth/verify-email). "message" is a campaign
- * email's copy in the tray (src/util/campaigns).
+ * How the tray shows each tag the server writes to a user's `activities` feed. A
+ * session's own line is shown as stored.
  */
 const ACTIVITY_VIEWS = {
   // A message from a campaign email, with its own short title and the page it
@@ -98,11 +86,8 @@ const ACTIVITY_VIEWS = {
 };
 
 /**
- * The tray's history: the most recent entries of the user's activity feed
- * (users.activities, written by register, choose-username, complete-profile,
- * verify-email, annotationComplete and annotationAbandon, read through
- * /api/extractUser), newest first, at most `limit`. Entries without a usable
- * date or text are skipped.
+ * The latest entries of the user's `activities` feed, newest first, at most
+ * `limit`. Entries without a usable date or text are skipped.
  */
 export function notificationHistory(activities, limit = NOTIFICATION_HISTORY_LIMIT) {
   return usableEntries(activities)
@@ -124,10 +109,8 @@ function viewOf({ a, time }) {
 }
 
 /**
- * The tray's two lists: `unread`, every message newer than
- * `notificationsSeenAt`, newest first, shown under New; and `earlier`, the
- * last `limit` other entries, as notificationHistory gives them. A message
- * shown under New is not repeated under Earlier.
+ * The tray's two lists: `unread`, every message newer than `seenAt`, and
+ * `earlier`, the last `limit` other entries. Nothing is in both.
  */
 export function trayEntries(activities, seenAt, limit = NOTIFICATION_HISTORY_LIMIT) {
   const entries = usableEntries(activities);

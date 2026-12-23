@@ -1,10 +1,6 @@
 /**
- * A short line under the top bar (phone) or the navbar (laptop) that says
- * where the tour or the practice is: the tutorial's hints, and the one-time
- * line on a contributor's first real session, which looks as the practice's
- * reminder on tutorial photo 2 did. `wide` is for a full sentence, which
- * wraps on a small phone; a short hint stays on one line. `input` is the
- * tour's ("touch" on the sheet layout).
+ * A short line at the top that says where the tour or the practice is. `wide` is for
+ * a full sentence, which wraps on a small phone.
  */
 export default function TourHint({ children, input = "pointer", wide = false }) {
   return (

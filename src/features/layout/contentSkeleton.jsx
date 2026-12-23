@@ -1,11 +1,8 @@
 import { Skeleton, Container } from "@/ui";
 
 /**
- * Page-shaped placeholder shown while a contributor page loads.
- *
- * Generic on purpose: it stands in for whichever signed-in page is still
- * loading, so it matches their common shape — title, lead paragraph, main
- * panel, a row of figures — rather than any one page exactly.
+ * Placeholder for any signed-in page while it loads, so it has their common
+ * shape rather than any one page's.
  */
 export default function ContentSkeleton() {
   return (

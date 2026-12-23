@@ -2,18 +2,9 @@ import React from 'react';
 import { cn } from './cn';
 
 /**
- * The page shell: how wide a page is and where its side edges sit.
- *
- * Every page in Imprint routes its width through this component. That is what
- * guarantees a shared left edge down the page — a header, a body panel and a
- * footer all line up because they all measure from here.
- *
- * Use it instead of Tailwind's `container` class. `container` snaps between
- * fixed max-widths at each breakpoint rather than shrinking smoothly, so one
- * pixel of window resize can shift content by up to 128px per side. These
- * widths are fluid and resize smoothly.
- *
- * Three widths are available, described on the `width` prop below.
+ * The page shell: every page's width and side edges, so everything on it lines up. Use it
+ * instead of Tailwind's `container`, which snaps between fixed widths as the window is
+ * resized.
  */
 
 export type ContainerWidth = 'page' | 'reading' | 'form' | 'wide';
@@ -28,10 +19,7 @@ export interface ContainerProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
 }
 
-/*
- * Side padding grows with the viewport: px-5 suits a phone, and is too tight
- * on a wider screen.
- */
+/* Side padding: px-5 suits a phone, and is too tight on a wider screen. */
 const SHELL = 'w-full mx-auto px-5 sm:px-6 lg:px-10';
 
 const widths: Record<ContainerWidth, string> = {
@@ -42,19 +30,16 @@ const widths: Record<ContainerWidth, string> = {
 };
 
 /**
- * The shell's classes, for an element that must sometimes be a Container and
- * sometimes not while React keeps what is inside it: the annotation screen
- * keeps one tool across the desktop and phone layouts.
+ * The shell's classes alone, for the annotation screen: it is a Container only on the
+ * desktop, and must keep the same element so the tool is not rebuilt.
  */
 export function containerClass(width: ContainerWidth = 'page', className?: string) {
   return cn(SHELL, widths[width], className);
 }
 
 /*
- * forwardRef is load-bearing, not boilerplate: CityStats hands this a ref that
- * an IntersectionObserver watches to fade the section in.
- * Swallow the ref and the observer never fires and the section stays at
- * opacity-0 — invisible, with nothing in the console to say why.
+ * The ref is needed: CityStats watches it to fade in. Without it the section stays
+ * invisible, with no error.
  */
 const Container = React.forwardRef<HTMLElement, ContainerProps>(function Container(
   { width = 'page', as: Component = 'div', className, children, ...rest },

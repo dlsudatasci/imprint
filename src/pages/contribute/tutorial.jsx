@@ -49,48 +49,20 @@ const MOCKED_ENDPOINTS = [
   "/api/annotationAbandon",
 ];
 
-// The places the tour points at, in order, and the wording of each step (annotator
-// and contributor versions) live in src/features/tutorial/tourSteps.js, so the
-// "Step n of N" counter can't drift from the step list. The tour itself is
-// useTour, shared with a contributor's real sessions. Annotators have a tour per
-// step.
+// The tour's steps and wording are in src/features/tutorial/tourSteps.js, so the
+// "Step n of N" counter always matches them.
 
 /**
- * The guided walkthrough new contributors complete before their first real
- * session.
+ * The tutorial everyone completes before their first real session.
  *
- * Uses the real annotation form against real images, but intercepts its network
- * calls so the three saving endpoints return success without writing anything.
- * Practice therefore looks and behaves exactly like the real task while leaving
- * the dataset untouched.
+ * It uses the real annotation form but intercepts its saving calls, so practice
+ * works like the real task and writes nothing.
  *
- * The tour (useTour) has two modes:
+ * Contributors practise on one photo, one action at a time, with the rest of the
+ * tool locked (PracticeGuide, practiceSteps.js). A reload starts the practice
+ * again. Annotators have three photos and a tour (useTour).
  *
- *   touring   the tooltip is open, stepping through the points in order
- *   idle      closed; the ? button (the top bar on a phone, the progress
- *             strip on a laptop) runs it again from its first step
- *
- * Both layouts have the ? button instead of beacons on every point.
- *
- * Contributors practise instead of touring on the first image: a fresh start of the tutorial runs
- * the practice guide (PracticeGuide, practiceSteps.js), eleven steps (Step 1 first) that each wait
- * for the contributor to do one thing on the photo, while the tool keeps everything else locked
- * (practiceLock). The tool tells the page each change with its state (onPracticeEvent), which
- * decides each step. Skip practice unlocks it all and leaves the Practice button. The practice
- * lives in this page's state only, so a reload starts it again from its first step, on the first
- * image's boxes as they were (a reload is a fresh start). Annotators tour instead, and the tour's
- * cards stay for the ? button on every image.
- *
- * A contributor's tutorial is that first photo alone, to keep it short. Its
- * last step says to press Finish Tutorial, and finishing it completes the
- * tutorial. After Skip practice the photo is still answered in full before
- * Finish Tutorial is accepted, as on any photo. The tour is on every photo of a
- * contributor's real session (annotate.jsx), with a line on the first one
- * saying where it is, shown once.
- *
- * Finishing the last image (the first for contributors, the third for
- * annotators) marks the tutorial complete, which is what unlocks annotating
- * in the navbar and on the dashboard.
+ * Finishing the last photo marks the tutorial complete, which unlocks annotating.
  */
 export default function TutorialPage({ isAnnotator = false }) {
   const { status, update } = useSession();
@@ -102,10 +74,7 @@ export default function TutorialPage({ isAnnotator = false }) {
   useEffect(() => {
     setCoarsePointer(Boolean(window.matchMedia?.("(pointer: coarse)")?.matches));
   }, []);
-  // The sheet layout gets the touch tours, which point at the answers sheet
-  // (useTour). Phones and tablets always have it, either way up. The desktop
-  // layout, for a mouse, keeps the pointer tours. The first step of a tour
-  // mentions the full-screen photo on phones and tablets
+  // Phones and tablets get the touch tours, which point at the answers sheet.
   const phone = useIsPhone();
   const tablet = coarsePointer && phone === false;
   const imageCount = tutorialImageCount(isAnnotator);
@@ -116,16 +85,12 @@ export default function TutorialPage({ isAnnotator = false }) {
   // stay done in the progress strip, and can be opened from it
   const [reached, setReached] = useState(null);
   const completingRef = useRef(false);
-  // The practice batch is read once per page load. The load effect runs again
-  // whenever next-auth hands out a new `update`, as it does when the session
-  // is fetched again on the tab coming back into view. By then the
-  // moving-between-images flag is used up, so a second run started the
-  // tutorial again from a fresh first image, losing every answer.
+  // The practice batch is read once per page load. next-auth can run the load
+  // effect again when the tab comes back into view, and a second run would
+  // restart the tutorial and lose every answer.
   const loadedRef = useRef(false);
-  // True when this page load started the tutorial afresh, false when it came
-  // from another of its images (Next Image, Previous or the strip). The tours
-  // run by themselves on a fresh start only, so going back to the first image
-  // does not open the tour again.
+  // True when this page load started the tutorial afresh, not when it came from
+  // another of its images. The tours run by themselves on a fresh start only.
   const freshStartRef = useRef(false);
   // The practice runs once per page load
   const practiceStartedRef = useRef(false);
@@ -202,11 +167,9 @@ export default function TutorialPage({ isAnnotator = false }) {
     tourHintTimerRef.current = setTimeout(() => setTourHint(null), SKIP_HINT_MS);
   }, []);
 
-  // The practice again from its first step, on the first image's boxes as
-  // they start (the button at the top on the first image, in place of the
-  // tour). The form is taken off the page first, as the tool saves its edits
-  // to the session copy as it goes; then the first image's copy is put back
-  // as it started, the other images' kept, and the form comes back with it.
+  // Starts the practice again. The form is taken off the page first, since the
+  // tool saves edits as it goes. Then the first image's saved copy is reset, the
+  // others' kept, and the form comes back with it.
   const [formKey, setFormKey] = useState(0);
   const [redoing, setRedoing] = useState(false);
   const dataRef = useRef(null);
@@ -230,11 +193,9 @@ export default function TutorialPage({ isAnnotator = false }) {
     setRedoing(false);
   }, [redoing]);
 
-  // Each step waits for its action, then the next line comes at once, with a
-  // check mark on the card for a moment (none with reduced motion). It does
-  // not wait on the old line, or the card would go back to the closed tree
-  // meanwhile. Step 4 is skipped after a No at step 3, and step 7 goes back
-  // to step 6 if the drawn box goes.
+  // Each step waits for its action, then the next line comes at once with a check
+  // mark. Step 4 is skipped after a No at step 3, and step 7 goes back to step 6
+  // if the drawn box goes.
   useEffect(() => {
     if (practiceStep === null) return;
     const stay = practiceStepFor(practiceStep, practiceState);
@@ -286,10 +247,9 @@ export default function TutorialPage({ isAnnotator = false }) {
     }
   }, [remount, setTourMode]);
 
-  // Joyride positions its tooltips against real DOM nodes, so it can't start
-  // until the canvas has actually rendered. The annotation tool mounts async
-  // (it waits on the image load before laying out), so there's no lifecycle
-  // hook to hang this on — poll for the element instead.
+  // The tour is placed against real elements, so it cannot start until the canvas
+  // has rendered. The tool mounts when the photo has loaded, with nothing to
+  // listen for, so poll for the element.
   useEffect(() => {
     if (!current) return;
 
@@ -319,15 +279,12 @@ export default function TutorialPage({ isAnnotator = false }) {
     return () => clearInterval(interval);
   }, [current, isAnnotator, remount, setTourMode]);
 
-  // The tutorial deliberately reuses the real annotate form rather than a
-  // parallel copy, so the two can't drift apart. The catch is that the form
-  // posts to the live endpoints, so we shim fetch for the life of the page
-  // and hand back canned 200s for the three writes. Its own effect, so the
-  // load below can run once without losing it.
+  // The real annotation form, with fetch replaced while this page is open so its
+  // three writes answer 200 and save nothing. In its own effect, so the load below
+  // can run once.
   //
-  // Guarded against double-wrapping: React 18 StrictMode runs effects twice
-  // in development, and re-wrapping our own wrapper would leave the original
-  // fetch unreachable after cleanup.
+  // Guarded against wrapping twice: StrictMode runs effects twice in development,
+  // and the original fetch would be lost.
   useEffect(() => {
     const originalFetch = window.fetch;
     if (originalFetch.__imprintTutorialShim) return undefined;
@@ -364,10 +321,9 @@ export default function TutorialPage({ isAnnotator = false }) {
     // Once per page load (see loadedRef)
     if (loadedRef.current) return;
 
-    // A real session is saved on this device (the tutorial is offered only
-    // without one, but Back or the address bar still reach it): its copy is
-    // not written over with the practice photos, which the annotate page
-    // would then have sent as real ones. The dashboard offers Resume Session.
+    // A real session is saved on this device (reached with Back or the address
+    // bar). Do not write the practice photos over it, or the annotate page would
+    // send them as real ones.
     if (sessionStorage.getItem("isNavigatingImages") !== "true" && hasCachedSession() && !readTutorialFlag()) {
       Router.replace("/contribute");
       return;
@@ -392,11 +348,8 @@ export default function TutorialPage({ isAnnotator = false }) {
       if (savedCount !== null && savedData) {
         currentCount = savedCount;
         currentData = savedData;
-        // A copy saved by the older three-photo tutorial: a contributor still
-        // on a photo it has is given the first alone, in the strip and in the
-        // saved copy, which the Practice button reads again. Past the last
-        // photo it completes below. Annotators' copies have their three
-        // photos, so nothing changes.
+        // A copy saved by the three-photo tutorial: a contributor keeps the first
+        // photo only. Annotators' copies have three, so nothing changes.
         if (savedCount <= imageCount && Array.isArray(savedData.imgRecords) && savedData.imgRecords.length > imageCount) {
           currentData = { ...savedData, imgRecords: savedData.imgRecords.slice(0, imageCount) };
           writeSession({ total: imageCount, current: savedCount, data: currentData });
@@ -479,10 +432,8 @@ export default function TutorialPage({ isAnnotator = false }) {
         isAnnotator={isAnnotator}
         onAnnotatorStepChange={handleAnnotatorStepChange}
         onDesktopMessage={onDesktopMessage}
-        // The ? button that replays the tour: the top bar on a phone, the
-        // progress strip on a laptop (in place of the laptop's beacons). Not
-        // during the practice: Skip practice brings it. On a contributor's
-        // first image it does the practice again.
+        // The ? button that opens the tour again, not shown during the practice.
+        // On a contributor's first image it restarts the practice.
         onShowTour={practice ? undefined : practiceButton ? redoPractice : showTour}
         tourButton={practiceButton ? { label: PRACTICE_COPY.redoButton, title: PRACTICE_COPY.redoTitle } : null}
         onFocusChange={setFullScreen}
@@ -526,9 +477,8 @@ export default function TutorialPage({ isAnnotator = false }) {
 }
 
 /**
- * Looks up the person's role, so annotators get the annotator wording of the
- * tour. Read from the database rather than the session token, which is only
- * refreshed at sign-in and would miss a role set afterwards with set-role.mjs.
+ * Looks up the person's role, for the annotator tour. From the database, since the
+ * session token would miss a role set after sign-in.
  */
 export async function getServerSideProps(context) {
   const session = await getServerSession(context.req, context.res, authOptions);

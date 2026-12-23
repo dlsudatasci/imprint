@@ -4,31 +4,15 @@ import { offSidewalkPatch, onSidewalkPatch } from "@/util/suggestionJudgment";
 import { emptySceneLevel } from "@/util/validators/sceneQuestions.mjs";
 
 /**
- * The landing page's preview of the contributor task (HowItWorks).
+ * The landing page's preview of the contributor task: a scripted run through one
+ * photo, played by scrolling. Pure: `demoFrame(progress)` replays every step up to
+ * that point, so scrolling back and forth always gives the same picture.
  *
- * A scripted run through one image, played by scrolling: the cursor answers
- * Step 1 (Yes, there is a sidewalk), the model's suggestions, rates a
- * severity, draws a box the model missed, answers Step 3 and moves to the
- * next image. Pure: `demoFrame(progress)` replays every step up to that point
- * of the scroll and returns what the screen shows, so scrolling back and
- * forth always lands on the same picture.
+ * The answers are for show, but they follow the tool's rules: the same fields change
+ * as when a contributor clicks (ReactPictureAnnotation).
  *
- * The answers are illustrative. They follow the real tool's rules (the same fields change
- * as when a contributor clicks, see ReactPictureAnnotation's onSelectObstruction,
- * onUnselectObstruction, onSetObstructs and onSetSeverity), but which object gets which
- * answer is only for show: Tree #1 first, Yes with severity 1, then Car and Lamp Post #1
- * not on the path, Motorcycle #1 on it but No, the drawn Lamp Post #2 Yes with severity 4,
- * and Step 3 in its order: Limited (two_people), Unobstructed (5), Flat (3), Concrete or
- * asphalt, Intact (3) and Barrier (true). The numbered answers run worst to best
- * (validators/sceneScale.mjs). The photo has a sidewalk, so every box keeps both
- * questions. Every object is first answered on the sidewalk question, as the tool asks it
- * before the obstruction question. Car #1 and Lamp Post #1 get No there, so their boxes
- * leave the photo and they are listed under Not obstructions, and the rest Yes.
- *
- * Time is in ticks, 0 to 1000, across the whole scroll, the first ENTRANCE_END
- * of them while the preview slides into view (HowItWorks). The script is one
- * TIMELINE in beats, laid out over the ticks, so a step can be added, removed
- * or lengthened without working out every tick by hand.
+ * Time is in ticks, 0 to 1000, over the whole scroll. The TIMELINE is in beats laid
+ * out over the ticks, so a step can change without working out every tick.
  */
 
 export const TICKS = 1000;
@@ -44,9 +28,8 @@ export const DRAW_FROM = Object.freeze([428, 96]);
 export const DRAW_TO = Object.freeze([450, 216]);
 
 /**
- * Cursor targets. The stage turns each into a point (see DemoStage). Exported
- * with the mutations below for the phone and tablet script (touchScript.js),
- * so both previews give the same answers.
+ * Cursor targets, which the stage turns into points. Exported with the mutations
+ * below for touchScript.js, so both previews give the same answers.
  */
 export const OFF = Object.freeze({ kind: "off" });
 export const box = (id) => ({ kind: "box", id });
@@ -173,14 +156,13 @@ function nextImage(s) {
 // ---- The script ----
 
 /**
- * The tick the preview has fully slid into view and pins (HowItWorks starts
- * playing half a screen early, over a track 4.6 screens tall: 0.5 / 4.1).
+ * The tick the frame pins at: HowItWorks's LEAD_IN / (TRACK_SCREENS - 1 + LEAD_IN), of
+ * 1000.
  */
 export const ENTRANCE_END = 122;
 /**
- * The tick the camera starts to go close in: a short scroll after the page
- * pins, so it is seen whole as it slides in and settles, and the next scroll
- * goes close in.
+ * The tick the camera starts to go close in, a short scroll after the frame pins, so
+ * the whole page is seen first.
  */
 export const HOLD_END = 142;
 /** The tick Next Image's save finishes. The second photo shows until the end. */
@@ -225,14 +207,14 @@ const sceneAnswer = (field, value) => [
 ];
 
 /**
- * The whole run, in order. Steps: `move` glides the cursor to a target,
- * `press` holds the button down and applies `then` on release, `drag` holds
- * it down while moving and calls `during(state, t)` on the way, `hold` waits
- * and applies `then`. `chapter` and `camera` mark where a caption or a shot
- * starts, and `card` where the step card fades (`"faded"`) and comes back
- * (`"shown"`), and take no time. Beats are relative: the run is stretched to fill
- * 0 to LAST_TICK, except that what comes before an `until` is stretched to
- * end at its tick, and what follows starts there.
+ * The whole run, in order.
+ *   move    glides the cursor to a target
+ *   press   holds the button down and applies `then` on release
+ *   drag    holds it down while moving and calls `during(state, t)`
+ *   hold    waits and applies `then`
+ *   chapter, camera, card   mark where one starts, and take no time
+ * Beats are relative: the run is stretched to fill 0 to LAST_TICK, and what comes
+ * before an `until` to end at its tick.
  */
 /** Step 3's scripted answers, in the order shown, shared with touchScript.js */
 export const STEP3_ANSWERS = Object.freeze([
@@ -283,10 +265,8 @@ const TIMELINE = [
     },
     then: finishDraft,
   }),
-  // The drawn box's panel, its category list and its severity all open over
-  // the step card's corner, one after another: the card is at full strength
-  // while the box is drawn, fades as the panel appears, and stays faded until
-  // the severity is in
+  // The next panels open over the step card's corner, so it stays faded until the
+  // severity is in
   { card: "faded" },
   step("to-category", "move", 5, { to: ui("category") }),
   step("category-open", "press", 2, { then: (s) => { s.dropdown = { highlighted: null }; } }),
@@ -316,9 +296,8 @@ const TIMELINE = [
 ];
 
 /**
- * Lays the timeline over the ticks: the steps, where each chapter starts, and
- * where each shot starts. Each stretch between `until` marks is laid out over
- * its own ticks, in proportion to its beats.
+ * Lays the timeline over the ticks: the steps, and where each chapter and shot
+ * starts. Each stretch between `until` marks is laid out over its own ticks.
  */
 export function layOut(timeline, last) {
   const stretches = [];
@@ -365,21 +344,14 @@ export const STEPS = LAID_OUT.steps;
 /** The chapters the captions follow, with the tick each starts at */
 export const CHAPTERS = LAID_OUT.chapters;
 /**
- * Where the camera looks from each tick on: the whole page while the preview
- * slides in and for a moment after it pins (until HOLD_END), close in on the photo
- * for Steps 1 to 3 without a break, then the whole page for Step 2 and Next Image.
- * Step 2 is answered in the whole-page shot, not centred on its own: a close shot
- * of the narrow column left empty ground beside it. The stage measures each region
- * and eases the camera there (see DemoStage), so these are targets, not paths. On
- * a phone the stage swaps in readable regions for the whole page.
+ * Where the camera looks from each tick on: the whole page first, close in for the
+ * boxes, then the whole page again. These are targets: the stage eases between them.
  */
 export const CAMERA = LAID_OUT.camera;
 
 /**
- * When the step card is faded, from each tick on: while a panel opens over its
- * corner, so it is faded before the panel appears rather than after, and stays
- * faded through steps that follow close on each other. DemoStage also fades it
- * whenever the action comes under it at another screen size.
+ * When the step card is faded, so it is gone before a panel opens over its corner.
+ * DemoStage also fades it whenever the action comes under it.
  */
 export const CARD = LAID_OUT.card;
 
@@ -469,13 +441,9 @@ export function cameraAt(tick) {
 }
 
 /**
- * What the preview shows at `progress` (0 to 1) of the scroll.
- *
- * cursor: { from, to, t, pressed, visible }, targets the stage resolves.
- * camera: the name of the region the camera should show.
- * Everything else is the screen's state: the boxes in the shape the tool
- * keeps them, the open box, the severity picker's value, the category list,
- * Step 2's answers, and whether Next Image is saving.
+ * What the preview shows at `progress` (0 to 1) of the scroll: the cursor ({ from, to,
+ * t, pressed, visible }), the camera's region, and the screen's state, with the boxes
+ * in the tool's own shape.
  */
 export function demoFrame(progress) {
   const p = Number.isFinite(progress) ? clamp01(progress) : 0;
@@ -494,9 +462,8 @@ export function demoFrame(progress) {
 }
 
 /**
- * Plays `steps` up to `tick` on `state` (changed in place) and returns the
- * cursor: { from, to, t, pressed, visible }. Shared by demoFrame and the phone
- * and tablet script (touchScript.js), so both play a script the same way.
+ * Plays `steps` up to `tick` on `state` (changed in place) and returns the cursor.
+ * Shared with touchScript.js.
  */
 export function replay(steps, tick, state) {
   let at = OFF;

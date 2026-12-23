@@ -3,21 +3,15 @@ import { connectToDatabase } from "@/util/mongodb";
 import { checkUnsubscribe } from "@/util/emailLinks.mjs";
 
 /**
- * POST /api/email/unsubscribe: stops, or restarts, the campaign and event
- * emails for one account, from the signed link in those emails. No sign-in:
- * the HMAC in the link is the proof.
+ * POST /api/email/unsubscribe — stops or restarts the campaign emails for one account.
+ * No sign-in: the signature in the link is the proof.
  *
- * Two ways in:
- * - The /unsubscribe page sends JSON `{ u, t }`, or `{ u, t, on: true }` to
- *   turn the emails back on.
+ * - The /unsubscribe page sends JSON `{ u, t }`, or `{ u, t, on: true }` to turn them
+ *   back on.
  * - A mail app's own Unsubscribe button (RFC 8058) posts the form field
- *   `List-Unsubscribe=One-Click` to the address in the List-Unsubscribe
- *   header, with `u` and `t` in the query.
+ *   `List-Unsubscribe=One-Click`, with `u` and `t` in the query.
  *
- * It sets or unsets `users.emailOptOutAt`. Account emails (confirmation,
- * password reset) never read that field. The answer holds no account
- * details, and no request limit applies here (deploy/coolify/nginx.conf limits only
- * the sign-in routes), so a valid link always works.
+ * Account emails (confirmation, password reset) are never stopped.
  */
 export default async function handler(req, res) {
   if (req.method !== "POST") {

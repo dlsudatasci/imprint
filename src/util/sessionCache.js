@@ -1,16 +1,9 @@
 /**
- * Local cache of the in-progress annotation session.
+ * The session in progress, kept in localStorage since the page reloads between images.
+ * The server's copy is the real one: when anything here is missing or broken, callers
+ * ask /api/annotationGet.
  *
- * The annotate flow reloads the page between images, so the current batch is
- * kept in localStorage instead of being refetched each time. The server's
- * `sessions` collection stays the source of truth; when anything here is
- * missing or unreadable, callers fall back to /api/annotationGet.
- *
- * Every read is safe: corrupt or half-written values come back as null rather
- * than throwing. Note that clearing a key has to use `removeItem` — storing
- * `null` writes the string "null", which is truthy and survives a plain check.
- *
- * All functions are no-ops on the server, where localStorage doesn't exist.
+ * Clear a key with `removeItem`: storing `null` writes the text "null", which is truthy.
  */
 
 const TOTAL_KEY = "annotationTotalCount";
@@ -54,9 +47,8 @@ export function writeReachedCount(reached) {
 }
 
 /**
- * The furthest image reached for an image on screen: the saved one, never
- * behind the image on screen and never past the last. An older copy has none,
- * so it is the image on screen, as the strip was.
+ * The furthest image reached: the saved one, never behind the image on screen or past
+ * the last. An older copy has none, so it is the image on screen.
  */
 export function reachedFor(current, total) {
   const saved = readReachedCount();
@@ -65,13 +57,8 @@ export function reachedFor(current, total) {
 }
 
 /**
- * Writes any subset of the cached session. Fields left out are untouched, so
- * callers can update just the counter or just the batch.
- *
- * A whole session (one written with its `total`) always gets its furthest
- * image reached: `reached` when given (annotationGet's `reachedCount` on a
- * resume), else the image it starts on. So a new or replaced session never
- * keeps an earlier one's.
+ * Writes any part of the cached session, and leaves the rest. A whole session (with its
+ * `total`) always gets its `reached` too, so a new one never keeps an earlier one's.
  *
  * @param {{ total?: number, current?: number, data?: unknown, reached?: number }} fields
  */

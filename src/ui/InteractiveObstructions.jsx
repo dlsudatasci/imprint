@@ -1,20 +1,11 @@
 /* eslint-disable react/no-unknown-property */
 /**
- * The animated scene on the login page.
+ * The login page's scene: three obstructions with faces that follow the cursor, while a
+ * virtual mouse draws a box around each, as in the annotation task.
  *
- * Three sidewalk obstructions — a utility pole, a bench, a potted plant — with
- * faces that follow the cursor, while a virtual mouse draws a box around each
- * in turn. It demonstrates the annotation task, so someone who has never used
- * Imprint can see what contributing involves before signing up.
- *
- * Two things to know before editing:
- *
- *   - Every timing in this file is an absolute number of seconds on one shared
- *     clock. That is what keeps the cursor and the box animations in step (the
- *     cursor reaches the pole at 2.5s; the pole's box draws from 2.5s to 3.2s).
+ *   - Every timing is in seconds on one shared clock, which keeps the cursor and the boxes in step.
  *     Changing one means changing its partner.
- *   - The faces look away when the password is revealed, which is why
- *     `showPassword` is passed down from the login form.
+ *   - The faces look away while the password is shown (`showPassword`).
  */
 import { useRef, useMemo, useState, useEffect, useLayoutEffect } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -27,19 +18,11 @@ import { quietClockDeprecation } from '@/util/threeConsole';
 quietClockDeprecation();
 
 /**
- * Palette, drawn from SidewalkLoader so the two read as one world.
- *
- * There is no light in this scene — every material is flat. That means form has
- * to come from deliberate value assignment across neighbouring meshes, the way
- * the loader's tree is five circles in three greens, rather than from shading.
+ * The palette, from SidewalkLoader. The scene has no light, so shape comes from the color
+ * given to each neighbouring mesh.
  */
 const OUTLINE = '#4a3b28';    // loader prop outline — brown, never black
-/*
- * Concrete. The loader has no true grey — its palette is warm throughout, and a
- * neutral #888888 would be the one cold thing on screen. These are desaturated
- * siblings of its road (#d9cfbb) and kerb (#ab9b83), grey enough to read as
- * concrete next to the bench without going cold.
- */
+/* Concrete: grey, but not neutral, which would be the one cold color here. */
 const CONCRETE = '#9c9891';
 const CONCRETE_DARK = '#7a766f';
 const WOOD = '#ad8f60';       // loader pole shaft
@@ -52,13 +35,7 @@ const LEAF_LIGHT = '#6cc06b'; // loader canopy highlight
 const LEAF_DARK = '#3f9a4f';  // loader canopy shadow
 const PAPER = '#fffdf6';      // loader cone reflective band
 
-/**
- * Annotation box colours — deliberately NOT from the loader.
- *
- * These match the real annotation tool (see annotation-tool/Shape.ts), so the
- * scene teaches the colour language a contributor actually meets. That is worth
- * more than matching the loader's ink blue.
- */
+/** The boxes' colors, from the annotation tool (Shape.ts) and not the loader. */
 const BOX_PRIMARY = '#004aad';
 const BOX_WARNING = '#d97706';
 const BOX_SUCCESS = '#16a34a';
@@ -68,12 +45,7 @@ const BOX_SUCCESS = '#16a34a';
  *  width, which is what matches the loader's fixed 2.2 strokeWidth. */
 const OUTLINE_PROPS = { thickness: 2.2, color: OUTLINE, toneMapped: false };
 
-/**
- * Whether the viewer asked for reduced motion.
- *
- * Initialised false rather than read during the first render, so the server and
- * the client agree at hydration; the effect corrects it immediately after.
- */
+/** Whether the viewer asked for reduced motion. False at first, so the server agrees. */
 function useReducedMotion() {
     const [reduced, setReduced] = useState(false);
     useEffect(() => {
@@ -88,14 +60,8 @@ function useReducedMotion() {
 }
 
 /**
- * The world-space box the scene occupies.
- *
- * Derived from each prop's position plus its bounding-box half-extents, with
- * the group's +0.6 x offset already folded in. `nearZ` is the closest the
- * geometry comes to the camera (the bench, which sits forward at z 0.8) — the
- * fit has to clear that plane, not z=0, or the nearest object still clips.
- *
- * If you move a prop or resize a box, update these.
+ * The space the scene takes, from each prop's position and size. `nearZ` is the closest
+ * it comes to the camera. Update these if you move a prop or resize a box.
  */
 const SCENE_BOUNDS = {
     minX: -1.85, maxX: 2.8,
@@ -104,31 +70,18 @@ const SCENE_BOUNDS = {
 };
 
 /**
- * Sits the scene above the panel's midpoint, in world units.
+ * Lifts the scene in the frame, in world units. Its top third is only thin box lines, so
+ * centred by its edges it looks low.
  *
- * Centring it geometrically is what the fit does, and by that measure it already
- * lines up with the login card to within 20px. But roughly the top third of the
- * scene's extent is annotation boxes, which read as faint line rather than mass, so
- * the *solid* props landed about 90px below the card's top edge and the whole
- * thing looked low.
- *
- * This shifts the camera target down so everything rides higher. The fit is
- * deliberately not recomputed for it: at the current padding the scene already
- * clears the top of frame by ~0.77 units, so a lift below that costs nothing,
- * whereas folding it into the fit would pull the camera back and shrink the
- * scene by about a tenth — undoing half the point. Keep this under ~0.7, and if
- * PADDING or nearZ ever change, re-check that headroom.
+ * Keep it under about 0.7, the room above the scene, and check that again if PADDING or
+ * nearZ change.
  */
 const FRAME_LIFT = 0.45;
 
 /**
- * Keeps the whole scene in frame at any panel size.
- *
- * three.js measures field of view vertically, so how much fits horizontally
- * depends on the panel's shape. The objects sit at fixed positions, so without
- * this a narrow panel — a browser sidebar, a split window — crops the scene off
- * the right edge. This pulls the camera back far enough to satisfy whichever
- * axis is tighter, and centres it on the scene rather than the origin.
+ * Keeps the whole scene in frame at any panel size. three.js measures the field of view
+ * vertically, so a narrow panel would cut off the sides. This moves the camera back far
+ * enough for both.
  */
 function FitCamera({ padding = 1.1 }) {
     const camera = useThree((s) => s.camera);
@@ -158,17 +111,9 @@ function FitCamera({ padding = 1.1 }) {
 }
 
 /**
- * Turns a reaction signal into rotation and bob offsets.
- *
- * `reaction` carries an incrementing `id` rather than just a type, because the
- * same reaction often fires twice in a row — two failed logins, or tabbing
- * between the two fields — and comparing types alone would swallow the repeat.
- *
- * Returns a function rather than a value: the offsets depend on the r3f clock,
- * which is only available inside useFrame.
- *
- * `delay` staggers the three props so they react in a ripple instead of in
- * lockstep, the same reason the blink intervals are randomised per face.
+ * Turns a reaction into rotation and bob offsets. Its `id` goes up each time, so the same
+ * reaction can repeat. Returns a function, since the clock exists only inside useFrame.
+ * `delay` makes the three props react one after another.
  */
 function useReactionOffsets(reaction, delay = 0) {
     const active = useRef({ id: 0, type: null, start: -1 });
@@ -213,14 +158,7 @@ function easeOutCubic(x) {
     return 1 - Math.pow(1 - x, 3);
 }
 
-/**
- * Randomised blinking, shared by all three faces.
- *
- * Squashes the eyes on the y-axis rather than swapping geometry, and lerps
- * toward the target so the lid movement reads as motion instead of a snap.
- * Intervals are random per face so the three never blink in unison, which is
- * what would make them look mechanical.
- */
+/** Blinking, at random intervals per face, so the three never blink together. */
 function useBlink(eyesRef, mouthRef, effectType = 'scale', reduced = false) {
     const blinkState = useRef({ nextBlink: Math.random() * 3, blinkEnd: -1 });
 
@@ -249,11 +187,8 @@ function useBlink(eyesRef, mouthRef, effectType = 'scale', reduced = false) {
 }
 
 /**
- * Position along a keyframed path at time `t`.
- *
- * Waypoints are (time, position) pairs; this finds the segment containing `t`
- * and eases between its ends. Repeating a position at two consecutive times
- * produces a pause — that's how the cursor holds still after finishing a box.
+ * Position along a path of (time, position) points at time `t`. The same position at two
+ * times in a row is a pause.
  */
 function interpolatePath(t, waypoints) {
     if (t <= waypoints[0].t) return waypoints[0].p;
@@ -298,12 +233,9 @@ function VirtualMouse() {
     ];
 
     /*
-     * Arrow pointer, traced clockwise from the tip.
-     *
-     * Coordinates are normalised so the left edge is exactly 1 unit, then
-     * scaled by CURSOR_H — that way the proportions are readable and the size
-     * is one number. The wing sitting at x 0.72 puts the right edge at roughly
-     * 45 degrees, which is what makes it read as a cursor.
+     * Arrow pointer, clockwise from the tip. The left edge is 1 unit, scaled by CURSOR_H.
+     * The wing at x 0.72 puts the right edge at about 45 degrees, which makes it read as
+     * a cursor.
      */
     const cursorShape = useMemo(() => {
         const CURSOR_H = 1.4;
@@ -357,10 +289,8 @@ function VirtualMouse() {
                 <shapeGeometry args={[cursorShape]} />
                 <meshBasicMaterial ref={mat1} color={PAPER} side={THREE.DoubleSide} transparent />
             </mesh>
-            {/* Outline: a slightly larger copy behind. The offset compensates for
-                scaling about the group origin, which is the tip — without it the
-                rim is zero-width at the tip and thickest at the tail. These
-                numbers put the scale centre at the shape's own centroid instead. */}
+            {/* Outline: a slightly larger copy behind. The offset centres it, since scaling is about the
+                tip. */}
             <mesh position={[-0.057, 0.129, -0.01]} scale={1.12}>
                 <shapeGeometry args={[cursorShape]} />
                 <meshBasicMaterial ref={mat2} color={OUTLINE} side={THREE.DoubleSide} transparent />
@@ -370,13 +300,8 @@ function VirtualMouse() {
 }
 
 /**
- * A wireframe box that draws itself out between `drawStart` and `drawEnd`,
- * mimicking someone dragging a bounding box.
- *
- * Grows from its top-left corner rather than its centre, which is what makes it
- * track the cursor: the position is offset by half the remaining size each
- * frame so that corner stays pinned where the drag began. Once drawn it settles
- * into a slow pulse.
+ * A box that draws itself between `drawStart` and `drawEnd`, as someone dragging it
+ * would: it grows from its top-left corner, then pulses slowly.
  */
 function BoundingBox({ args, color = BOX_SUCCESS, position = [0, 0, 0], drawStart = 0, drawEnd = 0, reduced = false }) {
     const boxRef = useRef();
@@ -427,16 +352,14 @@ function BoundingBox({ args, color = BOX_SUCCESS, position = [0, 0, 0], drawStar
     );
 }
 
-// Scratch objects reused across every frame and every face. useFrame runs 60
-// times a second per component, so allocating a Vector3 inside it would churn
-// thousands of short-lived objects a second and hand the GC steady work.
-// Safe to share because each use writes before reading, within one frame.
+// Reused on every frame, so nothing new is allocated 60 times a second. Safe to share,
+// since each use writes before it reads.
 const globalDummy = new THREE.Object3D();
 const globalTarget = new THREE.Vector3();
 
 /**
- * Turns a face toward the pointer, or away to (awayX, awayY) while the password
- * is shown. With reduced motion it faces forward instead of following.
+ * Turns a face to the pointer, or away while the password is shown. Forward with
+ * reduced motion.
  */
 function useGaze(group, { awayX, awayY, showPassword, reduced }) {
     useFrame((state) => {
@@ -559,10 +482,8 @@ function FaceDots({ position, showPassword = false, reduced = false }) {
 }
 
 /**
- * How far a prop is into its entrance, 0 to 1. Null when there is nothing to
- * animate, with the prop already put in place: before its turn, and with reduced
- * motion. Then it has its final size, no idle movement and no pointer parallax,
- * so the scene still shows three props with their boxes and only holds still.
+ * How far a prop is into its entrance, 0 to 1. Null, with the prop already in place,
+ * before its turn and with reduced motion.
  */
 function entranceEase(prop, elapsed, { position, delay, reduced }) {
     if (reduced) {
@@ -761,10 +682,7 @@ function PottedPlant({ position, delay = 0, showPassword = false, reduced = fals
                 <Outlines {...OUTLINE_PROPS} />
             </mesh>
 
-            {/* Canopy. All six were one seagreen when a light was doing the
-                shading; with flat materials the values have to be assigned by
-                hand. Highlight upper-right, shadow left — the same arrangement
-                as the loader's tree. */}
+            {/* Canopy: light upper right and dark left, by hand, since there is no light. */}
             {/* Central core */}
             <mesh position={[0, 0.6, 0]}>
                 <sphereGeometry args={[0.55, 32, 32]} />
@@ -815,30 +733,16 @@ export default function InteractiveObstructions({ showPassword = false, reaction
     const reduced = useReducedMotion();
 
     /*
-     * The panel paints no background and no grain of its own. The <Canvas> is
-     * alpha:true and transparent, so the page's ground and paper grain show
-     * straight through and there is no visible edge where the panel ends.
-     *
-     * Don't give it a background or grain of its own. Doing so reads as a
-     * separate surface pasted onto the page, for three reasons: a vignette
-     * darkens the panel's edges where the page has none, a second grain layer
-     * sits at a different strength from the body's, and the body's grain is
-     * background-attachment:fixed while the panel's was anchored to the element
-     * — so the 93-degree stripes could never line up across the seam however the
-     * alphas were matched. Painting nothing is continuous by construction rather
-     * than by coincidence.
+     * The panel has no background or grain of its own: the canvas is see-through, so the
+     * page's shows and no edge is visible. Another layer could never line up with the
+     * page's.
      */
     return (
         <div className="w-full h-full min-h-[500px] lg:min-h-full overflow-hidden relative">
             <CrayonFilters />
 
-            {/* The same displacement filter the loader runs its whole scene
-                through. A CSS filter applies to a <canvas> like any other
-                element, which is what lets the WebGL scene share the
-                illustration's hand and not just its palette.
-
-                Dropped under reduced motion: a permanently trembling edge is
-                exactly what that setting exists to prevent. */}
+            {/* The loader's uneven-line filter, which works on a <canvas> too. Left out with reduced
+                motion, since it trembles all the time. */}
             <div
                 className="absolute inset-0"
                 style={reduced ? undefined : { filter: 'url(#cr-rough)' }}
@@ -848,11 +752,7 @@ export default function InteractiveObstructions({ showPassword = false, reaction
                     gl={{ alpha: true }}
                     style={{ background: 'transparent' }}
                 >
-                    {/* No lights, on purpose. Every material here is flat, and
-                        shape comes from the colour value chosen per object, the
-                        way the loading animation's artwork does it. Lighting the
-                        scene gives it a plastic shine that doesn't match, and
-                        costs an asset download on the login page. */}
+                    {/* No lights, on purpose: they would give the flat colors a plastic shine. */}
                     <FitCamera />
 
                     <group position={[0.6, 0.0, 0]}>

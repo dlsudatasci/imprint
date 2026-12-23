@@ -3,16 +3,9 @@ import { Container } from "@/ui";
 import { cityStatsItems, obstructionLabel } from "./cityStatsItems";
 
 /**
- * The contribution figures shown under the map on the landing page.
- *
- * `selectedCity` comes from clicking a city on the map, and null means "all
- * areas". It travels as a display name such as "Las Piñas"; the API converts it
- * to a database slug, so nothing here needs to.
- *
- * `onFirstLoad` fires once the first request finishes, whether it succeeded or
- * not. The landing page keeps its loading screen up until then, and this is the
- * only component on the page that makes a network call, so it is the only one
- * that can say when the data has arrived.
+ * The figures under the landing page's map. `selectedCity` is a display name, or
+ * null for all areas. `onFirstLoad` fires once the first request ends, even if it
+ * failed, since the page's loading screen waits for it.
  */
 export default function CityStats({ selectedCity, onFirstLoad }) {
   const [stats, setStats] = useState(null);
@@ -39,10 +32,8 @@ export default function CityStats({ selectedCity, onFirstLoad }) {
       ? `/api/publicStats?city=${encodeURIComponent(selectedCity)}`
       : "/api/publicStats";
 
-    // Clicking across the map fires overlapping requests, and they don't
-    // necessarily come back in order. The flag drops any response that isn't
-    // for the city currently selected, so a slow earlier request can't
-    // overwrite the numbers with stale ones.
+    // Requests can come back out of order, so drop any that is not for the city
+    // selected now.
     let stale = false;
 
     fetch(url)

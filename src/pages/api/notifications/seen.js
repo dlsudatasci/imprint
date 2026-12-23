@@ -4,9 +4,8 @@ import { authOptions } from "../auth/[...nextauth]";
 import { connectToDatabase } from "@/util/mongodb";
 
 /**
- * POST /api/notifications/seen: the signed-in user opened the bell, so every
- * message in their feed so far is read. Sets `users.notificationsSeenAt` to
- * now. The navbar clears the dot itself at once and does not wait for this.
+ * POST /api/notifications/seen — the person opened the bell, so every message so far is
+ * read.
  */
 export default async function handler(req, res) {
   if (req.method !== "POST") {

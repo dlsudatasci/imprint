@@ -1,11 +1,6 @@
 /**
- * Coming back to a page after signing in. The exit questionnaire email's
- * button goes to /contribute/exit-survey: signed out, that leads to /login,
- * which then returns there instead of the dashboard. The leaderboard the
- * same, for the announcement's main button.
- *
- * Only the pages listed here. Anything else in `next` is ignored, so the
- * address can never send someone to another site or an unexpected page.
+ * The pages an email can lead to, which sign-in then returns to. Anything else in
+ * `next` is ignored, so the address can never send someone to another site.
  */
 export const RETURN_PATHS = Object.freeze(["/contribute/exit-survey", "/contribute/leaderboard"]);
 

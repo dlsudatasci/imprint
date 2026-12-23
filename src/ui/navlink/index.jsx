@@ -4,16 +4,9 @@ import { useRouter } from 'next/router';
 import { cn } from '../cn';
 
 /**
- * Navigation link that marks itself when it points at the current page.
- *
- * Wayfinding by weight and colour, not decoration: the current page is ink
- * and semibold with `aria-current`, the others muted until hovered.
- *
- * Matches on the pathname, so /about?x=1 and /about#team still mark About.
- *
- * `variant="menu"` is for the phone menu's rows: every row is ink, like
- * Dashboard and Log out under it, and the current page is marked by weight
- * alone. Muted rows there read as switched off.
+ * Navigation link that marks the current page, matched by pathname, with `aria-current`
+ * and weight. In the phone menu (`variant="menu"`) every row is ink, since muted rows
+ * look switched off.
  */
 export function isCurrentPath(pathname, href) {
   return pathname === href;

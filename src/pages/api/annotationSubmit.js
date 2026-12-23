@@ -31,17 +31,11 @@ import {
 } from "@/util/validators/sidewalkMask";
 
 /**
- * POST /api/annotationSubmit — saves the work done on one image.
+ * POST /api/annotationSubmit — saves the work on one image. There is one row per image
+ * and person, so sending it again replaces the earlier answer.
  *
- * Runs every time a contributor moves to the next image, so it must be safe to
- * call twice for the same image. The write is keyed on the image and the
- * contributor together, so going back, changing an answer and submitting again
- * overwrites the earlier version rather than adding a second one.
- *
- * Everything saves as "pending" and only counts toward a contributor's total
- * once the batch ends, through /api/annotationComplete or
- * /api/annotationAbandon. That keeps an abandoned session from inflating the
- * platform's figures.
+ * It is saved as "pending" and counts only once the batch ends (annotationComplete or
+ * annotationAbandon).
  */
 const handler = async (req, res) => {
   if (req.method === "POST") {
@@ -80,10 +74,8 @@ const handler = async (req, res) => {
       return res.status(400).json({ message: "Invalid imageID." });
     }
 
-    // The role decides what is validated and stored, so it is read before
-    // validation. It comes from the database, not the session, because an
-    // admin can change it after sign-in. So does the email check: a
-    // contributor whose address is not confirmed cannot submit.
+    // The role and the email check come from the database, since an admin can change a
+    // role after sign-in. The role decides what is checked and stored.
     let isAnnotator;
     try {
       const userRecord = await db.collection("users").findOne(
@@ -99,11 +91,8 @@ const handler = async (req, res) => {
       return res.status(500).json({ message: "Internal Server Error" });
     }
 
-    // Annotators do two steps per image: Objects (boxes and categories, every
-    // suggestion kept or marked not an object), then Obstructions (obstructs
-    // true or false on every real box). Scene answers and severities are
-    // dropped here rather than refused, so the server stores none. A real box
-    // without a Yes/No answer is refused.
+    // Annotators: scene answers and severities are dropped, not refused, so none are
+    // stored. A real box without a Yes or No is refused.
     let boxResult;
     // Contributors' Step 1: a sidewalk (true) or only a path (false).
     // Annotators have no Step 1, so their rows never get one.
@@ -136,10 +125,8 @@ const handler = async (req, res) => {
     }
 
     try {
-      // Only accept submissions for images actually handed out in this user's
-      // active session, and read the city off the Image record rather than
-      // trusting the body — otherwise anyone can attribute annotations to a
-      // city they were never shown and skew the public stats.
+      // Only images in this person's active session, with the city from the Image record.
+      // Otherwise anyone could add annotations to a city they were never shown.
       const activeSession = await db.collection("sessions").findOne({
         userId: userId,
         status: "active",
@@ -161,14 +148,10 @@ const handler = async (req, res) => {
         return res.status(403).json({ message: "That image is not part of your current session.", code: SESSION_CHANGED_CODES.otherSession });
       }
 
-      // Contributors only: an answer given on suggestions that have since been
-      // updated is refused, so it is never stored under a model its
-      // contributor was not shown. The page keeps its photos while a session
-      // is open, and an update may run while the session is left inactive
-      // (scripts/update-predictions.mjs). Nothing is saved and the session is
-      // unchanged, and the tool loads the updated photos. A body with no
-      // modelVersion comes from a page loaded before this check and is
-      // accepted. Annotators are shown no proposals.
+      // Contributors: refuse an answer given on suggestions that were updated since, so
+      // it is never stored under a model the person was not shown. The tool then loads
+      // the updated photos. A body with no modelVersion comes from an older page and is
+      // accepted.
       const currentModelVersion = imageRecord.modelVersion || DEFAULT_MODEL_VERSION;
       if (!isAnnotator && shownModelVersion != null && shownModelVersion !== currentModelVersion) {
         await logTelemetryEvent({
@@ -186,20 +169,16 @@ const handler = async (req, res) => {
         });
       }
 
-      // Both roles: a box drawn up or to the left, or resized past its
-      // opposite edge, arrives with a negative size. Store it normalized and
-      // clipped to the image. Marks are in the display copy's pixels, the same
-      // space as Image.width and Image.height.
+      // A box drawn up or to the left has a negative size. Store it normalized and
+      // clipped to the image, in the same pixels as Image.width and Image.height.
       selectedObjectsID = normalizeSubmittedMarks(selectedObjectsID, imageRecord.width, imageRecord.height);
       newObjects = normalizeSubmittedMarks(newObjects, imageRecord.width, imageRecord.height);
       if (hasEmptyBox(selectedObjectsID) || hasEmptyBox(newObjects)) {
         return res.status(422).json({ message: "A box has no area inside the image." });
       }
 
-      // Both roles: only this image's suggestions may be submitted, each
-      // stored with the record's confidence and initialState, and drawn boxes
-      // with no confidence. The classifier's proposal and whether it was
-      // shown come from the record too.
+      // Only this image's suggestions are accepted, with their confidence, first state
+      // and proposal from the record. Drawn boxes have no confidence.
       const suggestions = imageRecord.annotationList || [];
       const matched = applyRecordSuggestions(selectedObjectsID, suggestions, { isAnnotator, hasSidewalk });
       if (!matched.valid) {
@@ -222,10 +201,8 @@ const handler = async (req, res) => {
           return res.status(422).json({ message: "Every suggested box must be kept or marked not an object." });
         }
 
-        // Sidewalk step: model-development images and the reference images
-        // flagged sidewalkAgreement need an outline, stored normalized
-        // (clamped to the image, rounded). Other reference images never get
-        // one, whatever the client sent.
+        // Model-development images, and the reference images flagged sidewalkAgreement,
+        // need an outline. Other reference images never get one, whatever was sent.
         if (requiresSidewalkMask(imageRecord)) {
           sidewalkMask = normalizeSidewalkMask(sidewalkMask, imageRecord.width, imageRecord.height);
           const maskResult = validateSidewalkMask(sidewalkMask, imageRecord.width, imageRecord.height);
@@ -239,13 +216,11 @@ const handler = async (req, res) => {
 
       const city = imageRecord.city;
 
-      // One row per (image, user) — resubmitting the same image replaces the
-      // previous answer instead of stacking a second opinion from the same
-      // person. Different users each get their own row, which is the whole
-      // point: agreement between them is the signal the study is after.
+      // One row per image and person. Different people each get their own, since the
+      // study is about how far they agree.
       //
-      // selectedObjectsID holds the model's suggestions the user ruled on
-      // (kept or rejected); newObjects holds boxes they drew themselves.
+      // selectedObjectsID holds the suggestions the person judged, newObjects the boxes
+      // they drew.
       const newScale = Boolean(sceneLevel) && sceneScale === SCENE_SCALE;
       await db.collection("annotations").updateOne(
         { imageID: imageID, userId: userId },
@@ -270,11 +245,8 @@ const handler = async (req, res) => {
             // is stored. Anything else stores nothing, so the analysis treats
             // the marks as made on the old, offset canvas.
             ...(canvasVersion === 2 ? { canvasVersion: 2 } : {}),
-            // Scene answers on the scale where higher is better
-            // (validators/sceneScale.mjs). Only the exact value is stored,
-            // and only with answers: a page loaded before the change sends
-            // none, so its old-scale answers are stored unmarked and read as
-            // old.
+            // Higher is better on this scale (validators/sceneScale.mjs). An older page
+            // sends no scale, so its answers are stored unmarked and read as old ones.
             ...(newScale ? { sceneScale: SCENE_SCALE } : {}),
             status: "pending",
           },
@@ -284,16 +256,11 @@ const handler = async (req, res) => {
         { upsert: true }
       );
 
-      // $addToSet, not $push — clicking Previous and resubmitting must not add
-      // the same image to the completed list twice, or the abandon path would
-      // over-count it.
+      // $addToSet, so sending an image again does not count it twice.
       //
-      // One atomic update that adds the photo and returns the session as it
-      // was before, so a photo already sent in this session is known to be a
-      // resend (logged as IMAGE_RESUBMITTED below, so every per-photo figure
-      // counts it once), and the position is then capped at the next
-      // unfinished photo (validators/sessionPosition.js). No active session
-      // by now: nothing to update, and not a resend.
+      // The update returns the session as it was before, which shows whether this photo
+      // was already sent (IMAGE_RESUBMITTED below). The position is then capped at the
+      // next unfinished photo (validators/sessionPosition.js).
       const sessionFilter = { userId: userId, status: "active" };
       const sessionBefore = await db.collection("sessions").findOneAndUpdate(
         sessionFilter,
@@ -324,18 +291,11 @@ const handler = async (req, res) => {
           .collection("annotations")
           .countDocuments({ userId, status: "completed" });
 
-        // The client's telemetry first and the server's fields after it, so a
-        // client field named event, userId, username or imageID cannot replace
-        // the server's. A client timestamp is dropped: logTelemetryEvent sets
-        // its own. Device fields are kept only with allowed values, and the
-        // browser family comes from the User-Agent header, which is never
-        // stored. The quality-check timing is kept the same way, and only for
-        // contributors. Each suggestion's confidence comes from the image
-        // record, and so do its proposal and whether the proposal was shown. A
-        // photo sent again in the same session is IMAGE_RESUBMITTED with the
-        // same payload: its timing runs from when it was reopened, and every
-        // reader of IMAGE_SUBMITTED counts one event per photo.
-        // The tour's opens and time on the photo, contributors only, kept as the QC timing is
+        // The server's fields come after the client's, so none can be replaced. Device
+        // and timing fields are kept only with allowed values, and the User-Agent
+        // header is never stored. Confidence and proposals come from the image record.
+        // A photo sent again is IMAGE_RESUBMITTED, so IMAGE_SUBMITTED is one event per
+        // photo.
         const sanitized = sanitizeTourTelemetry(sanitizeQcTelemetry(sanitizeDeviceTelemetry(telemetry), { isAnnotator }), { isAnnotator });
         // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped on purpose
         const { timestamp, ...clientTelemetry } = withRecordConfidences(sanitized, suggestions, { boxes: selectedObjectsID, isAnnotator, hasSidewalk });

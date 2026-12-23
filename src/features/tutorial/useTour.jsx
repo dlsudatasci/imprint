@@ -11,34 +11,18 @@ import { SHEET_EVENT } from "@/ui/annotation-tool/index";
 const Joyride = dynamic(() => import("react-joyride").then((m) => m.Joyride).catch(() => () => null), { ssr: false });
 
 /**
- * The tour (react-joyride), shared by the tutorial page and a contributor's
- * real session. In a session it opens only from the ? button, with the
- * contributor tour as it is.
+ * The tour (react-joyride), shared by the tutorial and a contributor's real session,
+ * where it opens only from the ? button.
  *
- * The tour has two modes:
- *
- *   touring   the card is open, stepping through the points in order
- *   idle      closed; the ? button (the top bar on a phone, the progress
- *             strip on a laptop) runs it again from its first step
- *
- * The tour library is rebuilt on every mode change (`remount`), because it
- * keeps internal step state that can't otherwise be reset partway through.
- *
- * `skipMissing` (sessions): a card whose target is not on the screen is left
- * out, and the counter counts only the cards shown. A photo with no sidewalk
- * asks fewer questions, and a target may not be drawn at all. The cards are
- * chosen once the tour has opened and the page has drawn it, so a box the
- * tour closed (on a phone) has given its place back to the list first.
- *
- * `stats()` says how often the tour was opened from the button since the
- * last `resetStats()`, and how long it was open in all, in ms, counting a
- * tour still open. Sessions send it with each photo's telemetry.
+ * - `remount` rebuilds the library on every open and close, since its step cannot be
+ *   reset otherwise.
+ * - `skipMissing` (sessions) leaves out a card whose target is not on the screen, and
+ *   the counter counts only the cards shown.
+ * - `stats()` gives how often and how long it was open, for each photo's telemetry.
  */
 
-// Moves the answers sheet on a phone (the annotation tool listens). The detail
-// is a snap name, or { snap, scrollTo } with the selector the step points at.
-// Any request also closes an open box, so the top of the sheet shows the step.
-// Closing a box keeps its answers: they are saved on the box as they are given.
+// Moves the answers sheet on a phone (the tool listens). The detail is a snap name,
+// or { snap, scrollTo }. It also closes an open box, which keeps its answers.
 export const moveSheet = (detail) => window.dispatchEvent(new CustomEvent(SHEET_EVENT, { detail }));
 // The sheet's slide starting, before the tour waits for its target to keep
 // still (whenStill) and measures it
@@ -50,11 +34,8 @@ const SHEET_DOWN_SETTLE_MS = 400;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Whether a tour step's target is in the part of the answers sheet that
- * scrolls (`data-sheet-scroll`, the part pulled down), not its top. Step 1
- * moves there once it is answered: the top of the sheet is Step 1 until then,
- * and the lists' summary after. Otherwise, in a session where Step 1 was
- * answered, the first card points below the sheet.
+ * Whether a target is in the part of the answers sheet that scrolls, not its top.
+ * Step 1 moves there once it is answered.
  */
 export function inSheetBody(selector, doc = document) {
   return Boolean(doc.querySelector(selector)?.closest?.("[data-sheet-scroll]"));
@@ -142,13 +123,9 @@ export function useTour({
     setJoyrideKey((k) => k + 1);
   }, []);
 
-  // A touch tour step whose target is in the part of the answers sheet pulled
-  // down carries `sheet: "full"`: the sheet moves up before that step, with
-  // its target scrolled into view, and back after it. Any other touch step
-  // whose target is found there when it comes up does the same: Step 1 once
-  // answered, which the tutorial's tour never met. A step's text becomes its
-  // element here (a contributor step's numbered list), so tourSteps.js stays
-  // plain data.
+  // A touch step whose target is in the part of the sheet pulled down moves the sheet
+  // up first, and back after. A step's text becomes its element here, so
+  // tourSteps.js stays plain data.
   const buildSteps = useCallback(
     () => buildTourSteps(isAnnotator, annotatorStep, tourInput, { words: tourWords, phone: phone === true, tablet }).map(({ sheet, fitBesideTarget: fit, ...plain }) => {
       const step = {
@@ -171,10 +148,9 @@ export function useTour({
           },
         };
       }
-      // Any other step, just after the sheet went down, waits for its target
-      // to keep still, so its highlight is not measured where the sheet had
-      // been. The tour library always waits on what `before` returns, so it
-      // is always a promise (an undefined one would stop the whole page).
+      // Just after the sheet went down, wait for the target to keep still. Always a
+      // promise: the library waits on what `before` returns, and undefined would stop
+      // the page.
       return {
         ...step,
         before: () => {

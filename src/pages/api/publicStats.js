@@ -8,16 +8,8 @@ import { publicPhotoFilter } from "@/util/publicPhotoCount.mjs";
  * GET /api/publicStats             → totals across every city
  * GET /api/publicStats?city=Makati → the same figures for one city
  *
- * Supplies the contribution figures under the map on the landing page.
- *
- * Open to everyone without signing in, which is the point — showing progress to
- * people who haven't joined yet is what the landing page is for. Everything
- * returned is therefore an aggregate: no usernames, no individual records,
- * nothing identifying who contributed what.
- *
- * Runs four separate reads at once rather than one. They group at different
- * levels — whole images, then individual boxes — and combining them would be
- * harder to follow than four straightforward passes.
+ * The figures under the landing page's map. Open to anyone, so everything returned is a
+ * total: no usernames and no single records.
  */
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -37,10 +29,8 @@ export default async function handler(req, res) {
 
     const annotations = db.collection("annotations");
 
-    // Four reads that do not depend on each other. What blocks sidewalks is
-    // the boxes answered Yes to the obstruction question, the model's
-    // suggestions and contributors' own boxes alike (validators/publicStats.js,
-    // one rule for the last two)
+    // Four reads that do not depend on each other. An obstruction is a box answered
+    // Yes, by one rule for both figures (validators/publicStats.js).
     const [totalImages, [annStats], obstructions, [avgObs]] = await Promise.all([
       db.collection("Image").countDocuments(imageFilter),
       annotations.aggregate([

@@ -3,42 +3,24 @@ import { DASHBOARD_COPY as COPY, accessWord, sessionDate } from "./dashboardCopy
 import { chartColumns, chartSummary, MAX_CHART_COLUMNS } from "./sessionChart";
 
 /**
- * One row in the dashboard's session history.
+ * One row in the session history: a finished session's obstruction chart and average
+ * Ease of Navigation, or how far the active one got with a link back into it.
  *
- * Renders two ways. A finished session shows its results: an obstruction
- * chart and the average Ease of Navigation answer. The active session shows
- * how far it got and a link back into it. There is at most one active session,
- * and /api/recentSessions puts it first.
- *
- * - The chart counts obstructions, boxes answered Yes (countObstructions).
- * - Ease of Navigation runs 1 Fully obstructed to 5 Unobstructed, higher is
- *   better (validators/sceneScale.mjs), so the darkest tile is the highest.
- *   Shown only when the list has it (`showAccess`), since annotators answer no
- *   scene-level questions. A session without it, in a list with it, says why.
- * - The active row has no Stop button: stopping is done at the top of the
- *   page, behind a confirmation.
- * - The cities are named ("Makati, San Juan and 2 more"), the whole list on
- *   hover. Dates are in Philippine time, and the thumbnails are decorative.
- *
- * Side by side from 768 px. On a phone the answer sits beside the chart, under
- * the thumbnails.
+ * The average shows only when the list has one (`showAccess`), since annotators answer
+ * no scene-level questions. The darkest tile is the best answer.
  */
 
 // The chart's plot and Accessible to me's tile sit in a 72 px band, their
 // captions under it
 const VISUAL_H = "h-[4.5rem]";
-// Thumbnails: 72 px, the band's height, in slots of one size whatever the
-// number of photos (one photo is as big as one of ten): four and a +n on a
-// phone or tablet, five and a +n from 1024 px. Where the slots do not have
-// 72 px (a phone, a tablet) they share the row.
+// Thumbnails in slots of one size, whatever the number of photos: four and a +n on a
+// phone or tablet, five and a +n from 1024 px.
 const SLOTS = "grid grid-cols-[repeat(5,minmax(0,4.5rem))] gap-2 lg:grid-cols-[repeat(6,minmax(0,4.5rem))]";
 const TILE = "relative aspect-square w-full overflow-hidden rounded-control border border-line bg-surface-subtle";
 const MORE_TILE = "aspect-square w-full items-center justify-center rounded-control border border-line bg-surface-subtle text-sm font-bold text-body tabular-nums";
 const LABEL = "text-xs font-semibold text-muted";
-// Every column of a finished session is a label on top, its 72 px picture 8
-// px under it, and (the chart and Accessible to me) a caption under that. The
-// labels sit in boxes of one height, so the date lines up with "Obstructions
-// found" and every picture starts at the same height.
+// The labels are in boxes of one height, so the date lines up with "Obstructions found"
+// and every picture starts at the same height.
 const LABEL_ROW = "flex h-5 items-end";
 const CAPTION = "mt-1 text-center text-xs text-muted";
 
@@ -64,15 +46,9 @@ function Thumbnails({ imageUrls, totalImages }) {
 }
 
 /**
- * Obstructions found, photo by photo. A column chart, one series in the brand
- * blue, so no legend: the label says what is counted and the caption under it
- * the total. Columns 12 px wide in 16 px slots, so 4 px apart, their tops rounded
- * 4 px on one baseline; a column a photo up to ten, ten groups of neighbouring
- * photos past that (sessionChart.js). The plot is always ten slots wide, so the
- * charts line up down the list, and a session of fewer photos sits in its
- * middle. The tallest column is the one in full blue, its count on its cap.
- * Pointing at a column fills it and fades in its count and photos above it,
- * kept inside the plot; the same counts are in a table for screen readers.
+ * Obstructions photo by photo, or by group past ten photos (sessionChart.js). The plot is
+ * always ten slots wide, so the charts line up down the list. The counts are also in a
+ * table for screen readers.
  */
 function SessionChart({ counts }) {
   const columns = chartColumns(counts);
@@ -149,10 +125,7 @@ function SessionChart({ counts }) {
   );
 }
 
-/**
- * The average Ease of Navigation answer: the number on its color, and the answer word nearest it
- * under it, both centred in the column.
- */
+/** The average Ease of Navigation answer, on its color, with the nearest answer word. */
 function Access({ averageScore }) {
   const numericScore = parseFloat(averageScore);
   const has = averageScore != null && numericScore > 0;
@@ -241,11 +214,8 @@ export default function RecentSessionItem({ sessionData, showAccess = true }) {
           </div>
         </div>
       ) : (
-        // On a phone Accessible to me sits beside the chart, under the
-        // thumbnails. Each keeps its label on one line (the chart's is 115 px,
-        // Accessible to me's 101 px), which fits a 360 px phone's 230 px row.
-        // The chart's column is never wider than the chart, so it starts
-        // under the thumbnails on a wide phone, not centred in empty space.
+        // On a phone the average sits beside the chart. The widths keep each label on
+        // one line at 360 px, and start the chart under the thumbnails.
         <div className={`${showAccess ? "grid grid-cols-[minmax(7.25rem,10rem)_minmax(6.5rem,1fr)] items-start gap-2" : ""} md:contents`}>
           <SessionChart counts={chartData} />
           {showAccess && <Access averageScore={averageScore} />}

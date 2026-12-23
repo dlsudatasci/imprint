@@ -1,9 +1,6 @@
 /**
- * The magnifier shown while a box's corner is dragged on touch, like the
- * iPhone's document scanner: the finger covers the corner, so the loupe shows
- * the photo under it. Also while a resize handle is dragged with the mouse,
- * and while a Sidewalk point is aimed, for both roles. It sits outside the box
- * being fitted (loupePlacement). Pure placement and source maths. The tool
+ * The magnifier shown while a box's corner, a resize handle or a Sidewalk point is
+ * dragged, since a finger covers it. Only the placement and the source maths. The tool
  * paints it.
  */
 
@@ -18,11 +15,7 @@ export const LOUPE_MARGIN_PX = 8;
 /** What the loupe shows past the photo's edge */
 export const LOUPE_BACKGROUND = "#0b0f14";
 
-/**
- * Kept this far outside the box being fitted, CSS px: clears a corner's touch
- * handle (a 10 px radius dot with a 2.5 px ring) and the mouse's 10 px square
- * handles.
- */
+/** Kept this far outside the box, CSS px, so it clears the handles. */
 export const LOUPE_BOX_GAP_PX = 12;
 /** Kept clear around the finger on touch, and around the pointer with a mouse, CSS px */
 export const LOUPE_FINGER_CLEAR_PX = 24;
@@ -74,11 +67,9 @@ const clampTo = (v: number, lo: number, hi: number) => (hi < lo ? lo : Math.min(
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
- * The centre in `range` nearest `preferred` that is in none of `blocked`
- * (each strictly inside, so an edge is allowed), or null when there is none.
- * Exact: the nearest point of a region bounded by axis-aligned edges has each
- * coordinate at the preferred one or on one of those edges, so trying every
- * such pair finds it.
+ * The centre in `range` nearest `preferred` that is in none of `blocked`, or null.
+ * Exact: the nearest free point has each coordinate at the preferred one or on an edge,
+ * so every such pair is tried.
  */
 function nearestFree(range: Edges, preferred: Point, blocked: Edges[]): Point | null {
   if (range.x1 > range.x2 || range.y1 > range.y2) return null;
@@ -109,22 +100,12 @@ function nearestFree(range: Edges, preferred: Point, blocked: Edges[]): Point | 
 /**
  * Where the loupe goes, its top-left corner in the photo area, CSS px.
  *
- * Without a box (the Sidewalk step) it is centred 96 px above the finger, or
- * 96 px below it when that would go above the area's top, and kept 8 px
- * inside the area's sides.
+ * Without a box (the Sidewalk step) it is above the finger, or below it near the top.
+ * With one it goes beside the box, nearest the dragged corner, clear of the finger and
+ * of the panel if it can. On touch, below comes last, since the hand is there. The side
+ * used last is kept while it is clear.
  *
- * With the box being fitted (both roles, every device; an annotator found it
- * often covered the box on a phone) it goes outside the box, LOUPE_BOX_GAP_PX
- * clear of it and its handles, so the whole box stays in view. It is placed in
- * one of the four bands around the box, above, left, right or below, at the
- * spot nearest the corner or handle being dragged that also keeps it 8 px
- * inside the photo area and clear of the finger (or pointer). On touch below
- * comes last, since the hand is below the finger. The floating panel is kept
- * clear too when there is room elsewhere. The side used last is kept while it
- * is still clear. When no spot keeps clear of the box and the finger (a box
- * filling the photo, or zoomed right in) the loupe goes where it covers the
- * least of the box, never on the finger if it can help it, and `clear` is
- * false.
+ * When no spot is clear, it covers the least of the box and `clear` is false.
  */
 export function loupePlacement(
   finger: Point,
@@ -208,11 +189,9 @@ export function loupePlacement(
 }
 
 /**
- * The square of the photo the loupe shows, image px, centred on the corner.
- * `displayScale` is image px to CSS px as the photo is shown now. Where the
- * square runs past the photo's edge only the part on the photo is drawn, at
- * its place in the loupe (`draw`, null when none of it is on the photo), and
- * the rest of the loupe stays dark.
+ * The square of the photo the loupe shows, image px. `displayScale` is image px to CSS
+ * px. Past the photo's edge only the part on the photo is drawn (`draw`, null when
+ * there is none).
  */
 export function loupeSource(
   corner: Point,

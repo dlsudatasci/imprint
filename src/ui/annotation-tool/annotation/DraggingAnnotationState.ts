@@ -2,14 +2,7 @@ import { ReactPictureAnnotation } from "../index";
 import { IAnnotationState } from "./AnnotationState";
 import { DefaultAnnotationState } from "./DefaultAnnotationState";
 
-/**
- * Active while an existing box is being moved. Resizing is handled separately,
- * by TransformationState.
- *
- * This only repositions a box; its size is never touched. A box already marked
- * "not an obstruction" stays put, because the shape ignores drags once it has
- * been rejected.
- */
+/** Moving a box. A rejected box stays put, since the shape ignores drags. */
 export default class DraggingAnnotationState implements IAnnotationState {
   private readonly context: ReactPictureAnnotation;
   constructor(context: ReactPictureAnnotation) {

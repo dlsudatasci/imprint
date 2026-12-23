@@ -15,11 +15,8 @@ import NasaTlx from "@/features/contribute/NasaTlx";
 const DoneConfetti = dynamic(() => import("./DoneConfetti").catch(() => () => null), { ssr: false });
 
 /**
- * The screen shown after a contributor finishes their batch.
- *
- * It also finalises the session: rendering it calls /api/annotationComplete,
- * which turns the pending annotations into saved ones. Reaching this screen is
- * therefore the point at which the work is committed, not just a thank-you.
+ * The screen after the last image. It is also where the work is committed: rendering
+ * it calls /api/annotationComplete, which saves the pending annotations.
  */
 export default function AnnotationDone({ data, total }) {
   const { data: session, status } = useSession();
@@ -32,10 +29,8 @@ export default function AnnotationDone({ data, total }) {
   const router = useRouter();
 
   useEffect(() => {
-    // Guard against a second run. This effect finalizes the session and
-    // increments the user's total, so firing twice would double-count it —
-    // and React 18 StrictMode runs effects twice in development by design.
-    // A ref rather than state because it must not trigger a re-render.
+    // Run once: a second call would count the session twice, and StrictMode runs
+    // effects twice in development. A ref, so it causes no render.
     if (initialized.current) return;
     initialized.current = true;
 
@@ -71,10 +66,8 @@ export default function AnnotationDone({ data, total }) {
           setTimeout(() => setShowNasaTlx(true), 2000);
         }
       } catch (err) {
-        // This request is the commit: it promotes the batch's pending
-        // annotations. Losing it silently is the worst failure this screen has,
-        // because the page still says "Incredible work" while nothing was
-        // finalised. Say so instead.
+        // This request is the commit. If it fails, say so: the page would otherwise
+        // say "Incredible work" while nothing was saved.
         console.error("Failed to finalise session:", err);
         setCommitFailed(true);
       }

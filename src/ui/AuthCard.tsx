@@ -4,17 +4,8 @@ import { cn } from './cn';
 import { containerClass } from './Container';
 
 /**
- * The shell every sign-in and onboarding screen sits in.
- *
- * Covers all six auth screens: login, register, forgot password, reset
- * password, choose username, and complete profile. Route new ones through it
- * too — a new contributor meets several of these back to back, and they should
- * feel like one flow rather than separate pages.
- *
- * Modal radius, but no shadow (a shadow says a surface floats over something,
- * and this card sits on the page). It is separated by its border like every
- * resting card. Each screen sits in an AuthScreen, which gives them one top
- * margin and width.
+ * The card every sign-in and onboarding screen sits in, so they feel like one flow. No
+ * shadow, since the card sits on the page and does not float over it.
  */
 export interface AuthCardProps {
   title: string;
@@ -57,12 +48,7 @@ export default function AuthCard({
   );
 }
 
-/**
- * The page around an AuthCard: centred, one top margin for every auth screen,
- * and room below so the footer never crowds the card. Register, forgot
- * password, reset password, choose username and complete profile use it. Login
- * lays out its scene beside the card instead.
- */
+/** The page around an AuthCard. Login lays out its scene beside the card instead. */
 export function AuthScreen({ children }: { children: React.ReactNode }) {
   return (
     <div className={containerClass('page', 'flex flex-col items-center pt-8 pb-20 sm:pt-12 lg:pb-28')}>

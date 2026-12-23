@@ -1,9 +1,6 @@
 /**
- * GET /api/admin/quality/agreement — inter-annotator agreement matrix.
- *
- * For images annotated by 2+ contributors, computes pairwise box F1,
- * obstruction agreement, and scene-level agreement. Returns per-pair
- * stats and an overall summary (mean F1, mean obstruction, mean scene).
+ * GET /api/admin/quality/agreement — how far each pair of contributors agrees on the
+ * images both did: boxes (F1), obstruction and scene answers.
  */
 import { requireAdmin } from "@/util/adminAuth";
 import { computePairwiseAgreement } from "@/util/validators/qualityMetrics";

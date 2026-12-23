@@ -6,17 +6,9 @@ import { newGoogleAccountFields } from "@/util/validators/newAccountRole";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
 /**
- * POST /api/auth/choose-username — saves the username a Google sign-in picks.
- *
- * Google supplies an email address and a display name, but annotations are
- * credited by username, so someone signing in this way can't contribute until
- * they choose one. The dashboard sends anyone in that state to
- * /choose-username, and this is where that form submits.
- *
- * Creates the account record if it doesn't exist yet — for a first-time Google
- * sign-in, this is the point at which the account is created. Such an account
- * starts with its address confirmed (emailVerifiedAt): Google has already
- * verified it. The address is stored and matched trimmed and lowercased.
+ * POST /api/auth/choose-username — saves the username a Google sign-in picks. For a
+ * first sign-in this is where the account is created, with its address already
+ * confirmed by Google.
  */
 export default function handler(req, res) {
     if (req.method !== "POST") {

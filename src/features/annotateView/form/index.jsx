@@ -2,11 +2,9 @@ import { useSession } from "next-auth/react";
 import { ReactPictureAnnotation } from "@/ui/annotation-tool/index";
 
 /**
- * Read-only view of an annotation that has already been submitted.
- *
- * Rebuilds what the contributor saw: the boxes they drew themselves, plus the
- * model's suggestions they confirmed. Rejected suggestions are left out.
- * isAnnotator hides the scene step and severity, which annotators never answer.
+ * Read-only view of a submitted annotation: the boxes the person drew and the
+ * suggestions they confirmed. isAnnotator hides the scene step and severity,
+ * which annotators never answer.
  */
 export default function AnnotateView({
   selectedObjects = [],

@@ -58,7 +58,7 @@ describe("isTaxonomyCategory", () => {
 });
 
 describe("TAXONOMY_BY_PERMANENCE", () => {
-  it("holds every category exactly once, 8 temporary and 10 permanent as in Table 4.1", () => {
+  it("holds every category exactly once, 8 temporary and 10 permanent", () => {
     const { temporary, permanent } = TAXONOMY_BY_PERMANENCE;
     expect(temporary).toHaveLength(8);
     expect(permanent).toHaveLength(10);

@@ -8,28 +8,11 @@ import { DASHBOARD_COPY as COPY, labelStart, secondsPerPhoto } from "./dashboard
 const SESSIONS_PAGE = 5;
 
 /**
- * The lower half of the contributor dashboard: session history, the
- * distance-mapped banner, and personal contribution figures.
+ * The lower half of the dashboard, for both roles: the sessions, then the distance and
+ * the figures. Annotators' sessions have no accessibility average.
  *
- * Calls three endpoints in parallel rather than one combined route. They cost
- * very different amounts to compute, and a slow telemetry aggregation shouldn't
- * hold up the session list.
- *
- * For both roles. Annotators see all of this section, as contributors do.
- * Their sessions have no accessibility average, which the rows leave empty.
- *
- * Total contributions counts photos (users.totalAnnotations grows by one per
- * finished photo), not obstructions. The distance does not say "safe"
- * sidewalks, and the ladder is reachable (util/milestones.js). Headings run
- * h2 under the page's h1.
- *
- * "Recent sessions" comes first (the more important of the two), then "Your
- * progress", the distance and the three figures in one bordered card, since
- * they answer the same question. The distance is a number on a card, so it is
- * not louder than the one action that matters (Let's Annotate!), with the
- * brand blue kept for the bar. The bar runs from the last landmark passed to
- * the next, so it moves visibly with each session. The session list does not
- * scroll inside the page.
+ * It calls three endpoints rather than one, so that a slow one does not hold up the
+ * session list. Total contributions counts photos, not obstructions.
  */
 export default class DashboardInfo extends React.Component {
   state = {
@@ -103,10 +86,7 @@ export default class DashboardInfo extends React.Component {
     }
   }
 
-  /**
-   * The next five finished sessions under those shown. Show more stays where
-   * it is, under the rows it added, for the next five.
-   */
+  /** Adds the next five finished sessions under those shown. */
   loadMoreSessions = async () => {
     if (this.state.loadingMore) return;
     const offset = this.state.recentSessions.filter((session) => !session.isActive).length;
@@ -191,10 +171,8 @@ export default class DashboardInfo extends React.Component {
                       <RecentSessionItem sessionData={session} showAccess={showAccess} key={session.id || index} />
                     ))}
                   </ul>
-                  {/* Five at a time: Show more adds the next five in place, Show
-                      fewer goes back to the first. Not endless scrolling, which
-                      would keep pushing Your progress and the footer away, and
-                      not numbered pages, heavy for a summary. */}
+                  {/* Five at a time, not endless scrolling, which would keep pushing
+                      the rest of the page away. */}
                   {(hasMoreSessions || canShowFewer || moreFailed) && (
                     <div className="-mx-6 sm:-mx-8 border-t border-line-card px-6 sm:px-8 py-1">
                       {moreFailed && <p role="status" className="pt-2 text-center text-sm text-muted">{COPY.moreFailed}</p>}

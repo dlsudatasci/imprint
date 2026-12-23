@@ -1,10 +1,6 @@
 /**
- * GET /api/admin/stats — overview statistics for the admin dashboard.
- *
- * Returns contributor counts, annotation totals, session health (completion
- * and abandonment rates, the average duration of contributors' completed
- * sessions), and how many annotations were made on each model version.
- * "Today" starts at midnight in the Philippines.
+ * GET /api/admin/stats — the admin dashboard's figures. "Today" starts at midnight in the
+ * Philippines.
  */
 import { requireAdmin } from "@/util/adminAuth";
 import { annotatorIdForms, completedSessionQuery, averageSessionDurationMs } from "@/util/validators/sessionDuration";

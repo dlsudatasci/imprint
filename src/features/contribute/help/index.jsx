@@ -6,17 +6,9 @@ import { GUIDE_COPY as COPY } from "./guideCopy";
 import { CATEGORY_GROUPS, SCENE_QUESTIONS, SEVERITY_SCALE, PATH_NOT_ASKED } from "./taskFacts";
 
 /**
- * The annotation guide, at /demo for anyone and /contribute/help for
- * contributors.
- *
- * It reads like a support article: the page's title, a short contents list,
- * then one section per step with the tool's own wording (guideCopy.js) beside a
- * still from the landing page's preview of the task (GuideStill), and a quick
- * reference at the end built from taskFacts.js, which tests check against the
- * tool.
- *
- * Sections are open, not folded: a reader looking something up scrolls or
- * jumps from the contents, and nothing is hidden behind a click.
+ * The annotation guide, at /demo and /contribute/help: one section per step beside a
+ * still of the tool, and a quick reference from taskFacts.js. Sections are open, not
+ * folded, so nothing is hidden behind a click.
  */
 export default function HelpDirectory() {
   const { reference } = COPY;

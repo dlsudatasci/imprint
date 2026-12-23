@@ -6,18 +6,11 @@ import { createMailTransport, linkMailHtml, mailFrom, siteOrigin } from "@/util/
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
 /**
- * POST /api/auth/forgot-password — the first step of resetting a password.
+ * POST /api/auth/forgot-password — emails a link to reset a password.
  *
- * Creates a random token, emails it, and stores only a hashed copy that expires
- * after an hour. Storing the hash matters for the same reason it does for
- * passwords: anyone able to read the user records still can't use what they
- * find there to take over an account.
- *
- * The response is the same whether or not the address is registered, so this
- * can't be used to discover who has an account.
- *
- * Only applies to password accounts. Someone who signed up with Google has no
- * password to reset and is sent nothing.
+ * Only a hash of the token is stored, for an hour, so reading the database does not
+ * help take over an account. The answer is the same whether or not the address is
+ * registered. Google accounts have no password and are sent nothing.
  */
 const handler = async (req, res) => {
     if (req.method !== "POST") {

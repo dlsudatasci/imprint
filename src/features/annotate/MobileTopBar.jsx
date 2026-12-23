@@ -2,14 +2,8 @@ import { IconButton } from "@/ui";
 import { PauseIcon, StopIcon, HelpIcon } from "@/ui/icons";
 
 /**
- * The top of the annotation screen on phones and tablets, in place of the
- * progress strip and the big "Sidewalk #n" title: which image this is, a thin
- * bar for the share of the session done, and Pause and Stop, which open the
- * same dialogs as on the desktop.
- *
- * It also has a ? button that shows the step's tour again, since the touch
- * tours have no beacons to tap: in the tutorial, and on every photo of a
- * contributor's session.
+ * The top of the annotation screen on phones and tablets: which image this is, the
+ * share of the session done, Pause, Stop, and a ? button that opens the tour.
  */
 export default function MobileTopBar({ current, total, onPause, onStop, onShowTour, tourButton = null, isTutorial = false }) {
   const done = total > 0 ? Math.min(1, Math.max(0, (current - 1) / total)) : 0;

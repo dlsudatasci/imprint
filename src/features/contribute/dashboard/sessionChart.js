@@ -1,20 +1,15 @@
 /**
- * The obstruction chart in a recent session's row.
- *
- * The columns are compact, so a session of 50 photos still fits: one per photo
- * up to ten, and a longer session groups neighbouring photos into ten
- * columns. A grouped column is as tall as its photos' average, since groups
- * can differ by a photo, and says its total.
+ * The obstruction chart's columns: one per photo up to ten, and ten groups of
+ * neighbouring photos past that, so a session of 50 still fits. A group is as tall as
+ * its average, since groups can differ by a photo.
  */
 export const MAX_CHART_COLUMNS = 10;
 
 const asCount = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? Number(n) : 0);
 
 /**
- * The columns for these per-photo counts: { from, to, value, mean }, photos
- * numbered from 1, value the total of the column's photos and mean that per
- * photo. One per photo up to `max`; past it, `max` runs of neighbouring
- * photos, as even as they divide.
+ * The columns, { from, to, value, mean }: photos numbered from 1, `value` the column's
+ * total and `mean` that per photo.
  */
 export function chartColumns(counts, max = MAX_CHART_COLUMNS) {
   const list = Array.isArray(counts) ? counts.map(asCount) : [];
@@ -30,9 +25,8 @@ export function chartColumns(counts, max = MAX_CHART_COLUMNS) {
 }
 
 /**
- * What the chart says in words: the session's total, its number of photos,
- * and the tallest column (the first of them when several tie), or null when
- * there are none at all.
+ * The chart in words: the total, the photos and the tallest column (the first), or
+ * null.
  */
 export function chartSummary(counts, columns = chartColumns(counts)) {
   const list = Array.isArray(counts) ? counts.map(asCount) : [];

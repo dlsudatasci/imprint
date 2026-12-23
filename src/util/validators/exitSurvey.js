@@ -1,7 +1,4 @@
-/**
- * Exit survey validation. Nine open-ended questions (all optional, max 2000
- * chars each). At least one non-empty answer is required to submit.
- */
+/** Checks the exit survey: nine optional answers, at least one of them given. */
 const MAX_LENGTH = 2000;
 
 export const EXIT_SURVEY_QUESTIONS = [

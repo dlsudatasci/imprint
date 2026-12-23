@@ -1,31 +1,12 @@
 /**
- * Static tutorial images and their pre-drawn annotation boxes.
+ * The tutorial's photos and their boxes, the same for everyone. Annotators use
+ * all three. Contributors and the landing page's previews use the first.
  *
- * These never change — everyone practises on the same images so the
- * walkthrough is predictable and reproducible. Annotators use all three.
- * Contributors use the first only, their one-photo tutorial, and the landing
- * page's previews use it too. The images live in public/images/tutorial/ and
- * are served as regular static files (no database round-trip, no randomness).
- *
- * Image IDs use the "TUTORIAL-" prefix so they can be trivially excluded from
- * production queries if they ever end up in the Image collection.
- *
- * Bounding-box coordinates are in the image's own pixel space, not the 960 × 600
- * canvas: the annotation tool fits the image into the canvas and maps clicks back
- * to image pixels. Each box starts as a dashed-yellow model suggestion that the
- * user must accept or reject during the walkthrough.
- *
- * Labels are in the taxonomy's underscore form ("lamp_post"), and surface
- * features such as cracked pavement have no box, since the taxonomy excludes
- * them. The first image has four suggestions (Lamp Post, Tree, Car,
- * Motorcycle), for a short walkthrough and the landing page's preview of the
- * task, which plays this image. Each image says it is an ATLAS-3 frame
- * (`source`), so the tutorial shows the same photo credit as a session
- * (PhotoCredit). The three frames are ATLAS-3 frames excluded from the study's
- * images, 640 by 360, Las Piñas. The first image's Tree carries
- * `proposedObstructs: true`, so the practice and the landing previews show the
- * model's hint on Question 2. The other two images have no obstruction, and a
- * proposal that something does not obstruct shows no hint, so they carry none.
+ * - The "TUTORIAL-" prefix keeps these ids out of production queries.
+ * - Box coordinates are in the photo's own pixels, not the canvas's.
+ * - Labels are in the taxonomy's underscore form ("lamp_post").
+ * - The photos are not among the study's images. `source` gives them the same
+ *   credit line as a session's photos (PhotoCredit).
  */
 
 const TUTORIAL_IMAGES = [
@@ -65,10 +46,8 @@ const TUTORIAL_IMAGES = [
         "selected": false,
         "editable": false,
         "isRejected": false,
-        // The practice's one model proposal, so the hint on Question 2 is met
-        // once before a session. A made-up example, not a classifier's output,
-        // so no probability. The landing previews play this photo and show the
-        // hint too (freshBoxes).
+        // Made up, so that the hint on Question 2 is met once before a
+        // session. No probability, since no classifier gave it.
         "proposedObstructs": true
       },
       {

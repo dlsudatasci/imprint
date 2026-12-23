@@ -2,11 +2,8 @@ import React from 'react';
 import { cn } from './cn';
 
 /**
- * Content surface — the bordered panel most sections of content sit on.
- *
- * `elevation` covers the three cases the platform uses: a resting card, one
- * that responds to hover because it is clickable, and an overlay such as a
- * modal, dropdown or popover.
+ * The bordered panel most content sits on. `elevation`: at rest, clickable, or an overlay
+ * such as a dialog or a dropdown.
  */
 export type CardElevation = 'rest' | 'interactive' | 'overlay';
 export type CardPadding = 'sm' | 'md' | 'lg' | 'none';

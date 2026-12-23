@@ -1,22 +1,10 @@
 /**
- * The tutorial tour's card (src/pages/contribute/tutorial.jsx), for every tour
- * of both roles and both layouts.
- *
- * Capped to the screen: on a phone the Your Answers card of the contributor
- * tour, about 18 lines then, was taller than the room above the answers sheet
- * and ran off the top of the screen with its title. So the whole card is at
- * most the screen's height less 32 px, the title row and the Step n of N row
- * with Back and Next always in it, and only the text between them scrolls. A
- * card that already fits is unchanged. A step can lower the cap with
- * `--tour-max-h` (the room beside its target).
+ * The tour's card, for both roles and both layouts. It is never taller than the
+ * screen: the title and the buttons always show, and only the text between them
+ * scrolls. A step can lower the cap with `--tour-max-h`.
  */
 
-/**
- * A tour step's text: a contributor step's intro, numbered points, `after`,
- * note and, on the laptop's Check Each Box, the zoom line, or an annotator
- * step's paragraph. A contributor step with no points has no list, only its
- * paragraphs. Built here so tourSteps.js stays plain data.
- */
+/** A step's text, built here so tourSteps.js stays plain data. */
 export function TourStepBody({ step }) {
   if (!Array.isArray(step.points)) return <p>{step.content}</p>;
   // Each part after the first is spaced from the one before
@@ -42,10 +30,7 @@ export function TourStepBody({ step }) {
   return <>{parts.map((part, i) => part(i > 0 ? "mt-2" : undefined))}</>;
 }
 
-/**
- * The card itself. `onDismiss` is the × button, `footer` the Step n of N row
- * with Back and Next, and `tooltipProps` react-joyride's.
- */
+/** The card. `footer` is the Step n of N row, `tooltipProps` react-joyride's. */
 /* eslint-disable react/forbid-elements -- react-joyride tooltip controls: the tour library owns these elements' props and behaviour */
 export default function TourCard({ tooltipProps, title, children, footer, onDismiss }) {
   return (

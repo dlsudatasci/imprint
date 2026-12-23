@@ -9,18 +9,11 @@ import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 const PROFILE_ACTIVITY = "Completed your profile";
 
 /**
- * POST /api/auth/complete-profile — saves a contributor's demographic answers.
+ * POST /api/auth/complete-profile — saves a contributor's demographic answers, which
+ * unlocks annotating.
  *
- * This is research data rather than profile decoration. Imprint studies how
- * people with different mobility needs judge the same sidewalk, so these
- * answers are what make the annotations meaningful afterwards.
- *
- * The cities someone says they walk regularly also affect the platform:
- * /api/annotationGet hands out images from those cities first, on the reasoning
- * that people judge streets they actually walk more accurately than ones they
- * have only seen in a photograph.
- *
- * Completing this is what unlocks starting a real annotation session.
+ * They are research data: the study is about how different people judge the same
+ * sidewalk. The cities also decide which photos the person is given first.
  */
 export default function handler(req, res) {
     if (req.method !== "POST") {
@@ -75,10 +68,8 @@ export default function handler(req, res) {
             // Trimmed and lowercased, as register stores it
             const email = normalizeEmail(session.user.email);
 
-            // Upsert rather than update: a Google user can reach this page
-            // before any row exists for them, if they complete the profile
-            // before picking a username. A password account always has its
-            // row already, so an insert here is always a Google account.
+            // An upsert, since a Google user may complete the profile before choosing a
+            // username, and has no row yet. A password account always has one.
             const updateDoc = {
                 $set: {
                     email,
@@ -106,11 +97,9 @@ export default function handler(req, res) {
                 { upsert: true }
             );
 
-            // The activity feed's entry for it, which the navbar's
-            // notifications show under Earlier. A second write: the upsert
-            // above may create `activities` with $setOnInsert, and one update
-            // cannot also $push to the same field. Capped at the newest 100
-            // like every other entry (userActivity.js).
+            // The activity feed's entry. A second write, since one update cannot both
+            // create `activities` and add to it. Capped at the newest 100, like every
+            // entry (userActivity.js).
             await db.collection("users").updateOne(
                 { email },
                 {

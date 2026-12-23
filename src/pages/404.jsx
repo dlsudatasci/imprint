@@ -3,11 +3,7 @@ import Page from "@/ui/page";
 import { Button, Container, Display, P } from "@/ui";
 import { NOT_FOUND_COPY as COPY } from "@/features/notFound/notFoundCopy";
 
-/**
- * The page for an address that does not exist. Next.js would show its own
- * bare "404 | This page could not be found." with no navbar and no way
- * back (wayfinding). Static, so Next.js builds it once.
- */
+/** Replaces Next.js's bare 404 page, which has no navbar and no way back. */
 export default function NotFound() {
   return (
     <Page title="Page not found - Imprint" description={COPY.text} contribute={false}>

@@ -1,22 +1,12 @@
 /**
- * The drawing tools of the annotators' Sidewalk step, and which of them
- * apply.
- *
- * The bar shows only the tools for what is happening, since most of the six
- * would otherwise be greyed out, and the row would wrap on a narrower window:
+ * The drawing tools of the Sidewalk step, only those for what is happening:
  *
  *   drawing  a shape is being drawn: Finish, Undo, Cancel
  *   shape    a finished shape is selected: Delete point, Delete shape, Done
  *   idle     neither: no tools, only what to do next
  *
- * Photo only is a view setting, not an edit, so it is always there and is not
- * part of this list. One rule and one set of labels for the desktop bar, the
- * answers sheet on a phone or tablet, and the full-screen photo, so the three
- * cannot drift apart. Pure, so it is tested without a canvas.
- *
- * The tools are not a pop-up beside the shape, like the box panel in Objects: a
- * shape needs no answer, and a pop-up would cover the place where the next
- * point goes.
+ * Shared by the desktop bar, the answers sheet and the full-screen photo, so the three
+ * cannot drift apart. Photo only is a view setting, so it is not in this list.
  */
 
 /** The label on the button, and its full name for screen readers and tooltips. */
@@ -46,9 +36,8 @@ export function sidewalkToolContext(state) {
 }
 
 /**
- * The editor action a key runs in this state, or null. The one place the
- * shortcuts are decided: the tool's key handler runs it, and the tooltips
- * below are checked against it.
+ * The editor action a key runs in this state, or null. The tooltips are tested against
+ * it.
  *
  *   Enter      closes the shape being drawn
  *   Escape     cancels the shape being drawn, otherwise clears the selection
@@ -84,11 +73,8 @@ function tool(key, action, extra = {}) {
 }
 
 /**
- * The tools for this state, in order. `touch` is a phone or tablet: no Done
- * there, since a tap on empty photo clears the selection, and no mouse does.
- *
- * Each tool: { key, action, label, name, shortcut, shortcutKey, disabled,
- * disabledReason, primary }. `action` is the editor action it dispatches.
+ * The tools for this state, in order. `action` is the editor action a tool dispatches.
+ * `touch` leaves out Done, since a tap on empty photo clears the selection.
  */
 export function sidewalkTools(state, { touch = false } = {}) {
   const context = sidewalkToolContext(state);
@@ -124,8 +110,8 @@ export function sidewalkToolTitle(entry, { keys = true } = {}) {
 }
 
 /**
- * The line at the left of the desktop bar: what the tools beside it are for,
- * or what to do next when there are none. `words` is "pointer" or "touch".
+ * The line at the left of the desktop bar: what its tools are for, or what to do next.
+ * `words` is "pointer" or "touch".
  */
 export function sidewalkToolbarStatus(state, words = "pointer") {
   const context = sidewalkToolContext(state);

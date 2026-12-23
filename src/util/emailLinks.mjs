@@ -1,13 +1,9 @@
 import crypto from "crypto";
 
 /**
- * Signed links in participant emails: the stop link works without signing in,
- * so it carries the account id and an HMAC of it. Plain Node with no `@/`
- * imports, so the campaign sender and any script can use it.
- *
- * The key is derived from NEXTAUTH_SECRET with a label of its own, so a token
- * made here can never stand in for anything NextAuth signs, and changing the
- * secret retires every old link. The email address is never in the link.
+ * The stop link in participant emails, which works without signing in: it carries the
+ * account id and an HMAC of it. The key comes from NEXTAUTH_SECRET with its own label,
+ * so a token made here is no use to NextAuth. Plain Node, with no `@/` imports.
  */
 
 const KEY_LABEL = "imprint-email-links";
@@ -38,10 +34,8 @@ export function oneClickUnsubscribeUrl(userId, origin, secret) {
 }
 
 /**
- * Whether `t` is the token for account `u`. Constant-time, and false for
- * anything that is not an account id and a 64-character hex token, so a
- * token of another length never reaches `timingSafeEqual` (which throws on
- * unequal lengths).
+ * Whether `t` is the token for account `u`, in constant time. The length is checked
+ * first, since `timingSafeEqual` throws on unequal ones.
  */
 export function checkUnsubscribe(u, t, secret) {
   if (typeof u !== "string" || !OBJECT_ID.test(u)) return false;

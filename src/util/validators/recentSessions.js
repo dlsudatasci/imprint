@@ -1,17 +1,13 @@
 import { cityDisplayName } from "@/util/cities";
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
 
-/**
- * Recent sessions come five at a time: the five most recent first, then five
- * more each time Show more is pressed.
- */
+/** Recent sessions come this many at a time. */
 export const RECENT_SESSIONS_PAGE = 5;
 const MAX_PAGE = 20;
 
 /**
- * Which sessions to send, from the request's query: `offset` finished
- * sessions skipped (0 by default) and `limit` sent (RECENT_SESSIONS_PAGE by
- * default, at most 20). Anything that is not a whole number falls back.
+ * The page to send, from the query's `offset` and `limit` (at most 20). Anything else
+ * falls back to the defaults.
  */
 export function pageParams(query = {}) {
   const whole = (value) => {
@@ -30,18 +26,15 @@ export function pageParams(query = {}) {
 export const SESSION_THUMBNAILS = 5;
 
 /**
- * Where a session's photos were, as the dashboard names them: the cities by
- * how many photos each had, most first (ties by name).
+ * The cities of a session's photos, most photos first:
  *
- *   one        "Makati City" (every Imprint city is a city, and "Quezon City"
- *              stays as it is)
+ *   one        "Makati City"
  *   two        "Makati and San Juan"
  *   three      "Makati, San Juan and Pasig"
  *   four plus  "Makati, San Juan and 2 more"
  *
- * `photosByCity` maps a city's slug to its number of photos. Returns
- * { label, names }: names is the whole list in that order, for the row's
- * tooltip; label is null when no photo names a city.
+ * `photosByCity` maps a city's slug to its number of photos. Returns { label, names },
+ * `names` being the whole list for the tooltip. `label` is null with no city.
  */
 export function sessionPlaces(photosByCity) {
   const entries = photosByCity instanceof Map ? [...photosByCity.entries()] : Object.entries(photosByCity || {});
@@ -71,9 +64,8 @@ export function normalizeCityDisplay(slug) {
 }
 
 /**
- * Obstructions in one annotation: its boxes answered Yes to "does it obstruct
- * the sidewalk?", suggestions and drawn boxes alike. The same rule as the
- * landing page's figures (validators/publicStats.js, OBSTRUCTION_COND).
+ * The boxes answered Yes in one annotation, by the same rule as the landing page
+ * (publicStats.js).
  */
 export function countObstructions(annotation) {
   const boxes = [...(annotation?.selectedObjectsID ?? []), ...(annotation?.newObjects ?? [])];

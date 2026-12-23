@@ -1,7 +1,4 @@
-/**
- * Title-cases an underscore-separated label.
- * "fire_hydrant" → "Fire Hydrant", "tree" → "Tree"
- */
+/** Title-cases an underscored label: "fire_hydrant" → "Fire Hydrant". */
 export function formatLabel(comment) {
   if (!comment || comment === "---") return null;
   if (comment === "not_an_object") return "Not an object";
@@ -12,18 +9,9 @@ export function formatLabel(comment) {
 }
 
 /**
- * Assigns numbered display labels to annotations so same-category
- * objects can be distinguished: "Tree #1", "Tree #2".
- *
- * Every object is numbered from #1, even when it is the only one of its
- * category ("Bollard #1"), so a number never appears on a box only once a
- * second one is added. Boxes marked Not an object are not objects: they are
- * numbered only when there are two or more. Unlabeled annotations (no
- * comment, empty, or "---") get null.
- *
- * The numbering follows the order of the input array — callers
- * should pass annotations sorted by id (the same order the UI
- * renders them) for stable, predictable numbering.
+ * Numbered labels, so objects of one category can be told apart ("Tree #1", "Tree #2").
+ * Always numbered, except a lone Not an object box. A box with no label gets null. The
+ * numbers follow the order given.
  *
  * @param {Array<{id: string, comment?: string}>} annotations
  * @returns {Map<string, string|null>} id → display label
@@ -61,21 +49,10 @@ export function buildDisplayLabels(annotations) {
 }
 
 /**
- * Order of appearance: the model's suggestions first, in the model's own
- * order, then the boxes the person drew, in the order they were drawn.
- * Same-category objects are numbered in this order ("Lamp Post #1", "#2"),
- * and the lists under the photo are shown in it, so #1 comes first.
- *
- * Suggestion ids are "pred-0", "pred-1"... so they are compared as numbers
- * ("pred-2" before "pred-10"). A drawn box carries drawnOrder, the time it was
- * drawn. That is kept in the browser's session copy so a refresh keeps the
- * order, and left out of what is submitted. A drawn box without it (one
- * restored from the server on another device) comes after those with it, by
- * id.
- *
- * Numbering by id alphabetically goes wrong: suggestions fell out of the
- * model's order past ten, and a drawn box's random id put it at a random
- * place, renumbering the others.
+ * Order of appearance: the model's suggestions in its own order, then the drawn boxes
+ * in the order they were drawn (drawnOrder). Suggestion ids are compared as numbers, so
+ * "pred-2" comes before "pred-10". A drawn box with no drawnOrder, restored from the
+ * server, comes last.
  */
 export function compareAppearance(a, b) {
   const aDrawn = a?.editable === true;
@@ -95,12 +72,8 @@ export function orderOfAppearance(annotations) {
 }
 
 /**
- * The labels numbered in order of appearance, whatever order the boxes arrive
- * in. The labels drawn on the photo and the lists under it both come from
- * here, so "Lamp Post #2" is the same box in both. The canvas keeps its boxes
- * in drawing order, which changes on every click (the clicked box moves to the
- * end so it is drawn on top), and numbering in that order renumbered the boxes
- * on the photo each time one was clicked.
+ * The labels numbered in order of appearance, for the photo and the lists alike. The
+ * canvas's own order changes on every click, so it cannot be used.
  *
  * @param {Array<{id: string, comment?: string, editable?: boolean, drawnOrder?: number}>} annotations
  * @returns {Map<string, string|null>} id → display label

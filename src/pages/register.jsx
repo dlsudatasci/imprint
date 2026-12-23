@@ -12,30 +12,14 @@ import { isRateLimited, readJson, rateLimitMessage } from "@/features/auth/authR
 const COPY = AUTH_COPY.register;
 
 /**
- * Sign-up for a password account.
+ * Sign-up for a password account. It asks for as little as possible: the
+ * demographic questions come later (/complete-profile).
  *
- * Registering signs the new contributor in and sends them to the dashboard.
- * Demographic questions come later at /complete-profile, so this screen asks
- * for as little as possible.
+ * "Sign up with Google" does not need the consent boxes here, since
+ * /choose-username asks for consent before that account is created.
  *
- * "Sign up with Google" goes straight to Google, like the login page's button.
- * It does not need the consent boxes below it: a new Google account is only
- * created at /choose-username, which asks for consent and the age confirmation
- * itself, and the server refuses to create it without them. The missing tick
- * is reported at the boxes, where it can be seen.
- *
- * Wording from authCopy.js, a hint under the username and the password with
- * the rules the server applies (USERNAME_PATTERN, MIN_PASSWORD_LENGTH),
- * autocomplete so password managers offer a new password, and the Google mark
- * drawn inline rather than loaded from another site.
- *
- * Once the account is created it signs in and goes to /check-email, which asks
- * the person to open the link sent to their address before annotating.
- *
- * Field errors use the browser's own validation bubbles rather than messages
- * rendered on the page. That is why each input clears its custom message as
- * soon as it is typed in — a leftover bubble would otherwise block the form
- * from being resubmitted after the problem was fixed.
+ * Errors use the browser's own validation messages, so each input clears its
+ * message when typed in. A leftover one would block the form.
  */
 export default function Register() {
   const [loadingForm, setLoading] = useState(false);

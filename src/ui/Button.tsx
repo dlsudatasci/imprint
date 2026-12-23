@@ -2,12 +2,8 @@ import React from 'react';
 import { cn } from './cn';
 
 /**
- * The button. Every clickable action on the platform uses this.
- *
- * Appearance comes from `variant` and `size`, never from `className` — that is
- * reserved for layout, such as margin, width or flex placement. If a screen
- * needs a look these props don't cover, add a variant here rather than styling
- * it at the call site. See cn.ts for why overrides don't reliably work.
+ * The button, for every action. Its look comes from `variant` and `size`: `className` is
+ * for layout only (see cn.ts). For a new look, add a variant here.
  */
 
 export type ButtonVariant = 'primary' | 'secondary' | 'neutral' | 'danger' | 'plain';
@@ -19,10 +15,7 @@ export interface ButtonProps
   variant?: ButtonVariant;
   /** `md` is the default; `sm` is for navbars and dense toolbars. */
   size?: ButtonSize;
-  /**
-   * Renders `type="submit"`. Defaults to `type="button"` rather than the HTML
-   * default, so dropping one inside a form doesn't accidentally submit it.
-   */
+  /** Renders `type="submit"`. Off by default, so a button in a form does not submit it. */
   submit?: boolean;
   /** Stretches to the container width — the norm for buttons inside forms. */
   fullWidth?: boolean;
@@ -35,10 +28,8 @@ const base = [
   'inline-flex items-center justify-center gap-2',
   'font-bold border',
   'rounded-control',
-  // Hover feedback is a colour change alone — no lift, no shadow. Pressing
-  // answers at once (respond on press, not on release): the button settles to
-  // 97% over 100 ms while held. Colour keeps its 300 ms. Reduced motion keeps
-  // the colour change and drops the scale.
+  // Hover changes only the color. A press settles the button to 97% at once, except with
+  // reduced motion.
   '[transition:color_300ms_ease-in-out,background-color_300ms_ease-in-out,border-color_300ms_ease-in-out,transform_100ms_ease-out]',
   'enabled:active:scale-[0.97] motion-reduce:enabled:active:scale-100',
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2',

@@ -1,20 +1,14 @@
 /**
- * Server-Timing for /api/annotationGet. Which part of the route takes the time
- * cannot be read from the code, so the route says it: Chrome shows the parts
- * under the request's Timing tab.
- *
- * Durations only, never data: the names come from a fixed list, and each
- * duration is milliseconds to one decimal. Sent with the answer, never stored.
+ * The Server-Timing header for /api/annotationGet: how long each part of the route
+ * took, in Chrome's Timing tab. Names from a fixed list and durations only, never data.
  */
 
 /** The parts of annotationGet, in the order they run */
 export const SERVER_TIMING_NAMES = Object.freeze(["auth", "check", "draw", "prepare", "save"]);
 
 /**
- * A timer whose `mark(name)` records the milliseconds since the previous mark
- * (or since the timer was made), and whose `header()` is the Server-Timing
- * value, `auth;dur=12.3, draw;dur=40.0`. A name not on the list is refused.
- * `now` is for tests.
+ * `mark(name)` records the ms since the previous mark, and `header()` gives the
+ * header's value. A name not on the list is refused.
  */
 export function serverTimer(now = () => performance.now()) {
   let last = now();

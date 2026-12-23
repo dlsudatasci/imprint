@@ -1,85 +1,31 @@
 /**
- * The guided tour shown on the first tutorial image
- * (src/pages/contribute/tutorial.jsx), and on every photo of a contributor's
- * real session from the ? button (src/pages/contribute/annotate.jsx,
- * useTour.jsx). The contributor tutorial is the practice photo alone, so
- * contributors see the tour in sessions only.
+ * The guided tour's steps, for the tutorial and for a contributor's real session
+ * (the ? button).
  *
- * Annotators and contributors share the interface but not the task. Annotators
- * build the ground truth, so they box every object from the 18 categories anywhere
- * in the image, whether or not it is on the sidewalk. Contributors verify the
- * model's suggestions. The tour therefore has an annotator version.
+ * Annotators and contributors share the interface but not the task, so each has its
+ * own tour. Annotators have one per step (Objects, Sidewalk, Obstructions).
  *
- * Annotators do three steps on a model-development image: Objects (boxes and
- * categories, Keep or Not an object on every suggestion), Sidewalk (outline the
- * walking space), then Obstructions (mark the obstructing objects, confirm the
- * rest). Reference images skip Sidewalk. The tutorial always shows all three,
- * and each has its own tour (Sidewalk and Obstructions): four steps in Objects
- * (canvas, What to Box, Objects in This Image, Next: Sidewalk), five in
- * Sidewalk (canvas, drawing tools, What Counts as Walking Space, Sidewalk
- * Outline, Next: Obstructions) and four in Obstructions (canvas, What Counts as
- * an Obstruction, the list and confirmation, Next Image). Contributors have one
- * tour. It has six short steps, most with a numbered list, since a longer
- * tutorial would be harder than the task: Check Each Box (where the object is,
- * then whether it obstructs, without the question numbers), What Counts as the
- * Path (the sidewalk nearest you only), Your Answers, Severity, Scene-Level
- * Assessment (the same nearest sidewalk) and Next Image. Your Answers and Next
- * Image have no list, and Severity no intro. Check Each Box has no line on the
- * dashed boxes, Your Answers names Hide all and Show all, and Next Image is two
- * sentences, without Finish Session. Your Answers is one sentence and Severity
- * one paragraph with no list. A contributor step has `intro`, `points`
- * (possibly none), `after` (text after the list) and `note`, with `touchIntro`,
- * `touchPoints`, `touchAfter` and `touchNote` where the touch wording differs.
- * buildTourSteps returns them, and `content` as the same text joined into plain
- * sentences, and the tour (useTour) builds the list. Each step stays within
- * CONTRIBUTOR_BUDGET (tourSteps.test.js checks). Check Each Box sits right of
- * the photo. The question's wording and the path's lines come from
- * sidewalkQuestionCopy.js, the one place they are spelled out.
- *
- * tourTargets() and tourStepCount() take the role and the annotator step, so
- * the "Step n of N" counter matches the tour on screen. No tour has beacons on
- * its points: a ? button runs the tour again, in the top bar on a phone and in
- * the progress strip on a laptop.
- *
- * They also take the input: "pointer" (the default, the tours above) or
- * "touch", the tours for the sheet layout on a phone or tablet
- * (tourInputFor). The contributor touch tour has seven steps: the photo, the
- * path, Add box, the answers in the sheet pulled up, the severity scale, Step
- * 2 and Next Image. Annotators have touch tours too (five steps in Objects,
- * five in Sidewalk, four in Obstructions). A touch step whose target is in
- * the part of the sheet pulled down carries `sheet: "full"`, and the tutorial
- * moves the sheet up for it.
- *
- * The wording is chosen apart from the tour (tourWordsFor). On the desktop
- * layout with a finger as the primary pointer (an iPad held sideways) the
- * pointer tour runs, with its targets, but a step with `touchContent` uses
- * it: it says "tap", and names Add box where the mouse copy says to draw by
- * dragging, which a finger cannot do.
+ * - "pointer" and "touch" (tourInputFor) are different tours, since only the sheet
+ *   layout has the answers sheet. The wording is chosen apart (tourWordsFor).
+ * - A contributor step has `intro`, `points`, `after` and `note`, with touch versions
+ *   where the words differ. Its length is tested (CONTRIBUTOR_BUDGET).
+ * - A touch step in the part of the sheet pulled down has `sheet: "full"`.
+ * - The question's wording is in sidewalkQuestionCopy.js.
  */
 import { SIDEWALK_QUESTION_COPY } from "@/features/annotate/sidewalkQuestionCopy";
 import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
 
 /**
- * The most a contributor step may say: the intro, the points, `after` and the
- * note together, the question's text counted, and one point on its own. The
- * sentence on the model's proposal (`pointNote`) is not counted: it is required
- * wording beside the rest of Check Each Box. The laptop zoom line (`zoomNote`)
- * is counted: Check Each Box is 74 words with it.
+ * The most a contributor step may say. The sentence on the model's proposal
+ * (`pointNote`) is not counted, since its wording is required.
  */
 export const CONTRIBUTOR_BUDGET = Object.freeze({ words: 80, points: 5, wordsPerPoint: 18 });
 
-/**
- * The laptop's zoom, a second muted line on Check Each Box after its note, on
- * the laptop tour worded for a mouse only. The minus is a real minus, as the
- * Zoom out button's line. A finger keeps "Pinch to zoom in on small objects."
- * on the touch tour.
- */
+/** The laptop's zoom line on Check Each Box, for a mouse. Touch has its own. */
 export const DESKTOP_ZOOM_NOTE = "Use + and \u2212 at the top right of the photo to zoom in. Scroll to move around.";
 
-// The severity step points at the photo: the severity scale opens on the photo
-// beside the box after a Yes, not in the lists under it. The path step points
-// at the photo, as Check Each Box does, with its card on the photo's right.
-// Step 1 first, the card asking whether there is a sidewalk, above the photo.
+// The severity step points at the photo, since the scale opens there beside the box,
+// not in the lists under it.
 const PRESENCE_SECTION = "#sidewalk-presence-section";
 const CONTRIBUTOR_TARGETS = Object.freeze([
   PRESENCE_SECTION,
@@ -100,11 +46,8 @@ const ANNOTATOR_TARGETS = Object.freeze([
   "button[type='submit']",
 ]);
 
-// Check Each Box to the right of the photo: below it, the card could not be
-// read without scrolling. Where there is no room on the right it slides over
-// the photo's right side (CHECK_FLOATING), never below the photo. Step 3: left
-// of the section, its top level with the section's top. Above it, the card ran
-// off the top of a laptop's screen.
+// Check Each Box is right of the photo and Step 3 left of its section: below or above
+// them, the cards would run off a laptop's screen.
 const CONTRIBUTOR_PLACEMENTS = ["bottom", "right", "right", "top", "bottom", "left-start", "top"];
 const ANNOTATOR_PLACEMENTS = ["bottom", "left", "top", "top"];
 
@@ -120,16 +63,13 @@ const checkPoints = (verb) => [
   `If it's not a real object, ${verb.toLowerCase()} Not an object.`,
 ];
 /**
- * The sentence on the model's proposal, right after the third point's text,
- * the obstruction question, in the same style. `after` is the point it
- * follows, counted from 1. Said whether or not proposals are loaded yet, so
- * the tour does not change on the day they are.
+ * The sentence on the model's proposal, after the obstruction question. `after` is
+ * the point it follows, counted from 1. Said whether or not proposals are loaded.
  */
 const PROPOSAL_POINT_NOTE = Object.freeze({ after: 3, text: PROPOSAL_HINT_COPY.tutorial });
 /**
- * Check Each Box sits right of the photo, and never runs off the screen: no
- * flip to below the photo, and a slide left over the photo where there is no
- * room on the right, as well as up or down into the screen.
+ * Check Each Box never flips below the photo. Without room on its right, it slides
+ * over the photo instead.
  */
 const CHECK_FLOATING = Object.freeze({ flipOptions: false, shiftOptions: { crossAxis: true } });
 
@@ -296,17 +236,11 @@ const CONTRIBUTOR_TOUR = Object.freeze({
   copy: CONTRIBUTOR,
 });
 
-// Contributors on a phone or tablet. The answers sit in a sheet at the bottom
-// of the screen, whose top part (#box-review-section-peek) is always in view.
-// Step 2 is in the part pulled up: the tutorial moves the sheet up before that
-// step. Seven steps, in the same short format as the pointer tour, with the
-// path step second. Eight, Step 1 first, at the top of the sheet.
+// Contributors on a phone or tablet, where the answers are in a bottom sheet whose
+// top part is always in view.
 //
-// Your Answers pulls the sheet up and highlights the lists there, from their
-// Still to decide line down to the Obstructions card. Its target is
-// #box-review-lists, which holds exactly those, with no padding: the whole
-// lists block (#box-review-section) has padding under the Obstructions card,
-// and with the highlight's own margin it ran into the Step 2 heading.
+// Your Answers points at #box-review-lists, not the whole lists block, whose padding
+// would push the highlight into the next heading.
 const SCENE_SECTION = "#scene-level-section";
 const CONTRIBUTOR_TOUCH_TOUR = Object.freeze({
   targets: Object.freeze([
@@ -320,21 +254,14 @@ const CONTRIBUTOR_TOUCH_TOUR = Object.freeze({
     SCENE_SECTION,
     "button[type='submit']",
   ]),
-  // "center": the tooltip in the middle of the screen. The photo fills the
-  // screen above the sheet, and a card in the pulled-up sheet fills it too, so
-  // a tooltip above or below either would run off the screen with its Next
-  // button. A centred step has no highlight, so Add a Box and Your Answers
-  // point at their targets: their cards slide up or down into the screen
-  // (buildTourSteps) and are no taller than the room beside the target (the
-  // tutorial page's fitBesideTarget).
+  // "center" puts the card in the middle of the screen, with no highlight. The photo
+  // or the sheet fills the screen in those steps, so a card above or below would run
+  // off it.
   placements: ["bottom", "center", "center", "top", "top", "top", "center", "top"],
   copy: [
-    // Step 1 once answered is in the part of the sheet pulled down, and is
-    // pulled up for this card. As for Your Answers, the card is no taller
-    // than the room beside it, and is kept on the screen rather than inside
-    // the sheet's list: the tour library keeps a card inside the box its
-    // target scrolls in, which pushed it down over Step 1 on a 360 by 740
-    // phone
+    // Step 1, once answered, is in the part of the sheet pulled down. The card is
+    // kept on the screen, not inside the sheet's list, where the library would push
+    // it over Step 1.
     {
       ...PRESENCE_STEP,
       fitBesideTarget: true,
@@ -365,11 +292,9 @@ const CONTRIBUTOR_TOUCH_TOUR = Object.freeze({
       intro: "Every object is listed at the bottom of the screen.",
       after: "Pull the list up to see them all.",
       fitBesideTarget: true,
-      // The lists are in the sheet's scrolling part, and the library keeps a
-      // card inside its target's scrolling parent: that put the card over the
-      // lists, under the part's top edge. It may use the whole screen
-      // instead, and follows the lists as the sheet settles, which no scroll
-      // or resize reports.
+      // The library keeps a card inside its target's scrolling parent, which would
+      // put it over the lists. It may use the whole screen instead, and follows the
+      // lists as the sheet settles.
       floatingOptions: { shiftOptions: { crossAxis: true, boundary: "clippingAncestors" }, autoUpdate: { animationFrame: true } },
     },
     {
@@ -472,10 +397,7 @@ const ANNOTATOR_TOUCH_TOURS = Object.freeze({
 export const PHONE_FULL_SCREEN_SENTENCE = "On a phone, the button at the bottom right of the photo shows the photo full screen, which you can also use with the phone held sideways.";
 /** Added to the first step of every annotator touch tour on a tablet. */
 export const TABLET_FULL_SCREEN_SENTENCE = "The button at the bottom right of the photo shows the photo full screen.";
-/**
- * The contributor touch tour's first note, on a phone and a tablet alike: the
- * two sentences above, shortened to fit the step's budget.
- */
+/** The contributor touch tour's first note, shortened to fit the step's budget. */
 export const FULL_SCREEN_TIP = "Tip: the photo's bottom-right button goes full screen.";
 
 const ANNOTATOR_TOURS = Object.freeze({
@@ -485,9 +407,8 @@ const ANNOTATOR_TOURS = Object.freeze({
 });
 
 /**
- * The tour for this person, annotator step and input. Contributors have one
- * tour whatever the step, and a touch version of it. An unknown step falls
- * back to the Objects tour.
+ * The tour for this person, annotator step and input. Contributors have one whatever
+ * the step. An unknown step gives the Objects tour.
  */
 function tourFor(isAnnotator, step, input = "pointer") {
   if (!isAnnotator) return input === "touch" ? CONTRIBUTOR_TOUCH_TOUR : CONTRIBUTOR_TOUR;
@@ -496,22 +417,16 @@ function tourFor(isAnnotator, step, input = "pointer") {
 }
 
 /**
- * Which tour a layout gets: the touch tours point at the answers sheet, which
- * only the sheet layout has. The desktop layout keeps the pointer tour, with
- * its targets, on every device. An iPad held sideways would otherwise get the
- * touch tour, whose targets are not on that screen.
+ * Which tour a layout gets. The touch tours point at the answers sheet, which only
+ * the sheet layout has.
  */
 export function tourInputFor(layout) {
   return layout === "sheet" ? "touch" : "pointer";
 }
 
 /**
- * Which wording a tour uses: "touch" ("tap", Add box) on the sheet layout, and
- * on the desktop layout when a finger is the primary pointer. Phones and
- * tablets always have the sheet layout (useAnnotateLayout), so the second case
- * is only a guard for a device that changes its pointer after the page loaded.
- * A laptop with a touch screen has a mouse or trackpad as its primary pointer,
- * so it keeps "pointer" ("click").
+ * Which wording a tour uses: "touch" on the sheet layout, and wherever a finger is
+ * the primary pointer, in case that changes after the page loaded.
  */
 export function tourWordsFor({ layout, coarsePointer } = {}) {
   return layout === "sheet" || coarsePointer === true ? "touch" : "pointer";
@@ -528,10 +443,7 @@ export function tourStepCount(isAnnotator = false, step = "objects", input = "po
 /** A list point as a sentence of its own, for `content` */
 const asSentence = (text) => (/[.?!”]$/.test(text) ? text : `${text}.`);
 
-/**
- * A contributor step's words in this wording: `intro`, `points` and `note`,
- * or their touch versions where the step has them.
- */
+/** A contributor step's words, or their touch versions where it has them. */
 function contributorWords(entry, touchWords) {
   const pick = (key, touchKey) => (touchWords && entry[touchKey] !== undefined ? entry[touchKey] : entry[key]);
   return {
@@ -546,24 +458,11 @@ function contributorWords(entry, touchWords) {
 /**
  * The react-joyride steps for this person, annotator step and input.
  *
- * `options.words` ("pointer" by default) picks the wording of a pointer tour:
- * with "touch", a step that has `touchContent` (annotators) or `touchIntro`,
- * `touchPoints` and `touchNote` (contributors) uses it. The touch tours
- * ignore it. `options.phone` adds the full-screen sentence to the first step
- * of a touch tour, and `options.tablet` adds the tablet's. Contributors get
- * FULL_SCREEN_TIP as that step's note on either. Never on a pointer tour:
- * phones and tablets always have the sheet layout, so the touch tours. A
- * touch step in the part of the sheet pulled down keeps its `sheet: "full"`,
- * for useTour to move the sheet.
+ * `words` picks a pointer tour's wording. `phone` and `tablet` add the full-screen tip
+ * to a touch tour's first step.
  *
- * A contributor step also carries `intro`, `points` and `note`, and `after`,
- * which the tutorial page turns into a paragraph, a numbered list (none when
- * `points` is empty), a paragraph and a muted line. Its `content` is the same
- * text as plain sentences, in that order, ending with `zoomNote` where the
- * step has one. `pointNote`
- * is a sentence that follows one point's text inside that point, `{ after,
- * text }`, and comes right after that point in `content`. It is apart from
- * the point only so the point's own word limit still applies.
+ * A contributor step's `content` is its text as plain sentences. `pointNote` follows
+ * one point's text, apart from it so that the point's word limit still applies.
  */
 export function buildTourSteps(isAnnotator = false, step = "objects", input = "pointer", { words = "pointer", phone = false, tablet = false } = {}) {
   const { copy, targets, placements } = tourFor(isAnnotator, step, input);
@@ -600,13 +499,9 @@ export function buildTourSteps(isAnnotator = false, step = "objects", input = "p
       skipBeacon: true,
       overlayClickAction: "none",
       placement: placements[i],
-      // On the phone screen nothing but the sheet's own list may scroll, and the
-      // tutorial page moves that itself. The tour library's scrolling shifted the
-      // whole screen. The library flips a card that has no room above its target to
-      // below it, but never moves it up or down into the screen, so a card with no
-      // room either side ran off it: `crossAxis` lets it slide up or down until it
-      // is in view. A step's own positioning is added (Check Each Box right of the
-      // photo)
+      // On a phone only the sheet's own list may scroll, and the page moves that
+      // itself: the library's scrolling would shift the whole screen. `crossAxis`
+      // lets a card slide into view when neither side has room.
       ...(input === "touch" || entry.floatingOptions
         ? { floatingOptions: { ...(input === "touch" ? { shiftOptions: { crossAxis: true } } : {}), ...entry.floatingOptions } }
         : {}),

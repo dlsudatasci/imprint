@@ -21,14 +21,9 @@ const ysabeau = Ysabeau({
 });
 
 /**
- * Root wrapper for every page on the platform.
- *
- * Pulls `session` out of the page's props and passes it to SessionProvider, so
- * pages that load the session on the server render signed-in on first paint
- * rather than flashing a signed-out state.
- *
- * The <main> element here is the only one on the page — layouts use plain divs
- * — and modals find it by query to render into.
+ * Root wrapper for every page. Passing `session` on lets a page that loads it on
+ * the server render signed in from the first paint. The <main> here is the only
+ * one, and dialogs find it by query to render into.
  */
 export default function App({ Component, pageProps: { session, ...pageProps } }) {
   return (

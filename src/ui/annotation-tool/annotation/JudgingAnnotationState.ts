@@ -3,13 +3,9 @@ import { IAnnotationState } from "./AnnotationState";
 import { pickJudgeTarget } from "@/features/annotate/obstructionStep";
 
 /**
- * Active during the annotator's Obstructions step.
- *
- * The boxes are locked: a press toggles the obstruction mark on the real object
- * whose label is under the cursor, else the one under it (the smallest, when
- * boxes overlap), and does nothing else. It
- * never creates, drags or resizes a box and never opens the box panel.
- * Closing a panel (closePanel) leaves this state in place.
+ * The Obstructions step. The boxes are locked: a press only marks or unmarks the object
+ * whose label is under the cursor, else the smallest box there. closePanel leaves this
+ * state in place.
  */
 export default class JudgingAnnotationState implements IAnnotationState {
   private readonly context: ReactPictureAnnotation;

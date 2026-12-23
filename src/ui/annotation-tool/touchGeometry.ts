@@ -1,10 +1,7 @@
 import { normalizeMark, clampPointToImage } from "@/util/boxGeometry";
 import type { Corner, Point } from "./touchGesture";
 
-/**
- * Geometry for touch and pen on the photo. Pure: the tool passes every size
- * in and converts between CSS px, stage px and image px.
- */
+/** Geometry for touch and pen on the photo, in CSS px, stage px and image px. */
 
 /** A corner handle's touch target radius, CSS px: a 44 px target (Apple HIG, Material). */
 export const TOUCH_HANDLE_HIT_PX = 22;
@@ -23,10 +20,7 @@ export const TOUCH_SMALL_BOX_PX = 24;
 type Rect = { left: number; top: number; width: number; height: number };
 type Mark = { x: number; y: number; width: number; height: number; type?: string };
 
-/**
- * A pointer's position in stage px. The canvas may be shrunk with a CSS scale,
- * so offsetX is not used: the bounding box gives the canvas's size on screen.
- */
+/** A pointer's position in stage px. Not from offsetX, since CSS may shrink the canvas. */
 export function clientToStage(clientX: number, clientY: number, rect: Rect, stageWidth: number, stageHeight: number): Point {
   const sx = rect.width > 0 ? stageWidth / rect.width : 1;
   const sy = rect.height > 0 ? stageHeight / rect.height : 1;
@@ -65,12 +59,9 @@ export function pickCorner(mark: Mark, point: Point, radius: number): Corner | n
 }
 
 /**
- * The box with one corner moved to follow the finger, image px.
- *
- * The opposite corner stays where it was. The corner keeps the offset it had
- * from the finger at the press (`grabOffset`, finger minus corner), so it does
- * not jump under the finger. It stops `minSide` short of the opposite sides,
- * and the result is clamped to the photo.
+ * The box with one corner moved to follow the finger, image px. `grabOffset` (finger
+ * minus corner) keeps it from jumping under the finger. It stops `minSide` short of the
+ * opposite sides, and stays on the photo.
  */
 export function moveCorner(
   markAtStart: Mark,
@@ -106,11 +97,7 @@ export function moveCorner(
   };
 }
 
-/**
- * Where Add box places its box, image px: centred on the visible part of the
- * photo, 30% of its width by 30% of its height, at least `minSide` a side
- * (ADD_BOX_MIN_SIDE_PX converted to image px), and inside the photo.
- */
+/** Where Add box puts its box, image px: centred on the visible photo, 30% of its size. */
 export function addBoxPlacement(
   visibleImageRect: { x: number; y: number; width: number; height: number },
   imageSize: { width?: number; height?: number },

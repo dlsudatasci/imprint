@@ -1,23 +1,16 @@
 /**
- * Turns a contributor's photo count into a distance they can picture: each
- * photo counts as 10 m of sidewalk, roughly the stretch one street photo shows
- * ahead, and the total climbs a ladder of Philippine landmarks. The first
- * landmarks are short enough to be reached.
- *
- * Distances are motivational, not survey-grade. Kept in whole metres so the
- * comparisons have no floating-point edge.
+ * Turns a photo count into a distance people can picture: each photo counts as 10 m of
+ * sidewalk, along a ladder of Philippine landmarks. It is for motivation, not a
+ * measurement. In whole metres, so comparisons are exact.
  */
 
 /** Sidewalk counted per annotated photo, in metres */
 export const METERS_PER_PHOTO = 10;
 
 /**
- * The ladder, shortest first. Every length is from the landmark's English
- * Wikipedia article: the infobox figure, or for EDSA the article's text (its
- * page showed no infobox length). `place` reads after "the length of".
- *
- * "Manila to Tagaytay" and "Manila to Baguio" are not in it, since a route
- * distance has no single source.
+ * The ladder, shortest first. The lengths are from each landmark's English Wikipedia
+ * article. No routes such as "Manila to Baguio", which have no single length. `place`
+ * reads after "the length of".
  */
 export const MILESTONES = Object.freeze([
   Object.freeze({ place: "Jones Bridge", meters: 115 }),
@@ -54,9 +47,8 @@ export function previousMilestone(meters) {
 }
 
 /**
- * How far along the current step of the ladder, 0 to 100: from the last
- * landmark passed (or the start) to the next one. Measured from zero, the bar
- * toward a far landmark barely moves, so each step gets its own bar.
+ * How far from the last landmark to the next one, 0 to 100. Measured from zero, the bar
+ * toward a far landmark would barely move.
  */
 export function stepProgress(meters) {
   const next = nextMilestone(meters);
@@ -71,12 +63,8 @@ export function nextMilestone(meters) {
 }
 
 /**
- * The milestone a session crossed, or null if it crossed none.
- *
- * Takes the before and after photo counts so the celebration fires exactly
- * once, on the session that crossed the line (/api/annotationComplete returns
- * both). A long session can clear several at once, since the early ones sit
- * close together, and the largest is the one celebrated.
+ * The milestone a session crossed, or null. From the counts before and after, so it is
+ * celebrated once. When a long session crosses several, it is the largest.
  */
 export function getCrossedMilestone(previousCount, currentCount) {
   const before = metersForPhotos(previousCount);

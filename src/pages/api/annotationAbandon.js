@@ -7,17 +7,9 @@ import { saveReferenceAnswers } from "@/util/referenceAnswers";
 import { notifyRetrainingReady } from "@/util/retrainingNotice";
 
 /**
- * POST /api/annotationAbandon — called when a contributor stops partway through
- * a batch.
- *
- * The rule is that submitted work counts and work in progress does not. Images
- * the session recorded as finished become "completed", and any remaining
- * pending records for that contributor are deleted. Those are half-finished
- * images from the batch just abandoned, and keeping them would put unreviewed
- * boxes into the dataset.
- *
- * Takes no request body. Which images were finished is server-side state, not
- * something the browser gets to claim.
+ * POST /api/annotationAbandon — a contributor stops partway through a batch. The images
+ * they finished become "completed", and any other pending record is deleted. No request
+ * body: which images were finished is the server's to say.
  */
 const handler = async (req, res) => {
     if (req.method === "POST") {
@@ -107,10 +99,8 @@ const handler = async (req, res) => {
                     imagesCompleted: completedCount,
                 });
 
-                // A contributor's sent photos just became completed, so the
-                // next retraining cycle may now be ready. Everything is saved
-                // by now, and nothing in the check, the role lookup included,
-                // can change what this route answers.
+                // These photos may make the next retraining cycle ready. Everything is
+                // saved by now, so nothing in the check can change the answer.
                 if (completedCount > 0) {
                     try {
                         const userRecord = await db.collection("users").findOne(

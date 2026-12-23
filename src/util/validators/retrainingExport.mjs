@@ -10,11 +10,8 @@ export const RETRAINING_TAXONOMY = new Set([
 export const NOT_AN_OBJECT = "not_an_object";
 
 /**
- * Objects smaller than about 20 by 20 pixels are not annotated (codebook). The
- * tool only warns about such boxes, so they are stored, and this export leaves
- * them out. The rule is the one applied to the suggestions: under 400 square
- * pixels in the 640 by 640 model copy. Copied from src/util/boxGeometry.js,
- * which this plain .mjs cannot import under Node. A test checks the two agree.
+ * The minimum box size (see boxGeometry.js), copied since this plain .mjs cannot import
+ * that under Node. A test checks that the two agree.
  */
 export const MODEL_COPY_SIZE = 640;
 export const MIN_MODEL_AREA_PX = 400;
@@ -192,11 +189,8 @@ export function buildRetrainingRows({ annotations, userMap, imageMap }) {
 }
 
 /**
- * One box of a `--quality` pair (export-data.mjs), as stored. With the
- * classifier's proposal the box was stored with
- * (`initialState.proposedObstructs` and `obstructionProbability`, null when
- * it had none) and whether it was shown (`proposalShown`, null for older
- * boxes stored without it).
+ * One box of a `--quality` pair, as stored, with its proposal and whether it was shown
+ * (null when it has none).
  */
 export function qualityBox(box) {
   const init = box?.initialState;

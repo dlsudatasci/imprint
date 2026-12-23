@@ -22,14 +22,9 @@ export const SCENE_MISSING = Object.freeze({
 const idsOf = (boxes) => boxes.map((box) => box?.id).filter((id) => id != null);
 
 /**
- * The annotator's Objects step: every suggestion is kept or marked Not an
- * object, and every kept or drawn box has one of the 18 categories.
- * Everything can be checked from existingAnnotations, which holds every box
- * on the canvas. `words` is "touch" on a phone or tablet, where the message
- * says tap.
- *
- * A failure also lists the boxes it is about (`boxIds`), so the tool opens
- * one of them for the annotator to finish.
+ * The annotator's Objects step: every suggestion is kept or marked Not an object, and
+ * every real box has one of the 18 categories. A failure lists its boxes (`boxIds`), so
+ * the tool can open one.
  */
 export function validateObjectStep(existingAnnotations, { words = "pointer" } = {}) {
   const boxes = existingAnnotations || [];
@@ -50,9 +45,8 @@ export function validateObjectStep(existingAnnotations, { words = "pointer" } = 
 }
 
 /**
- * The annotator's Obstructions step: unmarked objects become "does not
- * obstruct" only after the annotator confirms it, so a "No" is never recorded
- * by default. An image with no real objects has nothing to confirm.
+ * The annotator's Obstructions step. Unmarked objects become a No only once the
+ * annotator confirms it, so a No is never recorded by default.
  */
 export function validateObstructionStep({ annotations, confirmed }) {
   if (realObjects(annotations).length === 0) return { valid: true };
@@ -66,9 +60,8 @@ export function validateObstructionStep({ annotations, confirmed }) {
 }
 
 /**
- * The annotator's Sidewalk step, on model-development images only. A half-drawn
- * shape must be finished or cancelled, then the outline must pass
- * validateSidewalkMask (at least one walking space shape, or No sidewalk).
+ * The annotator's Sidewalk step: no half-drawn shape, and an outline that
+ * validateSidewalkMask accepts.
  */
 export function validateSidewalkStep({ askSidewalk, mask, hasDraft, imageWidth, imageHeight }) {
   if (!askSidewalk) return { valid: true };
@@ -78,18 +71,11 @@ export function validateSidewalkStep({ askSidewalk, mask, hasDraft, imageWidth, 
 }
 
 /**
- * Every check before an image is sent. A contributor's failure names the part
- * of the screen to show: "objects" for a box (the answers at the bottom of
- * the screen on a phone) or "scene" for Step 3. A failure about boxes lists
- * them too (`boxIds`): the tool opens the first one.
+ * Every check before an image is sent. A contributor's failure names the part of the
+ * screen to show ("presence", "objects" or "scene"), and lists its boxes (`boxIds`).
  *
- * A contributor answers Step 1 first, a sidewalk (hasSidewalk true) or only a
- * path (false), "presence" when it is missing. With only a path no box is
- * asked whether it is on the sidewalk, so a suggestion is complete when
- * answered Yes or No (with a severity on a Yes) or Not an object. Step 3
- * needs every key in requiredSceneKeys(hasSidewalk): six, or two for a path,
- * a value counting unless null or undefined, so roadBarrier false is an
- * answer.
+ * With only a path (hasSidewalk false), boxes have no sidewalk answer and Step 3 has
+ * two questions. A roadBarrier of false is an answer.
  */
 export function validateAnnotationForSubmit({
   existingAnnotations,
@@ -126,10 +112,8 @@ export function validateAnnotationForSubmit({
   }
   const pathOnly = hasSidewalk === false;
 
-  // Contributors: every real box is first answered on the sidewalk or not,
-  // and only one on the sidewalk is asked whether it obstructs. A box not on
-  // the sidewalk is answered (obstructs false). With only a path that
-  // question is never asked.
+  // Contributors: every real box says first whether it is on the sidewalk, unless there
+  // is only a path. One that is not needs nothing more.
   const noSidewalkAnswer = (el) => !pathOnly && !isNotAnObject(el) && typeof el.onSidewalk !== "boolean";
   const suggestions = (existingAnnotations || []).filter((el) => !el.editable);
   const suggestionsWithoutSidewalk = suggestions.filter(noSidewalkAnswer);

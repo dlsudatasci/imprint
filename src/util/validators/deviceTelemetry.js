@@ -1,11 +1,7 @@
 /**
- * Device and input telemetry for each submitted image, since contributors can
- * annotate on phones and tablets as well as computers.
- *
- * The client adds the fields below to its telemetry. The server keeps each one
- * only with an allowed value (sanitizeDeviceTelemetry) and adds the browser
- * family itself from the User-Agent header (classifyBrowser). The header is
- * never stored.
+ * The device fields of each submitted image's telemetry. The server keeps only allowed
+ * values, and works out the browser family from the User-Agent header, which is never
+ * stored.
  */
 
 export const INPUT_TYPES = Object.freeze(["mouse", "touch", "pen", "mixed", "none"]);
@@ -31,20 +27,14 @@ export function classifyDevice({ coarsePointer, screenMinSide } = {}) {
   return Number.isFinite(screenMinSide) && screenMinSide < PHONE_MAX_SIDE_PX ? "phone" : "tablet";
 }
 
-/**
- * A phone, as telemetry calls one: a coarse primary pointer on a screen whose
- * shorter side is under 600 CSS px. In the full-screen photo a phone is asked
- * to turn sideways, and a tablet is not.
- */
+/** A phone: a finger as the primary pointer, and a shorter side under 600 CSS px. */
 export function isPhone({ coarsePointer, screenMinSide } = {}) {
   return classifyDevice({ coarsePointer, screenMinSide }) === "phone";
 }
 
 /**
- * The browser family from a User-Agent string. Checked in this order because
- * each browser's string also names the ones it is built on: Samsung Internet
- * and Edge say Chrome, Chrome says Safari. Chrome and Firefox on iOS
- * (CriOS, FxiOS) count as Chrome and Firefox.
+ * The browser family. The order matters, since each browser's text also names those it
+ * is built on.
  */
 export function classifyBrowser(ua) {
   if (typeof ua !== "string" || ua.length === 0) return "other";
@@ -79,10 +69,8 @@ export const DEVICE_FIELD_RULES = Object.freeze({
 });
 
 /**
- * A copy of the client's telemetry with every device field kept only when its
- * value is allowed. Other fields pass through unchanged. A browserFamily from
- * the client is dropped: the server sets it. Anything that is not a plain
- * object gives an empty object.
+ * The telemetry with each device field kept only when its value is allowed. A
+ * browserFamily from the client is dropped, since the server sets it.
  */
 export function sanitizeDeviceTelemetry(telemetry) {
   if (!telemetry || typeof telemetry !== "object" || Array.isArray(telemetry)) return {};
@@ -101,9 +89,8 @@ const isMs = isIntIn(0, QC_MAX_MS);
 const isMsOrNull = (v) => v === null || isMs(v);
 
 /**
- * The timing two quality checks need: the longest idle gap on the image, the
- * time from the end of that gap to submit when it was over 10 minutes, and
- * each suggestion's time to answer.
+ * The timing the quality checks need: the longest idle gap, the time from it to submit,
+ * and each time to answer.
  */
 export const QC_FIELD_RULES = Object.freeze({
   msLongestIdle: isMs,
@@ -111,11 +98,8 @@ export const QC_FIELD_RULES = Object.freeze({
 });
 
 /**
- * A copy of the telemetry with the quality-check timing kept only when its
- * value is allowed: whole milliseconds from 0 to a week, null where null
- * means something. A suggestion's msToAnswer is dropped from its entry the
- * same way. Annotators are not screened, so every one of these fields is
- * dropped from their telemetry. Other fields pass through unchanged.
+ * The telemetry with the quality-check timing kept only when its value is allowed.
+ * Annotators are not screened, so theirs is dropped.
  */
 export function sanitizeQcTelemetry(telemetry, { isAnnotator = false } = {}) {
   if (!telemetry || typeof telemetry !== "object" || Array.isArray(telemetry)) return {};
@@ -136,10 +120,8 @@ export function sanitizeQcTelemetry(telemetry, { isAnnotator = false } = {}) {
 }
 
 /**
- * The tour in a contributor's real session, opened from the ? button: how
- * many times it was opened on the photo (0 when never) and how long it was
- * open in all. The step timings are not changed, so time with the tour open
- * stays in them and msTourOpen lets the analysis take it out.
+ * The tour in a real session: how often it was opened on the photo, and for how long.
+ * The step timings include that time, so the analysis can take it out.
  */
 export const TOUR_FIELD_RULES = Object.freeze({
   tourOpens: isIntIn(0, 1000),
@@ -147,10 +129,8 @@ export const TOUR_FIELD_RULES = Object.freeze({
 });
 
 /**
- * A copy of the telemetry with the tour fields kept only when allowed: a
- * whole number of opens from 0 to 1,000, and whole ms from 0 to a week.
- * Annotators have no tour in sessions, so both are dropped from theirs.
- * Other fields pass through unchanged.
+ * The telemetry with the tour fields kept only when allowed. Annotators have no tour in
+ * sessions.
  */
 export function sanitizeTourTelemetry(telemetry, { isAnnotator = false } = {}) {
   if (!telemetry || typeof telemetry !== "object" || Array.isArray(telemetry)) return {};

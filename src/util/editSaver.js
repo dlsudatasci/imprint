@@ -1,10 +1,6 @@
 /**
- * Saves unsubmitted edits shortly after they stop changing.
- *
- * The annotation tool calls schedule() on every edit. Edits during a drag come
- * many times a second, so the save waits until they have stopped for `delayMs`
- * and runs once. flush() saves a waiting edit at once, for when the page is
- * being left or hidden. cancel() drops it.
+ * Saves edits once they have stopped for `delayMs`, since a drag makes many a second.
+ * flush() saves a waiting edit at once, for when the page is left. cancel() drops it.
  */
 export function createEditSaver(save, delayMs = 400) {
   let timer = null;

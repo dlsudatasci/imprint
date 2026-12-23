@@ -11,47 +11,14 @@ import { HOW_IT_WORKS_COPY as COPY } from "./howItWorks/howItWorksCopy";
 import { useScrollProgress } from "./howItWorks/useScrollProgress";
 
 /**
- * The landing page's preview of the contributor task, right under the
- * figures.
+ * The landing page's preview of the contributor task, played by scrolling: a tall
+ * track holds a sticky frame, and how far it has scrolled is how far the preview
+ * has played (demoScript.js).
  *
- * Scrolling plays it: the section is a tall track holding a frame that sticks
- * to the screen, and how far the track has scrolled is how far the preview
- * has played (demoScript.js). Scrolling back plays it backwards. It starts
- * while the frame is still sliding into view, which grows from a little
- * smaller to its full size as it arrives, so the eye is drawn in rather than
- * kept waiting. A short scroll after it pins, the camera goes close in, and
- * it plays over 4.1 screens of scrolling.
- *
- * It takes the screen's height: the camera goes close in on the photo while
- * objects are answered and drawn, then back out to the whole page for Step 2
- * and Next Image. On a laptop the five chapters are steps on a line on its
- * left (StepRail), so something on that side moves along as the page is
- * scrolled: the current step is open with its text, the line under it filling
- * as the scroll goes through it, the others are closed to their titles, and as
- * one step ends it closes while the next one opens. The rail and the preview
- * keep to the page's margins.
- *
- * With reduced motion asked for, nothing moves with the scroll: the preview
- * is one still per chapter, stepped with Previous step and Next step.
- *
- * The preview itself is drawn by DemoStage, loaded in the browser only so the
- * landing page's first load stays small. The headings and the chapters' text
- * are in the server's HTML, and screen readers get the chapters as a list,
- * since the drawing is hidden from them.
- *
- * Phones and tablets get the task as the tool shows it there, wherever the
- * tool itself uses its sheet layout (useAnnotateLayout: under 1024 px, and on
- * every touch device): the photo above, the answers in a bottom sheet, a
- * finger instead of a cursor (TouchStage, touchScript.js). The same scroll,
- * the same five chapters and the same answers. The chapter is a band across
- * the top of the frame, where the tool's top bar would be, since a card over
- * the bottom would cover the sheet.
- *
- * On a phone it is easy to miss that scrolling plays it, so at its start the
- * phone and tablet preview shows a "Keep scrolling to play" pill near the
- * bottom of the frame (showsScrollCue), which fades as it starts to play and
- * comes back at the start. Not with reduced motion, whose preview has its own
- * buttons, and not on a laptop, where the step rail moves with the scroll.
+ * - Phones and tablets get the tool's own phone layout (TouchStage).
+ * - With reduced motion it is one still per chapter, with buttons.
+ * - The drawing is loaded in the browser only and hidden from screen readers,
+ *   which get the chapters as a list.
  */
 
 const DemoStage = dynamic(() => import("./howItWorks/DemoStage"), {
@@ -64,12 +31,7 @@ const TouchStage = dynamic(() => import("./howItWorks/TouchStage"), {
   loading: () => <div className="w-full h-full bg-surface-subtle animate-pulse" />,
 });
 
-/**
- * The still shown for each chapter with reduced motion, the moment that
- * chapter is about: Tree #1's severity at 2, the last No (Lamp Post #1 off
- * the path), the drawn box with Lamp Post chosen, Step 3 answered (its last
- * question, Road Barrier), and the second photo.
- */
+/** The still for each chapter with reduced motion: the moment it is about. */
 export const STILL_TICKS = Object.freeze([
   tickOf("tree-severity", "end"),
   tickOf("lamp-sidewalk", "end"),
@@ -78,11 +40,7 @@ export const STILL_TICKS = Object.freeze([
   TICKS,
 ]);
 
-/**
- * The same on phones and tablets: Tree #1's severity at 1, every suggestion
- * answered, the fitted box with Lamp Post chosen, Step 3 answered, and the
- * second photo.
- */
+/** The same on phones and tablets. */
 export const TOUCH_STILL_TICKS = Object.freeze([
   touchTickOf("tree-severity", "end"),
   touchTickOf("moto-no", "end"),
@@ -101,22 +59,16 @@ export function showsScrollCue(progress) {
 }
 
 /**
- * The track is TRACK_SCREENS screens tall, and the preview starts LEAD_IN of
- * a screen before the frame pins, so it plays over TRACK_SCREENS - 1 + LEAD_IN
- * screens. demoScript's ENTRANCE_END is the tick the frame pins at, so the
- * three must agree (HowItWorks.test.jsx checks). Tailwind needs the track's
- * classes written out in full: change them with TRACK_SCREENS.
+ * How many screens tall the track is, and how much of a screen before the frame
+ * pins the preview starts. They must agree with demoScript's ENTRANCE_END and with
+ * the track's Tailwind classes, which are written out in full (tested).
  */
 export const TRACK_SCREENS = 4.6;
 export const LEAD_IN = 0.5;
 /** How small the frame starts as it slides in */
 const ENTRANCE_SCALE = 0.88;
 
-/**
- * How far the preview is through the chapter it is in, 0 to 1: from the
- * tick the chapter starts at to the tick the next one starts at (the last
- * runs to the end of the scroll). The open step card's bar shows it.
- */
+/** How far the preview is through its chapter, 0 to 1, for the open step's bar. */
 export function chapterShare(tick, chapters = CHAPTERS, end = TICKS) {
   let i = 0;
   chapters.forEach((c, k) => {
@@ -129,41 +81,24 @@ export function chapterShare(tick, chapters = CHAPTERS, end = TICKS) {
 }
 
 /**
- * The rail's motion: the open step's text unfolds as the step before it
- * folds, and the steps' shares of the height move with it, in the same 400 ms
- * on the same curve, so the rail keeps its height and the steps slide rather
- * than jump. The curve is the one the tool's own panels open with (a spring's
- * settle, no overshoot). A CSS transition starts from wherever it is, so
- * scrolling back mid-change turns it round without a jump. With reduced
- * motion it changes at once.
+ * The rail's motion. The text and the steps' heights change over the same 400 ms
+ * on the same curve, so the rail keeps its height and nothing jumps.
  */
 const EASE = "motion-safe:duration-[400ms] motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)]";
 const UNFOLD = `grid motion-safe:transition-[grid-template-rows,opacity] ${EASE}`;
 const SETTLE = `motion-safe:transition-[background-color,color] ${EASE}`;
 /**
- * A step's share of the rail's height (the steps fill the height beside the
- * preview). Every step but the last takes a share, the open one three. The
- * last has no line below it, so it takes only the height it needs and the
- * line always ends on it at the rail's foot. A step is never shorter than
- * what it holds (flex's min-height: auto), so the text and the reduced-motion
- * buttons always fit.
+ * A step's share of the rail's height. The last step takes only what it needs, so
+ * the line always ends on it.
  */
 const STEP = `flex gap-4 motion-safe:transition-[flex-grow] ${EASE}`;
 
 /**
- * The chapters on a laptop: the five steps on a line to the left of the
- * preview, filling its height, so the left side moves along as the page
- * scrolls. Each step is a numbered dot and its title, with a line down to the
- * next step. The current step is open: a filled dot, its title in ink and its
- * text, and the line under it fills as the scroll goes through the step
- * (`share`, 0 to 1, or null for none). The steps done are ticked and their
- * lines full. The space between the steps is the line itself, not empty boxes
- * (the tall cards' spacing looked odd). The numbers say where the step sits,
- * so there is no "Step 2 of 5".
+ * The chapters on a laptop: steps on a line beside the preview, the current one
+ * open, its line filling as the page scrolls (`share`, or null for none).
  *
- * The rail is aria-hidden: screen readers get every chapter from the list in
- * the heading. Only `children` (Previous step and Next step, with reduced
- * motion) are outside that, under the open step's text.
+ * aria-hidden, since screen readers get the chapters from the heading's list. Only
+ * `children`, the reduced-motion buttons, are outside that.
  */
 function StepRail({ active, share = null, children }) {
   const last = COPY.chapters.length - 1;
@@ -216,29 +151,17 @@ function StepRail({ active, share = null, children }) {
 }
 
 /**
- * The screen below the navbar. The public pages' navbar is a sticky 64 px
- * bar (`--nav-h`), so the frame sticks under it and is that much shorter, and
- * the preview is never under the bar. svh where the browser has it, so a
- * phone's address bar showing and hiding does not change it.
- * useScrollProgress reads the frame's `top`, so the scroll still starts and
- * ends where the frame starts and stops sticking.
+ * The screen below the sticky navbar. svh where the browser has it, so a phone's
+ * address bar showing and hiding does not change it.
  */
 const SCREEN_BELOW_NAV = "h-[calc(100vh-var(--nav-h))] supports-[height:100svh]:h-[calc(100svh-var(--nav-h))]";
 const STICKY_FRAME = `sticky top-[var(--nav-h)] ${SCREEN_BELOW_NAV}`;
 
-/**
- * The preview's frame: as tall as the screen less a margin, bordered and
- * rounded like the map above it. On a laptop it shares the row with the step
- * rail (DESKTOP_ROW), in the page's own margins like the hero, the map and
- * the figures (after trying the wider 1600 px width).
- */
+/** The preview's frame, beside the step rail on a laptop (DESKTOP_ROW). */
 const FRAME_BOX = "relative h-full overflow-hidden rounded-card border border-line bg-ground";
 /**
- * The row is at most 760 px tall, centred in the screen: in the page's
- * margins the preview is at most 840 px wide, and its close shot of the photo
- * and the answer lists across that width is about 723 px tall (DemoStage's
- * workShot). Taller, it left a band of empty ground under the lists on a big
- * screen.
+ * At most 760 px tall. The close shot is about 723 px tall at the preview's widest,
+ * so a taller row would leave empty ground under the lists.
  */
 const DESKTOP_ROW = "flex h-full max-h-[760px] w-full gap-8 xl:gap-10";
 /** The row's container, centring the row when the screen is taller than it */
@@ -309,17 +232,9 @@ function StepPreview() {
 }
 
 /**
- * The current chapter on phones and tablets: a band across the top of the
- * frame, where the tool's top bar would be, so it never covers the answers
- * sheet. The same height for every chapter, so the screen under it never
- * changes size: every chapter's text is laid in the same place and only the
- * current one shows, so the band is as tall as the longest text at this width
- * and no taller. Keeping room for three lines everywhere would leave a line
- * of white under the texts that take two. Nothing is cut short. The line
- * along its bottom shows how far through the preview is.
- *
- * The chapter is aria-hidden: screen readers get every chapter from the list
- * in the heading.
+ * The current chapter on phones and tablets: a band at the top, so it never covers
+ * the answers sheet. Every chapter's text is laid in the same place, so the band
+ * keeps one height. aria-hidden, as the rail is.
  */
 function TouchCaption({ active, progress = null, children }) {
   const chapter = COPY.touchChapters[active];
@@ -353,10 +268,7 @@ function TouchCaption({ active, progress = null, children }) {
   );
 }
 
-/**
- * "Keep scrolling to play", near the bottom of the frame. Screen readers get
- * the chapters from the heading's list, so it is hidden from them.
- */
+/** "Keep scrolling to play". Hidden from screen readers, which get the list. */
 function ScrollCue({ shown }) {
   return (
     <div

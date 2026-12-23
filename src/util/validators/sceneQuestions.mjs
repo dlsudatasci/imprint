@@ -1,37 +1,18 @@
 /**
- * Step 3's question set, the one place its rules live, read by the tool, both
- * validators, the trays' progress line, the practice image and the readers.
+ * Step 3's questions, the one place their rules live. A sidewalk is asked all six. With
+ * only a path, the four in SIDEWALK_ONLY_KEYS stay null.
  *
- * Question set 2, in the order shown: Sidewalk Width (as built), Ease of
- * Navigation (stored as overallAccessibility, the field Accessible to Me used),
- * Evenness (surfaceEvenness), Surface Type (surfaceType), Surface Condition
- * (surfaceCondition) and Road Barrier (roadBarrier, true or false). Whether
- * there is a sidewalk is Step 1: Sidewalk or Only a path, so Sidewalk Width
- * does not offer None. For a sidewalk all six are asked. For a path only Ease
- * of Navigation and Evenness are, and the four that need a built sidewalk
- * (SIDEWALK_ONLY_KEYS) stay null.
- *
- * Older rows have the earlier questions: Sidewalk Width with None, Surface Condition,
- * Walking Comfort (walkability) and Accessible to Me. No contributor answers were
- * recorded on them on production, so nothing reads both sets. surfaceCondition keeps
- * its name with redefined answers (Broken, Cracked, Intact), and overallAccessibility
- * its scale with new labels.
- *
- * Every numbered answer runs worst to best and is stored higher is better
- * (sceneScale 2, validators/sceneScale.mjs). surfaceEvenness was never on the
- * old scale, so it is not in SCENE_SCALE_TOP and is never turned round.
- * surfaceType is a category and roadBarrier a yes or no, so neither has a scale.
- *
- * Evenness offers Sloped (2, the sidewalk tilts sideways) and Flat (3),
- * EVENNESS_OPTIONS. Value 1 (Uneven) was offered from 9 to 13 Nov 2026 and
- * stays in stored rows only: no new answer can be 1, and a stored 1 counts as
- * not answered (isSceneAnswered). Sloped meant a tilt along the length until
- * 13 Nov 2026. The earlier Sloped answers are pooled with the later ones.
+ * Every numbered answer runs worst to best, and higher is better
+ * (validators/sceneScale.mjs). Older rows have earlier questions:
+ * - surfaceCondition was kept with redefined answers, and overallAccessibility with new
+ *   labels.
+ * - walkability and the no_sidewalk width are not asked any more.
+ * - surfaceEvenness 1 (Uneven) was offered from 9 to 13 Nov 2026. A stored 1 counts as
+ *   not answered. Until 13 Nov 2026, Sloped meant a tilt along the length.
  */
 /**
- * Stored values for Sidewalk Width, worst to best: Narrow, Limited, Wide.
- * The names are set 1's and are kept so stored rows stay comparable. Set 1's
- * no_sidewalk is not a set 2 answer.
+ * Stored values for Sidewalk Width: Narrow, Limited, Wide. The names stay, so older
+ * rows can be compared.
  */
 export const SIDEWALK_WIDTH_OPTIONS = Object.freeze(["one_person", "two_people", "three_or_more"]);
 
@@ -54,10 +35,8 @@ export function emptySceneLevel() {
 const given = (v) => v !== null && v !== undefined;
 
 /**
- * Whether a Step 3 answer counts as given, for the tool's check before Next
- * Image and the progress line. null and undefined are not answers, false is.
- * Evenness counts only a value it still offers, so a stored 1 (Uneven) on a
- * resumed photo is asked again.
+ * Whether an answer counts as given. false does, but a stored Evenness of 1 (Uneven) is
+ * asked again.
  */
 export function isSceneAnswered(key, value) {
   if (!given(value)) return false;

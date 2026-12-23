@@ -1,20 +1,10 @@
 /**
- * Creates the indexes the app assumes but never declares.
+ * Creates the indexes the app needs. The unique ones are what stop two sign-ups at once
+ * from making the same account. The others keep the common queries from reading a whole
+ * collection.
  *
- * Two different problems are being solved here:
- *
- *   Correctness — register.js checks "is this email taken?" with a findOne and
- *   then inserts. Two simultaneous signups both pass the check and both write.
- *   Only a unique index actually prevents that, and the comment in register.js
- *   says as much.
- *
- *   Speed — every hot query (the session lookup on each annotate page load, the
- *   city match when drawing a batch, the streak aggregation) currently does a
- *   collection scan. That is survivable at study scale and not at all beyond it.
- *
- * Safe to re-run: createIndex is idempotent. A unique index that fails because
- * the collection already holds duplicates is reported, not thrown — fix the
- * duplicates, then run again.
+ * Safe to run again. A unique index that fails because of duplicates is reported: fix
+ * them, then run again.
  *
  * Usage:  node --env-file=.env scripts/ensure-indexes.mjs
  */
@@ -30,11 +20,9 @@ if (!uri || !dbName) {
 
 // [collection, keys, options, why]
 const INDEXES = [
-  // A user row can exist before a username is chosen (a Google user who filled
-  // in the profile first), so the uniqueness constraint has to skip the docs
-  // where the field is absent — hence partialFilterExpression rather than a
-  // plain unique index, which would treat every missing username as the same
-  // null and reject the second one.
+  // An account can exist before it has a username (a Google user who did the profile
+  // first). A plain unique index would count every missing username as the same one, so
+  // partialFilterExpression skips them.
   ['users', { email: 1 }, { unique: true, name: 'uniq_email' },
     'stops two simultaneous signups from both taking the same email'],
   ['users', { username: 1 }, {
@@ -92,10 +80,8 @@ const INDEXES = [
   ['exit_surveys', { userId: 1 }, { unique: true, name: 'uniq_user' },
     'one exit survey per user'],
 
-  // One participant email per person and campaign. The sender claims a send
-  // by inserting its row first, so this is what stops a second send. The
-  // sender also creates it before its first send (the production image has no
-  // scripts/), with the same name and shape (SENDS_INDEX in
+  // One email per person and campaign: the sender adds its row first, so this stops a
+  // second send. The sender also creates it, with the same name and shape (SENDS_INDEX in
   // src/util/campaigns/sendCampaign.mjs).
   ['email_sends', { campaign: 1, userId: 1 }, { unique: true, name: 'uniq_campaign_user' },
     'one email per person per campaign'],

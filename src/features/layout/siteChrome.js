@@ -1,15 +1,9 @@
 import { createContext, useContext, useEffect } from "react";
 
 /**
- * Lets a page take the site's navbar and footer away while it shows a
- * full-screen surface. The annotation screen on phones and tablets covers the
- * page, but the navbar is `relative z-50` and was painted over its top bar:
- * the logo over "Sidewalk 1 of 3" and the menu button over Pause and Stop.
- * Raising the screen's z-index would hide the navbar but leave its links in
- * the keyboard's and a screen reader's path, so it is not rendered instead.
- *
- * ContributeLayout provides { hidden, setHidden }. Outside a provider the hook
- * does nothing.
+ * Lets a full-screen page take the navbar and footer away. They are not rendered
+ * at all: only covering them would leave their links in reach of the keyboard
+ * and screen readers. Outside a provider the hook does nothing.
  */
 export const SiteChromeContext = createContext(null);
 

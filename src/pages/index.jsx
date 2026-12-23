@@ -8,24 +8,11 @@ import HowItWorks from "@/features/home/HowItWorks";
 import ClosingSection from "@/features/home/ClosingSection";
 
 /**
- * The public landing page: hero, city map, contribution figures, and the call
- * to volunteer.
+ * The landing page.
  *
- * `selectedCity` lives here because two children share it — the map handles the
- * clicking, the figures react to it. null means "all areas".
- *
- * The intro animation covers the page until two things are both true: the
- * public stats have arrived, and the walk has reached its greeting. Waiting for
- * the greeting is deliberate; cutting the animation short because a request
- * happened to return early looks like a glitch.
- *
- * It runs at most once a day per browser. A timestamp in localStorage
- * suppresses it on reloads, and it returns for a genuinely new visit. That
- * check runs before the first paint, so a returning visitor never sees a frame
- * of it.
- *
- * It sits over the page rather than replacing it, so the map and hero load
- * behind it and are ready the moment it lifts.
+ * The intro animation sits over the page, which loads behind it, at most once a
+ * day per browser. It lifts once the figures have arrived and the walk has
+ * reached its greeting, since cutting it short looks like a glitch.
  */
 
 /** localStorage key holding when the intro animation was last shown. */
@@ -80,21 +67,17 @@ export default function Index() {
     setIntro("exiting");
   }, [intro, dataReady, loopDone]);
 
-  // Unmount once the fade has run. This is its own effect on purpose: the timer
-  // has to outlive the render that starts it, and an effect that both sets
-  // "exiting" and watches `intro` would tear its own timeout down on the very
-  // next render, leaving the overlay stuck mid-exit — invisible, but still
-  // holding the scroll lock below.
+  // Unmount once the fade has run. On its own on purpose: an effect that both sets
+  // "exiting" and watches `intro` would cancel its own timer, leaving an invisible
+  // overlay that still locks scrolling.
   useEffect(() => {
     if (intro !== "exiting") return;
     const t = setTimeout(() => setIntro("gone"), EXIT_MS);
     return () => clearTimeout(t);
   }, [intro]);
 
-  // Never let the loading screen become the page. If the stats request hangs —
-  // a database that is down rather than slow — the rest of the landing page is
-  // still perfectly usable, and CityStats shows its own skeleton. Treat the data
-  // as ready after a few seconds regardless; the loop still gets to finish.
+  // Never let the loading screen become the page: treat the figures as ready after
+  // a few seconds, even if the request hangs. The rest of the page still works.
   useEffect(() => {
     const t = setTimeout(() => setDataReady(true), 6000);
     return () => clearTimeout(t);

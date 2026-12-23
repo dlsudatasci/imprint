@@ -2,20 +2,12 @@
 const defaultTheme = require('tailwindcss/defaultTheme');
 
 /**
- * Imprint design tokens — the single source of truth for colour, type, radius
- * and elevation.
- *
- * CSS custom properties in globals.scss are derived from these values, so a
- * change here propagates to the stylesheets that can't read the Tailwind theme
- * (the annotation tool's plain CSS, and the react-select style objects).
- *
- * See docs/design-system/README.md for the rationale behind each scale.
+ * The design tokens: color, type, radius and elevation. globals.scss and src/ui/tokens.ts
+ * repeat them, so change all three (`npm run lint:tokens` checks). See
+ * docs/design-system/README.md.
  */
 module.exports = {
-  // One glob for all of src/. The previous list named ./src/components, which
-  // does not exist, and omitted ./src/hooks and ./src/util — so a class written
-  // in either would have been purged with no error, the same silent-failure
-  // shape as the unconfigured `container`.
+  // All of src/: a folder left out would lose its classes with no error.
   content: ["./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
@@ -49,9 +41,7 @@ module.exports = {
           card: "#f3f4f6",    // card / panel edges
         },
 
-        // ---- Semantic -----------------------------------------------------
-        // Meaning, not brand. These name what the app already does: red for
-        // errors and destructive actions, green for success, amber for
+        // ---- Semantic ---- By meaning: red for errors, green for success, amber for
         // warnings. Each has a soft background and a border for banners.
         danger: {
           DEFAULT: "#dc2626",
@@ -99,11 +89,8 @@ module.exports = {
           from: { transform: "scale(.92)", opacity: ".4" },
           to: { transform: "none", opacity: "1" },
         },
-        // The tutorial practice's outline on what to do next: it pulses for
-        // as long as it shows, by its opacity only, so its size, which the
-        // card is placed by, never changes. Used as
-        // motion-safe:animate-practice-pulse, so reduced motion keeps the
-        // outline still.
+        // The practice's outline pulses by its opacity only, since the card is placed
+        // by its size. Used as motion-safe:animate-practice-pulse.
         "practice-pulse": {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: ".3" },

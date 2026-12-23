@@ -1,14 +1,12 @@
 /**
- * Applies the image roles (roles.csv) to the Image collection.
- *
- * Roles come from a stratified, hand-checked assignment:
+ * Gives each image its role from roles.csv:
  *   model_dev   poolStatus "model_dev", isReference false   (annotators only)
  *   reference   poolStatus "served",    isReference true    (annotators and contributors)
  *   deployment  poolStatus "served",    isReference false   (contributors only)
  *   reserve     poolStatus "reserve",   isReference false   (nobody, until promoted)
  *
- * Refuses unless every image in the collection appears exactly once in the file
- * and every image is still "unserved", so it runs once, on a fresh import.
+ * It runs once, on a fresh import: every image must be in the file exactly once and
+ * still "unserved".
  *
  * Options:
  *   --file <path>     roles.csv (required)

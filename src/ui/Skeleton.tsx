@@ -2,13 +2,8 @@ import React from 'react';
 import { cn } from './cn';
 
 /**
- * Placeholder block for content that hasn't loaded yet.
- *
- * Size it with `className`. There are no preset sizes, because a skeleton only
- * reads as a placeholder when it matches the shape of whatever replaces it.
- *
- * Use this rather than rendering zeroed data while loading: a `0` that later
- * becomes `47` looks like a real answer, so people read it as one.
+ * Placeholder for content still loading, sized with `className` to match what replaces
+ * it. Do not show a 0 instead, which people read as a real answer.
  */
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;

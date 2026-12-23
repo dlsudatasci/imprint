@@ -1,15 +1,7 @@
 /**
- * The admin page's average session duration.
- *
- * The telemetry cannot give this: a finished session is logged as SESSION_END
- * with no duration. So it is read from the sessions collection: a completed
- * session's length is from `createdAt` (annotationGet, when the batch is
- * drawn) to `completedAt` (annotationComplete, when it is marked completed).
- * A session missing either time is left out.
- *
- * Contributors only. A session's record has no role, so annotators are
- * left out by their user ids, read from `users` (role "annotator"), in both
- * the string and the ObjectId form, as nasa-tlx-summary.js does.
+ * The admin page's average session duration: from a completed session's `createdAt` to
+ * its `completedAt`, since the telemetry has no duration. Contributors only. A session
+ * has no role, so annotators are left out by their user ids, as text and as ObjectId.
  */
 
 /** Both forms of each annotator's id, for a `$nin` on a session's `userId` */
@@ -34,11 +26,8 @@ function timeOf(value) {
 }
 
 /**
- * The mean length, in ms, of the completed contributor sessions among
- * `sessions`, or null when there are none. The same rules as the query, so
- * the result does not depend on the database having applied it: a session
- * not completed, an annotator's, or one without both times or ending before
- * it started is left out.
+ * The mean length, in ms, or null. It applies the query's rules again, so it does not
+ * depend on the query.
  */
 export function averageSessionDurationMs(sessions = [], annotatorIds = []) {
   const annotators = new Set(annotatorIds.map(String));

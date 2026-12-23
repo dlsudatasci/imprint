@@ -1,9 +1,6 @@
 /**
- * Every string the leaderboard page shows, in one place for the tests to
- * check: no em dashes and no semicolons in user-facing copy.
- *
- * A hidden row's name ("Imprint Contributor #12") is made on the server:
- * HIDDEN_NAME_PREFIX in util/leaderboard.mjs.
+ * Every string the leaderboard page shows. No em dashes and no semicolons (tested). A
+ * hidden person's name comes from HIDDEN_NAME_PREFIX (util/leaderboard.mjs).
  */
 export const LEADERBOARD_COPY = Object.freeze({
   pageTitle: "Leaderboard - Imprint",

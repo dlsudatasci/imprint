@@ -5,16 +5,9 @@ import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { toUserId } from "@/util/leaderboard.mjs";
 
 /**
- * POST /api/leaderboard/name — a contributor's choice to show their username
- * on the leaderboard or a number instead.
- *
- * Body `{ show: true | false }`. Sets `users.leaderboardName` ("shown" or
- * "hidden") and `users.leaderboardChoiceAt`. Names are read fresh on every
- * GET /api/leaderboard, so the next one shows the change.
- *
- * Signed-in contributors only: annotators and admins are never on the board,
- * so they have nothing to choose. Each choice is logged as
- * LEADERBOARD_NAME_CHOSEN.
+ * POST /api/leaderboard/name — a contributor's choice to show their username or a
+ * number. Body `{ show: true | false }`. The next GET /api/leaderboard shows it. Logged
+ * as LEADERBOARD_NAME_CHOSEN.
  */
 export default async function handler(req, res) {
   if (req.method !== "POST") {

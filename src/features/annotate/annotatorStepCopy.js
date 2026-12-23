@@ -1,13 +1,7 @@
 /**
- * The words under each annotator step's heading, and the Sidewalk Outline
- * card's hint.
- *
- * Two versions of each. "pointer" is the desktop copy. "touch" says "tap" and
- * names what a finger does instead: Add box, since a finger's drag never draws
- * a box, and Finish shape, since there is no hover to show the first point can
- * be closed. The tool uses the touch version on the sheet layout, and on the
- * desktop layout when a finger is the primary pointer (an iPad held sideways),
- * the same rule as the tours' wording.
+ * The words under each annotator step's heading. The "touch" version is for a finger:
+ * it says "tap", and names Add box and Finish shape, since a finger cannot draw a box
+ * by dragging or hover.
  */
 
 export const ANNOTATOR_STEP_COPY = Object.freeze({
@@ -32,9 +26,8 @@ export function annotatorStepParagraph(step, words = "pointer") {
 const NO_SIDEWALK_HINT = "This image is marked as having no sidewalk.";
 
 /**
- * The Sidewalk Outline card's hint for the editor's state: a shape being
- * drawn, a shape selected (`selectedNumber`, as shown on its chip), shapes with
- * none selected, No sidewalk ticked, or nothing yet.
+ * The Sidewalk Outline card's hint for the editor's state. `selectedNumber` is the
+ * selected shape's, as shown on its chip.
  */
 export function sidewalkOutlineHint({ drawing = false, selectedNumber = null, shapeCount = 0, noSidewalk = false } = {}, words = "pointer") {
   const touch = words === "touch";
@@ -59,10 +52,7 @@ export function sidewalkOutlineHint({ drawing = false, selectedNumber = null, sh
     : "No shapes yet. Click points around the sidewalk on the photo to start one.";
 }
 
-/**
- * The one line under the drawing toolbar at the top of the answers sheet, for
- * the editor's state. Shown when the editor has no message of its own.
- */
+/** The line under the drawing toolbar, when the editor has no message of its own. */
 export function sidewalkSheetHint({ drawing = false, shapeSelected = false } = {}) {
   if (drawing) return "Tap to add points. Drag to place a point with the magnifier. Tap the first point, or Finish, to close.";
   if (shapeSelected) return "Drag a point to move it. Tap a dot in the middle of an edge to add a point.";

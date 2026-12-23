@@ -26,12 +26,8 @@ const nextConfig = {
   // eslint + scripts/check-tokens.mjs).
 
   /**
-   * Baseline security headers.
-   *
-   * No CSP here on purpose: this app loads Google Fonts, Google OAuth, Leaflet
-   * tiles and remote annotation images, and a CSP written without testing each
-   * of those breaks the site in ways that are hard to diagnose. Add one
-   * deliberately once the asset origins are pinned down — see DEPLOYMENT.md.
+   * Baseline security headers. No CSP on purpose: one written without testing the fonts,
+   * the sign-in, the map tiles and the photos would break the site. See DEPLOYMENT.md.
    */
   async headers() {
     return [
@@ -53,15 +49,9 @@ const nextConfig = {
 };
 
 /**
- * Corpus images in development.
- *
- * On the server, nginx serves /corpus-images/ straight from disk before a request
- * ever reaches Next (deploy/coolify/nginx.conf). `yarn dev` on a laptop has no such
- * folder, so when CORPUS_IMAGES_ORIGIN is set (for example
- * http://127.0.0.1:8080, an SSH tunnel to the server's nginx) the dev server
- * proxies /corpus-images/ there. The rewrite exists only in the development
- * server: `next build` never sees it, so production builds are unchanged even
- * when the variable is set in the laptop's .env.
+ * Street photos in development. On the server, nginx serves /corpus-images/ from disk.
+ * The dev server passes them on from CORPUS_IMAGES_ORIGIN instead, when it is set. `next
+ * build` never uses this.
  */
 const { PHASE_DEVELOPMENT_SERVER } = require('next/constants');
 

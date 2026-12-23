@@ -4,18 +4,12 @@ import { authOptions } from "./auth/[...nextauth]";
 import { capPosition, completedCount, sessionTotal } from "@/util/validators/sessionPosition";
 
 /**
- * POST /api/updateSessionCount — records how far through a batch a contributor
- * has got.
+ * POST /api/updateSessionCount — saves the position in a batch, so it can be resumed on
+ * another device.
  *
- * Storing the position on the server is what lets someone sign out partway
- * through, come back later or on another device, and resume on the same image
- * rather than starting the batch again.
- *
- * The position is capped: never past the next unfinished photo of the active
- * session (validators/sessionPosition.js), so a hand-made request cannot open
- * the strip to photos never seen. A request over the cap is clamped, not
- * refused, so a page with an old cache keeps working, and the stored value is
- * returned as `currentCount`. With no active session nothing is stored.
+ * It is capped at the next unfinished photo (validators/sessionPosition.js), so a
+ * hand-made request cannot open photos never seen. The stored value is returned as
+ * `currentCount`.
  */
 const handler = async (req, res) => {
     if (req.method !== "POST") {

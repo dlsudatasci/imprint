@@ -12,15 +12,11 @@ export const DEFAULT_DESCRIPTION =
 const THEME_COLOR = tokens.color.ground;
 
 /**
- * Page shell: sets the browser tab title and description, and picks a layout.
+ * Page shell: the tab's title, the description and the layout. `contribute` picks the
+ * signed-in layout, which sends anyone signed out to /login.
  *
- * The `contribute` flag chooses between the public layout and the contributor
- * one. It does more than change the navbar: the contributor layout requires a
- * signed-in session and redirects to /login without one. Setting `contribute`
- * is therefore how a page declares itself sign-in only.
- *
- * The icon's path is absolute, since a browser resolves a relative one against
- * the page's own folder.
+ * The icon's path is absolute, since a relative one is looked up in the page's own
+ * folder.
  */
 export default function Page({
   children, title, description, contribute,

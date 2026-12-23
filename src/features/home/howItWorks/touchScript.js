@@ -39,28 +39,9 @@ import {
 } from "./demoScript";
 
 /**
- * The landing page's preview on phones and tablets: the same task as
- * demoScript.js, played on the annotation screen contributors get on a phone
- * or tablet (the sheet layout: the photo above, the answers in a bottom
- * sheet), with a finger instead of a cursor. Shown wherever the tool itself
- * would use that layout (layoutFor in useAnnotateLayout.js): under 1024 px,
- * and on every touch device.
- *
- * The same answers as on a laptop, given the way a phone gives them: Step 1 first, Yes at the top
- * of the sheet, then Tree #1 is tapped on the photo, Yes to the sidewalk question, Yes, severity 1.
- * Every object is answered Yes to the sidewalk question first. Next at the top of the sheet opens
- * the rest in the tool's own order (Lamp Post #1 and Car #1 not on the path, so their boxes leave
- * the photo, then Motorcycle #1 on it but No). Add box puts a box in the middle of the photo, its
- * corners are dragged onto the white post on the sidewalk, Lamp Post, Yes, severity 4. The Step 3
- * line pulls the sheet up to Step 3, answered as on a laptop (STEP3_ANSWERS): Limited,
- * Unobstructed, Flat, Concrete or asphalt, Intact, Barrier. Then Next Image.
- *
- * Every change mirrors the tool's handler for the same tap, as in
- * demoScript.js, whose mutations it shares. Pure: `touchFrame(progress)`
- * replays every step up to that point, so scrolling back and forth always
- * lands on the same picture. The same scroll as on a laptop (HowItWorks:
- * TRACK_SCREENS, LEAD_IN, so ENTRANCE_END and HOLD_END), laid out over 0 to
- * LAST_TICK.
+ * The preview on phones and tablets: demoScript's task and answers, played on the
+ * tool's phone layout with a finger. It shares demoScript's mutations and scroll.
+ * Pure: `touchFrame(progress)` replays every step up to that point.
  */
 
 /** Where Add box puts its box on the tutorial photo, image px: the tool's addBoxPlacement on the whole photo */
@@ -69,10 +50,8 @@ export const ADD_BOX_MARK = Object.freeze(
 );
 
 /**
- * Where its corners are dragged to, image px: the white post on the sidewalk.
- * 34 px wide, a little wider than the post, so the tool's smallest box
- * (TOUCH_MIN_SIDE_PX, 16 CSS px) never stops a corner short on any screen the
- * preview draws the photo at (at least 320 px across, TouchStage).
+ * Where the box's corners are dragged to, image px: the white post. A little wider
+ * than the post, so the tool's smallest box never stops a corner short.
  */
 export const FIT_TO = Object.freeze({ x: 421, y: 96, width: 34, height: 120 });
 
@@ -116,9 +95,8 @@ function addBox(s) {
 }
 
 /**
- * A corner dragged by the finger (moveCorner, the finger on the corner): the
- * hint goes as the drag starts, and the magnifier shows the corner until the
- * finger lifts.
+ * A corner dragged by the finger: the hint goes as the drag starts, and the
+ * magnifier shows until the finger lifts.
  */
 function dragCorner({ corner, from, to }, markAtStart) {
   return {
@@ -186,9 +164,8 @@ const sceneAnswer = (field, value) => [
 ];
 
 /**
- * The whole run, in order, in demoScript's format (see its TIMELINE). No
- * camera: the whole screen is always in view. No step card fading: the card
- * is a band above the screen (HowItWorks).
+ * The whole run, in demoScript's format. No camera and no card fading: the whole
+ * screen is always in view, and the card is a band above it.
  */
 const TOUCH_TIMELINE = [
   { chapter: "rate" },
@@ -263,12 +240,11 @@ export function touchTickOf(name, edge = "start") {
 }
 
 /**
- * What the phone or tablet preview shows at `progress` (0 to 1) of the
- * scroll: demoFrame's fields (no camera, no card), and
- *   snap        where the answers sheet rests: "panel" while a box is open,
- *               "full" for Step 3, else "collapsed" (the tool's sheetSnap)
- *   hint        Add box's "Drag the corners" line over the photo
- *   corner      the corner being dragged, image px, for the magnifier, or null
+ * What the phone preview shows at `progress` (0 to 1): demoFrame's fields, without
+ * camera and card, and
+ *   snap        where the answers sheet rests (the tool's sheetSnap)
+ *   hint        Add box's "Drag the corners" line
+ *   corner      the corner being dragged, image px, or null
  *   sceneFocus  the Step 3 answer the finger is going to, which the sheet scrolls to
  */
 export function touchFrame(progress) {

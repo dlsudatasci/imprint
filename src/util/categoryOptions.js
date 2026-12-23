@@ -1,14 +1,9 @@
 import { TAXONOMY_CATEGORIES } from "@/util/taxonomy";
 
 /**
- * Labels for the category dropdown, one per taxonomy value. Both box panels
- * (DefaultInputSection for contributors, ObjectInputSection for annotators)
- * build their list from CATEGORY_OPTIONS, so the dropdown cannot drift from the
- * taxonomy.
- *
- * "Car" covers every motor vehicle with four or more wheels. The label is
- * just "Car". The rule is shown in the annotators' "What to Box" list
- * instead. The stored value stays "car".
+ * The category list's labels, one per taxonomy value, for both box panels. "Car" is
+ * every motor vehicle with four or more wheels, which the annotators' "What to Box"
+ * list explains.
  */
 const LABELS = {
   bench: "Bench",
@@ -36,11 +31,8 @@ export const CATEGORY_OPTIONS = Object.freeze(
 );
 
 /**
- * The category option a value names, or null: the value itself
- * (`utility_post`), its label in any case ("Utility Post", "utility post") or
- * the value with spaces for underscores. The box panel turns such a value
- * into the option's value when it opens, and answerSignature reads both as
- * one category, so a category written two ways is not a change.
+ * The category option a value names, or null: by its value, its label in any case, or
+ * the value with spaces. So a category written two ways does not count as a change.
  */
 export function matchCategory(value) {
   if (typeof value !== "string" || !value) return null;

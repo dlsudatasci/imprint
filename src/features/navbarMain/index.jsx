@@ -13,43 +13,16 @@ import { syncCachedSession } from "@/util/syncCachedSession";
 import { NAV_COPY as COPY, PUBLIC_LINKS, annotateShortcut, trayEntries, historyDate, LEADERBOARD_LINK, showsLeaderboardLink } from "./navCopy";
 
 /**
- * The site navbar, used on both public and contributor pages.
+ * The site navbar, on public and signed-in pages.
  *
- * What it shows depends on who is looking. Signed out, it offers Volunteer.
- * Signed in, it swaps in the profile menu and notifications, and adds the
- * annotate shortcut only once the tutorial and profile are both complete. That
- * last condition matches the dashboard's, so the navbar can't be used to skip
- * onboarding (annotateShortcut in navCopy.js).
- *
- * Volunteer is hidden on /login and /register, where a prompt to sign up is
- * noise.
- *
- * How it behaves:
- * - A 64 px bar (`h-16`). On the public pages it is `sticky` and made of
- *   `.nav-material` (globals.scss): the page ground at 72% over a blur, with a
- *   scroll-edge line only once the page has scrolled under it. The contributor
- *   layout keeps it in the page (`sticky` false), so nothing floats over the
- *   annotation tool or the tutorial's tour.
- * - The current page is marked by weight and colour (NavLink), and Volunteer
- *   is the bar's one filled button.
- * - Menus open from their button (transform-origin at the trigger), close on
- *   Escape, on a click outside, and when the page changes. A closed menu is
- *   `inert`, so Tab never lands in it.
- * - The notification tray shows what is real: the profile reminder when the
- *   profile is unfinished, then under Earlier the user's last three entries
- *   of their own activity feed (notificationHistory), fetched from
- *   /api/extractUser the first time the tray opens.
- * - Messages: a campaign email is also a `message` entry in the feed. On load
- *   the bar asks /api/extractUser only whether one is unread (`{ unread: true
- *   }`), and shows the dot for it as for the unfinished profile. Opening the
- *   tray clears the dot at once, lists the unread messages under New, and
- *   then posts /api/notifications/seen (after the feed is read, so the tray
- *   still knows which were new). The phone menu has the same: the dot on its
- *   button, and a Notifications part with New and Earlier (NotificationLists,
- *   shared with the tray). Opening the menu reads the feed and marks the
- *   messages seen as the bell does.
- * - On a phone the menu is a panel under the bar, full width, with rows at
- *   least 48 px tall.
+ * - The signed-in pages keep it in the page (`sticky` false), so nothing floats
+ *   over the annotation tool.
+ * - The annotate shortcut follows the dashboard's own rule (annotateShortcut),
+ *   so the navbar cannot be used to skip onboarding.
+ * - A closed menu is `inert`, so Tab never lands in it.
+ * - On load it asks only whether a message is unread, for the dot. The feed is
+ *   read when the tray or the phone menu opens, and only then are the messages
+ *   marked seen, so the tray still knows which were new.
  */
 export default function Nav({ sticky = false }) {
   const router = useRouter();
@@ -128,10 +101,9 @@ export default function Nav({ sticky = false }) {
     return () => { cancelled = true; };
   }, [status]);
 
-  // The history is read once, the first time the tray opens, not on every page.
-  // A ref, not the state, marks it as asked for: setting state here would rerun
-  // this effect and its cleanup would drop the answer. Then, if a message was
-  // unread, the seen route marks them read.
+  // The feed is read once, the first time the tray opens. A ref, not state:
+  // setting state here would rerun this effect, and its cleanup would drop the
+  // answer.
   const historyAsked = useRef(false);
   const notificationsOpen = notificationMenuState || (menuState && phoneNotificationsOpen);
   useEffect(() => {
@@ -409,10 +381,8 @@ export default function Nav({ sticky = false }) {
                       </Link>
                     </li>
                   )}
-                  {/* Notifications open and shut from their own row.
-                      Shut, the row carries the unread dot, and the feed is
-                      read, and a message marked seen, only once the row is
-                      opened. */}
+                  {/* Closed, the row shows the unread dot. The feed is read, and
+                      a message marked seen, only once the row is opened. */}
                   <li data-menu-notifications className="border-b border-line-card">
                     {/* eslint-disable-next-line react/forbid-elements -- menu row, not a standalone button */}
                     <button
@@ -459,11 +429,7 @@ export default function Nav({ sticky = false }) {
 
 /**
  * The tray's New and Earlier lists, shared by the laptop bell and the phone
- * menu. New holds the messages that were unread when the feed was read, in the
- * profile reminder's row look without its warning colour. Earlier is the last
- * entries of the feed. On a phone the rows lose their side padding to line up
- * with the menu's other rows. A message that carries a page to open (`href`)
- * is a link to it, and following it closes the menu.
+ * menu. New holds the messages that were unread when the feed was read.
  */
 function NotificationLists({ unread, earlier, nothingNew, onNavigate, phone = false }) {
   const pad = phone ? "px-0" : "px-3";

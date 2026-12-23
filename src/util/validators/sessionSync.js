@@ -1,20 +1,13 @@
 /**
- * Keeping the browser's saved copy of a session (util/sessionCache) in step
- * with the account's session on the server.
- *
- * The annotate page keeps the batch in localStorage so it does not reload it
- * for every image. An answer sent from an out-of-date copy is refused ("That
- * image is not part of your current session."). The copy goes out of step when
- * the session is stopped, finished or replaced in another tab or on another
- * device, or when the tutorial's practice photos are written over it.
+ * Keeps the browser's saved copy of a session (util/sessionCache) in step with the
+ * server's. It goes out of step when the session is stopped, finished or replaced
+ * elsewhere, and an answer sent from it is then refused.
  */
 import { DEFAULT_MODEL_VERSION } from "./annotationGet";
 
 /**
- * Why annotationSubmit refused an image because of the session, sent as
- * `code` with the 409 and 403. MODEL_UPDATED: the photo's suggestions were
- * updated after the page loaded them, so the answer was given on suggestions
- * the server no longer has.
+ * Why annotationSubmit refused an image because of the session (`code`). MODEL_UPDATED:
+ * the photo's suggestions were updated after the page loaded them.
  */
 export const SESSION_CHANGED_CODES = Object.freeze({
   noSession: "NO_ACTIVE_SESSION",
@@ -61,15 +54,10 @@ export function modelVersionsDiffer(a, b) {
 }
 
 /**
- * What to do with the saved copy once the server has said what is active
- * (/api/annotationGet with an empty body):
- *   "keep"     it is the account's current session, or the server could not
- *              be asked (offline): the saved copy is all there is
- *   "replace"  another session is active: put that one in its place. Also
- *              the same session when any photo's suggestions were updated
- *              since the copy was saved, so a returning person answers on the
- *              updated suggestions
- *   "clear"    nothing is active any more: the saved copy is of an ended session
+ * What to do with the saved copy once the server has said what is active:
+ *   "keep"     it is the current session, or the server could not be asked
+ *   "replace"  another session is active, or this one's suggestions were updated
+ *   "clear"    nothing is active any more
  */
 export function cachedSessionCheck(cached, server) {
   if (!server || typeof server !== "object" || server.error) return "keep";

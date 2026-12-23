@@ -5,38 +5,15 @@ import { BOX_VISIBILITY_COPY } from "@/features/annotate/boxVisibility";
 import { EyeIcon, EyeOffIcon } from "../icons";
 
 /**
- * Contributor Step 2: the answers under the photo.
+ * The contributor's answers under the photo: what is still to decide, then Not
+ * obstructions, Obstructions and Not an object. Each object is a chip that opens its
+ * panel. Its eye hides the box on the photo.
  *
- * The objects still to decide, then two lists side by side, Not obstructions
- * and Obstructions, then any boxes marked Not an object. Each object is a chip
- * that opens its panel, which is where answers are given and changed. While
- * objects are still to decide, each list ends with empty dashed slots, so it
- * is clear that answers will go there.
+ * A box off the sidewalk or marked Not an object has left the photo, so its chip has no
+ * eye. Its panel shows it again, so the answer can be changed.
  *
- * Chips in the lists are plain white. Still-to-decide chips are dashed like
- * their boxes on the canvas: amber for a suggestion, green for a box the
- * contributor drew. A drawn box has a small green pencil before its name,
- * green like its box on the canvas.
- *
- * Each chip also has an eye that hides its box on the photo, so crowded boxes
- * can be drawn and fitted. A line at the top counts the hidden boxes, with
- * Show all.
- *
- * On a touch screen chips and their eyes are 40 px tall with 8 px between
- * them, so a finger can hit them. On a phone or tablet the lists sit in the
- * answers sheet, stacked in one column, and ObjectTraysPeek shows them at a
- * glance in the sheet's top part, which is always in view.
- *
- * A box answered not on the sidewalk is listed under Not obstructions. Its
- * box is off the photo, so its chip has no eye and is never shown as hidden.
- * The chip still opens the box's panel, which shows the box again, so the
- * answer can be changed. The same for a suggestion marked Not an object,
- * listed under Not an object, where its panel's Restore brings it back.
- *
- * With only a path (`pathOnly`) the empty-image line says "on the path".
- *
- * Presentational: ReactPictureAnnotation passes the lists from buildTrays.
- * Keeps the box-review-section id, which the tutorial points at.
+ * It only draws: buildTrays makes the lists. Keep the box-review-section id, which the
+ * tutorial points at.
  */
 type Trays = ReturnType<typeof buildTrays>;
 type TrayItem = Trays["toDecide"][number];
@@ -92,10 +69,7 @@ const toneClass = (tone: Tone, drawn: boolean) => {
   }
 };
 
-/**
- * A pencil: this box was drawn by the contributor, or by the annotator (their
- * chips use it too). Green like its box.
- */
+/** A pencil: this box was drawn by the person. Green like its box. */
 export function DrawnMark() {
   return (
     <svg
@@ -118,11 +92,7 @@ export function DrawnMark() {
 // A press on a chip never reaches the canvas
 const stopPress = (e: React.SyntheticEvent) => e.stopPropagation();
 
-/**
- * One object: its name opens the box's panel, and the eye beside it hides or
- * shows the box on the photo. A hidden object's chip is faded, with the eye
- * crossed out.
- */
+/** One object: its name opens the panel, and the eye hides or shows its box. */
 function Chip({ item, tone, actions }: { item: TrayItem; tone: Tone; actions: ChipActions }) {
   const { selectedId, onOpen, hidden } = actions;
   // Off the photo already (and Not an object), so nothing to hide or show
@@ -317,10 +287,8 @@ export interface SheetStepHeadingProps {
 }
 
 /**
- * The first row of the answers sheet in Step 1 on a phone or tablet, for both
- * roles: the step's name, with Show all and Hide all on the right, so a
- * hidden box is a tap away without pulling the sheet up. Show all says how
- * many are hidden. 40 px, the height of a chip.
+ * The answers sheet's first row: the step's name, with Show all and Hide all, so a hidden
+ * box is a tap away without pulling the sheet up.
  */
 export function SheetStepHeading({ heading, hiddenCount, boxCount, onShowAll, onHideAll }: SheetStepHeadingProps) {
   const button = cn("h-10 px-2 text-xs font-semibold text-primary rounded-control whitespace-nowrap", FOCUS);
@@ -348,11 +316,8 @@ export function SheetStepHeading({ heading, hiddenCount, boxCount, onShowAll, on
 type Peek = ReturnType<typeof buildPeekChips>;
 
 /**
- * Next beside "Still to decide" and "To decide" at the top of the sheet, both
- * roles. It is plain tinted text with a chevron, as a secondary action is in an
- * iOS sheet, so Next Image stays the one filled button. It dims the moment it
- * is pressed and comes back as the finger lifts. The button keeps the 44 px a
- * finger needs.
+ * Next at the top of the sheet. Plain text, so Next Image stays the one filled button,
+ * but still 44 px tall for a finger.
  */
 export function SheetNextButton({ onPress }: { onPress(): void }) {
   return (
@@ -405,11 +370,7 @@ const PEEK_TAG_CLASS: Record<string, string> = {
   removed: "bg-surface-subtle text-muted border border-line",
 };
 
-/**
- * Every object as a chip in one row that scrolls sideways, what is left
- * first, each with the pencil if it was drawn and a tag saying what it is. A
- * chip opens its box. The tour's Severity step points at it.
- */
+/** Every object as a chip in one row, what is left first, with a tag for its answer. */
 function PeekChips({ peek, selectedId, onOpen }: { peek: Peek; selectedId: string | null; onOpen(id: string): void }) {
   return (
     <ul
@@ -446,11 +407,9 @@ function PeekChips({ peek, selectedId, onOpen }: { peek: Peek; selectedId: strin
 }
 
 /**
- * The top of the answers sheet on a phone or tablet, always in view: how many objects are
- * still to decide with Next, every object as a chip in one row with what is left first, and a
- * line saying Step 3 is further up. Every row has a fixed height, so the sheet's collapsed
- * height, and with it the photo's, does not change as objects are answered. The touch tour
- * points at it (box-review-section-peek).
+ * The top of the answers sheet, always in view. Every row has a fixed height, so the
+ * photo does not resize as objects are answered. The touch tour points at it
+ * (box-review-section-peek).
  */
 export function ObjectTraysPeek({ trays, peek, selectedId, onOpen, onNext, sceneLine, onShowScene, hiddenIds = [], onShowAll, onHideAll, pathOnly = false }: ObjectTraysPeekProps) {
   const { toDecide, total, removed } = trays;

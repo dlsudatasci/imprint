@@ -2,28 +2,15 @@ import React from 'react';
 import { cn } from '../cn';
 
 /**
- * Imprint's icon set.
- *
- * Drawn by hand rather than taken from a library, so they match the crayon
- * style of the loading animation. A uniform geometric icon set would look
- * borrowed next to it.
- *
- * The wobble is built into the path geometry rather than applied by an SVG
- * filter, so each icon stands alone with nothing extra to mount on the page.
- * Strokes use `currentColor` and take their colour from surrounding text.
- *
- * Keep the set small. An icon should do work the label can't do on its own —
- * decoration beside a heading is not worth an icon.
+ * Imprint's icons, drawn by hand to match the loading animation. Strokes use
+ * `currentColor`. Keep the set small: an icon should say something the label cannot.
  */
 
 export interface IconProps extends Omit<React.SVGProps<SVGSVGElement>, 'children'> {
   /** Rendered square, in px. */
   size?: number;
   className?: string;
-  /**
-   * Accessible name. Leave unset for icons that sit next to a text label —
-   * they're decorative and get aria-hidden instead.
-   */
+  /** Accessible name. Leave unset beside a text label, and the icon gets aria-hidden. */
   title?: string;
 }
 

@@ -12,16 +12,9 @@ const COPY = AUTH_COPY.reset;
 import { EyeIcon, EyeOffIcon } from "@/ui";
 
 /**
- * Sets a new password, using the token and email carried in the reset link.
- *
- * Checks the token as soon as the page opens, so an expired link says so
- * straight away rather than after someone has typed a new password twice.
- *
- * That check is for convenience only. The endpoint verifies the token again
- * before changing anything.
- *
- * The length rule comes from MIN_PASSWORD_LENGTH and MAX_PASSWORD_LENGTH, the
- * server's own. Results are announced to screen readers.
+ * Sets a new password from the reset link. The token is checked on opening, so an
+ * expired link says so before anyone types. The endpoint checks it again before
+ * changing anything.
  */
 export default function ResetPassword() {
     const router = useRouter();

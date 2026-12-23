@@ -7,16 +7,8 @@ import { RESEARCHER_EMAIL } from "@/features/footerMain/footerCopy";
 import { ABOUT_COPY as COPY } from "./aboutCopy";
 
 /**
- * The About page: what Imprint is, why a person's own view of a sidewalk
- * matters, how the task goes, what a volunteer records, and who runs it.
- *
- * Written in general terms. aboutCopy.js says where each statement comes
- * from.
- *
- * Laid out as long-form reading: a display heading, one idea per section,
- * generous space, border-led surfaces, and the landing page's join card at
- * the end. Entirely static, no data and no session, apart from the join
- * card's button.
+ * The About page: what Imprint is, how the task goes, what a volunteer records
+ * and who runs it. The text is in aboutCopy.js.
  */
 
 const sectionY = "py-16 lg:py-24";

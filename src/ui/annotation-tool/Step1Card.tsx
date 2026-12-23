@@ -8,10 +8,7 @@ export interface Step1CardProps extends React.HTMLAttributes<HTMLDivElement> {
   photo: React.ReactNode;
   /** The answers under the photo (ObjectTrays) */
   answers: React.ReactNode;
-  /**
-   * The instructions' id. null for the landing page's preview and the guide's
-   * stills, which draw the card several times on one page.
-   */
+  /** The instructions' id. null where the card is drawn several times on one page. */
   instructionsId?: string | null;
   /** Step 1 answered Only a path: the paragraph about the path */
   pathOnly?: boolean;
@@ -30,20 +27,9 @@ export const step2PathParagraph = (touch = false) =>
     : "The dashed yellow boxes are suggested objects. Click each one, check its label, then answer whether it obstructs the path. You can also drag your mouse to box objects on the path that we missed, whether or not they obstruct.";
 
 /**
- * Contributors' Step 2 card, despite the file's name: the heading
- * (TRAY_COPY.stepHeading), the instructions, the photo in its grey well, and
- * the answers under it. One copy for the tool's desktop layout and the landing
- * page's preview of the task, so a change shows in both. Other attributes (a
- * class, data attributes) go on the card.
- *
- * The instructions are one short paragraph that names the two questions by
- * what they ask. They do not number them, since the box panel does. The boxes
- * to draw are the objects we missed, obstructing or not, but not objects off
- * the sidewalk.
- *
- * Once Step 1 is answered Only a path (`pathOnly`) the paragraph is about the
- * path, with no sidewalk question, in "tap" words on a touch screen (`touch`).
- * Before Step 1 is answered, and for a sidewalk, it is the paragraph above.
+ * Contributors' Step 2 card, despite the file's name, for the desktop layout and the
+ * landing page's preview. The instructions do not number the two questions, since the
+ * box panel does. With only a path (`pathOnly`) they are about the path.
  */
 export default function Step1Card({ photo, answers, instructionsId = "step1-instructions", pathOnly = false, touch = false, className, ...rest }: Step1CardProps) {
   return (

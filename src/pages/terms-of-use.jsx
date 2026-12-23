@@ -1,13 +1,7 @@
 /**
- * Route for /terms-of-use — informed consent form for study participation.
- *
- * Shares its layout with /privacy through LegalShell, so the two read as a
- * pair. Section content is written inline here rather than fetched.
- *
- * The text is the consent form's. Three lines differ from the form's first
- * version: who may participate (any device), the study period (no length
- * given), and the data collected (the device, browser and screen size
- * recorded).
+ * /terms-of-use: the informed consent form's text. Three lines differ from the
+ * form: who may take part (any device), the study period (no length given) and
+ * the data collected (it adds the device, browser and screen size).
  */
 import Page from '@/ui/page';
 import Link from 'next/link';

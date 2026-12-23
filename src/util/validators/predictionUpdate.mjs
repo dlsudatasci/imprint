@@ -1,25 +1,14 @@
 /**
- * The checks and the plan behind scripts/update-predictions.mjs, which writes
- * the obstruction classifier's proposed judgments after each retraining
- * cycle.
+ * The checks and the plan behind scripts/update-predictions.mjs.
  *
- * The detector and the sidewalk segmenter are trained once and do not change,
- * so a photo keeps the same boxes and masks. Each cycle refreshes only the
- * classifier's proposals, for the whole pool.
+ * The detector does not change after launch, so an image keeps its boxes. Each
+ * retraining cycle only adds the classifier's proposal to every suggestion,
+ * `proposedObstructs` and `obstructionProbability`, and sets the image's
+ * `modelVersion`.
  *
- * So an update only adds, to suggestions the image already has, the
- * classifier's proposal for each: `proposedObstructs` (true or false) and
- * `obstructionProbability` (0 to 1), and sets the image's `modelVersion`, the
- * served model version that every annotation records. A box's id, category,
- * position, confidence and every other field stay as they are. Nothing is
- * written unless every check passes: every image in the file exists, every
- * suggestion of each image gets exactly one proposal, and, unless partial
- * runs are allowed, every image served to contributors is in the file (the
- * whole pool is recomputed).
- *
- * `.mjs` with no `@/` imports, because the script imports it directly with
- * Node (only the mongodb driver, which the script needs anyway). Tests
- * import it normally.
+ * Nothing is written unless every check passes: every image exists, every suggestion
+ * gets exactly one proposal, and no served image is missing from the file, unless
+ * partial runs are allowed.
  *
  * The file the retraining pipeline writes:
  *
@@ -37,9 +26,10 @@
  *     ]
  *   }
  *
- * `decisionThreshold` is the cut-off chosen on the validation split
- * (Obstruction Classifier). Each proposal's `obstructs` must be its
- * probability at or above it, so a file whose two disagree is refused.
+ * `obstructs` must be true exactly when the probability is at or above
+ * `decisionThreshold`, or the file is refused.
+ *
+ * No `@/` imports, since the script loads this with plain Node.
  */
 
 import { ObjectId } from "mongodb";
@@ -113,17 +103,12 @@ export function validatePredictionFile(data) {
 }
 
 /**
- * What an update would write, checked against the images as they are.
+ * What an update would write: `problems` (nothing may be written while there are any),
+ * `updates` (one per image) and `counts`.
  *
- * `images` holds every image named in the file and every served image, each
- * with imageID, modelVersion, poolStatus and annotationList. Returns
- * `problems` (nothing may be written while there are any), `updates` (one per
- * image to change: its imageID, the modelVersion it had, the ids of its
- * suggestions, and its new annotationList) and `counts`.
- *
- * An image already at this modelVersion is skipped unless `force` is set, so a
- * run that stopped part way can be run again. Served images missing from the
- * file are a problem unless `allowPartial` is set.
+ * An image already at this modelVersion is skipped unless `force` is set, so a run that
+ * stopped can be run again. A served image missing from the file is a problem unless
+ * `allowPartial` is set.
  */
 export function planPredictionUpdate(data, images, { force = false, allowPartial = false } = {}) {
   const problems = [];
@@ -188,9 +173,8 @@ export function planPredictionUpdate(data, images, { force = false, allowPartial
 }
 
 /**
- * The bulkWrite operation for one planned update. It matches the image only
- * while it still has the modelVersion and the suggestions it was planned
- * from, so nothing changed since it was read is overwritten.
+ * The write for one image. It matches the image only as it was when planned, so no
+ * change is overwritten.
  */
 export function updateOperation(update, modelVersion, now = new Date()) {
   const filter = {
@@ -210,11 +194,7 @@ export function updateOperation(update, modelVersion, now = new Date()) {
 /** A session a contributor or annotator still has open */
 export const ACTIVE_SESSION_STATUS = "active";
 
-/**
- * A session with no activity for this many hours does not hold back an
- * update. 12 hours, so an update can go out the same day. There is no option
- * to lower it.
- */
+/** After this many hours without activity, a session no longer holds back an update. */
 export const INACTIVE_SESSION_HOURS = 12;
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -225,11 +205,8 @@ const toTime = (d) => {
 };
 
 /**
- * When a session was last in use: the latest of its createdAt, any telemetry
- * event of its user at or after createdAt, and the date of any pending
- * annotation of its user. Any event counts, a leaderboard view included, so
- * it errs towards treating a session as in use. Returns a Date, or null when
- * none of the three is a date.
+ * When a session was last in use: the latest of its start, any telemetry event of its
+ * user since, and any pending answer of theirs. Null when none has a date.
  */
 export function sessionLastActivity({ createdAt, telemetryTimes = [], pendingDates = [] } = {}) {
   const created = toTime(createdAt);
@@ -245,9 +222,8 @@ export function sessionLastActivity({ createdAt, telemetryTimes = [], pendingDat
 }
 
 /**
- * True when a session last in use at lastActivity holds back an update at
- * now: less than INACTIVE_SESSION_HOURS before it. A session with no date at
- * all is treated as in use.
+ * Whether a session holds back an update at `now`. One with no date at all counts as in
+ * use.
  */
 export function isBlockingSession(lastActivity, now = new Date()) {
   const last = toTime(lastActivity);
@@ -256,9 +232,8 @@ export function isBlockingSession(lastActivity, now = new Date()) {
 }
 
 /**
- * The counts, given each active session's _id and last activity:
- * { active, blocking, inactive, inactiveSessionIds }. The ids are the
- * sessions' own _ids, never user ids.
+ * The counts, { active, blocking, inactive, inactiveSessionIds }. The ids are the
+ * sessions', never a user's.
  */
 export function blockingSessionCounts(sessions = [], now = new Date()) {
   const inactiveSessionIds = [];
@@ -277,9 +252,8 @@ export function userIdValues(userId, ObjectIdClass = ObjectId) {
 }
 
 /**
- * Reads every active session and its user's latest activity, and counts the
- * sessions that hold back an update. The sessions are only read, never
- * changed: their owners can resume them.
+ * Counts the active sessions that hold back an update. They are only read, never
+ * changed.
  */
 export async function countBlockingSessions(db, { now = new Date() } = {}) {
   const sessions = await db
@@ -318,18 +292,11 @@ export async function countBlockingSessions(db, { now = new Date() } = {}) {
 const sessionsWord = (n) => (n === 1 ? "1 session has" : `${n} sessions have`);
 
 /**
- * Whether an update may be written, given the session counts.
- * annotationSubmit stores each contributor answer with the image record's
- * modelVersion, so a write while someone is answering would label answers
- * given on the old model's proposals with the new one. With --apply any
- * session with activity in the last INACTIVE_SESSION_HOURS refuses the write,
- * with no way round it. Sessions inactive for longer are left open and
- * ignored: the tool refuses an answer given on suggestions that have since
- * changed (MODEL_UPDATED) and loads the photos again. A run without --apply
- * only warns.
+ * Whether an update may be written. An answer is stored with the image's current
+ * modelVersion, so a write while someone is answering would label it with the wrong
+ * model. With --apply any session in use refuses it, and without it only warns.
  *
- * Returns { refuse, line, message }: line is the counts, always printed, and
- * message the refusal or warning, or null. Counts only, never a name.
+ * Returns { refuse, line, message }: `line` is the counts, always printed.
  */
 export function activeSessionCheck({ active = 0, blocking = 0, inactive = 0 } = {}, { apply = false } = {}) {
   const h = INACTIVE_SESSION_HOURS;
@@ -359,17 +326,11 @@ export function sessionLogFields(sessions) {
 }
 
 /**
- * The write step of update-predictions.mjs, for a plan with no problems.
- * Counts the sessions first (countBlockingSessions). Without `apply`, or with
- * any session that had activity in the last INACTIVE_SESSION_HOURS, nothing
- * is written. Otherwise writes every planned update and, when any image
- * changed, logs MODEL_PREDICTIONS_UPDATED with the session counts. The
- * sessions are not changed in any way.
+ * Writes a plan with no problems and logs MODEL_PREDICTIONS_UPDATED. Without `apply`,
+ * or while any session is in use, it writes nothing.
  *
- * Returns { activeSessions, blockingSessions, inactiveSessions,
- * inactiveSessionIds, sessionsLine, message, refused, written, modified,
- * unchanged, logged }, where unchanged is the number of planned images that
- * changed between the read and the write and were left alone.
+ * Returns the session counts and { message, refused, written, modified, unchanged,
+ * logged }. `unchanged` images were changed by someone else meanwhile, and left alone.
  */
 export async function runPredictionUpdate(db, { data, updates, counts }, { apply = false, partial = false, now = new Date() } = {}) {
   const sessions = await countBlockingSessions(db, { now });

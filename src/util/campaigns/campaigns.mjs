@@ -3,27 +3,19 @@ import { publicPhotoCount } from "../publicPhotoCount.mjs";
 import { escapeHtml } from "../escapeHtml.mjs";
 
 /**
- * Participant email campaigns. Plain Node with no `@/` imports, so the
- * sender, the route and tests share one definition.
+ * The participant email campaigns. Plain Node with no `@/` imports, so the sender, the
+ * route and the tests share one definition.
  *
- * Each campaign is a record:
+ * Each campaign has:
  * - `id`, also the `campaign` field of every send in `email_sends`
- * - `audience(db, now)`: who it goes to, with how many were left out and why
+ * - `audience(db, now)` or `sort(db, now)`: who it goes to, and who was left out and why
  * - `variant(user)`: which version of the words
- * - `message(user, variant, links)`: `{ subject, text, html }` for the email
- *   and `{ title, activity }` for the bell
+ * - `message(user, variant, links)`: `{ subject, text, html }` for the email and
+ *   `{ title, activity }` for the bell
  *
- * The words are the approved ones, so change them only with approval. No em
- * dashes and no semicolons, checked by campaigns.test.js.
- *
- * Three more kinds are each also a bell message that opens a page: the
- * community milestones (`milestone-1000` to `milestone-2500`), the inactivity
- * reminder (`inactivity-1` to `inactivity-3`) and the exit questionnaire
- * invitation (`exit-questionnaire`, by hand only). A kind sent more than once
- * is several campaigns, one per round, so the unique index on `{ campaign,
- * userId }` still means one email per person per round. Each campaign also
- * has `sort(db, now)`, which the sender calls: `{ eligible, excluded, failed,
- * info? }`. Their words are checked by eventCampaigns.test.js.
+ * A kind sent more than once is one campaign per round, so one email per person and
+ * campaign still holds. The words were approved, so change them only with approval. No
+ * em dashes and no semicolons (tested).
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -44,11 +36,8 @@ export const LOGO_PATH = "/images/email/logo.png";
 export const LOGO_ALT = "Imprint";
 
 /**
- * The labels of the two buttons the confirm email names: the dashboard's
- * `confirmEmail` (dashboardCopy.js) and Check your inbox's `resend`
- * (authCopy.js). Written out here because this file stays plain Node, and
- * campaigns.test.js reads them from those copy files, so the email cannot
- * drift from the buttons.
+ * The names of the buttons the confirm email mentions. Written out here, since this
+ * file is plain Node. campaigns.test.js checks them against the buttons.
  */
 export const CONFIRM_BUTTON_LABEL = "Confirm Your Email to Start";
 export const RESEND_BUTTON_LABEL = "Send a new link";
@@ -63,8 +52,8 @@ const firstSessionLine = `You can start with just ${FIRST_SESSION.photos} photos
 const whatYouDo = "You look at street photos from Metro Manila and tell us what gets in your way on the sidewalk. It works on your phone, tablet or desktop.";
 
 /**
- * The words of `welcome-nudge`, per variant. `paragraphs` are the body before
- * the animation, `after` the body after it and before the button.
+ * The words of `welcome-nudge`, per variant. `after` comes between the animation and
+ * the button.
  */
 export const WELCOME_NUDGE_COPY = Object.freeze({
   start: Object.freeze({
@@ -118,10 +107,8 @@ const BLUE = "#004aad";
 const p = (text) => `<p style="color:${BLACK};font-size:16px;line-height:1.6;margin:0 0 16px">${escapeHtml(text)}</p>`;
 
 /**
- * The logo and the word Imprint side by side, centered at the top, both
- * linked to the site. A one-row table, which Gmail and Outlook both keep on
- * one line, centered by `align="center"` for Outlook and `margin:0 auto` for
- * the rest.
+ * The logo and the name at the top. A one-row table, which Gmail and Outlook both keep
+ * on one line, with `align` for Outlook and `margin` for the rest.
  */
 function header(origin) {
   return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 auto 24px"><tr>
@@ -131,21 +118,11 @@ function header(origin) {
 }
 
 /**
- * The email and the bell entry for one person, from a campaign's words `c`:
- * `{ subject, paragraphs, after?, animation?, button, bell }`. `links` is `{
- * origin, action, unsubscribe, oneClick }`: the site without a trailing
- * slash, the button's address, the stop page and the one-click address for
- * the List-Unsubscribe header. Every campaign has the same look: the logo
- * header, black text, one blue button with its link written under it, the
- * sign-off and the stop line. `welcome-nudge` and the inactivity reminder
- * have the animation (the reminder), in the html only. The milestones and the
- * exit questionnaire invitation do not.
+ * The email and the bell entry for one person, from a campaign's words `c`: `{ subject,
+ * paragraphs, after?, animation?, button, bell, secondary? }`. `links` is `{ origin,
+ * action, unsubscribe, oneClick }`. The animation is in the html only.
  *
- * `secondary: { button, path }` (the leaderboard announcement) adds a second
- * button under the main one, white with a blue border and blue text. With it,
- * both buttons are built as tables (`buttonTable`), the same size, each with
- * its link written under it, and the plain text lists both links. Without it
- * the single button is unchanged.
+ * `secondary: { button, path }` adds a second button, and then both are built as tables.
  */
 function renderMessage(user, links, c) {
   const hello = greeting(user?.username);
@@ -213,13 +190,9 @@ export const BUTTON_WIDTH = 240;
 export const BUTTON_HEIGHT = 44;
 
 /**
- * A button that holds up in Gmail and Outlook: a one-cell table whose cell
- * carries the colour (`bgcolor` and `background-color`), the border and a
- * fixed width and height, so Outlook's Word engine, which ignores padding and
- * width on a link, still draws it whole. The link inside is a block with the
- * same width and line height, so in Gmail and the rest the whole button is
- * clickable. Outlook squares the corners. `href` is already escaped.
- * "primary" is white on blue, "secondary" blue on white with a blue border.
+ * A button that works in Gmail and Outlook: a one-cell table with a fixed size, since
+ * Outlook ignores padding and width on a link. The link fills it, so all of it can be
+ * clicked. `href` is already escaped. `kind` is "primary" or "secondary".
  */
 function buttonTable(href, label, kind) {
   const fill = kind === "primary" ? BLUE : "#ffffff";
@@ -237,14 +210,9 @@ function welcomeNudgeMessage(user, variant, links) {
 }
 
 /**
- * Sorts every contributor into the audience or one reason for leaving them
- * out. Annotators and admins are never counted at all. Reads `users`,
- * `annotations` (completed ones, `userId` stored as a string or an ObjectId)
- * and this campaign's `email_sends`.
- *
- * Returns `{ eligible: [user], excluded: { reason: count }, failed: [user] }`.
- * `failed` are those whose earlier send failed and who would otherwise be in
- * the audience now, for the retry-failed mode.
+ * Sorts every contributor into the audience or one reason for leaving them out: `{
+ * eligible: [user], excluded: { reason: count }, failed: [user] }`. `failed` are those
+ * whose earlier send failed and who would be in the audience now, for retry-failed.
  */
 export async function sortAudience(db, campaignId, now = new Date()) {
   const users = await db
@@ -408,9 +376,8 @@ function contributorAccounts(db) {
 }
 
 /**
- * The sends of some campaigns: campaign id, then user id, to `{ status, at }`.
- * A claim left "sending" for long counts as failed, as in sortAudience. `at`
- * is when the email went (or was claimed, for one going out now).
+ * The sends of some campaigns: campaign id, then user id, to `{ status, at }`. One left
+ * "sending" for long counts as failed.
  */
 async function sendsByCampaign(db, campaignIds, now) {
   const out = new Map(campaignIds.map((id) => [id, new Map()]));
@@ -427,9 +394,8 @@ async function sendsByCampaign(db, campaignIds, now) {
 }
 
 /**
- * Each person's latest finished photo, as a time: a completed annotation that
- * is not an annotator's. A person is in the map once they have one, with
- * `null` when none of theirs has a usable date.
+ * Each contributor's latest finished photo, as a time. `null` when they have one but
+ * none with a usable date.
  */
 async function latestPhotoTimes(db) {
   const latest = new Map();
@@ -452,10 +418,9 @@ const BASE_REASONS = ["noEmail", "pilot", "optedOut"];
 const SEND_REASONS = ["alreadySent", "failedBefore"];
 
 /**
- * Sorts contributors for one of these campaigns: the reasons every campaign
- * shares (no address, a pilot, opted out, already sent), then the campaign's
- * own `reasonFor(user, id)`, then a failed earlier send last, so `failed`
- * holds only people who would be in the audience now.
+ * Sorts contributors for a campaign: the shared reasons first, then its own
+ * `reasonFor(user, id)`, then a failed send, so `failed` holds only people who would be
+ * in the audience now.
  */
 function sortContributors(users, sent, ownReasons, reasonFor) {
   const excluded = Object.fromEntries([...BASE_REASONS, ...ownReasons, ...SEND_REASONS].map((r) => [r, 0]));
@@ -502,10 +467,8 @@ export function milestoneDue(count, milestones = MILESTONES) {
 }
 
 /**
- * A community milestone. It goes to contributors with a finished photo of
- * their own, and only while it is the highest milestone reached: one the
- * count passed without it being sent is never sent afterwards. `info` says
- * the count it read and whether this milestone is the one due.
+ * A community milestone, to contributors with a finished photo. Sent only while it is
+ * the highest one reached, so one that was passed is never sent late.
  */
 function milestoneCampaign(milestone, next) {
   const id = `milestone-${milestone}`;
@@ -533,15 +496,9 @@ const inactivityId = (round) => `inactivity-${round}`;
 const INACTIVITY_IDS = Object.freeze(Array.from({ length: INACTIVITY_ROUNDS }, (_, i) => inactivityId(i + 1)));
 
 /**
- * Round `round` of the inactivity reminder: to a contributor whose latest
- * finished photo is at least 5 days old, who has had exactly the rounds
- * before this one, and (after the first) who finished a photo since the
- * previous reminder. So one quiet spell is one email, and nobody has more
- * than three.
- *
- * Left out as: `noPhoto` (welcome-nudge is theirs), `otherRound` (an earlier
- * round has not gone to them), `active` (a photo in the last 5 days),
- * `notBack` (no photo since the previous reminder).
+ * Round `round` of the inactivity reminder: to a contributor with no photo for 5 days,
+ * who has had exactly the rounds before and, after the first, finished a photo since
+ * the last one. So one quiet spell is one email, and nobody gets more than three.
  */
 function inactivityCampaign(round) {
   const id = inactivityId(round);
@@ -573,10 +530,8 @@ function inactivityCampaign(round) {
 }
 
 /**
- * The exit questionnaire invitation: to every contributor account, with or
- * without a photo and whatever its age. Sent by hand at the close of the
- * study, never by the daily task (`manualOnly`, which the sender obeys
- * whatever CAMPAIGN_AUTOSEND says).
+ * The exit questionnaire invitation, to every contributor. Sent by hand only
+ * (`manualOnly`), whatever CAMPAIGN_AUTOSEND says.
  */
 export const exitQuestionnaire = eventCampaign({
   id: EXIT_QUESTIONNAIRE_ID,
@@ -590,11 +545,9 @@ export const exitQuestionnaire = eventCampaign({
 });
 
 /**
- * The leaderboard announcement, sent once by hand: to contributors with at
- * least one finished photo of their own, never by the daily task
- * (`manualOnly`). `holdSameDay` would hold back anyone emailed in the last 20
- * hours. It is off here, since this is a one-off email. `holdSameDay` stays
- * in the sender for any later manual campaign.
+ * The leaderboard announcement, to contributors with a finished photo. Sent once, by
+ * hand only. `holdSameDay` would hold back anyone emailed in the last 20 hours, and is
+ * off for this one.
  */
 export const leaderboardAnnouncement = eventCampaign({
   id: LEADERBOARD_ANNOUNCEMENT_ID,
@@ -620,11 +573,8 @@ export const CAMPAIGNS = Object.freeze(
 );
 
 /**
- * A family is a kind of email sent in rounds, named as one in
- * CAMPAIGN_AUTOSEND, in a dry run and in a preview. `preview` is what a
- * preview of the family sends: the first milestone (with its next goal) and
- * the last (with none), and one inactivity reminder, since its rounds read
- * the same.
+ * A family is a kind of email sent in rounds, named as one in CAMPAIGN_AUTOSEND.
+ * `preview` is what a preview of it sends.
  */
 export const FAMILIES = Object.freeze({
   milestone: Object.freeze({ members: milestoneCampaigns, preview: Object.freeze([milestoneCampaigns[0], milestoneCampaigns.at(-1)]) }),

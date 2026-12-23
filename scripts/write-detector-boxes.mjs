@@ -1,42 +1,20 @@
 /**
- * Writes the frozen detector's boxes into every image a contributor can be
- * served, once, before the first contributor. Run it before set-tau.mjs.
+ * Writes the trained detector's boxes onto every image a contributor can be served, once,
+ * before the first contributor and before set-tau.mjs. The suggestions an image had are
+ * kept in step3AnnotationList. The input file and every check are in
+ * src/util/validators/detectorBoxes.mjs. If one check fails, nothing is written.
  *
- * For every served and reserve image it keeps the current annotationList (the
- * Step 3 suggestions annotators were shown on reference images) in
- * step3AnnotationList, writes the detector's boxes as the new annotationList,
- * and sets modelVersion (v0-..., since no classifier proposal exists yet),
- * detectorVersion, segmenterVersion and detectorBoxesWrittenAt.
+ * It refuses to write while any session had activity in the last 12 hours, as
+ * update-predictions.mjs does. Older ones are left open, and the site loads their photos
+ * again. A second run changes nothing.
  *
- * The input file and every check are described in
- * src/util/validators/detectorBoxes.mjs. In short: every image in the file
- * must exist, be served or reserve (never model_dev) and have the file's
- * size, every served and reserve image must be in the file, no contributor
- * may have answered it, and nothing else may have written
- * step3AnnotationList. If anything fails, nothing is written. An image
- * already at the file's detectorVersion is skipped, so a second run changes
- * nothing.
- *
- * It never writes while anyone may be answering, like update-predictions.mjs:
- * a session in use holds the old suggestion ids, so its answers would be
- * refused, and its stored answers would carry a model version it was not
- * shown. With --apply it reads the sessions whose status is "active" just
- * before writing, and if any had activity in the last 12 hours it prints only
- * the counts, writes nothing and exits with code 1. There is no option to
- * override it. Sessions with no activity for 12 hours or more are left open
- * and ignored: the new modelVersion makes the site load their photos again.
- * Without --apply the same counts are printed with a warning.
- *
- * Without --apply it only checks and reports, and writes nothing. It prints
- * counts and image ids only, never a username.
+ * Without --apply it only checks and reports.
  *
  * Options:
  *   --input <file>     Path to the detector boxes JSON (required)
- *   --apply            Write the boxes (refused while any session had
- *                      activity in the last 12 hours)
- *   --skip-answered    Leave images a contributor has answered as they are
- *                      and count them (staging after the pilot only, never
- *                      production)
+ *   --apply            Write the boxes
+ *   --skip-answered    Leave images a contributor has answered as they are and count them
+ *                      (on a test server only, never production)
  *
  * Usage:
  *   node --env-file=.env scripts/write-detector-boxes.mjs --input s1_detector_boxes.json

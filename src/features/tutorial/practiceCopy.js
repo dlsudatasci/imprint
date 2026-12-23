@@ -1,21 +1,10 @@
 /**
- * The words of the practice on the first tutorial photo.
+ * The words of the practice, one short line a step, with a touch version where a
+ * phone does it differently. Length and style are tested (practiceCopy.test.js).
  *
- * One short line a step, in the order of PRACTICE_STEPS (practiceSteps.js), with a touch version
- * where a phone or tablet does it differently: "tap" for "click", Add box for dragging out a box,
- * and the Step 3 line at the top of the answers sheet. Each line is at most PRACTICE_LINE_WORDS
- * words, with no em dash and no semicolon (practiceCopy.test.js checks), and no touch line says
- * "click". A step may have a `note`, shown grey under its line as the tour's notes are. A line has
- * 22 words at most: step 6 says why the car is not on the path, and step 7 that a missed object is
- * boxed whether or not it obstructs. Step 7 on touch has a second line (`touchFit`) for once Add
- * box has made the new box.
- *
- * Only steps 3 and 6 say which answer to choose, both about whether the
- * object is on the path, which the photo settles. The obstruction question
- * and the severity are the contributor's own answers: the tree's panel shows
- * the model's hint, and no line here may suggest that either has a right
- * answer. The first step, Step 1, also says which answer to choose: the photo
- * has a sidewalk raised on a curb, which the photo settles too.
+ * Only Step 1 and the two questions about the path say which answer to choose, since
+ * the photo settles those. No line may suggest a right answer for the obstruction or
+ * its severity: the panel shows the model's hint, and those are the person's own.
  */
 
 /** The most words a line may have */
@@ -27,11 +16,7 @@ export const PRACTICE_COPY = Object.freeze({
   skip: "Skip practice",
   /** Read out with the check mark after a step */
   stepDone: "Done",
-  /**
-   * Where the tour is, under the top bar or the navbar. Shown once, on the
-   * first photo of a contributor's first real session, where the tour is
-   * (annotate.jsx).
-   */
+  /** Where the tour is. Shown once, on a contributor's first real photo. */
   reminder: "You can find more information by clicking the Tour button at the top of the page.",
   // On a phone or tablet the button is the ? in the top bar
   touchReminder: "You can find more information by tapping the ? button at the top of the screen.",
@@ -98,11 +83,8 @@ export function practiceNote(key) {
 }
 
 /**
- * A step's line in the wording for this input: "touch" on the sheet layout and
- * wherever a finger is the primary pointer (tourWordsFor), else "pointer".
- * `variant` names another line of the step for a state within it, as
- * practiceTargets gives it (`line`): "touchFit" at step 7 on touch once the
- * new box is there. A variant the step does not have is ignored.
+ * A step's line in the wording for this input ("touch" or "pointer"). `variant` names
+ * another line of the step (practiceTargets' `line`), ignored if it has none.
  */
 export function practiceLine(key, words = "pointer", variant = null) {
   const line = PRACTICE_COPY.lines[key];

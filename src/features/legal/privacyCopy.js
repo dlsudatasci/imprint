@@ -1,27 +1,15 @@
 /**
- * The Privacy Policy's text, kept as data so tests can check it: no em dashes
- * and no semicolons, and every question on the profile form is named
- * (privacyCopy.test.js, against PROFILE_QUESTIONS).
+ * The Privacy Policy's text. No em dashes and no semicolons, and every question
+ * on the profile form is named (tested).
  *
- * The policy must match what Imprint collects: every question the profile form
- * asks, the questionnaires, the activity log and the device details.
- *
- * Where each part comes from:
- * - Account: register.js (username, email, bcrypt hash), choose-username.js
- *   (Google's email, name and picture link are stored), consentAgreedAt and
- *   ageConfirmedAt on both.
- * - Profile: profileFields.js (PROFILE_QUESTIONS), the server's allowlists.
- * - Contributions and activity: the consent form's confidentiality section
- *   ("your annotations, the interface actions you take, the time you spend,
- *   and your questionnaire responses"), plus the device class, browser family
- *   and screen size recorded per image. The consent form's own list does not
- *   name the device details. If that telemetry is ever removed, remove its
- *   line here.
- * - Protection, retention, deletion and the dataset: the consent form, word
- *   for word where it can be. The retention line is the consent form's.
- * - Cookies and storage: [...nextauth].js (a day, or 30 days with Remember
- *   me, and Google sign-ins always 30), sessionCache.js and the landing
- *   page's intro timestamp. Imprint has no analytics or advertising scripts.
+ * It must match what Imprint collects. Where each part comes from:
+ * - Account: register.js and choose-username.js.
+ * - Profile: profileFields.js.
+ * - Contributions, protection, retention and deletion: the consent form. The
+ *   device details are not in the form, so if that telemetry is removed, remove
+ *   its line here.
+ * - Cookies and storage: [...nextauth].js, sessionCache.js and the landing
+ *   page's intro timestamp.
  * - Other services: Google sign-in, and the map tiles from CARTO.
  *
  * Nothing here names the study's hypotheses or the reference images.

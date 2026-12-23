@@ -12,12 +12,8 @@ import "leaflet/dist/leaflet.css";
 import boundaries from "@/data/cityBoundaries.json";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
-// Fallback palette, cycled by feature order. A city can override this by
-// setting `properties.color` in cityBoundaries.json — prefer doing that, since
-// index-based colors shift as soon as someone reorders the GeoJSON. Muted and
-// deliberately one family: these are drawn from the illustration palette in
-// SidewalkLoader (sage, clay, ochre) plus a desaturated brand blue, so they
-// read as categories rather than decoration.
+// Fallback palette, by feature order. Prefer `properties.color` in
+// cityBoundaries.json, since these shift when the GeoJSON is reordered.
 const CITY_COLORS = ["#2f5d8f", "#8f9b6f", "#c1703f", "#6f7f96", "#a8894f", "#7a6a8c", "#4f8878"];
 
 function getCityColor(feature, index) {
@@ -42,10 +38,8 @@ function FitBounds() {
   return null;
 }
 
-// Leaflet caches the container size and only reloads tiles when told the size
-// changed. Toggling fullscreen resizes via CSS, which it can't detect, so the
-// map would keep painting at the old dimensions — grey gaps around the edges.
-// The delay lets the CSS transition land before we measure.
+// Leaflet keeps the old size when fullscreen resizes the map through CSS, which
+// leaves gray gaps. The delay lets the CSS transition finish first.
 function InvalidateOnResize({ isFullscreen }) {
   const map = useMap();
   useEffect(() => {
@@ -56,19 +50,9 @@ function InvalidateOnResize({ isFullscreen }) {
 }
 
 /**
- * Mouse-wheel zoom, and dragging and pinching with fingers.
- *
- * MapContainer reads its options only once, when the map is created, so the
- * handlers are switched here instead:
- *   - fullscreen: dragging, wheel and pinch zoom always on;
- *   - inline with a mouse: the map drags, and wheel zoom turns on once the map
- *     is clicked and off again when the pointer leaves it, so scrolling down
- *     the page past the map never gets caught by the map;
- *   - inline on a phone or tablet (`touch`): one finger scrolls the page and
- *     two fingers move and zoom the map, as maps embedded in web pages do.
- *     Otherwise a swipe that begins on the map would move it instead of the
- *     page. Leaflet then marks the map `touch-action: pan-x pan-y`, so the
- *     browser scrolls.
+ * Switches zoom and dragging, since MapContainer reads its options only once.
+ * Fullscreen has everything on. Inline, the map must not trap someone scrolling
+ * past it: wheel zoom needs a click first, and a phone needs two fingers.
  */
 function ZoomControlByMode({ isFullscreen, touch }) {
   const map = useMap();
@@ -106,10 +90,8 @@ const ONE_FINGER_SLOP_PX = 10;
 const HINT_MS = 1200;
 
 /**
- * Inline on a phone or tablet: a one-finger swipe on the map scrolls the page,
- * and a short note on the map says how to move it instead. Gone once two
- * fingers are down, and soon after the finger lifts. Passive listeners, so the
- * page's scrolling is never held up.
+ * On touch, a one-finger swipe on the map scrolls the page, and a short note says
+ * how to move the map. Passive listeners, so scrolling is never held up.
  */
 function TwoFingerHint({ active, onChange }) {
   const map = useMap();
@@ -153,12 +135,9 @@ function TwoFingerHint({ active, onChange }) {
 }
 
 /**
- * Clicking empty map clears the selected city.
- *
- * Leaflet also fires the map's click handler when a city is clicked, so the
- * city handler marks the event and this checks for that mark. Marking the event
- * is better than stopping propagation, which would also block Leaflet's own
- * handling of the click.
+ * Clicking empty map clears the selected city. Leaflet also fires this when a city
+ * is clicked, so the city handler marks the event. Stopping propagation would
+ * block Leaflet's own handling.
  */
 function MapDeselect({ onCitySelect }) {
   useMapEvents({
@@ -170,12 +149,8 @@ function MapDeselect({ onCitySelect }) {
 }
 
 /**
- * The city outlines drawn on the map.
- *
- * react-leaflet attaches these handlers once when the layer is built, so they
- * keep whatever `selectedCity` was at that moment and never see a later value.
- * Changing the `key` rebuilds the layer on each selection, which is blunt but
- * reliable.
+ * The city outlines. react-leaflet attaches the handlers once, so they would keep
+ * an old `selectedCity`. A new `key` rebuilds the layer on each selection.
  */
 function CityPolygons({ selectedCity, onCitySelect }) {
   const styleFunc = useCallback(
@@ -217,11 +192,7 @@ function CityPolygons({ selectedCity, onCitySelect }) {
   );
 }
 
-/**
- * The map's credits. OpenStreetMap's license and CARTO's basemap terms both ask
- * for them on the map itself. Added here without Leaflet's own "Leaflet"
- * prefix, small, in the corner the zoom buttons do not use.
- */
+/** The map's credits, which OpenStreetMap and CARTO ask for on the map itself. */
 function MapAttribution() {
   const map = useMap();
   useEffect(() => {
@@ -240,21 +211,10 @@ export const MAP_COPY = Object.freeze({
 export const MAP_HEIGHT_CLASS = "h-[280px] sm:h-[320px] lg:h-[380px]";
 
 /**
- * The interactive city map on the landing page. Clicking a city filters the
- * figures underneath it.
+ * The landing page's map. Clicking a city filters the figures under it.
  *
- * Must be loaded through a dynamic import with `ssr: false` — see hero.jsx.
- * Leaflet uses `window` as soon as it is imported, so pulling this into a
- * server-rendered page breaks the build.
- *
- * Inline, wheel zoom starts once the map is clicked, and on a phone or tablet
- * one finger scrolls the page while two move the map. The map sits partway
- * down the page, and one that captures scrolling traps anyone trying to scroll
- * or swipe past it. Fullscreen enables everything (ZoomControlByMode).
- *
- * It is 280 px tall on a phone, 320 on a tablet and 380 beside the welcome on a
- * desktop, about the height of the text it sits beside, so it supports the page
- * instead of taking it over. The skeleton in hero.jsx keeps the same heights.
+ * Load it with `ssr: false` (hero.jsx): Leaflet uses `window` on import. The
+ * skeleton in hero.jsx has the same heights.
  */
 export default function CityMap({ selectedCity, onCitySelect }) {
   const [isFullscreen, setIsFullscreen] = useState(false);

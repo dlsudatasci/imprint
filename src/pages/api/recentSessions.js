@@ -21,10 +21,8 @@ const ANNOTATION_FIELDS = {
 const IMAGE_FIELDS = { imageID: 1, url: 1, imageUrl: 1, src: 1 };
 
 /**
- * The photos with these ids, keyed by both their _id and their imageID as
- * text. Sessions have stored photos as ObjectIds, as ObjectId strings and
- * (completedImageIDs, today) as the numeric Image.imageID, so all three have
- * to be found.
+ * The photos with these ids, keyed by both _id and imageID as text, since sessions have
+ * stored them as ObjectIds, as text and as the numeric imageID.
  */
 async function imagesById(db, ids) {
   if (ids.length === 0) return new Map();
@@ -51,23 +49,12 @@ function thumbnails(ids, images) {
 }
 
 /**
- * GET|POST /api/recentSessions — the session history shown on the dashboard.
+ * GET|POST /api/recentSessions — the dashboard's session history, `?offset=0&limit=5`
+ * by default. `hasMore` says whether there are older ones. The active session comes
+ * first on the first page, and is not one of the five.
  *
- * Returns finished sessions a page at a time: `?offset=0&limit=5` by default,
- * the five most recent, and `hasMore` when there are older ones, for the
- * dashboard's Show more. Any active session comes first on the first page only,
- * flagged, so the dashboard can offer Resume within the same list, and is not
- * one of the five. Each session sends every photo's obstruction count in order,
- * the cities it was in by name, and five thumbnails.
- *
- * Sessions where nothing was completed are excluded, so opening a batch and
- * leaving immediately doesn't produce an empty row.
- *
- * The annotations and the photos of every session on the page are read
- * together, one query each, with only the fields used here.
- *
- * Annotators get their sessions too. Their rows have no accessibility
- * average, since annotators answer no scene-level questions (see below).
+ * Sessions with nothing completed are left out. Annotators' sessions have no
+ * accessibility average.
  */
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "POST") {
@@ -135,11 +122,9 @@ export default async function handler(req, res) {
         chartData.push(countObstructions(ann));
         if (!ann) continue;
 
-        // On the scale where higher is better, 5 Unobstructed, rows answered
-        // before 22 Oct 2026 turned round (validators/sceneScale.mjs). The
-        // fields before sceneLevel (sceneRatings, the 1 to 10 slider's
-        // accessibilityRating) are left out: no one knows which way they ran,
-        // and the public figure never counted them.
+        // Higher is better: rows answered before 22 Oct 2026 are turned round
+        // (validators/sceneScale.mjs). Fields from before sceneLevel are left out,
+        // since it is not known which way they ran.
         const rating = sceneAnswersOf(ann)?.overallAccessibility;
         if (rating !== undefined && rating !== null) {
           totalScore += Number(rating);
@@ -150,10 +135,8 @@ export default async function handler(req, res) {
         }
       }
 
-      // A batch tops up from other cities when the user's own run dry, so a
-      // session can legitimately span several. They are named, most photos
-      // first ("Makati, San Juan and 2 more"). null when no annotation names
-      // a city, and the row then shows the date alone.
+      // A session can cover several cities, since a batch is filled from others when
+      // one runs out. null when no annotation names one.
       const places = sessionPlaces(photosByCity);
 
       return {

@@ -1,18 +1,14 @@
 import { ObjectId } from "mongodb";
 
 /**
- * The contributors' leaderboard: who has annotated the most photos properly.
- * Plain Node, the database handed in, so the count can be tested on a fake one
- * and run from a script.
+ * The contributors' leaderboard. Plain Node, with the database handed in.
  *
- * A photo counts when it is a contributor's completed annotation and was not
- * last saved in a rushed session, one answered too fast. The model repository
- * applies the same rule to the retraining data (`quality/screens.py`,
- * `screen2`). The two must agree: `leaderboard.fixture.json` is run through
- * both.
+ * A photo counts when it is a contributor's completed annotation and was not last saved
+ * in a rushed session, one answered too fast. The model repository applies the same
+ * rule to the retraining data (`quality/screens.py`), and `leaderboard.fixture.json` is
+ * run through both.
  *
- * Nothing here leaves the server but a name and a count. `userKey` (the
- * account's `_id` as text) is internal.
+ * Only a name and a count leave the server. `userKey` is internal.
  */
 
 // That rule's session thresholds, as in screens.py (S2_MEDIAN_IMAGE_MS,
@@ -48,9 +44,8 @@ export function isContributor(user) {
 }
 
 /**
- * Each person's sessions by start time, to place an event or an annotation in
- * its session: the latest one started at or before it (screens.py,
- * `SessionIndex`). A session with no `createdAt` is never a placement.
+ * Each person's sessions by start time. An event belongs to the latest one started at
+ * or before it. Sessions with no `createdAt` are left out.
  */
 export function sessionIndex(sessions) {
   const byPerson = new Map();
@@ -78,9 +73,8 @@ export function sessionIndex(sessions) {
 }
 
 /**
- * The sessions the quality rule excludes as rushed, as a Map of session id to
- * its reasons. Only IMAGE_SUBMITTED is read: a photo sent again is
- * IMAGE_RESUBMITTED, so each photo is timed once.
+ * The sessions left out as rushed, by session id, with the reasons. Only
+ * IMAGE_SUBMITTED is read, so each photo is timed once.
  */
 export function rushedSessions(sessions, telemetry, index = sessionIndex(sessions)) {
   const bySession = new Map();
@@ -116,9 +110,8 @@ export function rushedSessions(sessions, telemetry, index = sessionIndex(session
 }
 
 /**
- * For each contributor with at least one counted photo:
- * `{ userKey, photos, lastPhotoAt }`, `lastPhotoAt` in milliseconds (null when
- * no counted annotation has a date).
+ * `{ userKey, photos, lastPhotoAt }` for each contributor with a counted photo.
+ * `lastPhotoAt` is in ms, or null with no usable date.
  */
 export async function countProperPhotos(db) {
   const [users, sessions, telemetry, annotations] = await Promise.all([
@@ -168,9 +161,8 @@ export async function countProperPhotos(db) {
 }
 
 /**
- * The counts in board order with their ranks: most photos first, equal counts
- * by who got there first. Equal counts share a rank and the next rank skips
- * (1, 2, 2, 4).
+ * The counts in board order with their ranks. Equal counts share a rank, whoever got
+ * there first is listed first, and the next rank skips (1, 2, 2, 4).
  */
 export function rankRows(counts) {
   const rows = [...counts].sort(
@@ -218,9 +210,8 @@ export function nameChoiceOf(user) {
 }
 
 /**
- * The number in a hidden name, given once. The counter only goes up, so a
- * number is never given twice, and the account keeps the first one it gets
- * (two requests at once can skip a number, never share or change one).
+ * The number in a hidden name, given once and kept. The counter only goes up, so none
+ * repeats.
  */
 async function hiddenNumber(db, user) {
   if (Number.isInteger(user.leaderboardNumber)) return user.leaderboardNumber;
@@ -241,13 +232,11 @@ async function rowName(db, user) {
 }
 
 /**
- * What GET /api/leaderboard answers:
- * `{ updatedAt, top: [{ rank, name, photos, isYou }], you }`.
+ * What GET /api/leaderboard answers: `{ updatedAt, top: [{ rank, name, photos, isYou
+ * }], you }`.
  *
- * `you` is the viewer's own place wherever they are,
- * `{ rank, photos, name, nameChoice }`, or `{ rank: null, photos: 0, nameChoice }`
- * before their first counted photo. It is null for anyone who is not a
- * contributor by role (an admin).
+ * `you` is the viewer's own place, with rank null before their first counted photo, or
+ * null for anyone who is not a contributor.
  */
 export async function buildLeaderboard(db, viewerId, { now = Date.now() } = {}) {
   const board = await rankedBoard(db, now);

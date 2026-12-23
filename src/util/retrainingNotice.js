@@ -3,18 +3,13 @@ import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { readRetrainingProgress } from "@/util/retrainingProgress";
 
 /**
- * The email sent when a retraining cycle is ready.
+ * The email sent when a retraining cycle is ready. It is checked when a contributor's
+ * session ends, after everything is saved, with the same counts as the admin Retraining
+ * tab. Counts only.
  *
- * Called when a contributor's session ends (`annotationComplete` and
- * `annotationAbandon`), after the session and its answers are saved. It reads
- * the same counts as the admin Retraining tab and, the first time the
- * contributor judgments reach the next cycle's target, sends one email to
- * RETRAINING_NOTIFY_EMAIL. Counts only: no usernames, emails, ids or rows.
- *
- * One email per target: the target is claimed in one atomic update of the
- * `settings` document `retrainingNotice` before sending, so two sessions
- * ending at the same moment send one email. A failed send gives the target
- * back, so the next session's end tries again.
+ * The target is claimed in the `settings` document before sending, so two sessions
+ * ending together send one email. A failed send gives it back, so the next one tries
+ * again.
  */
 
 /** The `settings` document that holds the targets already emailed. */
@@ -22,10 +17,7 @@ export const RETRAINING_NOTICE_ID = "retrainingNotice";
 
 const formatCount = (n) => Number(n).toLocaleString("en-US");
 
-/**
- * The message for `to`, from the counts the Retraining tab shows. Pure, so
- * tests can read every word: no em dashes and no semicolons.
- */
+/** The message for `to`. No em dashes and no semicolons (tested). */
 export function buildRetrainingReadyMail({
   to,
   progress,
@@ -50,10 +42,9 @@ export function buildRetrainingReadyMail({
 const sendMail = (mail) => createMailTransport().sendMail(mail);
 
 /**
- * Sends the email when the next cycle's target is reached and has not been
- * emailed yet. Returns what it did, `{ sent, reason, target }`, for tests and
- * logs. A failed send is logged and not thrown on. A failed read or claim does
- * throw, so callers wrap it in their own try/catch.
+ * Sends the email when the next cycle's target is reached and has not been emailed yet.
+ * Returns `{ sent, reason, target }`. A failed send is only logged, but a failed read
+ * or claim throws, so callers need a try/catch.
  *
  * @param {import("mongodb").Db} db
  * @param {{ send?: (mail: object) => Promise<unknown> }} [options] `send` is

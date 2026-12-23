@@ -2,13 +2,9 @@ import React from "react";
 import { useMediaQuery, REDUCED_MOTION_QUERY } from "@/hooks/useMediaQuery";
 
 /**
- * Step 3 icons. Every picture is drawn in 3D from the same angle. Sidewalk
- * Width, Ease of Navigation, Evenness and Road Barrier look along a stretch of
- * sidewalk with the road in front and a person on it (Width and Ease animated,
- * Evenness and Road Barrier still). Surface Type and Surface Condition are close
- * 3D views of a patch of it. currentColor only, so the chosen answer turns
- * primary like the rest of the option. Every svg is aria-hidden, since the
- * option's text names the answer. data-icon describes the drawing for tests.
+ * Step 3's pictures, all drawn in 3D from the same angle. currentColor only, so a
+ * chosen answer turns primary. aria-hidden, since the option's text names the answer.
+ * data-icon is for tests.
  */
 
 // ---- Sidewalk Width ---------------------------------------------------------
@@ -53,9 +49,8 @@ interface WidthScene {
 }
 
 /**
- * Narrow: room for one direction at a time, so two people walking towards
- * each other meet and stop. Limited: two people pass each other with no
- * room to spare. Wide: people pass both ways with room for everyone.
+ * Narrow: two people meet and stop. Limited: they just pass. Wide: there is room for
+ * everyone.
  */
 const WIDTH_SCENES: Record<string, WidthScene> = {
   one_person: {
@@ -153,9 +148,8 @@ function Clash({ clash, still }: { clash: NonNullable<WidthScene["clash"]>; stil
 }
 
 /**
- * Sidewalk Width, by stored value (one_person Narrow, two_people Limited,
- * three_or_more Wide). Animated with SVG's own animation (no CSS, no timers).
- * With reduced motion, a still frame that tells the same story.
+ * Sidewalk Width, by stored value. Animated in SVG, or a still frame with reduced
+ * motion.
  */
 export function SidewalkWidthIcon({ value }: { value: string }) {
   // Still pictures when the visitor asked for less motion (null, animated, until known)
@@ -347,11 +341,8 @@ function StopMark({ scene, still }: { scene: EaseScene; still: boolean }) {
 }
 
 /**
- * Ease of Navigation, by stored value 1 to 5 (overallAccessibility). One person
- * walks along the sidewalk and meets what is in the way: nothing, a small
- * object to step round, objects on both sides to zigzag between, an object
- * that sends them into the road among the cars, and a wall across the whole
- * sidewalk with a railing along the curb, so there is no way past at all.
+ * Ease of Navigation, by stored value 1 to 5: one person walks along the sidewalk and
+ * meets what is in the way, from nothing to a wall across it.
  */
 export function EaseOfNavigationIcon({ value }: { value: number }) {
   const still = useMediaQuery(REDUCED_MOTION_QUERY) === true;
@@ -376,10 +367,8 @@ export function EaseOfNavigationIcon({ value }: { value: number }) {
   );
 }
 
-// ---- Road Barrier ------------------------------------------------------------ The same stretch
-// of sidewalk as Ease of Navigation, with the road and its lane line in front and a person standing
-// on the sidewalk. No car: at the row's size it read as a box. Barrier adds a railing along the
-// curb for most of the stretch. Still pictures, as Evenness.
+// ---- Road Barrier ---- Still pictures, as Evenness. No car: at this size it
+// reads as a box.
 
 const BARRIER_WIDTH = 14;
 const BARRIER_ROAD = 12;
@@ -402,14 +391,8 @@ export function RoadBarrierIcon({ value }: { value: boolean }) {
   );
 }
 
-// ---- Evenness
-// ---------------------------------------------------------------- The same
-// stretch of sidewalk as Sidewalk Width, standing still, beside a flat road.
-// The question is its tilt from side to side: Sloped is higher at the building
-// side (v 0) than at the curb (v W), the same all along it, and Flat is level.
-// The paving joints across it and its near end (a wedge or a plain block) show
-// the tilt, drawn steeper than a real cross slope so it reads at the row's
-// size. Stored 2 Sloped and 3 Flat. A stored 1 (Uneven) is not drawn.
+// ---- Evenness ---- The tilt from side to side, drawn steeper than a real one so it
+// reads at this size. Stored 2 Sloped and 3 Flat. A stored 1 (Uneven) is not drawn.
 
 const EVEN_WIDTH = 13;
 const EVEN_ROAD = 6;
@@ -453,12 +436,8 @@ export function EvennessIcon({ value }: { value: number }) {
   );
 }
 
-// ---- Surface Type and Surface Condition -------------------------------------
-// A close view of a patch of sidewalk from the same angle as the other
-// pictures, so its thickness shows. Still pictures. Surface Type shows the
-// material, Surface Condition shows concrete panels whole, cracked, or broken
-// (a raised panel, a hole and a chipped corner: something missing or out of
-// level, where a crack is only a line).
+// ---- Surface Type and Surface Condition ---- Still pictures of a patch of
+// sidewalk, close up.
 
 const PU = [1.5, -0.62];
 const PV = [0.9, 0.95];
@@ -507,10 +486,8 @@ export function SurfaceTypeIcon({ value }: { value: string }) {
       </g>
     );
   } else if (value === "tiles") {
-    // A tight square grid, 8 tiles along by 6 across (3.75 by 3.67), smaller
-    // than the bricks' 6 by 4.4 and with no offset rows, so the two still look
-    // different. No white glaze strokes, which read as scratches on the light
-    // card and did not turn primary when chosen.
+    // Smaller than the bricks and with no offset rows, so the two look different. No
+    // white glaze strokes, which read as scratches and do not turn primary when chosen.
     const lines: string[] = [];
     const along = 8, across = 6;
     for (let i = 1; i < along; i++) lines.push(seg(pp((i * PATCH_U) / along, 0), pp((i * PATCH_U) / along, PATCH_V)));

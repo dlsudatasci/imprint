@@ -3,16 +3,8 @@ import { useRouter } from "next/router";
 import { Container, cn } from "@/ui";
 
 /**
- * Shared layout for the Informed Consent and Privacy Policy pages.
- *
- * Both render through here so they stay a matched pair, with one control for
- * moving between them. Add any future legal page here too rather than giving it
- * a layout of its own.
- *
- * A plain reading column on the page ground instead of a card, so the text is
- * the page. A segmented control switches between the two documents, the title
- * is the page's h1, and each section's heading is an h2 with space above it,
- * so the page reads as one document and its outline is real.
+ * Shared layout for the Informed Consent and Privacy Policy pages, so they stay
+ * a matched pair. Any new legal page belongs here too.
  */
 
 export const LEGAL_TABS = Object.freeze([

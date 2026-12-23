@@ -1,12 +1,7 @@
 /**
- * Hiding boxes on the photo in Step 1 (both roles).
- *
- * When boxes crowd one area it is hard to draw or fit a box exactly, and a press inside an existing
- * box selects it instead of starting a new one. Each object in the list under the photo can be
- * hidden: its box is not drawn and cannot be clicked until it is shown again. The open box can also
- * be hidden from its panel, and every box at once with Hide all. Opening a hidden object from the
- * list shows it again. Hiding is a view setting only. Nothing is stored or submitted, and every box
- * shows again in the Sidewalk and Obstructions steps and on the next image.
+ * Hiding boxes on the photo, so that one can be drawn or fitted where boxes crowd. A
+ * hidden box is not drawn and cannot be clicked. It is a view setting only: nothing is
+ * stored, and every box shows again in the next step and on the next image.
  */
 
 /** The hidden ids with this id added, or removed if it was hidden. Never mutates. */
@@ -22,11 +17,8 @@ export function withoutHiddenId(ids, id) {
 }
 
 /**
- * Double-tap to show a hidden box again (a finger in Step 1). A hidden box is
- * not drawn, so the annotator double-taps where it was. Two taps on empty
- * photo make a double tap when the second comes within DOUBLE_TAP_MS of the
- * first and within `reach` of it. Each tap is { at, x, y }, with `at` in ms
- * and x, y in the same units as `reach`.
+ * Double-tap where a hidden box was to show it again. Two taps count when the second
+ * is within DOUBLE_TAP_MS and `reach` of the first. Each is { at, x, y }, `at` in ms.
  */
 export const DOUBLE_TAP_MS = 400;
 

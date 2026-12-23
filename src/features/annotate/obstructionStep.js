@@ -3,14 +3,9 @@ import { normalizeMark, markArea } from "@/util/boxGeometry";
 import { compareAppearance } from "@/util/buildDisplayLabels";
 
 /**
- * The annotator's Obstructions step. For every object kept or drawn in the
- * Objects step, the annotator clicks the ones that obstruct the sidewalk for
- * them, then confirms that the rest do not. Every real object then carries
- * obstructs: true or false, the label the obstruction classifier is trained to
- * reproduce.
- *
- * Until submit, an unmarked object has obstructs: null ("not yet answered").
- * finalizeObstructionAnswers turns it into false once the annotator confirms.
+ * The annotator's Obstructions step: mark the objects that obstruct, then confirm that
+ * the rest do not. Until then an unmarked object has obstructs: null, which
+ * finalizeObstructionAnswers turns into false.
  */
 
 /** The boxes this step asks about: drawn boxes and kept suggestions, never Not an object. */
@@ -39,8 +34,8 @@ export function toggleObstructionPatch(box) {
 }
 
 /**
- * Copies for submit: marked objects obstruct, every other real object does
- * not, Not an object boxes carry no answer, and no box has a severity.
+ * Copies for submit: marked objects obstruct and every other real one does not. Not an
+ * object boxes carry no answer, and no box has a severity.
  */
 export function finalizeObstructionAnswers(annotations = []) {
   return (annotations || []).map((box) => ({
@@ -51,9 +46,8 @@ export function finalizeObstructionAnswers(annotations = []) {
 }
 
 /**
- * The real object under the point, or null. When boxes overlap the smallest
- * wins, the same rule as DefaultAnnotationState: picking the topmost would make
- * a small box nested inside a large one unreachable.
+ * The real object under the point, or null. The smallest wins, or a small box inside a
+ * large one could not be reached.
  */
 export function pickJudgeTarget(annotations = [], x, y) {
   let best = null;
@@ -72,11 +66,9 @@ export function pickJudgeTarget(annotations = [], x, y) {
 }
 
 /**
- * The box whose label is under the point, or null. `labels` is [{ id, rect: {
- * x, y, width, height } }] in the order painted, so the label on top wins. A
- * label is drawn over the boxes and is wider than a thin box (a post, a
- * motorcycle seen end on), so a click on it named that box but landed outside
- * it, and the box could not be marked by its label.
+ * The box whose label is under the point, or null. `labels` is in the order painted, so
+ * the one on top wins. A label is wider than a thin box, so a click on it can land
+ * outside the box it names.
  */
 export function pickJudgeLabel(labels = [], x, y) {
   for (let i = (labels || []).length - 1; i >= 0; i--) {

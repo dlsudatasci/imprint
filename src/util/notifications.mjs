@@ -1,21 +1,13 @@
 /**
- * Messages in the notification tray. A campaign email is also written to the
- * user's `activities` feed as `{ tag: "message", title, activity, date,
- * campaign }`. A message is unread while it is newer than
- * `users.notificationsSeenAt`, which opening the bell sets to now
- * (/api/notifications/seen). Plain module, read by the server (extractUser)
- * and the navbar.
- *
- * A message may carry `href`, the page it opens, a path on this site.
- * `sitePath` is the one check of it.
+ * Messages in the notification tray. A campaign email is also an entry in the user's
+ * `activities` feed, `{ tag: "message", title, activity, date, campaign, href? }`,
+ * unread while it is newer than `users.notificationsSeenAt`. `href` is a page on this
+ * site (sitePath checks it).
  */
 
 export const MESSAGE_TAG = "message";
 
-/**
- * `value` when it is a path on this site ("/contribute"), otherwise null:
- * not another site, and not "//host" or "/\\host", which a browser reads as one.
- */
+/** `value` when it is a path on this site, otherwise null. "//host" is another site. */
 export function sitePath(value) {
   return typeof value === "string" && /^\/(?![/\\])/.test(value) ? value : null;
 }

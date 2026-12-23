@@ -3,16 +3,8 @@ import SidewalkLoader from './SidewalkLoader';
 import { cn } from './cn';
 
 /**
- * Full-screen loading state.
- *
- * Wraps SidewalkLoader in its page layout: the street runs the full width of
- * the viewport with the caption centred underneath. The background is the app's
- * own page colour, so lifting the overlay doesn't change the shade of the
- * screen behind it.
- *
- * The caller owns the exit. Set `exiting` to fade the overlay out, then unmount
- * once the transition has run — SidewalkLoader hands over at the greeting
- * rather than after a fade of its own, so this is the only exit anyone sees.
+ * SidewalkLoader as a full screen, on the page's own background color. The caller owns
+ * the exit: set `exiting` to fade it out, then unmount it.
  */
 export interface LoadingScreenProps {
   /** Fires when the walk reaches its greeting and the loader may be dismissed. */

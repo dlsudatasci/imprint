@@ -4,14 +4,11 @@ import { sceneAnswersOf } from "@/util/validators/sceneScale.mjs";
 import { SCENE_KEYS } from "@/util/validators/sceneQuestions.mjs";
 
 /**
- * Quality-control metrics: IoU-based box matching, precision/recall/F1,
- * obstruction agreement, severity MAE, scene-level agreement, degenerate
- * behavior detection, and pairwise inter-annotator agreement.
+ * Quality metrics: box matching by IoU, precision, recall and F1, agreement on
+ * obstruction, severity and scene answers, and careless answering.
  *
- * Contributors' recall on reference images counts only the answer-key objects
- * within their task: see inTaskObjects and scoreAgainstStandard.
- * computeReferencePerformance and computePairwiseAgreement still count recall
- * over every object, since annotators boxed everything.
+ * On reference images, contributors' recall counts only the objects in their task
+ * (inTaskObjects), since annotators boxed everything.
  */
 export const IOU_THRESHOLD = 0.5;
 export const DEGENERATE_MIN_IMAGES = 10;
@@ -116,20 +113,9 @@ export function computeSeverityMAE(matchedPairs) {
 }
 
 /**
- * Share of scene-level answers two people gave alike.
- *
- * Step 1, whether there is a sidewalk (hasSidewalk), is compared as its own
- * field when both rows have it, so a disagreement about whether a sidewalk
- * exists counts here, once. Then each of the six Step 3 questions
- * (SCENE_KEYS) is compared when both people have a value for it, so the four
- * asked only of a sidewalk are compared only when both said sidewalk: an
- * answer missing by design is not a disagreement (Krippendorff's alpha, used
- * for the reported analysis, treats it the same way). The comparison is ===,
- * which suits the numbers, the words of surfaceType and the true or false of
- * roadBarrier alike.
- *
- * `presence` is each row's hasSidewalk ({ a, b }), null or absent for a row
- * that has none.
+ * The share of scene answers two people gave alike. Step 1 (`presence`, each one's
+ * hasSidewalk) counts as one answer. The Step 3 questions count when both answered
+ * them, so one that was not asked is not a disagreement.
  */
 export function computeSceneLevelAgreement(sceneA, sceneB, presence = {}) {
   if (!sceneA || !sceneB) return { fields: {}, overallRate: null };
@@ -258,34 +244,19 @@ export function detectDegenerateFlags(annotations, telemetryEvents) {
   return flags;
 }
 
-/* ------------------------------------------------------------------------- *
- * Reference standard from several annotators. Every annotator boxes every
- * reference image, so their boxes are merged into one answer key:
- *   - two boxes from different annotators mark the same object when their IoU
- *     is at least 0.5, and each annotator contributes at most one box to an
- *     object (strongest overlaps are joined first);
- *   - an object enters the answer key when more than half of the annotators
- *     who annotated the image boxed it, with the median of each edge as its
- *     box and the category most of them chose;
- *   - objects boxed by half or fewer are "uncertain", as are majority objects
- *     whose category is tied (ties are left to the researcher, so the live
- *     dashboard sets them aside and counts them). A contributor box on an
- *     uncertain object counts neither for nor against the contributor.
- *     Not-an-object boxes are left out on every side.
+/*
+ * The answer key for a reference image, merged from every annotator's boxes:
+ *   - boxes from different annotators are the same object when their IoU is at least 0.5, at
+ *     most one box each, strongest overlaps first
+ *   - an object is in the key when more than half of them boxed it, with the median of each
+ *     edge and the category most of them chose
+ *   - any other object, or one whose category is tied, is "uncertain", and a contributor's box
+ *     on it counts neither for nor against them
  *
- * Boxes under the minimum size are also left out on every side, by the same
- * rule as the retraining export: under 400 square pixels once the image is
- * scaled to the model's 640 pixel copy, about 20 by 20. Annotators may keep
- * such boxes, but the model is not trained on them, so contributors are neither
- * expected to box them nor penalized for doing so. The image size is passed to
- * buildReferenceStandard and kept on the answer key, so the contributor side is
- * filtered the same way. When it is unknown every box is kept.
- *
- * Each answer-key object also carries obstructsYes: how many of its members
- * (votes) answered obstructs === true, as stored in referenceGroundTruth. It
- * feeds the second condition of inTaskObjects. Nothing else in the merge
- * depends on it.
- * ------------------------------------------------------------------------- */
+ * Not an object boxes and boxes under the export's minimum size are left out on every
+ * side. obstructsYes is how many of an object's boxes were answered Yes, for
+ * inTaskObjects.
+ */
 
 /** The boxes that count for scoring: allBoxes without those under the minimum size. */
 function scorableBoxes(annotation, imageSize) {
@@ -380,28 +351,13 @@ export function buildReferenceStandard(annotatorAnnotations, threshold = IOU_THR
 }
 
 /**
- * Which answer-key objects were part of one contributor's task. Annotators
- * boxed every object anywhere in a reference photo, but contributors only
- * answer the suggestions they are shown and box missed objects on the nearest
- * sidewalk or path, so recall is counted on these objects only. An object is
- * in the task when either:
- *   (a) bySuggestion: its box has IoU at least 0.5 with the model's own box
- *       (initialState.mark) of any suggestion in the contributor's
- *       selectedObjectsID, whatever its category and whatever the contributor
- *       answered (Not an object and not on the path included). "Shown" is
- *       exactly the saved suggestions, so tau and the suggestions hidden below
- *       it need no handling. An older suggestion has no initialState.mark and
- *       uses its own mark, counted in suggestionsWithoutInitialState;
- *   (b) byObstruction: more than half of its members said it obstructs
- *       (obstructsYes * 2 > votes). false, null and a missing answer are not a
- *       yes but stay in the total. This reads obstructs as stored, so after the
- *       far-side review's write-back it reads the reviewed answers.
+ * Whether more than half of the annotators who boxed an object said it obstructs.
  *
- * Gives { objects, suggestionsWithoutInitialState }, objects holding
- * { inTask, bySuggestion, byObstruction } for each standard.objects entry, in
- * the same order.
+ * An object is in a contributor's task (inTaskObjects) when this is true, or when it
+ * overlaps a suggestion they were shown (IoU at least 0.5), whatever they answered.
+ * Annotators boxed every object, but contributors were not asked to. An older
+ * suggestion with no initialState uses its own mark, and is counted.
  */
-/** Condition (b) of inTaskObjects: more than half of the object's members said it obstructs. */
 export function mostlyObstructs(object) {
   return (object?.obstructsYes ?? 0) * 2 > (object?.votes ?? 0);
 }
@@ -431,19 +387,12 @@ export function inTaskObjects(standard, contributorAnnotation, threshold = IOU_T
 const round4 = (v) => +v.toFixed(4);
 
 /**
- * Objective layer against the merged answer key: a contributor box is a true
- * positive when its IoU with an answer-key object is at least 0.5 and its
- * category matches (one to one, strongest overlaps first). Unmatched
- * contributor boxes on an uncertain object are ignored, as are contributor
- * boxes under the minimum size for the answer key's image.
+ * A contributor's boxes against the answer key. A box is a true positive when it
+ * matches an object by IoU and category, one to one, strongest overlaps first. Boxes on
+ * an uncertain object are ignored.
  *
- * Recall counts only the objects in the contributor's task (inTaskObjects):
- * in-task objects matched over in-task objects. Precision is unchanged: every
- * scorable box counts, and a box matching any answer-key object, in the task
- * or not, is a true positive. F1 is 2PR / (P + R) from those two. With no
- * in-task objects, recall and F1 are null and precision is computed when the
- * contributor has boxes. With no boxes either, all three are null.
- * falseNegatives counts the in-task objects left unmatched.
+ * Recall counts only the objects in their task. Precision counts every box. F1 comes
+ * from the two. Each is null when there is nothing to count.
  */
 export function scoreAgainstStandard(contributorAnnotation, standard, threshold = IOU_THRESHOLD) {
   const pred = scorableBoxes(contributorAnnotation, standard.imageSize);
@@ -521,14 +470,9 @@ function meanOrNull(values) {
 }
 
 /**
- * One contributor's answers on one reference image, scored against the whole
- * annotation team. Boxes and categories are scored against the merged answer
- * key. Obstruction answers are compared with each annotator in turn and
- * averaged across annotators: objects are paired by one-to-one IoU of at
- * least 0.5 regardless of category, since a wrong category does not change
- * whether that object obstructs. Annotators record neither severity nor scene
- * answers, so those are not compared. Boxes under the minimum size are left
- * out of the pairing too, on both sides.
+ * One contributor's answers on one reference image. Boxes and categories are scored
+ * against the answer key. Obstruction answers are compared with each annotator and
+ * averaged, pairing objects by IoU whatever their category.
  */
 export function computeReferencePerformanceAgainstTeam(contributorAnnotation, annotatorAnnotations, standard, imageSize = null) {
   const std = standard || buildReferenceStandard(annotatorAnnotations, IOU_THRESHOLD, imageSize);

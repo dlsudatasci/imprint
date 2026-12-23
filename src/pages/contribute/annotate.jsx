@@ -37,37 +37,18 @@ export const TOUR_REMINDER_MS = 8000;
 export const TOUR_REMINDER_SETTLE_MS = 300;
 
 /**
- * The annotation flow — where contributors do the actual work.
- *
- * Which of three screens appears is worked out from the session counters rather
- * than stored as a step number:
+ * The annotation flow. The screen follows from the session's counters:
  *
  *   no session          → choose a batch size
  *   current <= total    → annotate the current image
  *   current > total     → finished; finalise and celebrate
  *
- * Session state is read from the local cache first and only fetched from the
- * server when nothing is cached. That is what lets the flow survive a page
- * reload, which matters because the annotation tool reloads the page between
- * every image. On a cold visit the cached copy is then checked against the
- * server's, in case the session changed elsewhere.
+ * The page reloads between images, so the session is kept in the local cache. On
+ * a cold visit the cached copy is checked against the server's, in case the
+ * session changed elsewhere.
  *
- * Starting a session from the picker does not reload the page: the picker
- * writes the cache and hands the batch to startSession, which shows image 1
- * in place. Moving between images still reloads.
- *
- * Everyone can annotate on any device: contributors and annotators. There is
- * no device check. AnnotateForm picks the layout by the screen's width
- * (hooks/useAnnotateLayout) and shows its own skeleton until that is known.
- *
- * Contributors have the tour on every photo, from the ? button in the
- * progress strip on a laptop and in the top bar on a phone: the contributor
- * tour of the tutorial (useTour), which opens only from the button. A card
- * whose target is not on the screen is left out. The first photo of a
- * contributor's first session says once where the button is, while
- * annotationGet sends `showTourHint`; tourHintSeen records it on the account.
- * Each photo's telemetry says how often the tour was opened and for how long.
- * Annotators' sessions have no tour.
+ * Contributors can open the tour on any photo (useTour). Annotators' sessions
+ * have no tour.
  */
 export default function AnnotatePage() {
   const { data: session, status } = useSession(); // Add this line
@@ -81,10 +62,8 @@ export default function AnnotatePage() {
     annotationReachedCount: null,
   });
 
-  // True until we know whether a session exists — locally or on the server.
-  // Without it, the moment between "nothing cached" and the server answering
-  // renders the batch-size picker, so someone resuming a session on a new
-  // device is briefly invited to start a second one.
+  // True until we know whether a session exists. Without it, someone resuming on
+  // a new device would briefly see the batch-size picker.
   const [restoring, setRestoring] = React.useState(true);
   // The saved copy is checked once per page load: the effect below runs again
   // as the session settles, by when the moving-between-images flag is gone
@@ -169,12 +148,9 @@ export default function AnnotatePage() {
         sessionStorage.removeItem("isNavigatingImages");
       }
 
-      // On a cold visit (back to a tab left open, a new tab, a reload) make
-      // sure the saved copy is still the account's current session: it may
-      // have been stopped, finished or replaced in another tab or on another
-      // device since, and Next would then be refused (sessionSync.js). Moving
-      // between images follows a save that just succeeded, and the finished
-      // screen is finalising the session itself, so neither asks.
+      // On a cold visit, check that the saved copy is still the account's current
+      // session, or Next would be refused (sessionSync.js). Moving between images
+      // follows a save that just succeeded, so it does not ask.
       const firstRun = !sessionCheckedRef.current;
       sessionCheckedRef.current = true;
       if (firstRun && !isNavigating && localCurrent <= localTotal) {
@@ -262,13 +238,10 @@ export default function AnnotatePage() {
     }
   }, [status, session]);
 
-  // An older cached session has no isAnnotator, and the tool needs it to hide
-  // the scene step and severity for annotators. Ask the server once (an empty
-  // body only reports the active session) and add the role to the cache. Only
-  // the role is merged in, so edits cached for the current image survive. If
-  // the request fails the form falls back to the contributor view without
-  // caching that, so the next load tries again. The server drops scene answers
-  // and severities from annotators either way.
+  // An older cached session has no isAnnotator. Ask the server once and add only
+  // the role, so edits cached for the current image survive. If that fails, the
+  // contributor view is shown, and the server still drops an annotator's scene
+  // answers and severities.
   const needsRole =
     state.annotationSetData != null && typeof state.annotationSetData.isAnnotator !== "boolean";
 
@@ -305,10 +278,8 @@ export default function AnnotatePage() {
     };
   }, [needsRole]);
 
-  // The picker started a session: image 1 of the batch, without the reload.
-  // The batch was just made, so there is nothing to check it against, and the
-  // cache is already written. The same state as a restore from the server,
-  // which mounts the form this way too.
+  // The picker started a session: show image 1 without a reload. The batch was
+  // just made, so there is nothing to check it against.
   const startSession = React.useCallback((json) => {
     sessionCheckedRef.current = true;
     window.scrollTo(0, 0);
@@ -320,15 +291,9 @@ export default function AnnotatePage() {
     });
   }, []);
 
-  // Hold the page until we know whether a session exists. `restoring` matters
-  // as much as `loading`: without it the gap between "nothing cached" and the
-  // server answering renders the batch-size picker, so someone resuming on a
-  // new device is briefly invited to start a second session.
-  //
-  // This renders the skeleton rather than null, and has no `typeof window`
-  // branch. Both matter: the layout already puts the shell and a skeleton on
-  // the server while loading, so returning null here made the client's first
-  // render disagree with the server's HTML and hydration failed.
+  // Hold the page until we know whether a session exists (see `restoring`). The
+  // skeleton, not null: the server renders one too, and hydration fails when the
+  // first render differs.
   if (loading || restoring) {
     return (
       <Page title="Annotate - Imprint Contribute" contribute>

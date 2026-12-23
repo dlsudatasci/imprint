@@ -3,20 +3,11 @@ import { SIDEWALK_QUESTION_COPY } from "@/features/annotate/sidewalkQuestionCopy
 import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
 
 /**
- * Every string the annotation guide shows, so tests can check them: no em
- * dashes and no semicolons in user-facing copy.
+ * Every string the annotation guide shows. No em dashes and no semicolons (tested).
  *
- * The wording is the tool's own: its buttons, questions and dialogs, with the
- * path question and what counts as the path from sidewalkQuestionCopy.js. The
- * pictures are drawn from the tool's components (GuideStill,
- * SessionPickerStill), so they change when the tool does. On phones and tablets
- * they show the phone layout, so the text names where things are on both.
- *
- * The steps follow the tool's. Step 1 asks whether there is a sidewalk, Step 2
- * is the objects, and Step 3 is the questions about the sidewalk: six, or two
- * with only a path, whose boxes have no Question 1.
- *
- * Nothing here names the study's hypotheses or the reference images.
+ * The words are the tool's own, and the path question's come from
+ * sidewalkQuestionCopy.js. Nothing here names the study's hypotheses or the reference
+ * images.
  */
 export const GUIDE_COPY = Object.freeze({
   title: "Annotation guide",

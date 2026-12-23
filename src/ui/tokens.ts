@@ -1,13 +1,7 @@
 /**
- * Design tokens (colours, spacing, radii) as JavaScript values.
- *
- * For the places that build styles in code and so can't use a Tailwind class:
- * react-select's style objects on the profile pages, and the canvas drawing in
- * the annotation tool.
- *
- * The same values necessarily exist in three places — the Tailwind theme, the
- * CSS variables in globals.scss, and this file. Run `npm run lint:tokens` to
- * check they still agree after changing any of them.
+ * The design tokens as JavaScript values, for styles built in code. The same values are
+ * in the Tailwind theme and in globals.scss: `npm run lint:tokens` checks that they
+ * agree.
  */
 export const tokens = {
   color: {

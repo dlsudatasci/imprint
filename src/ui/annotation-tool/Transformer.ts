@@ -1,11 +1,7 @@
 import { IShape, IShapeBase, boxStrokeColor } from "./Shape";
 import { pickCorner, markCorners, TOUCH_HANDLE_HIT_PX, TOUCH_HANDLE_DOT_PX } from "./touchGeometry";
 
-/**
- * The mouse's round handles, CSS px: a 6 px dot, smaller than a finger's 10 px,
- * grabbed within 7 px of its centre so the whole dot can be grabbed (the square
- * was 10 stage px, about 4 to 6 CSS px either side).
- */
+/** The mouse's round handles, CSS px: a 6 px dot, grabbed within 7 px of its centre. */
 export const MOUSE_HANDLE_DOT_PX = 6;
 export const MOUSE_HANDLE_HIT_PX = 7;
 
@@ -30,25 +26,12 @@ export interface ITransformer {
 }
 
 /**
- * The eight drag handles around a selected box.
+ * The drag handles around a selected box: eight for the mouse, four at the corners for
+ * touch. Their positions are worked out from the box on every read, so they follow it.
+ * A rejected box has none, since it cannot move.
  *
- * Each handle turns a cursor position into a resize, and they behave
- * differently: corner handles resize both axes, edge handles only one. A top or
- * left handle also has to adjust width or height to compensate for moving the
- * box's origin, otherwise the opposite edge drifts along with it.
- *
- * Handle positions are recalculated from the box on every read rather than
- * stored, so they follow it as it moves.
- *
- * In touch mode there are four round handles at the corners instead, sized in
- * CSS px so a finger can grab them at any zoom: a 10 px dot with a 22 px
- * reach. The touch gesture moves a corner itself (moveCorner in
- * touchGeometry.ts). A rejected box gets no handles, since it cannot move.
- *
- * The mouse's eight handles look like the touch ones, white dots ringed in the
- * box's colour with a soft shadow, in place of the dark squares, smaller
- * (MOUSE_HANDLE_DOT_PX) and still eight, so one side can be dragged on its
- * own.
+ * A top or left handle moves the box's origin, so it must also change the width or
+ * height, or the opposite edge drifts.
  */
 export default class Transformer implements ITransformer {
   private readonly shape: IShape;
@@ -58,11 +41,8 @@ export default class Transformer implements ITransformer {
   // Stage px to CSS px, so touch handles keep their size on screen
   private canvasScale: number;
 
-  // Half the side of the square a mouse handle is grabbed in, image px.
-  // Divided by scale (and the stage's CSS scale) so the handles stay a
-  // constant size on screen regardless of how far the image is zoomed —
-  // otherwise they'd shrink to nothing on a zoomed-out image and swallow the
-  // box when zoomed in
+  // Half the side of the square a mouse handle is grabbed in, image px. Divided by the
+  // scale, so the handles keep their size on screen at any zoom.
   private get mouseReach() {
     return MOUSE_HANDLE_HIT_PX / (this.scale * this.canvasScale);
   }
@@ -103,11 +83,7 @@ export default class Transformer implements ITransformer {
     );
   };
 
-  /**
-   * Where the handle being dragged is now, image px, for the magnifier. Read
-   * from the box as it is, so it follows the resize. Null when no handle is
-   * being dragged.
-   */
+  /** Where the dragged handle is now, image px, for the magnifier. Null when none is. */
   public activeHandlePoint = () => {
     const handle = this.getAllCentersTable()[this.currentNodeCenterIndex];
     return handle ? { x: handle.x, y: handle.y } : null;
@@ -193,13 +169,9 @@ export default class Transformer implements ITransformer {
   };
 
   /**
-   * The eight handles, in a fixed order that startTransformation's index
-   * depends on: top-left, top-centre, top-right, mid-left, mid-right,
-   * bottom-left, bottom-centre, bottom-right.
-   *
-   * Each carries its own `adjust`, closing over the mark as it was when the
-   * drag began — that captured origin is what the new width and height are
-   * measured against.
+   * The eight handles. startTransformation's index depends on this order: top row,
+   * middle row, bottom row, left to right. Each `adjust` measures from the box as it
+   * was when the drag began.
    */
   private getAllCentersTable = () => {
     const { shape } = this;

@@ -2,14 +2,8 @@ import React, { useId } from 'react';
 import { cn } from './cn';
 
 /**
- * Text field, with label, hint and error message built in.
- *
- * Used by every form on the platform — sign-up, login, password reset, profile.
- *
- * Passing `error` does four things at once: colours the border, shows the
- * message below the field, sets `aria-invalid`, and links the message to the
- * input so screen readers announce it. Prefer that over styling a failed field
- * at the call site, so validation looks and behaves the same everywhere.
+ * Text field with a label, a hint and an error. `error` also marks the field for screen
+ * readers, so use it rather than styling a failed field yourself.
  */
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {

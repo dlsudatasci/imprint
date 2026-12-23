@@ -14,21 +14,16 @@ export function excludeNotAnObject(boxes) {
 }
 
 /**
- * Contributors: whether the object is on the sidewalk or the path people walk
- * on is asked before whether it obstructs. A box answered No leaves the photo,
- * is listed under Not obstructions and is stored as a real object that does
- * not obstruct, a negative example for the classifier. It is never Not an
- * object and never removed. Not an object boxes carry no onSidewalk.
+ * A box answered not on the sidewalk. It leaves the photo and is stored as a real
+ * object that does not obstruct, never as Not an object.
  */
 export function isOffSidewalk(box) {
   return box?.onSidewalk === false && !isNotAnObject(box);
 }
 
 /**
- * Contributors: a box that leaves the photo once its panel closes, listed in
- * the answers, where its name opens it again. A box off the sidewalk, and a
- * suggestion marked Not an object, like an off the path box. A drawn box is
- * never Not an object.
+ * A contributor's box that leaves the photo once its panel closes: one off the
+ * sidewalk, or a suggestion marked Not an object. The lists open it again.
  */
 export function isSetAside(box) {
   return isOffSidewalk(box) || (box?.editable !== true && isNotAnObject(box));
@@ -46,13 +41,9 @@ export function onSidewalkPatch({ editable }) {
   return editable ? patch : { ...patch, selected: false, isRejected: false };
 }
 
-// askSeverity is false for annotators, who record no severity. A drawn box
-// answered Yes goes to the same severity picker as a suggestion. askOnSidewalk:
-// until a box is answered on the sidewalk, its panel shows the sidewalk
-// question ("sidewalk"), and only then the obstruction question. Not an object
-// boxes are never asked it. pathOnly: Step 1 says there is only a path, so
-// there is no sidewalk to be on and the panel goes straight to the obstruction
-// question.
+// What the panel shows. askSeverity is false for annotators. askOnSidewalk: the
+// sidewalk question comes first, except for a Not an object box or with only a path
+// (pathOnly).
 export function getSuggestionPanelMode({ editable, selected, obstructs, severity, comment, onSidewalk, askSeverity = true, askOnSidewalk = true, pathOnly = false }) {
   if (askOnSidewalk && !pathOnly && comment !== NOT_AN_OBJECT && onSidewalk !== true) return "sidewalk";
   if (askSeverity && obstructs === true && severity == null && (editable || selected)) return "severity";
@@ -90,23 +81,14 @@ export function isDecidedForObjects(box) {
 }
 
 /**
- * Contributors' Step 1 changed after boxes were answered. `from` and `to` are
- * hasSidewalk before and after: true a sidewalk, false only a path, null not
- * answered.
+ * Resets the boxes after a contributor changes Step 1. `from` and `to` are hasSidewalk
+ * before and after.
  *
- * Yes to No: a box answered not on the path (onSidewalk false) goes back to
- * Still to decide, its onSidewalk, obstructs and severity removed, and a
- * suggestion also loses the isRejected that offSidewalkPatch set. A box
- * answered on the path keeps its obstructs and severity and loses onSidewalk,
- * since a path box has none.
+ * To only a path: a box answered not on the sidewalk goes back to Still to decide, and
+ * the others keep their answers. To a sidewalk: every answered box goes back, since
+ * Question 1 comes first now. Not an object and the categories are always kept.
  *
- * No to Yes: every real box goes back to Still to decide with obstructs and
- * severity removed, and a suggestion also loses selected and isRejected,
- * since Question 1 must now be asked first.
- *
- * Not an object and every category are kept either way. Returns new boxes
- * (the input is not mutated) and `resetIds`, the boxes that need answering
- * again, which decide whether "Some boxes need answering again." shows.
+ * Returns new boxes and `resetIds`, those that need answering again.
  *
  * @param {Array<object> | null | undefined} boxes
  * @param {boolean | null} from

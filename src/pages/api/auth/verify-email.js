@@ -11,21 +11,12 @@ import {
 import { hashToken } from "@/util/hashToken";
 
 /**
- * POST /api/auth/verify-email { email, token } — confirms an address.
+ * POST /api/auth/verify-email { email, token } — confirms an address. The emailed link
+ * opens /verify-email, which posts here, so a mail scanner that opens links does not
+ * use it up. The update matches the token too, so two clicks at once confirm once.
  *
- * The emailed link opens /verify-email, and that page posts here. A GET on the
- * link changes nothing, so a mail scanner that opens links does not use it up.
- *
- * Hashes the token and compares it with the stored hash and expiry
- * (checkVerifyLink). On success it sets emailVerifiedAt, clears the token so the
- * link works once, and adds "Confirmed your email" to the activity feed, keeping
- * the newest 100 like every other entry. The update matches the token too, so
- * two clicks at once confirm once.
- *
- * Answers: 200 confirmed, 400 { code: "invalid" | "expired" }, 409 { code:
- * "used" } when the address is already confirmed. Unlike the password reset
- * these are told apart, so the page can say what to do next. That reveals no
- * more than registering does, which already says whether an address is taken.
+ * Answers: 200 confirmed, 400 { code: "invalid" | "expired" }, 409 { code: "used" }
+ * already confirmed.
  */
 const handler = async (req, res) => {
   if (req.method !== "POST") {

@@ -2,14 +2,8 @@ import React, { useId } from 'react';
 import { cn } from './cn';
 
 /**
- * Checkbox with its label, used for every checkbox on the platform.
- *
- * The box never shrinks (`shrink-0`) and never changes size. A raw checkbox in a
- * flex row is a flex item, and flex items shrink by default: when its label wraps
- * onto a second line, the browser takes width from the box, so two checkboxes
- * with the same classes render at different sizes. That is how the two consent
- * boxes on the sign-up form drifted apart. ESLint rejects a raw <input
- * type="checkbox"> outside src/ui, so screens use this instead.
+ * Checkbox with its label. The box never shrinks: in a flex row a raw one gets smaller
+ * when its label wraps. ESLint rejects a raw checkbox outside src/ui.
  */
 export interface CheckboxProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
@@ -34,10 +28,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(function Chec
         id={inputId}
         type="checkbox"
         className={cn(
-          // Native control: no forms plugin, so size and accent colour are all
-          // it takes. 20px box at the top of a 20px first text line, so the box
-          // is centred on the first line and stays level with it when the label
-          // wraps.
+          // A 20px box beside a 20px first line, so it stays level when the label wraps.
           'shrink-0 w-5 h-5 cursor-pointer accent-primary',
           'disabled:opacity-50 disabled:cursor-not-allowed',
         )}

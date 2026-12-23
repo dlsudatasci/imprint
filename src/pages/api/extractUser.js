@@ -6,21 +6,13 @@ import { hasUnreadMessage } from "@/util/notifications.mjs";
 import { exitQuestionnaireState, hasLinkedInvitation, withoutInvitationLink } from "@/util/exitQuestionnaire.mjs";
 
 /**
- * POST /api/extractUser — the signed-in contributor's activity feed and
- * running annotation total, for the dashboard.
+ * POST /api/extractUser — the signed-in person's activity feed and annotation total.
+ * Only those fields are read, so the password hash and the demographic answers never
+ * leave the server.
  *
- * The query deliberately asks for only those fields, so the password hash
- * and the demographic answers never leave the server.
- *
- * It also says whether a message in the feed is unread (`hasUnreadMessage`,
- * newer than `notificationsSeenAt`). With the body `{ unread: true }` it
- * answers only that boolean, reading only each entry's tag and date: the
- * navbar asks this on load to show the bell's dot, and fetches the whole feed
- * only when the tray opens.
- *
- * The exit questionnaire invitation's bell message links to the questionnaire
- * until the person has answered it. Once they have, the feed is sent without
- * that link (util/exitQuestionnaire.mjs).
+ * With `{ unread: true }` it says only whether a message is unread, for the navbar's
+ * dot. The questionnaire invitation loses its link once it has been answered
+ * (util/exitQuestionnaire.mjs).
  */
 const handler = async (req, res) => {
   if (req.method !== "POST") {

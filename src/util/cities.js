@@ -1,15 +1,8 @@
 /**
- * Converts a city name into the slug the database stores.
+ * A city's display name as the slug the database stores ("Las Piñas" to "laspinas").
+ * Any query by display name has to use it, or it silently matches nothing.
  *
- * Imprint keeps city names in two forms. The `Image` and `annotations`
- * collections store a squashed lowercase slug ("laspinas", "quezoncity"),
- * while anything a person sees or types uses the display name ("Las Piñas",
- * "Quezon City") — profile settings, the map's GeoJSON, the `?city=` query on
- * the public stats endpoint. Any query crossing that line has to normalize
- * first, or it matches nothing and silently returns zero results.
- *
- * The ñ → n replacement has to run before the a-z filter. In the other order
- * the filter simply drops the character and "Las Piñas" becomes "laspias".
+ * ñ → n runs before the a-z filter, which would otherwise drop the letter.
  */
 export function normalizeCityName(displayName) {
   if (typeof displayName !== "string") return "";
@@ -27,10 +20,7 @@ export const STUDY_CITIES = Object.freeze([
 
 const DISPLAY_BY_SLUG = new Map(STUDY_CITIES.map((name) => [normalizeCityName(name), name]));
 
-/**
- * A stored slug back to the name people know ("quezoncity" to "Quezon City").
- * A slug that is not a study city comes back unchanged.
- */
+/** A slug back to the name people know, or unchanged if it is not a study city. */
 export function cityDisplayName(slug) {
   if (typeof slug !== "string" || !slug) return "";
   return DISPLAY_BY_SLUG.get(normalizeCityName(slug)) ?? slug;

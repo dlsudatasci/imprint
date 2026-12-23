@@ -1,30 +1,14 @@
 /**
- * Removes an admin account's own annotation sessions and everything they
- * recorded, keeping the account itself.
+ * Removes an admin account's own annotation sessions and everything they recorded, and
+ * keeps the account. An admin who annotates is stored as a contributor, so their test
+ * answers would count as real ones.
  *
- * An admin who annotates, to see what contributors see, is treated as a
- * contributor: their answers are stored as contributor data and counted in
- * the home page figures, each photo's annotationCount, the quality checks
- * and the exports. The Accounts tab cannot delete an admin, so this is the
- * way to take that test data out.
+ * It removes the account's annotations, sessions, session events and questionnaire
+ * answers, and puts each photo's annotationCount and the account's own total back. The
+ * admin's other actions stay in the log.
  *
- * Removes, for that account only:
- *   annotations                 every answer it gave
- *   sessions                    every session, active, stopped or finished
- *   telemetry_logs              session events only (SESSION_EVENTS in
- *                               src/util/validators/sessionCleanup.mjs); the
- *                               admin's own actions, such as ROLE_CHANGED, are kept
- *   nasa_tlx, exit_surveys      its questionnaire answers
- * and puts back:
- *   Image.annotationCount       less what its sessions added, never below 0
- *   Image.referenceGroundTruth  any entry of its (only annotators' answers are
- *                               copied there, so normally none)
- *   users                       totalAnnotations 0, and the session lines
- *                               taken out of its activity list
- *
- * Only an account whose role is admin. For anyone else, delete the account
- * from the admin Accounts tab. Without --apply it only counts and changes
- * nothing. After --apply it counts again, and everything should be 0.
+ * Only for an account whose role is admin: delete anyone else in the Accounts tab.
+ * Without --apply it only counts. After --apply it counts again, and all should be 0.
  *
  * Usage:
  *   node --env-file=.env scripts/remove-admin-sessions.mjs --username <name>

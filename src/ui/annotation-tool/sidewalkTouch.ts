@@ -1,21 +1,13 @@
 import { TOUCH_SLOP_PX, type Point } from "./touchGesture";
 
 /**
- * Touch and pen gestures in the annotators' Sidewalk step.
+ * Touch and pen gestures in the Sidewalk step, as a pure reducer. The tool passes in
+ * what a press landed on and carries the effect out with the mouse's own editor
+ * actions, so the editor's rules apply. Positions are CSS px on the canvas.
  *
- * A pure reducer in the style of touchGesture.ts, which is for boxes. The tool
- * works out what a press landed on, passes it in with the press, and carries
- * the effect out with the same editor actions the mouse uses, so the editor's
- * own rules (no crossing edges, snapping to the photo's edge, the limits)
- * apply unchanged. Positions are CSS px on the canvas.
- *
- * While a shape is being drawn, a tap adds a point (or closes the shape on its
- * first point) and a drag aims: the preview line and the magnifier follow the
- * finger, and lifting places the point. Otherwise a point of the selected
- * shape is selected by a tap and moved by a drag, a dot in the middle of an
- * edge adds a point, a tap inside a shape selects it, and a tap on empty photo
- * clears the selection, or starts a shape when nothing is selected, so a stray
- * tap never starts one. Any other drag pans. Two fingers zoom.
+ * While drawing, a tap adds a point and a drag aims, placing it on release. Otherwise a
+ * tap selects and a drag moves a point or pans. A tap on empty photo clears a selection
+ * first, so a stray tap never starts a shape.
  */
 
 /** What the press landed on, worked out by the tool at the press. */

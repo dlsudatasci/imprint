@@ -23,24 +23,15 @@ export interface SceneQuestionsProps {
 }
 
 /**
- * Contributors' Step 3 (question set 2). One copy for both layouts and for the
- * landing page's preview of the task. Presentational: the tool keeps the
- * answers and passes each change to onAnswer. In the sheet every option is at
- * least 44 px tall and no label is under 12 px. Every question runs worst to
- * best, stored higher is better (validators/sceneScale.mjs).
+ * Step 3's questions, for both layouts and the landing page's preview. It only draws:
+ * the tool keeps the answers. Every question runs worst to best, and higher is better
+ * (validators/sceneScale.mjs). With only a path, four of them are off (`pathOnly`).
  *
- * Sidewalk Width asks how wide the sidewalk is as built, in three answers named
- * by how people can move along it: Narrow (one direction at a time), Limited
- * (two people can just pass) and Wide (both ways with room to spare). Ease of
- * Navigation (stored as overallAccessibility) follows it and is where the
- * objects on it count, answered by how obstructed the way is. Evenness is the
- * whole sidewalk's tilt from side to side: Sloped or Flat. Surface Type is what
- * most of it is made of, a category with no order. Surface Condition: Cracked
- * is lines only, every piece in place, Broken is something missing or out of
- * level. Road Barrier asks whether anything stands between the sidewalk and the
- * road: a curb alone is an ordinary sidewalk. Whether the photo has a sidewalk
- * is Step 1 (SidewalkPresence). For Only a path, Width, Surface Type, Surface
- * Condition and Road Barrier are off (pathOnly).
+ * What the answers mean:
+ * - Width is the sidewalk as built. Objects on it count in Ease of Navigation.
+ * - Evenness is the tilt from side to side.
+ * - Condition: Cracked is lines only. Broken is something missing or out of level.
+ * - Barrier is anything between the sidewalk and the road. A curb alone is not one.
  */
 export default function SceneQuestions({ sceneLevel, variant, pathOnly = false, onAnswer }: SceneQuestionsProps) {
   const sheet = variant === "sheet";
@@ -94,10 +85,7 @@ export default function SceneQuestions({ sceneLevel, variant, pathOnly = false, 
     { value: true, label: "Barrier" },
   ];
 
-  /**
-   * One question whose answers are pictures in a row: three, five (three and
-   * two on a phone) or two across. Every picture is the same height so the rows line up.
-   */
+  /** One question whose answers are pictures in a row, all of one height. */
   function pictureRow<K extends keyof SceneLevel>(
     field: K,
     title: string,

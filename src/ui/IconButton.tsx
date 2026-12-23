@@ -2,13 +2,8 @@ import React from 'react';
 import { cn } from './cn';
 
 /**
- * Square button holding a single icon.
- *
- * Separate from Button because it has no label padding and needs a fixed square
- * footprint, which doesn't fit Button's sizing.
- *
- * `aria-label` is required. There is no visible text, so without one the button
- * is unusable with a screen reader.
+ * A square button with one icon. `aria-label` is required, since without it a screen
+ * reader has nothing to say.
  */
 
 export type IconButtonTone = 'neutral' | 'primary' | 'danger';

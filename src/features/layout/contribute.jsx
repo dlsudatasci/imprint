@@ -9,19 +9,10 @@ import { SiteChromeContext } from "./siteChrome";
 import { loginPathFor } from "@/util/loginReturn.mjs";
 
 /**
- * Layout for every signed-in page, used by any page that passes `contribute`
- * to <Page>.
+ * Layout for the signed-in pages. It sends anyone without a session to /login.
  *
- * Shows a skeleton while the session loads, then sends anyone without one to
- * /login.
- *
- * That redirect is a convenience, not a security boundary — it runs in the
- * browser and can be bypassed. Real enforcement is server-side: every endpoint
- * these pages call checks the session itself.
- *
- * A page can take the navbar and footer away (useHideSiteChrome): the
- * annotation screen on phones and tablets covers the page, and the navbar
- * would paint over its top bar.
+ * That redirect runs in the browser and can be bypassed, so it is not a security
+ * check: every endpoint these pages call checks the session itself.
  */
 export default function Layout({ children }) {
   const { data: session, status } = useSession();
@@ -37,15 +28,11 @@ export default function Layout({ children }) {
     }
   }, [session, loading, router]);
 
-  // Plain <div>, not <main>: _app.jsx already wraps every page in a <main>,
-  // and nesting them is invalid HTML. It also matters functionally — the
-  // annotate modals portal into document.querySelector('main'), which would
-  // otherwise resolve to whichever one happened to come first.
+  // A <div>, not <main>: _app.jsx already has the page's only <main>, and the
+  // annotation tool's dialogs look for it by query.
   //
-  // With the chrome hidden only the page is rendered: no navbar, no footer and
-  // no min-height. The page keeps its place in the tree either way (the same
-  // two divs around it), so hiding the chrome never rebuilds the page, which
-  // would throw away the annotation tool's unsaved state.
+  // The page keeps its place in the tree with or without the navbar and footer.
+  // Otherwise hiding them would rebuild it and lose the tool's unsaved state.
   const shell = (content) => (
     <SiteChromeContext.Provider value={chrome}>
       <div className={hidden ? undefined : "flex flex-col min-h-screen"}>

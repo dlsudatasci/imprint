@@ -1,29 +1,11 @@
 /**
- * Where the practice's card goes: beside what the step points at and never
- * over it, and inside the screen at every size, from a 320 px phone to a 1920
- * px laptop. Pure, so it is tested without a browser.
+ * Where the practice's card goes: beside what the step points at, never over it, and
+ * always inside the screen. Rectangles are { left, top, width, height } in viewport
+ * px.
  *
- * `targets` are the rectangles the step points at (the outline on the photo,
- * the ringed controls), `avoid` what the card should also keep clear of if it
- * can (the box panel on a laptop). Rectangles are { left, top, width, height }
- * in CSS px of the viewport.
- *
- * The card is tried below, above, right and left of the targets (right and
- * left first on a laptop, where the photo is wide), then of each thing to
- * avoid (on a phone, just above the answers sheet), then of the targets with
- * what to avoid, then along the top and bottom of the screen. Each place is
- * moved inside the screen first. The first place that covers no target and
- * the least of what to avoid wins. If every place covers a target, the one
- * covering the least of them does. With `near` (a rectangle) the card is kept
- * next to it first: above it, then beside it, then below it, the first of
- * those covering no target (on touch at step 6: the Add box button, then the
- * white post).
- *
- * Where two targets one above the other leave a gap the card fits in, but not
- * with `gap` on both sides, the card is also tried in the middle of that gap,
- * after the places around the targets and before the screen's top and bottom.
- * On a 360 by 740 phone at Step 1 that is between the lit picture and Step
- * 1's heading, over the photo's black margin and its darkened buttons.
+ * Several places are tried around the targets, then around what to avoid, then along
+ * the top and bottom of the screen. The first that covers no target and the least of
+ * what to avoid wins. With `near`, the places next to that rectangle come first.
  */
 
 /** The card's distance from the screen's edges, and from its target */
@@ -63,9 +45,8 @@ function around(block, card, gap) {
 }
 
 /**
- * The card's top-left corner, { left, top, side }, for a card of this size.
- * `prefer` is "side" on a laptop (right and left first) or "vertical" on a
- * phone or tablet (below and above first).
+ * The card's top-left corner, { left, top, side }. `prefer` is "side" on a laptop
+ * (right and left first) or "vertical" on a phone or tablet.
  */
 export function placeCard({ targets = [], avoid = [], card, viewport, prefer = "vertical", margin = CARD_MARGIN, gap = CARD_GAP, near = null }) {
   const inside = ({ left, top }) => ({
@@ -142,13 +123,9 @@ const bounds = (a, b) => {
 };
 
 /**
- * The dimmed overlay over the page (the tour's look): one path covering
- * `width` by `height`, with a rounded cut-out around each lit part, filled
- * even-odd so the cut-outs stay clear and let presses through. Parts that
- * overlap once padded are cut out as one, around both: even-odd fills where
- * two cut-outs cross back in, which darkened the white post and a corner of
- * the new box beside it on a phone. A part inside another, or a repeat, is so
- * left out too.
+ * The dimmed overlay as one path, with a rounded cut-out around each lit part.
+ * Parts that overlap are cut out as one, since an even-odd fill would darken where
+ * two cut-outs cross.
  */
 export function spotlightPath(holes, width, height, { pad = SPOTLIGHT_PAD, radius = SPOTLIGHT_RADIUS } = {}) {
   const kept = (holes ?? [])
@@ -171,11 +148,8 @@ export function spotlightPath(holes, width, height, { pad = SPOTLIGHT_PAD, radiu
 }
 
 /**
- * Where to scroll the page so the lit part sits in the middle of the screen
- * (as the tour does): its centre at the screen's centre, or its top a margin
- * below the screen's top when it is taller than the screen. `region` is in
- * viewport px. Returns the new scroll position, kept inside the page, or null
- * when it is already there.
+ * Where to scroll so the lit part is in the middle of the screen, or its top near
+ * the screen's top when it is taller. Null when it is already there.
  */
 export function centringScroll({ region, viewportHeight, scrollY, maxScroll, margin = 16 }) {
   if (!region || region.height <= 0) return null;
@@ -188,19 +162,9 @@ export function centringScroll({ region, viewportHeight, scrollY, maxScroll, mar
 }
 
 /**
- * Where to scroll a laptop's page so a question and the photo it asks about
- * are both on screen (Step 1, and each of Step 3's questions). `photo` and
- * `question` are { top, height } in viewport px. Returns the new scroll
- * position, kept inside the page, or null to stay.
- *
- *   - Both already on screen, `margin` clear of its top and bottom: nothing
- *     moves, so the page never scrolls further than the question needs.
- *   - Both fit (from the higher top to the lower bottom, with the margin at
- *     each end): that span in the middle of the screen, as centringScroll.
- *   - They do not fit: the question wholly on screen, with as much of the
- *     photo as fits beside it, from its bottom up where the sidewalk is.
- *     A question below the photo ends `margin` above the screen's bottom,
- *     one above it starts `margin` below the screen's top.
+ * Where to scroll a laptop's page so a question and its photo are both on screen, or
+ * null to stay. When they do not both fit, the question is wholly on screen with as
+ * much of the photo as fits.
  */
 export function photoAndQuestionScroll({ photo, question, viewportHeight, scrollY, maxScroll, margin = 16 }) {
   const valid = (r) => r && r.height > 0;

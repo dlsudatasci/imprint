@@ -8,12 +8,8 @@ import DraggingAnnotationState from "./DraggingAnnotationState";
 import TransformationState from "./TransformationState";
 
 /**
- * The resting state. Nothing is being dragged, so the only event that matters
- * is a press, and where it lands decides what happens next.
- *
- * The order of those checks matters: resize handles are tested before boxes,
- * and boxes before empty canvas. Handles sit on top of a box's own outline, so
- * checking boxes first would make the corners impossible to grab.
+ * The resting state: a press decides what happens next. Handles are tested before
+ * boxes, since they sit on a box's outline and could not be grabbed otherwise.
  */
 export class DefaultAnnotationState implements IAnnotationState {
   private readonly context: ReactPictureAnnotation;
@@ -42,13 +38,8 @@ export class DefaultAnnotationState implements IAnnotationState {
       return;
     }
 
-    // Boxes overlap constantly on a busy sidewalk — a tree inside a planter
-    // inside a wide "cracked pavement" region. Collect everything under the
-    // cursor rather than taking the first hit.
-    // A box hidden on the photo (Step 1) cannot be clicked, so a box can be
-    // drawn or fitted underneath it. Nor can a contributor's box answered not
-    // on the sidewalk, unless its panel is open. Nor, in the tutorial's
-    // practice, a box not yet at its step.
+    // Boxes overlap, so collect every one under the cursor. A box not shown on the
+    // photo, or not yet at its step in the practice, cannot be clicked.
     const hidden = (i: number) => {
       const id = shapes[i].getAnnotationData().id;
       return this.context.isOffPhoto(id) || !this.context.canOpenBox(id);
@@ -88,10 +79,8 @@ export class DefaultAnnotationState implements IAnnotationState {
       intersectingShapes.sort((a, b) => a.area - b.area);
       const target = intersectingShapes[0];
 
-      // Selects it, gives it resize handles and moves it to the end of the
-      // array, so DraggingAnnotationState (which drags shapes[length - 1]) gets
-      // this one. Shared with selectBoxById, which selects a box from the
-      // contributor's answer chips or the annotators' list without a click.
+      // Also moves it to the end of the array, which is the one DraggingAnnotationState
+      // drags.
       const selectedShape = this.context.selectShapeAt(target.originalIndex);
 
       selectedShape.onDragStart(positionX, positionY);

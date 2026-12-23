@@ -3,14 +3,8 @@ import { createPortal } from 'react-dom';
 import Button from './Button';
 
 /**
- * Modal confirmation for an action that can't be undone.
- *
- * Used wherever a contributor is about to lose work — stopping an annotation
- * session from the dashboard or from the annotation form itself.
- *
- * Behaviour worth knowing: it renders into <main> (falling back to <body>) so
- * it inherits the font variables declared there, closes on Escape, and locks
- * background scrolling while open.
+ * Confirmation for an action that cannot be undone. It renders into <main>, where the
+ * font variables are set, closes on Escape, and locks scrolling behind it.
  */
 export interface ConfirmDialogProps {
   open: boolean;

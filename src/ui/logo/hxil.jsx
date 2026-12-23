@@ -1,13 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { cn } from '../cn';
 
-/**
- * The Human-X Interactions Lab logo, shown in the footer as the research group
- * behind Imprint.
- *
- * The file is drawn in cream for the footer's dark ground. Its name is its alt
- * text, so it is announced.
- */
+/** The Human-X Interactions Lab's logo, drawn in cream for the footer's dark ground. */
 export default function HXIL({ height = 32, className }) {
   return (
     <img

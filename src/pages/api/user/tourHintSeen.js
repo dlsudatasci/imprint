@@ -4,16 +4,9 @@ import { authOptions } from "../auth/[...nextauth]";
 import { ObjectId } from "mongodb";
 
 /**
- * POST /api/user/tourHintSeen — records that a contributor has seen the
- * one-time line saying where the tour is.
- *
- * The line shows on the first photo of a contributor's first real session
- * after the tour moved into sessions. annotationGet sends `showTourHint`
- * while `users.tourHintSeenAt` is missing, and the annotate page calls this
- * as the line shows, so another device does not show it again. The date is
- * set only when it is missing.
- *
- * Signed-in contributors only. Takes no body.
+ * POST /api/user/tourHintSeen — records that a contributor has seen the one-time line
+ * saying where the tour is, so another device does not show it again. annotationGet
+ * sends `showTourHint` until then.
  */
 export default async function handler(req, res) {
   if (req.method !== "POST") {

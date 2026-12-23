@@ -8,18 +8,13 @@ export interface SidewalkPresenceProps {
   /** desktop: a card above the photo. sheet: the top of a phone's answers sheet */
   variant: "desktop" | "sheet";
   onAnswer: (value: boolean) => void;
-  /**
-   * The tutorial's practice: the one answer enabled, the other shown
-   * disabled. Both without it.
-   */
+  /** The tutorial's practice: the one answer enabled. */
   allowed?: boolean | null;
 }
 
 /**
- * Contributors' Step 1: is there a sidewalk raised on a curb, or only a path people walk on? Two
- * plain buttons, asked before the objects, which become Step 2. Path turns off the Step 3
- * questions that need a built sidewalk (Sidewalk Width, Surface Type, Surface Condition, Road
- * Barrier). On a phone it fills the top of the answers sheet until it is answered.
+ * Contributors' Step 1: is there a sidewalk raised on a curb, or only a path? A path
+ * turns off the Step 3 questions that need a built sidewalk.
  */
 export default function SidewalkPresence({ value, variant, onAnswer, allowed = null }: SidewalkPresenceProps) {
   const sheet = variant === "sheet";

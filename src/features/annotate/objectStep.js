@@ -3,10 +3,7 @@ import { isDecidedForObjects, isNotAnObject } from "@/util/suggestionJudgment";
 import { normalizeMark } from "@/util/boxGeometry";
 import { computeIoU } from "@/util/validators/qualityMetrics";
 
-/**
- * Progress of the annotator's Step 1 (Objects) on one image, for the "Objects
- * in This Image" card under the canvas.
- */
+/** Progress of the annotator's Objects step, for the card under the canvas. */
 
 // Same order as the tool's sortedAnnotations, so toDecideIds follows the order
 // the card lists the boxes in
@@ -33,9 +30,8 @@ export function summarizeObjectStep(annotations = []) {
 }
 
 /**
- * The boxes Step 1 still waits on (an annotators' suggestion): the
- * suggestions still to decide, and the real boxes with no category, such as a
- * box just added. Both block Next (validateObjectStep).
+ * The boxes that block Next (validateObjectStep): suggestions still to decide, and
+ * boxes with no category.
  */
 export function unfinishedObjectIds(annotations = []) {
   const { toDecideIds, unlabeledIds } = summarizeObjectStep(annotations);
@@ -43,9 +39,8 @@ export function unfinishedObjectIds(annotations = []) {
 }
 
 /**
- * Pairs of real boxes (kept suggestions and drawn boxes) that overlap almost
- * completely, usually a box drawn over a suggestion instead of keeping it.
- * Shown as a note only and never blocks.
+ * Pairs of real boxes that overlap almost completely, usually one drawn over a
+ * suggestion instead of keeping it. Shown as a note and never blocks.
  */
 export function findNearDuplicates(annotations = [], threshold = 0.8) {
   const real = [...(annotations || [])]
@@ -62,11 +57,8 @@ export function findNearDuplicates(annotations = [], threshold = 0.8) {
 }
 
 /**
- * The boxes with the given ones first, each group in the order given (phones
- * and tablets). The chips at the top of the annotators' sheet scroll
- * sideways, so a box left to finish could sit out of sight behind the decided
- * ones. The tool passes unfinishedObjectIds: suggestions still to decide, and
- * boxes with no category. The names ("Tree #1") do not change.
+ * The boxes with the given ones first, otherwise in the same order. The chips scroll
+ * sideways, so a box left to finish could be out of sight.
  */
 export function toDecideFirst(boxes = [], toDecideIds = []) {
   const toDecide = new Set(toDecideIds || []);

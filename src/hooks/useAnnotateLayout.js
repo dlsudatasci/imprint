@@ -1,16 +1,9 @@
 import { useEffect, useState } from "react";
 
 /**
- * Which layout the annotation tool uses, for both roles. The sheet layout (the
- * photo fills the screen and the answers sit in a bottom sheet) under 1024 CSS
- * px wide, and on every phone and tablet whatever its width. The desktop
- * layout from 1024 px with a mouse or trackpad as the primary pointer.
- *
- * By width alone, an iPad would switch between the two layouts as it is turned.
- * So a device with a finger as its primary pointer gets the sheet layout either
- * way up. A laptop with a touch screen has a mouse or trackpad as its primary
- * pointer and keeps the desktop layout, where a finger on the photo still
- * works.
+ * Which layout the annotation tool uses: "sheet" (the answers in a bottom sheet)
+ * under 1024 px and wherever a finger is the primary pointer, else "desktop". By
+ * width alone, an iPad would switch between the two as it is turned.
  */
 
 /** The widest the sheet layout goes with a mouse, CSS px */
@@ -24,10 +17,7 @@ export function layoutFor(width, coarsePointer = false) {
   return coarsePointer === true || width <= SHEET_MAX_WIDTH_PX ? "sheet" : "desktop";
 }
 
-/**
- * `null` until it runs in the browser (render the skeleton until then), then
- * "sheet" or "desktop". Live: it follows a resize or a rotation.
- */
+/** `null` until it runs in the browser, then live: it follows a resize or a rotation. */
 export function useAnnotateLayout() {
   const [layout, setLayout] = useState(null);
 

@@ -1,21 +1,7 @@
 /**
- * Email verification: an account confirms its address before it can annotate,
- * and there is one account per verified address.
- *
- * The rules, kept free of Node and database imports so the API routes and the
- * pages share them and tests can check them:
- *
- *   normalizeEmail           trim and lowercase, everywhere an address is
- *                            compared or stored, so the unique index on
- *                            users.email holds one account per address
- *   needsEmailVerification   the gate: a contributor whose emailVerifiedAt is
- *                            not set. Annotators and admins are never gated
- *   checkVerifyLink          whether an emailed link confirms the address
- *   resendWaitSeconds        at most one mail per RESEND_INTERVAL_MS per account
- *
- * The token is made and hashed in src/util/verificationEmail.js, like the
- * password reset in forgot-password.js: 32 random bytes in the link, only the
- * SHA-256 stored.
+ * Email verification: a contributor confirms their address before annotating, and there
+ * is one account per address. No Node or database imports, so the routes and the pages
+ * share these rules. The token itself is made in src/util/verificationEmail.js.
  */
 
 /** How long an emailed link works. */
@@ -62,9 +48,8 @@ export function normalizeEmail(email) {
 }
 
 /**
- * True for a contributor (role "user" or no role) whose address is not
- * confirmed. False for annotators, admins, a confirmed address, and a missing
- * record (the routes handle a missing account on their own).
+ * True for a contributor whose address is not confirmed. False for a missing record,
+ * which the routes handle.
  */
 export function needsEmailVerification(user) {
   if (!user) return false;
@@ -85,16 +70,13 @@ export function verificationExpiry(now = new Date()) {
 }
 
 /**
- * Whether an emailed link confirms `user`'s address. `hashedToken` is the
- * SHA-256 of the token in the link. Returns { ok: true } or { ok: false, code }:
+ * Whether an emailed link confirms `user`'s address: { ok: true } or { ok: false, code }.
  *
- *   used      the address is already confirmed (the link was used, or the
- *             account was confirmed another way)
+ *   used      the address is already confirmed
  *   invalid   no such account, no link waiting, or not the newest link
  *   expired   the newest link, but older than VERIFY_LINK_TTL_MS
  *
- * The token is compared before the expiry, so a wrong link is never reported
- * as expired.
+ * The token is compared before the expiry, so a wrong link is never reported as expired.
  */
 export function checkVerifyLink(user, hashedToken, now = new Date()) {
   if (!user) return { ok: false, code: LINK_INVALID };

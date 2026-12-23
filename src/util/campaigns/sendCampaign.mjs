@@ -2,50 +2,28 @@ import { unsubscribeUrl, oneClickUnsubscribeUrl } from "../emailLinks.mjs";
 import { findCampaign, findFamily, idText, AUTO_ORDER, CAMPAIGNS, STALE_CLAIM_MS } from "./campaigns.mjs";
 
 /**
- * Sends a participant email campaign. Plain Node: the database and the mail
- * transport are passed in, so tests inject fakes and no test ever sends a
- * real email. Called by POST /api/internal/campaigns, reached from the
- * Coolify terminal and a Coolify scheduled task.
+ * Sends a participant email campaign. The database and the mail transport are passed
+ * in, so no test ever sends a real email.
  *
  * Modes:
- * - `preview`: every variant to one admin account (`previewTo`, a username),
- *   subjects starting "[Preview] ", and each variant's bell message to that
- *   admin's feed, titles starting "[Preview] ". No send record, no event.
+ * - `preview`: every variant to one admin account (`previewTo`), marked "[Preview] ".
+ *   Nothing is recorded.
  * - `dry`: sends and writes nothing, answers counts only.
- * - `apply`: up to `limit` people, each claimed in `email_sends` before the
- *   email goes, then the bell message and a CAMPAIGN_EMAIL_SENT event.
+ * - `apply`: up to `limit` people, each claimed in `email_sends` before the email goes.
  * - `retry-failed`: as apply, for this campaign's failed sends only.
- * - `auto`: as apply with `trigger: "auto"`, for the daily task. Only for a
- *   campaign named in CAMPAIGN_AUTOSEND, and for `welcome-nudge` only after
- *   a manual send.
+ * - `auto`: as apply, for the daily task. Only for campaigns named in
+ *   CAMPAIGN_AUTOSEND, never for `exit-questionnaire`, and for `welcome-nudge` only
+ *   after a manual send.
  *
- * `campaign` is a campaign id, a family name ("milestone", "inactivity": its
- * rounds) or "all":
- * - `preview` takes an id or a family (the family's chosen examples).
- * - `apply` and `retry-failed` take one id.
- * - `dry` and `auto` take any of the three. "all" is every campaign
- *   CAMPAIGN_AUTOSEND names, by id or by family, in the order welcome-nudge,
- *   the milestones, the inactivity rounds, within one `limit` for the run.
- * - `exit-questionnaire` is never sent by `auto`, whatever the setting says.
+ * `campaign` is an id, a family name or "all" (what CAMPAIGN_AUTOSEND names). `apply`
+ * and `retry-failed` take one id, and `preview` an id or a family.
  *
- * One campaign email per person per day: in `auto`, and in a dry run of
- * several, anyone with a send whose `sentAt` is in the last 20 hours, of any
- * campaign, is left out of the run and counted as `sentToday`. Nothing is
- * queued, a later run takes them if they still qualify. A manual `apply` is
- * not held back, and its sends count for the next automatic run. A campaign
- * marked `holdSameDay` (the leaderboard announcement) is held back the same
- * way in `apply`, `retry-failed` and `dry` too.
+ * In `auto`, nobody gets more than one email a day. The window is 20 hours, not 24,
+ * since each day's run starts just under 24 hours after the last one's emails. A manual
+ * `apply` is not held back.
  *
- * 20 hours, not 24: the daily task runs at the same time each day and its
- * emails go out a moment after the run begins, so the next day's run starts
- * just under 24 hours after them. A 24-hour window held those people back for
- * a second day. 20 hours still allows one a day.
- *
- * One send per person and campaign: the unique index on `{ campaign, userId }`
- * makes a second claim fail with a duplicate key, so two runs at once, or a
- * run repeated, never send twice.
- *
- * Never returns or logs an address, a username or an id, in any mode.
+ * The unique index on `{ campaign, userId }` makes a second claim fail, so two runs at
+ * once never send twice. No mode returns or logs an address, a username or an id.
  */
 
 export const MODES = Object.freeze(["preview", "dry", "apply", "retry-failed", "auto"]);
@@ -58,8 +36,8 @@ export const SENDS_INDEX = Object.freeze({ keys: { campaign: 1, userId: 1 }, opt
 export const FEED_LIMIT = 100;
 export const SENT_EVENT = "CAMPAIGN_EMAIL_SENT";
 /**
- * Someone sent any campaign email this recently gets none from an automatic
- * run. Under a day, so yesterday's run never holds back today's (see above).
+ * Someone emailed this recently gets nothing from an automatic run. Under a day (see
+ * above).
  */
 export const ONE_A_DAY_MS = 20 * 60 * 60 * 1000;
 
@@ -121,8 +99,8 @@ export function buildCampaignMail(campaign, user, variant, env, { preview = fals
 }
 
 /**
- * What `campaign` names: `{ kind: "one" | "family" | "all", campaigns,
- * preview }`, or null. "all" is settled later, from CAMPAIGN_AUTOSEND.
+ * What `campaign` names: `{ kind: "one" | "family" | "all", campaigns, preview }`, or
+ * null.
  */
 function resolveTarget(name) {
   if (name === ALL) return { kind: "all", campaigns: [], preview: [] };
@@ -137,8 +115,8 @@ function resolveTarget(name) {
 const namedIn = (names, campaign) => names.includes(campaign.id) || (!!campaign.family && names.includes(campaign.family));
 
 /**
- * Why `auto` does not send a campaign, or null when it may: `{ error }` is a
- * refusal, `{ message }` says the setting does not name it.
+ * Why `auto` does not send a campaign, or null: `{ error }` refuses, `{ message }`
+ * skips it.
  */
 async function autoGate(campaign, names, sends) {
   if (campaign.manualOnly) return { error: BY_HAND_ONLY };
@@ -301,10 +279,9 @@ export async function sendCampaign({
 }
 
 /**
- * Sends one campaign to up to `limit` people of `sorted` (its `sort`), and
- * answers `{ counts, tried }`: the counts for the reply, and how many of the
- * run's limit it used. `held` is who has had a campaign email today: they are
- * left out and counted, and everyone sent here is added to it.
+ * Sends one campaign to up to `limit` people of `sorted`, and answers `{ counts, tried
+ * }`, `tried` being how much of the limit it used. People in `held` had an email today:
+ * they are left out, and everyone sent here is added.
  */
 async function runCampaign({ db, transport, sends, campaign, sorted, mode, trigger, limit, pause, held = null, pauseFirst = false, env, now, sleep }) {
   const { eligible, excluded, failed } = sorted;

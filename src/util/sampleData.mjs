@@ -1,10 +1,8 @@
 import TUTORIAL_IMAGES from "../data/tutorialImages.js";
 
 /**
- * The accounts and photos a new local install starts with, so a full session
- * can be tried before any street photos are loaded (scripts/load-samples.mjs).
- * The photos are the tutorial's three, which are part of the site. Their boxes
- * were placed by hand and are not a model's output.
+ * The accounts and photos of a new local install (scripts/load-samples.mjs). The photos
+ * are the tutorial's, with boxes placed by hand, not by a model.
  */
 
 export const SAMPLE_MODEL_VERSION = "v0-sample";

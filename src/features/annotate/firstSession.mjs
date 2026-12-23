@@ -1,7 +1,5 @@
 /**
- * How long a contributor's first session of 5 photos takes, as the campaign
- * emails say it: the top of the session picker's 5-photo range
- * (sessionOptions.js). A plain module with no imports, so both the picker and
- * the plain Node campaign code (src/util/campaigns) read the same figure.
+ * How long a first session of 5 photos takes, for the session picker and the campaign
+ * emails. No imports, so plain Node can read it too.
  */
 export const FIRST_SESSION = Object.freeze({ photos: 5, minutes: 5 });

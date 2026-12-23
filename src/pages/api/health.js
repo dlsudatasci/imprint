@@ -1,16 +1,9 @@
 import { connectToDatabase } from "@/util/mongodb";
 
 /**
- * GET /api/health — liveness and readiness for the host.
- *
- * systemd and nginx can tell whether the process is listening, but not whether
- * it can reach Mongo — and an app that boots fine and then 500s every request
- * because the database is unreachable looks healthy from the outside. This
- * pings the database so a deploy check catches that case.
- *
- * Returns 200 only when the database answers; 503 otherwise, so it can be used
- * directly as a readiness probe. Deliberately leaks nothing: no version, no
- * connection string, no error detail.
+ * GET /api/health — 200 when the app can reach the database, else 503. An app that is
+ * running but cannot reach it would look healthy from outside. The answer gives no
+ * details.
  */
 export default async function handler(req, res) {
   if (req.method !== "GET") {

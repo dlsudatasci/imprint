@@ -1,14 +1,6 @@
 /**
- * GET /api/admin/annotator-reference-progress — each annotator's progress
- * through the reference image set.
- *
- * Returns the total reference image count and per-annotator completion
- * counts, sorted by percentage descending. Shown at the top of the admin
- * Quality tab.
- *
- * A reference image counts once per annotator, however many completed
- * annotation rows they have for it: the rows are grouped by annotator and image
- * before counting, so a repeated save can never push anyone past the total.
+ * GET /api/admin/annotator-reference-progress — how many of the reference images each
+ * annotator has done. An image counts once per annotator, however often it was saved.
  */
 import { requireAdmin } from "@/util/adminAuth";
 

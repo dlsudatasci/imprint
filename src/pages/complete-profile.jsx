@@ -13,22 +13,9 @@ const COPY = AUTH_COPY.profile;
 import { PROFILE_QUESTIONS, optionsFor, buildProfileBody } from "@/features/profile/profileFields";
 
 /**
- * The demographic questions, asked once after signing up.
- *
- * These answers matter to the research: whether someone uses a wheelchair
- * changes what "accessible" means for the same photograph. The form is
- * therefore required, and annotating stays locked until it is finished.
- *
- * Question wording and answer options live in src/features/profile/profileFields.js,
- * built from the same allowlists the server checks, and buildProfileBody sends every
- * field the server requires (a test fails otherwise).
- *
- * The city field records the cities a person often walks in, which drives the
- * city-first image draw for contributors. It accepts new entries rather than
- * offering a fixed list; a city with no matching images simply has no effect on
- * which images get handed out.
- *
- * The wording is in authCopy.js.
+ * The demographic questions, asked once. They are required before annotating,
+ * since who a person is changes what they find accessible. The cities they often
+ * walk in decide which photos they are given first.
  */
 export default function CompleteProfile() {
     const [loadingForm, setLoading] = useState(false);

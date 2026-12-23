@@ -1,14 +1,9 @@
 /**
- * Imprint UI — the component library every screen is built from.
+ * The component library every screen is built from. If a screen needs a look that is not
+ * here, add it here. See docs/design-system/README.md for the rules.
  *
- * If a screen needs a look that isn't here, add it here rather than writing it
- * inline. Inline styling is how a codebase ends up with two dozen slightly
- * different buttons. See docs/design-system/README.md for the rules.
- *
- * This file is also the entry point for the published `@imprint/ui` package, so
- * it exports only components that depend on nothing but React. Two things under
- * src/ui are missing on purpose: `page`, which picks an app layout, and
- * `navlink`, which needs the Next router. Import those by path instead.
+ * Only components that need nothing but React. Import `page` and `navlink` by path, since
+ * they need the app.
  */
 export { default as Button } from './Button';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button';

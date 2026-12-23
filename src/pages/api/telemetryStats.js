@@ -4,17 +4,14 @@ import { authOptions } from "./auth/[...nextauth]";
 import { getManilaDateString } from "@/util/validators/telemetryStats";
 
 /**
- * GET /api/telemetryStats — the two calculated figures on the dashboard:
+ * GET /api/telemetryStats — the dashboard's two calculated figures:
  *
  *   averageTimePerImageSeconds  how long a contributor takes per image
  *   currentStreak               consecutive days with at least one submission
  *
- * Both are worked out from the telemetry log each time rather than stored, so
- * there is no running counter that can drift out of step with reality.
- *
- * Days are counted in Philippine time, not UTC. Contributors are in the
- * Philippines, and under UTC an evening session would be recorded as the next
- * day and break a streak the contributor experienced as unbroken.
+ * Worked out from the telemetry each time, so nothing can get out of step. Days are
+ * Philippine days: in UTC an evening session would count for the next day and break a
+ * streak.
  */
 
 export default async function handler(req, res) {
@@ -47,10 +44,8 @@ export default async function handler(req, res) {
                     }
                 }
             ]).toArray(),
-            // Active streak — consecutive days with at least one photo sent. A
-            // day spent going back to fix photos counts too (IMAGE_RESUBMITTED),
-            // as annotationGet's active days do. The average above stays on
-            // IMAGE_SUBMITTED, one event per photo.
+            // A day spent fixing earlier photos (IMAGE_RESUBMITTED) counts for the
+            // streak. The average uses IMAGE_SUBMITTED alone, one event per photo.
             logs.aggregate([
                 { $match: { ...matchUser, event: { $in: ["IMAGE_SUBMITTED", "IMAGE_RESUBMITTED"] } } },
                 {

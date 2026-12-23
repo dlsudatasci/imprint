@@ -1,10 +1,7 @@
 /**
- * Validation and preparation of the Step 3 image records before they are
- * imported into the `Image` collection (scripts/import-images.mjs).
- *
- * `.mjs` with no `@/` imports, because scripts/import-images.mjs imports it
- * directly with Node and package.json has no "type": "module". Tests import it
- * normally and check the constants below against src/util.
+ * Checks and prepares the image records for scripts/import-images.mjs. No `@/` imports,
+ * since the script loads this with plain Node. The tests check the constants below
+ * against src/util.
  */
 
 // normalizeCityName() output for the twelve study cities (src/util/cities.js).
@@ -102,9 +99,8 @@ export function validateImageRecords(records) {
 }
 
 /**
- * The documents to insert: each record with `url` set to urlPrefix + imageName.
- * urlPrefix must start with "/" (same-origin path) and end with "/".
- * Returns new objects and leaves the input untouched.
+ * The documents to insert, each with `url` set to urlPrefix (from "/" to "/") +
+ * imageName.
  */
 export function prepareImageDocs(records, urlPrefix) {
   if (typeof urlPrefix !== "string" || !urlPrefix.startsWith("/") || !urlPrefix.endsWith("/")) {

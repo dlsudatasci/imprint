@@ -7,54 +7,18 @@ import { EyeOffIcon } from "../icons";
 import { proposalHintText } from "@/util/modelProposal";
 
 /**
- * The box panel for contributors, Step 1.
+ * The contributor's box panel: the category, whether the object is on the sidewalk, then
+ * whether it obstructs. Yes to that opens the severity picker.
  *
- * One panel for every box: pick or check the category, then answer Yes or No.
- * No closes the panel. Yes opens the severity picker, and confirming a severity
- * closes it. A suggestion and a box the contributor drew behave the same way,
- * except that a drawn box can be deleted and a suggestion can be marked Not an
- * object, each from a button at the foot of the panel. A new box should not be
- * left half done by accident.
+ * - Going back to an earlier question only changes the view. Nothing is changed until a
+ *   different answer is picked.
+ * - The model's proposal is one muted line on Question 2, only when it proposes that the
+ *   object obstructs. It never picks a button, and its probability is never shown.
+ * - With only a path (`pathOnly`) there is one question, about the path.
+ * - A click on the photo closes the panel, so it has no close button.
  *
- * The panel first asks whether the object is on the sidewalk or the path
- * people walk on ("Is it on the sidewalk?", sidewalkQuestionCopy.js), with
- * the same Yes and No buttons. No closes the panel and the box leaves the
- * photo. Yes moves on to the obstruction question.
- *
- * Changing an answer (option B of three): a confirmed obstruction opens on
- * its severity scale, which saves when the slider is let go (with a Confirm
- * again, which also closes the panel; see SeverityPanel). Its footer has Back
- * to Question 2, and Question 2's footer has Back to Question 1. Going back
- * is a view change held in this panel's state, never in the box: the earlier
- * question shows with its answer chosen, and nothing changes until a
- * different answer is picked there. Not an object is offered on Question 1
- * only. A drawn box keeps Delete box on every level. No contributor panel has
- * a close button: a click or a tap on the photo away from the box closes it.
- * Without the path question there is a close button.
- *
- * Each question, the severity panel's and the picker's included, is 16 px
- * semibold ink, the size of the category chooser, and Not an object and
- * Delete box are red outline buttons.
- *
- * The classifier's proposal: once a suggestion's record proposes that it
- * obstructs, Question 2 shows one small muted line between the question and
- * Yes and No, "The model thinks this obstructs the sidewalk." A proposal that
- * it does not obstruct shows nothing. Only on Question 2: not on Question 1,
- * the severity picker or panel, a drawn box or a Not an object panel. Neither
- * button is chosen or moved because of it, and the probability is never shown.
- *
- * Only a path (`pathOnly`): Step 1 says the photo has no sidewalk, so there is
- * no Question 1. The panel opens on "Does {label} obstruct the path?" with no
- * "Question 1 of 2" line and no Back to Question 1, its footer the one
- * Question 1 has (Not an object, or Delete box). The hint says "path", and a
- * confirmed obstruction's severity panel goes "Back to the question". Nothing
- * else changes, so askOnSidewalk is left as it is.
- *
- * Two variants: "floating", the card beside the box on the desktop photo, and
- * "sheet", the same panel in the answers sheet on a phone or tablet: full
- * width with no shadow, every button at least 44 px tall, and 16 px text in
- * the category list and the "Other..." field, so iOS does not zoom the page
- * when one is focused.
+ * "floating" is the card beside the box on the desktop. "sheet" is in the answers sheet,
+ * with 44 px buttons and 16 px fields, so iOS does not zoom the page.
  */
 const SEVERITY_LEVELS = [
   { value: 1, label: "Minor inconvenience" },
@@ -104,21 +68,13 @@ export interface IDefaultInputSection {
   onChangeSeverity?: (severity: number) => void;
   /** False only where no sidewalk question is asked */
   askOnSidewalk?: boolean;
-  /**
-   * Contributors' Step 1 answered Only a path: the obstruction question
-   * alone, about the path. Changes nothing else that askOnSidewalk switches.
-   */
+  /** Step 1 answered Only a path: the obstruction question alone, about the path. */
   pathOnly?: boolean;
-  /**
-   * The classifier's proposal for a suggestion, from the image record: true,
-   * false, or none. Shown as a hint on Question 2 only, never as an answer.
-   */
+  /** The classifier's proposal: a hint on Question 2 only, never an answer. */
   proposedObstructs?: boolean | null;
   /**
-   * The tutorial's practice on its first photo: the answers allowed, null for
-   * any. A question named (onSidewalk, obstructs) has only that answer
-   * enabled, and the other shown disabled. Not an object is disabled unless
-   * named. Nothing else about the panel changes.
+   * The tutorial's practice: the answers allowed, null for any. A question named has only
+   * that answer enabled. Not an object is disabled unless named.
    */
   allowAnswers?: { onSidewalk?: boolean; obstructs?: boolean; notAnObject?: boolean } | null;
 }
@@ -145,9 +101,8 @@ const stop = (e: React.MouseEvent) => e.stopPropagation();
 const SLIDER_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
 
 /**
- * `onRelease`: the value when the slider is let go, on pointer up, touch end
- * or the release of a key that moves it, not on every step of a drag. Several
- * of these fire for one release, so the caller drops repeats.
+ * `onRelease`: the value when the slider is let go. Several events fire for one release,
+ * so the caller drops repeats.
  */
 function SeveritySlider({ value, onChange, onRelease }: { value: number; onChange: (v: number) => void; onRelease?: (v: number) => void }) {
   const [local, setLocal] = useState(value);
@@ -237,10 +192,7 @@ export function SeverityPicker({ initialValue, onConfirm, onBack, variant = "flo
   );
 }
 
-/**
- * Hides the open box on the photo, so crowded boxes can be fitted without
- * going down to the lists for its eye. Shown again from its chip.
- */
+/** Hides the open box on the photo, so crowded boxes can be fitted. */
 export function HideButton({ onHide, variant = "floating" }: { onHide: () => void; variant?: PanelVariant }) {
   return (
     <button
@@ -421,11 +373,8 @@ const DefaultInputSection = ({
     return <SeverityPicker initialValue={severity} onConfirm={onSetSeverity} onBack={onClearObstruction} variant={variant} />;
   }
 
-  // Laid out like the question panel: a title, one line on which box this is,
-  // and the way back in the footer, mirroring "No real object in this box?"
-  // there. Restore, not Undo, since the panel is often reopened long after
-  // the box was marked. No close button for contributors: a click or a tap on
-  // the photo closes it.
+  // Laid out like the question panel. Restore, not Undo, since the panel is often
+  // reopened long after the box was marked.
   if (mode === "not_an_object") {
     const suggested = originalComment && originalComment !== NOT_AN_OBJECT ? translateValue(originalComment) : "";
     return (
@@ -488,11 +437,8 @@ const DefaultInputSection = ({
   // Delete box on the right of every footer for a drawn box
   const deleteBox = editable ? <DeleteBoxButton variant={variant} onDelete={onDelete} /> : null;
 
-  // Back to Question 1: Question 1 with its Yes chosen. Yes goes back to the
-  // deepest level with nothing changed (never onSetOnSidewalk(true), which
-  // would clear Question 2). No is Question 1's No: the box leaves the photo.
-  // No close button: a click or a tap on the photo closes the panel, changing
-  // nothing.
+  // Back to Question 1, with its Yes chosen. Yes returns with nothing changed. It must
+  // not call onSetOnSidewalk(true), which would clear Question 2.
   if (view === 1) {
     return (
       <QuestionPanel
@@ -581,15 +527,9 @@ const DefaultInputSection = ({
 };
 
 /**
- * A confirmed obstruction reopened: the category with the eye, as on the question panels,
- * then its severity scale at the stored value. No close button, as on Question 2. Letting
- * go of the slider at a different value saves it and the panel stays open on the new
- * value. No Change. The first severity still comes from SeverityPicker.
- *
- * Confirm is back on it (a contributor's report): reopened with no Confirm,
- * the box looked unfinished, as if the answer could not be given. It saves
- * the value on the scale if it is not saved yet and closes the panel, as the
- * picker's Confirm does. A click on the photo still closes it too.
+ * A confirmed obstruction reopened, on its severity scale. Letting go of the slider saves
+ * the new value. Confirm is there too, or the box would look unfinished: it saves and
+ * closes.
  */
 function SeverityPanel({ variant, header, onHide, severity, onChangeSeverity, onConfirm, footer }: {
   variant: PanelVariant;
@@ -640,10 +580,7 @@ function SeverityPanel({ variant, header, onHide, severity, onChangeSeverity, on
   );
 }
 
-/**
- * Back to an earlier question: plain text on the left of the footer, as the
- * severity picker's Go back is styled, with an arrow that is not read out.
- */
+/** Back to an earlier question. */
 function BackButton({ to, pathOnly = false, variant, onClick }: { to: 1 | 2; pathOnly?: boolean; variant: PanelVariant; onClick: () => void }) {
   return (
     <button
@@ -666,14 +603,9 @@ function DeleteBoxButton({ variant, onDelete }: { variant: PanelVariant; onDelet
 }
 
 /**
- * A Yes or No question about the box: the category with the eye and the close
- * button, the question, Yes and No, and the footer. The sidewalk question and
- * the obstruction question share it, so both look the same. The buttons'
- * data-control is `control` with -yes and -no, or yes and no without it, which
- * the landing page's preview finds them by.
- *
- * `step`: for contributors, a small line above the question says which of the
- * two questions it is, since they are easy to mix up. No line without it.
+ * A Yes or No question about the box, shared by the sidewalk and obstruction questions.
+ * The landing page's preview finds the buttons by data-control. `step` adds a line that
+ * says which question it is, since the two are easy to mix up.
  */
 function QuestionPanel({ variant, header, onHide, onClose, question, step, note, answer, disabled, onYes, onNo, allowed, control, footer }: {
   variant: PanelVariant;

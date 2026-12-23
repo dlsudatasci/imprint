@@ -1,20 +1,12 @@
 /**
- * Promotes (or demotes) a user to a given role.
+ * Sets a user's role. Safe to run again.
  *
  * Usage:
  *   node --env-file=.env scripts/set-role.mjs --email someone@example.com --role annotator --pass 2
  *
- * --email   The user's email address (looked up in the users collection)
+ * --email   The user's email address
  * --role    One of: user, annotator, admin
  * --pass    (annotator only) Which annotation pass this person is doing (integer ≥ 1)
- *
- * What it writes:
- *   role            "user" | "annotator" | "admin"
- *   annotatorPass   integer (only when role is annotator)
- *   annotatorActive true    (only when role is annotator)
- *   updatedAt       current timestamp
- *
- * Safe to re-run — it's an update, not an insert.
  */
 import { MongoClient } from "mongodb";
 import { parseArgs } from "node:util";

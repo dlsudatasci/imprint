@@ -1,10 +1,6 @@
 /**
- * Verifies the three copies of the design tokens agree.
- *
- * Tokens necessarily exist in three places: the Tailwind theme (for classes),
- * CSS custom properties (for plain stylesheets that can't read the theme), and
- * a JS module (for style objects built at runtime, like react-select's). None
- * of them can read the others, so this checks them against each other.
+ * Checks that the three copies of the design tokens agree: the Tailwind theme, the CSS
+ * variables and the JS module. None of them can read the others.
  *
  * Run: npm run lint:tokens
  */

@@ -211,6 +211,13 @@ export const ADD_BOX_COPY = Object.freeze({
   fit: "Fit",
   hint: "Drag the corners to fit the object.",
 });
+/** When the photo has not loaded */
+export const PHOTO_COPY = Object.freeze({
+  failed: "This photo could not be loaded. Check your connection and try again.",
+  retry: "Try again",
+  failedFirst: "The photo could not be loaded. Load it before you continue.",
+  stillLoading: "Wait for the photo to load before you continue.",
+});
 /** The laptop's zoom buttons: their names, also their tooltips */
 export const ZOOM_COPY = Object.freeze({
   in: "Zoom in",
@@ -577,6 +584,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     hiddenBoxIds: [] as string[],
     // True while an image is being sent, so the button cannot send it twice
     submitting: false,
+    // The photo did not load: a message with Try again covers its place
+    photoFailed: false,
     // Phones and tablets. The photo area's size in the sheet layout,
     // measured, and where the answers sheet rests.
     sheetStage: null as { width: number; height: number } | null,
@@ -733,6 +742,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private idleClock = createIdleClock(this.mountTime);
   private answerClock = createAnswerClock();
   private photoShown = false;
+  private photoRequested = false;
   private noteInteraction = () => this.idleClock.note();
 
   // Annotators give no severity and answer no scene-level questions. Every
@@ -912,7 +922,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
   /** Add box: in the sheet layout, and on a desktop layout with a touch screen. Contributors' box step only. */
   private get showAddBox() {
-    return this.touchEnabled && this.inBoxStep && (this.isSheet || this.state.anyCoarsePointer);
+    return this.touchEnabled && this.inBoxStep && !this.state.photoFailed && (this.isSheet || this.state.anyCoarsePointer);
   }
 
   /** 8 canvas pixels in image pixels, so snapping feels the same on 640 and 1280 pixel images. */
@@ -1149,6 +1159,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
       this.idleClock = createIdleClock(this.mountTime);
       this.answerClock = createAnswerClock();
       this.photoShown = false;
+      if (this.state.photoFailed) this.setState({ photoFailed: false });
       this.cleanImage();
       if (this.currentImageElement) {
         this.currentImageElement.src = image;
@@ -1416,6 +1427,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
               </div>
             )}
           </div>
+          {this.renderPhotoFailed()}
           {this.renderLoupe()}
           {touch && this.renderPhotoOverlays()}
         </div>
@@ -2038,7 +2050,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
           </button>
         )}
         {/* A laptop: Zoom in and Zoom out at the top right, never in the practice */}
-        {this.desktopZoom && (
+        {this.desktopZoom && !this.state.photoFailed && (
           <div data-zoom-controls className="absolute z-10 flex" style={{ right: ZOOM_CONTROLS_PX.right, top: ZOOM_CONTROLS_PX.top, gap: ZOOM_CONTROLS_PX.gap }}>
             {([["in", this.zoomIn, this.state.atMaxZoom, "M12 5v14M5 12h14"], ["out", this.zoomOut, !zoomed, "M5 12h14"]] as const).map(([which, onClick, off, d]) => (
               <button
@@ -3997,9 +4009,13 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
       return true;
     }
     this.selectBoxById(first.id);
+    this.scrollToPhoto();
+    return true;
+  }
+
+  private scrollToPhoto() {
     const reduced = typeof window !== "undefined" && matches("(prefers-reduced-motion: reduce)");
     this.canvasWrapperRef.current?.scrollIntoView?.({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
-    return true;
   }
 
   /** Moving between steps on a phone or tablet collapses the sheet. */
@@ -4511,6 +4527,13 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     // One submit at a time. A double click on Next Image, or Enter and a click,
     // would send the image twice and skip the next one.
     if (this.submitInFlight) return;
+    // Nothing is sent for a photo the person has not seen
+    if (this.photoRequested && !this.photoShown) {
+      this.showMessage(this.state.photoFailed ? PHOTO_COPY.failedFirst : PHOTO_COPY.stillLoading);
+      if (this.isSheet) this.setState({ sheetSnap: "collapsed" });
+      else this.scrollToPhoto();
+      return;
+    }
     const durationMs = Date.now() - this.mountTime;
 
     const username = this.props.username;
@@ -4955,9 +4978,26 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   /** The photo has loaded and been painted with its boxes. */
   private onPhotoShown = () => {
     this.photoShown = true;
+    if (this.state.photoFailed) this.setState({ photoFailed: false });
     this.noteSuggestionsShown();
     this.props.onPhotoReady?.();
   };
+
+  private retryPhoto = () => {
+    this.setState({ photoFailed: false, error: null });
+    this.onImageChange();
+  };
+
+  /** Covers the photo's place when it did not load. The full-screen exit stays above it. */
+  private renderPhotoFailed() {
+    if (!this.state.photoFailed) return null;
+    return (
+      <div data-photo-failed className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-4 bg-surface-subtle px-6 text-center">
+        <p role="alert" className="max-w-xs text-sm font-semibold text-ink">{PHOTO_COPY.failed}</p>
+        <Button variant="neutral" onClick={this.retryPhoto}>{PHOTO_COPY.retry}</Button>
+      </div>
+    );
+  }
 
   /**
    * Starts each suggestion's time to answer once the photo shows. One already answered
@@ -5316,6 +5356,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
       item.getAnnotationData()
     );
     this.setState({ inputComment: comment });
+    this.scheduleEditSave();
     this.notePractice("category", this.selectedId, comment);
   };
 
@@ -5368,6 +5409,13 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
           this.onShapeChange();
           this.onPhotoShown();
         });
+        nextImageNode.addEventListener("error", () => {
+          if (this.photoShown) return;
+          // Dropped, so the next onImageChange loads it afresh
+          if (this.currentImageElement === nextImageNode) this.currentImageElement = undefined;
+          this.setState({ photoFailed: true });
+        });
+        this.photoRequested = true;
         nextImageNode.alt = "";
         // Before the strip's thumbnails and the next photos
         nextImageNode.fetchPriority = "high";

@@ -224,6 +224,18 @@ describe("saving unsubmitted edits", () => {
     expect(tree).toMatchObject({ selected: true, obstructs: true, severity: 4 });
   });
 
+  it("saves a changed category with no other edit after it, and a remount restores it", () => {
+    const tool = mount();
+    act(() => tool.selectBoxById("c-tree"));
+    act(() => vi.advanceTimersByTime(500));
+    act(() => tool.onInputCommentChange("bench"));
+    act(() => vi.advanceTimersByTime(500));
+    expect(box("c-tree").comment).toBe("bench");
+    unmount();
+    const again = mount();
+    expect(again.currentAnnotationData.find((b: { id: string }) => b.id === "c-tree")).toMatchObject({ comment: "bench" });
+  });
+
   it("saves a contributor's Step 2 answer, and a remount restores it", () => {
     const tool = mount();
     act(() => tool.setState({ sceneLevel: { ...tool.state.sceneLevel, sidewalkWidth: "two_people" } }));

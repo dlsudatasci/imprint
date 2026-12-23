@@ -40,7 +40,7 @@ function setupMocks({ hasSession = true, activeSession = undefined } = {}) {
   const usersCol = createMockCollection();
   const imageCol = createMockCollection({
     find: vi.fn().mockReturnValue({
-      toArray: vi.fn().mockResolvedValue([]),
+      toArray: vi.fn().mockResolvedValue([{ imageID: 42 }, { imageID: 43 }, { imageID: 44 }]),
     }),
   });
 
@@ -188,7 +188,7 @@ describe("POST /api/annotationAbandon", () => {
     );
   });
 
-  it("deletes remaining pending annotations", async () => {
+  it("deletes only this session's remaining pending annotations", async () => {
     const mocks = setupMocks();
     const req = createMockReq({ body: {} });
     const res = createMockRes();
@@ -198,6 +198,7 @@ describe("POST /api/annotationAbandon", () => {
     expect(mocks.annotationsCol.deleteMany).toHaveBeenCalledWith({
       userId: MOCK_USER_ID,
       status: "pending",
+      imageID: { $in: [42, 43, 44] },
     });
   });
 
@@ -232,8 +233,9 @@ describe("POST /api/annotationAbandon", () => {
     expect(mocks.imageCol.updateMany).not.toHaveBeenCalled();
   });
 
-  it("increments user totalAnnotations by modifiedCount", async () => {
+  it("saves the recounted total", async () => {
     const mocks = setupMocks();
+    mocks.annotationsCol.countDocuments.mockResolvedValue(12);
     const req = createMockReq({ body: {} });
     const res = createMockRes();
 
@@ -241,8 +243,27 @@ describe("POST /api/annotationAbandon", () => {
 
     expect(mocks.usersCol.updateOne).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ $inc: { totalAnnotations: 2 } })
+      expect.objectContaining({ $set: { totalAnnotations: 12 } })
     );
+  });
+
+  it("saves the answers before it closes the session, so a stop in between can be tried again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const m = setupMocks();
+    m.annotationsCol.updateMany.mockRejectedValueOnce(new Error("connection lost"));
+    const first = createMockRes();
+    await handler(createMockReq({ body: {} }), first);
+    expect(first._status).toBe(500);
+    expect(m.sessionsCol.updateOne).not.toHaveBeenCalled();
+    expect(m.annotationsCol.deleteMany).not.toHaveBeenCalled();
+
+    const second = createMockRes();
+    await handler(createMockReq({ body: {} }), second);
+    expect(second._status).toBe(200);
+    const order = (fn) => fn.mock.invocationCallOrder.at(-1);
+    expect(order(m.annotationsCol.updateMany)).toBeLessThan(order(m.annotationsCol.deleteMany));
+    expect(order(m.annotationsCol.deleteMany)).toBeLessThan(order(m.sessionsCol.updateOne));
+    console.error.mockRestore();
   });
 });
 
@@ -313,14 +334,12 @@ describe("POST /api/annotationAbandon, the retraining-ready email", () => {
 });
 
 describe("POST /api/annotationAbandon, two requests at once", () => {
-  it("counts once: the request that did not close the session changes nothing", async () => {
+  it("counts once: the request that did not close the session counts nothing", async () => {
     const m = setupMocks();
     m.sessionsCol.updateOne.mockResolvedValue({ modifiedCount: 0 });
     const res = createMockRes();
     await handler(createMockReq({ body: {} }), res);
     expect(res._status).toBe(404);
-    expect(m.annotationsCol.updateMany).not.toHaveBeenCalled();
-    expect(m.annotationsCol.deleteMany).not.toHaveBeenCalled();
     expect(m.imageCol.updateMany).not.toHaveBeenCalled();
     expect(m.usersCol.updateOne).not.toHaveBeenCalled();
   });

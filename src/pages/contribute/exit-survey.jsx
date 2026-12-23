@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 
@@ -12,45 +12,45 @@ import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { connectToDatabase } from "@/util/mongodb";
 import { ObjectId } from "mongodb";
 
+const EMPTY_RESPONSES = Object.fromEntries(QUESTION_KEYS.map((key) => [key, ""]));
+
 export default function ExitSurveyPage() {
   const { status } = useSession();
   const router = useRouter();
   const loading = status === "loading";
 
-  const emptyResponses = {};
-  for (const key of QUESTION_KEYS) {
-    emptyResponses[key] = "";
-  }
-
-  const [responses, setResponses] = useState(emptyResponses);
+  const [responses, setResponses] = useState(EMPTY_RESPONSES);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [loadingExisting, setLoadingExisting] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    if (status !== "authenticated") return;
-
-    async function loadExisting() {
-      try {
-        const res = await fetch("/api/exit-survey");
-        if (!res.ok) throw new Error("Failed to load");
-        const data = await res.json();
-        if (data.survey?.responses) {
-          const loaded = { ...emptyResponses };
-          for (const key of QUESTION_KEYS) {
-            loaded[key] = data.survey.responses[key] || "";
-          }
-          setResponses(loaded);
+  const loadExisting = useCallback(async () => {
+    setLoadingExisting(true);
+    setLoadFailed(false);
+    try {
+      const res = await fetch("/api/exit-survey");
+      if (!res.ok) throw new Error("Failed to load");
+      const data = await res.json();
+      if (data.survey?.responses) {
+        const loaded = { ...EMPTY_RESPONSES };
+        for (const key of QUESTION_KEYS) {
+          loaded[key] = data.survey.responses[key] || "";
         }
-      } catch {
-        // First visit — start fresh
-      } finally {
-        setLoadingExisting(false);
+        setResponses(loaded);
       }
+    } catch {
+      // No form: saving replaces every answer, so a blank one could erase them
+      setLoadFailed(true);
+    } finally {
+      setLoadingExisting(false);
     }
-    loadExisting();
-  }, [status]);
+  }, []);
+
+  useEffect(() => {
+    if (status === "authenticated") loadExisting();
+  }, [status, loadExisting]);
 
   if (loading || loadingExisting) {
     return (
@@ -63,6 +63,27 @@ export default function ExitSurveyPage() {
   if (status === "unauthenticated") {
     router.replace("/auth/signin");
     return null;
+  }
+
+  if (loadFailed) {
+    return (
+      <Page title="Exit Survey - Imprint" contribute>
+        <Container className="max-w-2xl py-16">
+          <div className="text-center">
+            <H1 className="mb-4">Exit Questionnaire</H1>
+            <p role="alert" className="text-muted text-lg mb-8">
+              Your saved answers could not be loaded. Check your connection and try again.
+            </p>
+            <div className="flex gap-4 justify-center">
+              <Button onClick={() => router.push("/contribute")} variant="neutral">
+                Back to Dashboard
+              </Button>
+              <Button onClick={loadExisting}>Try again</Button>
+            </div>
+          </div>
+        </Container>
+      </Page>
+    );
   }
 
   const hasContent = QUESTION_KEYS.some((k) => responses[k].trim() !== "");

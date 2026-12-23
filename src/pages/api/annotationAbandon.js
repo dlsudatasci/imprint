@@ -31,6 +31,30 @@ const handler = async (req, res) => {
             });
 
             if (activeSession) {
+                const completedImages = activeSession.completedImageIDs || [];
+                const completedCount = completedImages.length;
+                const annotations = db.collection("annotations");
+
+                // The answers first and the session last: if the server stops in between,
+                // the session is still active and stopping it again works.
+                if (completedCount > 0) {
+                    await annotations.updateMany(
+                        { userId: userId, status: "pending", imageID: { $in: completedImages } },
+                        { $set: { status: "completed" } }
+                    );
+                }
+
+                // What is still pending in this session was not counted as sent
+                const sessionImages = await db
+                    .collection("Image")
+                    .find({ _id: { $in: activeSession.imageIDs || [] } }, { projection: { _id: 0, imageID: 1 } })
+                    .toArray();
+                await annotations.deleteMany({
+                    userId: userId,
+                    status: "pending",
+                    imageID: { $in: sessionImages.map((image) => image.imageID) },
+                });
+
                 // Only the request that closes the session does the counting below
                 const closed = await db.collection("sessions").updateOne(
                     { _id: activeSession._id, status: "active" },
@@ -40,16 +64,7 @@ const handler = async (req, res) => {
                     return res.status(404).json({ message: "No active session found to abandon." });
                 }
 
-                const completedImages = activeSession.completedImageIDs || [];
-                const completedCount = completedImages.length;
-
                 if (completedCount > 0) {
-                    // Finalize the ones they actually finished
-                    const finalized = await db.collection("annotations").updateMany(
-                        { userId: userId, status: "pending", imageID: { $in: completedImages } },
-                        { $set: { status: "completed" } }
-                    );
-
                     await saveReferenceAnswers(db, {
                         userId,
                         sessionImageIDs: activeSession.imageIDs || [],
@@ -61,35 +76,25 @@ const handler = async (req, res) => {
                         { $inc: { annotationCount: 1 } }
                     );
 
-                    const newlyCompleted = finalized.modifiedCount;
-
-                    if (newlyCompleted > 0) {
-                        await db.collection("users").updateOne(
-                            { _id: new ObjectId(userId) },
-                            {
-                                $inc: { totalAnnotations: newlyCompleted },
-                                $push: {
-                                    activities: {
-                                        $each: [{
-                                            activity: `Abandoned session (${newlyCompleted} annotation${newlyCompleted === 1 ? '' : 's'} finished)`,
-                                            date: new Date(),
-                                            tag: "Session Abandoned",
-                                        }],
-                                        $slice: -100,
-                                    },
+                    // Recounted, so a second try cannot leave it wrong
+                    const newTotal = await annotations.countDocuments({ userId: userId, status: "completed" });
+                    await db.collection("users").updateOne(
+                        { _id: new ObjectId(userId) },
+                        {
+                            $set: { totalAnnotations: newTotal },
+                            $push: {
+                                activities: {
+                                    $each: [{
+                                        activity: `Abandoned session (${completedCount} annotation${completedCount === 1 ? '' : 's'} finished)`,
+                                        date: new Date(),
+                                        tag: "Session Abandoned",
+                                    }],
+                                    $slice: -100,
                                 },
-                            }
-                        );
-                    }
+                            },
+                        }
+                    );
                 }
-
-                // Whatever is still pending after the promotion above is work
-                // from the image they were mid-way through. Drop it — partial
-                // annotations aren't usable training data.
-                await db.collection("annotations").deleteMany({
-                    userId: userId,
-                    status: "pending",
-                });
 
                 await logTelemetryEvent({
                     event: "SESSION_END",

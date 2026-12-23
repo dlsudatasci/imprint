@@ -180,8 +180,7 @@ export const ENTRANCE_END = 122;
 /**
  * The tick the camera starts to go close in: a short scroll after the page
  * pins, so it is seen whole as it slides in and settles, and the next scroll
- * goes close in (going close in while it was still arriving felt rushed, and
- * half a screen of stillness after it felt slow).
+ * goes close in.
  */
 export const HOLD_END = 142;
 /** The tick Next Image's save finishes. The second photo shows until the end. */

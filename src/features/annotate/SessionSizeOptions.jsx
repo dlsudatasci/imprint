@@ -2,8 +2,6 @@
  * The session picker's words and its size cards, shared by the picker itself
  * (selection.jsx) and the annotation guide's picture of it, so the guide
  * shows the picker as it is and changes with it.
- *
- * It now names the two steps the tool has.
  */
 export const SESSION_PICKER_COPY = Object.freeze({
   title: "How many images would you like to annotate?",

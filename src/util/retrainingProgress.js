@@ -15,14 +15,11 @@ import { buildRetrainingRows } from "@/util/validators/retrainingExport.mjs";
 
 /**
  * A retraining cycle runs every 1,750 verified object judgments: cycle 1 at
- * 1,750, cycle 2 at 3,500. It was lowered once from 2,000, under the thesis's
- * midpoint rule, because the deployment was ending. That rule allows one
- * change, so this is final.
+ * 1,750, cycle 2 at 3,500.
  *
  * The Retraining tab (`/api/admin/retraining`) and the "cycle ready" email
  * (`retrainingNotice.js`) both read it through retrainingProgress, and the
- * tests read it too, so a change is this one line. The email for 2,000 was
- * already sent, so after the deploy it is sent once more, for 1,750.
+ * tests read it too, so a change is this one line.
  */
 export const RETRAINING_INCREMENT = 1750;
 

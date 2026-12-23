@@ -31,14 +31,14 @@ import { AUTH_COPY } from "@/features/auth/authCopy";
 import { NOT_FOUND_COPY } from "@/features/notFound/notFoundCopy";
 
 /**
- * The public pages render what the manuscript-checked copy says.
+ * The public pages render what the copy files say.
  */
 const decode = (html) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 
 describe("About", () => {
   const html = decode(renderToStaticMarkup(<AboutSection />));
 
-  it("tells the study as the manuscript does, and drops what Imprint does not record", () => {
+  it("describes the task, and leaves out what Imprint does not record", () => {
     expect(html).toContain(ABOUT_COPY.title);
     for (const step of ABOUT_COPY.steps.items) expect(html).toContain(step.title);
     for (const g of CATEGORY_GROUPS) for (const label of g.labels) expect(html).toContain(`>${label}<`);
@@ -49,15 +49,14 @@ describe("About", () => {
     expect(html).toContain(PATH_NOT_ASKED);
     expect(html).toContain(ABOUT_COPY.record.questionsTitle);
     expect(ABOUT_COPY.record.questionsTitle).toBe("Six questions about each sidewalk");
-    // The old page: "simple micro-tasks", labels that "train the models", and
-    // lists of things (tactile paving, ramps, manholes) the platform never asks about
+    // Not "simple micro-tasks" or labels that "train the models", nor things
+    // the platform never asks about (tactile paving, ramps, manholes)
     expect(html).not.toMatch(/micro-task|train the models|tactile paving|manhole|wheelchair ramps/i);
     // General terms: no study figures, no aggregation method
     expect(html).not.toMatch(/22 percent|majority vote|across Metro Manila, and uses/i);
     expect(html).not.toContain("theHow.jpg");
   });
 
-  // The consent form and privacy policy line under Taking part was removed
   it("links the guide and the preview", () => {
     for (const href of ["/demo", "/#how-it-works"]) expect(html).toContain(`href="${href}"`);
   });

@@ -22,10 +22,9 @@ import { snapPoints, clampSheet, nearestSnap, springStep, SNAP_ORDER } from "./s
  *
  * It moves like a sheet on iOS: it follows the finger 1:1, a release lands
  * where its speed carries it, and it gets there on a critically damped spring
- * that starts at the finger's speed, instead of a fixed 200 ms slide. It can
- * be grabbed again mid-way and follows the finger from where it is on the
- * screen. It never rests higher than its content needs (sheetSnap.js), and the
- * content shows as it is pulled up.
+ * that starts at the finger's speed. It can be grabbed again mid-way and
+ * follows the finger from where it is on the screen. It never rests higher than
+ * its content needs (sheetSnap.js), and the content shows as it is pulled up.
  *
  * `compact` is the sheet under the full-screen photo: at rest only the handle
  * shows, and the footer comes up with the sheet. The same elements in the
@@ -33,8 +32,8 @@ import { snapPoints, clampSheet, nearestSnap, springStep, SNAP_ORDER } from "./s
  *
  * Only the body scrolls (`data-sheet-scroll`). The container clips the sheet
  * while it is slid down, and must never scroll itself: a browser asked to
- * bring something into view scrolls a hidden-overflow box too, which shifted
- * the whole screen and left it shifted. So it uses `overflow: clip`, which
+ * bring something into view scrolls a hidden-overflow box too, which shifts
+ * the whole screen and leaves it shifted. So it uses `overflow: clip`, which
  * cannot be scrolled, with `hidden` for browsers without it, and is marked
  * `data-no-scroll` for the caller's guard.
  */

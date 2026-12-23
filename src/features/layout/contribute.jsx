@@ -20,8 +20,8 @@ import { loginPathFor } from "@/util/loginReturn.mjs";
  * these pages call checks the session itself.
  *
  * A page can take the navbar and footer away (useHideSiteChrome): the
- * annotation screen on phones and tablets covers the page, and the navbar used
- * to paint over its top bar.
+ * annotation screen on phones and tablets covers the page, and the navbar
+ * would paint over its top bar.
  */
 export default function Layout({ children }) {
   const { data: session, status } = useSession();

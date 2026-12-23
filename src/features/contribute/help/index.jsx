@@ -9,13 +9,11 @@ import { CATEGORY_GROUPS, SCENE_QUESTIONS, SEVERITY_SCALE, PATH_NOT_ASKED } from
  * The annotation guide, at /demo for anyone and /contribute/help for
  * contributors.
  *
- * The old guide was five screen recordings of a tool that has since changed
- * (a 1 to 10 slider, a surface-type step, white boxes, "Others"), each in an
- * accordion. Now it reads like a support article: the page's title, a short
- * contents list, then one section per step with the tool's own wording
- * (guideCopy.js) beside a still from the landing page's preview of the task
- * (GuideStill), and a quick reference at the end built from taskFacts.js,
- * which tests check against the tool.
+ * It reads like a support article: the page's title, a short contents list,
+ * then one section per step with the tool's own wording (guideCopy.js) beside a
+ * still from the landing page's preview of the task (GuideStill), and a quick
+ * reference at the end built from taskFacts.js, which tests check against the
+ * tool.
  *
  * Sections are open, not folded: a reader looking something up scrolls or
  * jumps from the contents, and nothing is hidden behind a click.

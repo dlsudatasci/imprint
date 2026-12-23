@@ -21,21 +21,18 @@ export const NASA_TLX_COPY = Object.freeze({
  * The NASA Task Load Index after a session: six scales from 1 to 20, each
  * starting at the middle with a dash for its number until it is answered.
  *
- * From a pilot participant:
  * - Any touch of a scale answers it at the value it then shows: a pointer
- *   down or a click on it, or a key that moves it. A tap on the thumb where it
- *   sits fires no change, so before, the middle could never be chosen. Focus
- *   alone (tabbing past) does not count. Nothing is filled in for the
- *   participant: Submit waits for all six.
+ *   down or a click on it, or a key that moves it, so the middle can be
+ *   chosen. Focus alone (tabbing past) does not count. Nothing is filled in
+ *   for the participant: Submit waits for all six.
  * - While saving, Submit reads Saving… and both buttons are disabled. A
- *   failed submit says so and keeps the answers, instead of closing as if it
- *   had saved. Skip and Escape close whatever the save does.
- * - A click on the backdrop no longer dismisses: a stray tap outside the
- *   card on a phone threw the answers away.
+ *   failed submit says so and keeps the answers. Skip and Escape close
+ *   whatever the save does.
+ * - A click on the backdrop does not close it, so a stray tap on a phone
+ *   cannot throw the answers away.
  *
- * In DuckDuckGo and Brave on phones, some moves of a scale never counted, so
- * Submit stayed off until a scale was dragged again. Those browsers run their
- * own scripts in the page. Two changes:
+ * Some phone browsers (DuckDuckGo, Brave) run their own scripts in the page,
+ * which can keep a scale's moves from React. Two things guard against that:
  * - A touch, drag or scale key is heard by listeners on the scale itself, so
  *   it counts even when React's shared listener never receives the event.
  * - While the form is open, each scale's position is compared with what was

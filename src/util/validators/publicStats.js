@@ -7,10 +7,7 @@ import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
  * the sidewalk?" as `obstructs: true | false`, the model's suggestions in
  * selectedObjectsID (answered Yes or No) and their own boxes in newObjects
  * (annotationSubmit requires the answer on both). An obstruction is a box
- * answered Yes. Before this, every labelled box was counted, so objects
- * answered No showed under "Common Obstructions" and in the average per
- * image, and a box was also counted on an `isObstruction` field that nothing
- * has written since the obstruction question replaced it.
+ * answered Yes.
  *
  * Both figures use the one rule below, so they cannot disagree.
  */

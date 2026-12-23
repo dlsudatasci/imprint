@@ -9,8 +9,7 @@ import { sceneProgress } from "@/util/validators/sceneQuestions.mjs";
  * Every object sits in exactly one place: still to decide, Not obstructions
  * (answered No), Obstructions (answered Yes), or Not an object. Suggestions and
  * boxes the contributor drew share the lists, and drawn boxes are marked as
- * drawn. Before this, a suggestion answered No was listed nowhere, and a drawn
- * box sat under "Your Drawn Obstructions" even when answered No.
+ * drawn.
  *
  * Pure logic for ObjectTrays.tsx: which list each box belongs to, the lists,
  * and every string they show. Nothing stored or submitted changes.

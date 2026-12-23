@@ -349,11 +349,9 @@ type Peek = ReturnType<typeof buildPeekChips>;
 
 /**
  * Next beside "Still to decide" and "To decide" at the top of the sheet, both
- * roles. It was a 44 px filled button, as loud as Next Image in the footer
- * and touching the chips under it. Now it is plain tinted text with a
- * chevron, as a secondary action is in an iOS sheet: Next Image stays the one
- * filled button, and there is room above the chips. It dims the moment it is
- * pressed and comes back as the finger lifts. The button keeps the 44 px a
+ * roles. It is plain tinted text with a chevron, as a secondary action is in an
+ * iOS sheet, so Next Image stays the one filled button. It dims the moment it
+ * is pressed and comes back as the finger lifts. The button keeps the 44 px a
  * finger needs.
  */
 export function SheetNextButton({ onPress }: { onPress(): void }) {

@@ -2,11 +2,8 @@
  * The drawing tools of the annotators' Sidewalk step, and which of them
  * apply.
  *
- * Showing all six buttons at all times would not work: Finish shape, Undo
- * point, Cancel shape, Delete point, Delete shape and Show photo only. At
- * least two were greyed out whatever the annotator was doing (five before the
- * first point), and on a window narrower than about 1440 px the row wrapped
- * onto a second line. Now the bar shows only the tools for what is happening:
+ * The bar shows only the tools for what is happening, since most of the six
+ * would otherwise be greyed out, and the row would wrap on a narrower window:
  *
  *   drawing  a shape is being drawn: Finish, Undo, Cancel
  *   shape    a finished shape is selected: Delete point, Delete shape, Done
@@ -17,10 +14,9 @@
  * answers sheet on a phone or tablet, and the full-screen photo, so the three
  * cannot drift apart. Pure, so it is tested without a canvas.
  *
- * A pop-up beside the shape, like the box panel in Objects, was considered and
- * turned down. That panel asks something every box needs answered. A shape
- * needs no answer, and a pop-up on the photo would cover the place where the
- * next point or the next shape goes.
+ * The tools are not a pop-up beside the shape, like the box panel in Objects: a
+ * shape needs no answer, and a pop-up would cover the place where the next
+ * point goes.
  */
 
 /** The label on the button, and its full name for screen readers and tooltips. */

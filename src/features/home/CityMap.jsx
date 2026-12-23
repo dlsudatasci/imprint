@@ -14,11 +14,10 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 // Fallback palette, cycled by feature order. A city can override this by
 // setting `properties.color` in cityBoundaries.json — prefer doing that, since
-// index-based colors shift as soon as someone reorders the GeoJSON.
-// Muted and deliberately one family: these are drawn from the illustration
-// palette in SidewalkLoader (sage, clay, ochre) plus a desaturated brand blue,
-// rather than the fully-saturated 500-weights they replaced. Seven bright
-// unrelated hues on one map read as decoration; these read as categories.
+// index-based colors shift as soon as someone reorders the GeoJSON. Muted and
+// deliberately one family: these are drawn from the illustration palette in
+// SidewalkLoader (sage, clay, ochre) plus a desaturated brand blue, so they
+// read as categories rather than decoration.
 const CITY_COLORS = ["#2f5d8f", "#8f9b6f", "#c1703f", "#6f7f96", "#a8894f", "#7a6a8c", "#4f8878"];
 
 function getCityColor(feature, index) {
@@ -60,17 +59,16 @@ function InvalidateOnResize({ isFullscreen }) {
  * Mouse-wheel zoom, and dragging and pinching with fingers.
  *
  * MapContainer reads its options only once, when the map is created, so the
- * earlier `scrollWheelZoom={isFullscreen}` never turned zoom on in fullscreen.
- * The handlers are switched here instead:
+ * handlers are switched here instead:
  *   - fullscreen: dragging, wheel and pinch zoom always on;
  *   - inline with a mouse: the map drags, and wheel zoom turns on once the map
  *     is clicked and off again when the pointer leaves it, so scrolling down
  *     the page past the map never gets caught by the map;
  *   - inline on a phone or tablet (`touch`): one finger scrolls the page and
  *     two fingers move and zoom the map, as maps embedded in web pages do.
- *     One finger used to drag the map, so a swipe that began on it moved the
- *     map instead of the page, which is most swipes on a phone. Leaflet then
- *     marks the map `touch-action: pan-x pan-y`, so the browser scrolls.
+ *     Otherwise a swipe that begins on the map would move it instead of the
+ *     page. Leaflet then marks the map `touch-action: pan-x pan-y`, so the
+ *     browser scrolls.
  */
 function ZoomControlByMode({ isFullscreen, touch }) {
   const map = useMap();
@@ -254,11 +252,9 @@ export const MAP_HEIGHT_CLASS = "h-[280px] sm:h-[320px] lg:h-[380px]";
  * down the page, and one that captures scrolling traps anyone trying to scroll
  * or swipe past it. Fullscreen enables everything (ZoomControlByMode).
  *
- * Smaller: 280 px tall on a phone, 320 on a tablet and 380 beside the welcome
- * on a desktop, about the height of the text it sits beside, so it supports
- * the page instead of taking it over. At 400 and 480 it filled a phone's
- * screen below the buttons and stood taller than the welcome on a desktop. The
- * skeleton in hero.jsx keeps the same heights.
+ * It is 280 px tall on a phone, 320 on a tablet and 380 beside the welcome on a
+ * desktop, about the height of the text it sits beside, so it supports the page
+ * instead of taking it over. The skeleton in hero.jsx keeps the same heights.
  */
 export default function CityMap({ selectedCity, onCitySelect }) {
   const [isFullscreen, setIsFullscreen] = useState(false);

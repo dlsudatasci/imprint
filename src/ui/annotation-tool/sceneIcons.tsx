@@ -402,13 +402,14 @@ export function RoadBarrierIcon({ value }: { value: boolean }) {
   );
 }
 
-// ---- Evenness ----------------------------------------------------------------
-// The same stretch of sidewalk as Sidewalk Width, standing still, beside a flat
-// road. The question is its tilt from side to side: Sloped is higher at the
-// building side (v 0) than at the curb (v W), the same all along it, and Flat is
-// level. The paving joints across it and its near end (a wedge or a plain block)
-// show the tilt, drawn steeper than a real cross slope so it reads at the row's
-// size. Stored 2 Sloped and 3 Flat. 1 (Uneven) is no longer drawn.
+// ---- Evenness
+// ---------------------------------------------------------------- The same
+// stretch of sidewalk as Sidewalk Width, standing still, beside a flat road.
+// The question is its tilt from side to side: Sloped is higher at the building
+// side (v 0) than at the curb (v W), the same all along it, and Flat is level.
+// The paving joints across it and its near end (a wedge or a plain block) show
+// the tilt, drawn steeper than a real cross slope so it reads at the row's
+// size. Stored 2 Sloped and 3 Flat. A stored 1 (Uneven) is not drawn.
 
 const EVEN_WIDTH = 13;
 const EVEN_ROAD = 6;

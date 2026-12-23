@@ -139,7 +139,7 @@ describe("tour steps", () => {
     expect(objects.content).toMatch(/Click a box in the list to select it/);
     // Hiding boxes on the photo
     expect(objects.content).toContain("Click the eye beside an object to hide its box on the photo");
-    // The "Next suggestion to decide" button was removed
+    // There is no "Next suggestion to decide" button
     expect(objects.content).not.toMatch(/Next suggestion to decide/);
   });
 
@@ -629,9 +629,8 @@ describe("the annotator touch tours", () => {
     }
   });
 
-  // Your Answers ran off the top of a phone in the first pilot session, its ×
-  // with it. The tour library flips a card with no room above its target, but
-  // only slides it sideways.
+  // The tour library flips a card with no room above its target, but only
+  // slides it sideways, so a tall card could run off the top of a phone.
   it("lets every touch card slide up or down into the screen, for both roles", () => {
     for (const [isAnnotator, step] of [[false, "objects"], [true, "objects"], [true, "sidewalk"], [true, "obstructions"]]) {
       for (const s of buildTourSteps(isAnnotator, step, "touch")) {

@@ -8,9 +8,8 @@ import { writeSession } from "@/util/sessionCache";
 /**
  * The labels drawn on the photo match the list under it, however the boxes are
  * clicked. The canvas draws its boxes in an order that changes on every click
- * (the clicked box moves to the end, to be drawn on top), and the photo used
- * to number same-category boxes in that order: clicking "Lamp Post #1"
- * relabelled it "#4" on the photo while the list kept "#1".
+ * (the clicked box moves to the end, to be drawn on top), so the photo must
+ * not number same-category boxes in that order.
  *
  * A stand-in canvas context lets the boxes draw, so the label each box is
  * drawn with can be read.

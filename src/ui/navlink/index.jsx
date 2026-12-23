@@ -7,9 +7,7 @@ import { cn } from '../cn';
  * Navigation link that marks itself when it points at the current page.
  *
  * Wayfinding by weight and colour, not decoration: the current page is ink
- * and semibold with `aria-current`, the others muted until hovered. The
- * underline that grew on hover is gone, and so is the <p> that used to sit
- * inside the link.
+ * and semibold with `aria-current`, the others muted until hovered.
  *
  * Matches on the pathname, so /about?x=1 and /about#team still mark About.
  *

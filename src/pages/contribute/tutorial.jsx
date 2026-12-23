@@ -78,15 +78,15 @@ const MOCKED_ENDPOINTS = [
  * (practiceLock). The tool tells the page each change with its state (onPracticeEvent), which
  * decides each step. Skip practice unlocks it all and leaves the Practice button. The practice
  * lives in this page's state only, so a reload starts it again from its first step, on the first
- * image's boxes as they were (a reload is a fresh start). Annotators tour as before, and the tour's
+ * image's boxes as they were (a reload is a fresh start). Annotators tour instead, and the tour's
  * cards stay for the ? button on every image.
  *
- * A contributor's tutorial is that first photo alone, since participants found
- * a longer one technical: its last step says to press Finish Tutorial, and
- * finishing it completes the tutorial. After Skip practice the photo is still
- * answered in full before Finish Tutorial is accepted, as on any photo. The
- * tour is on every photo of a contributor's real session (annotate.jsx), with
- * a line on the first one saying where it is, shown once.
+ * A contributor's tutorial is that first photo alone, to keep it short. Its
+ * last step says to press Finish Tutorial, and finishing it completes the
+ * tutorial. After Skip practice the photo is still answered in full before
+ * Finish Tutorial is accepted, as on any photo. The tour is on every photo of a
+ * contributor's real session (annotate.jsx), with a line on the first one
+ * saying where it is, shown once.
  *
  * Finishing the last image (the first for contributors, the third for
  * annotators) marks the tutorial complete, which is what unlocks annotating
@@ -415,7 +415,7 @@ export default function TutorialPage({ isAnnotator = false }) {
         }
 
         clearSession();
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- kept as a full page load, as it was before the Next.js upgrade brought this rule
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose
         window.location.href = "/contribute";
         return;
       }

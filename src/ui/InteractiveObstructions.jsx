@@ -300,11 +300,10 @@ function VirtualMouse() {
     /*
      * Arrow pointer, traced clockwise from the tip.
      *
-     * Coordinates are normalised so the left edge is exactly 1 unit, then scaled
-     * by CURSOR_H — that way the proportions are readable and the size is one
-     * number. The wing sitting at x 0.72 is what makes it read as a cursor: the
-     * previous shape had it at 0.43, which put the right edge at 58 degrees
-     * instead of roughly 45 and made the whole thing look like a slanted sliver.
+     * Coordinates are normalised so the left edge is exactly 1 unit, then
+     * scaled by CURSOR_H — that way the proportions are readable and the size
+     * is one number. The wing sitting at x 0.72 puts the right edge at roughly
+     * 45 degrees, which is what makes it read as a cursor.
      */
     const cursorShape = useMemo(() => {
         const CURSOR_H = 1.4;

@@ -23,9 +23,7 @@ export default function AnnotateView({
   const onChange = () => { };
 
   // annotationSubmit stores selectedObjectsID as whole annotation objects, not
-  // bare ids — the old `selectedObjects[x] === detectedObjects[i].id` compared
-  // an object to a string and so never matched, silently dropping every
-  // confirmed suggestion. Pull the ids out and match on those.
+  // bare ids, so pull the ids out and match on those.
   const confirmedIds = new Set(
     selectedObjects.map((entry) =>
       entry && typeof entry === "object" ? entry.id : entry

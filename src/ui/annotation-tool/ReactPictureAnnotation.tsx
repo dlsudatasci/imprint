@@ -633,11 +633,10 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   set selectedId(value: string | null) {
     const { onSelect } = this.props;
     // The resize handles belong to the selected box. Drop them whenever the
-    // selection changes. Left in place, a deselected box kept invisible
-    // handles that caught the next click: on a tiny box they cover the whole
-    // box, so clicking it (or its chip in the list) started a resize instead
-    // of selecting it, and its panel never opened. A new handle set is made
-    // for the newly selected box (DefaultAnnotationState, onShapeChange).
+    // selection changes: left in place, a deselected box's invisible handles
+    // would catch the next click and start a resize instead of selecting a box.
+    // A new handle set is made for the newly selected box
+    // (DefaultAnnotationState, onShapeChange).
     const previous = this.selectedIdTrueValue;
     if (value !== previous) this.currentTransformer = null;
     this.selectedIdTrueValue = value;
@@ -816,7 +815,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
   // The annotator flow: Objects (boxes and categories, Keep or Not an object on
   // every suggestion), then Obstructions (click the obstructing objects,
-  // confirm the rest). The name dates from when it was Objects only.
+  // confirm the rest). Despite its name, it covers more than Objects.
   private get annotatorObjectStep() {
     return this.props.isAnnotator === true;
   }
@@ -1005,8 +1004,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
   /**
    * The mouse's reach to the first point to close a shape: 12 CSS px, in image
-   * px. It was the 8 stage px tolerance, which the CSS scale of the desktop
-   * stage shrank to about 5 px on a laptop, smaller than the dot.
+   * px. The 8 stage px tolerance would be smaller than the dot on a laptop,
+   * where CSS scales the desktop stage down.
    */
   private sidewalkCloseReach() {
     return cssToImage(SIDEWALK_CLOSE_PX, this.scaleState.scale, this.displayScale);
@@ -1904,10 +1903,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
   /**
    * The line above an open box's panel in the sheet: its name, and Hide on
-   * photo at the other end (both roles). The eye used to sit in the panel's
-   * first row, beside the check that closes the panel, and a tap meant for the
-   * check hid the box, which looked as if it had not been added. Here it is
-   * apart from every answer and says what it does. Box step only.
+   * photo at the other end (both roles). It is apart from every answer, so a
+   * tap meant for an answer does not hide the box. Box step only.
    */
   private renderSheetPanelTitle(label: string, className: string) {
     return (
@@ -4162,14 +4159,12 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   private lastMessage = "";
 
   /**
-   * Desktop: the message as a dark pill at the top of the screen, under the
-   * top bar, with the phone's red warning sign: the place and look of the
-   * tutorial's "Click Tour at the top of the page to see the tour again." It
-   * used to be a red box above the step's buttons, which moved Next Image
-   * down as it opened and was off the screen when the page was scrolled to
-   * the photo. Fixed to the screen, so it is in view wherever the page is,
-   * and it moves nothing. It fades in and out over 0.3 s (a plain fade with
-   * reduced motion), and never takes a click.
+   * Desktop: the message as a dark pill at the top of the screen, under the top
+   * bar, with the phone's red warning sign: the place and look of the
+   * tutorial's "Click Tour at the top of the page to see the tour again." Fixed
+   * to the screen, so it is in view wherever the page is, and it moves nothing.
+   * It fades in and out over 0.3 s (a plain fade with reduced motion), and
+   * never takes a click.
    */
   private renderDesktopMessage() {
     const shown = Boolean(this.state.error);
@@ -4196,8 +4191,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
   /**
    * Phones and tablets: the message floats over the top of the photo, a frosted
-   * card. It used to sit in the sheet's footer, where coming and going changed
-   * the sheet's height and so the photo's. It materializes, fading in as it
+   * card. Not in the sheet's footer, where coming and going would change the
+   * sheet's height and so the photo's. It materializes, fading in as it
    * grows from 96% and comes into focus, and leaves the same way, over 0.3 s; a
    * cross-fade with reduced motion, and a solid card with reduced transparency.
    * It sits below the controls at the top of the photo (Fit, and in full screen
@@ -4752,7 +4747,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
    * Image, and then the page goes to `target` rather than the next image; if
    * something is missing the message says what and the page stays. An
    * annotator finishes such an image with Next Image first. Otherwise the
-   * edits are kept in the session cache, as Previous always did.
+   * edits are kept in the session cache.
    */
   private goToImage = async (target: number) => {
     if (this.submitInFlight) return;
@@ -4813,8 +4808,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
    */
   private sendImage = async (nextCount: number) => {
     // One submit at a time. A double click on Next Image, or Enter and a click,
-    // used to send the image twice, and each success moved the position on by
-    // one, so the next image was skipped and a 50-image session ended after 49.
+    // would send the image twice and skip the next one.
     if (this.submitInFlight) return;
     const durationMs = Date.now() - this.mountTime;
 
@@ -5084,10 +5078,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Where each box's name goes on the photo. Names were painted at their box's
-   * top-left corner as each box was drawn, so boxes side by side (a row of
-   * parked motorcycles, or any two boxes on a phone, where the photo is small)
-   * painted their names over each other: "Car #1" read "r #1". Names are now
+   * Where each box's name goes on the photo. Names painted at their boxes'
+   * corners would cover each other when boxes are side by side, so they are
    * placed before painting, in the lists' order, each moved down below an
    * earlier name it would cover (placeLabel). The order is the lists', not the
    * drawing order, which changes on every click, so no name moves when a box
@@ -5368,8 +5360,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
         const deletedId = this.shapes[deleteTarget].getAnnotationData().id;
         this.shapes.splice(deleteTarget, 1);
         // Clear the selection, which also drops the deleted box's resize
-        // handles. Left in place, they swallowed the next press where the box
-        // had been.
+        // handles. Left in place, they would catch the next press there.
         this.selectedId = null;
         this.onShapeChange();
         this.notePractice("deleted", deletedId);
@@ -5490,11 +5481,9 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
   };
 
   /**
-   * Deselects the box, which closes its panel. This used to be a simulated
-   * click at (-1, -1), just off the photo's top-left corner. For a box
-   * touching that corner the click landed on the box's own resize handle, so
-   * No, Not an object, Keep or Close left the panel open. In Sidewalk and
-   * Obstructions the step keeps its own click handling.
+   * Deselects the box, which closes its panel. Not done with a simulated click
+   * off the photo, which could land on the box's own resize handle. In Sidewalk
+   * and Obstructions the step keeps its own click handling.
    */
   private closePanel = () => {
     this.selectedId = null;
@@ -5744,8 +5733,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
     // For telemetry, and the square handles
     this.inputTypesUsed.add("mouse");
     this.setInputMode("mouse");
-    // Obstructions: a double-click is one click. Its second press used to toggle
-    // the box back, so a double-clicked box stayed unmarked.
+    // Obstructions: a double-click is one click, or its second press would
+    // toggle the box back.
     if (this.inObstructionStep && event.detail > 1) return;
     // A click on the photo before Step 1: no box opens, none is drawn
     if (this.askStep1First()) return;

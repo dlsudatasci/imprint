@@ -30,20 +30,16 @@ export const step2PathParagraph = (touch = false) =>
     : "The dashed yellow boxes are suggested objects. Click each one, check its label, then answer whether it obstructs the path. You can also drag your mouse to box objects on the path that we missed, whether or not they obstruct.";
 
 /**
- * Contributors' Step 2 card. It was Step 1 before the sidewalk question became its own step, and
- * the file keeps that name. The heading (TRAY_COPY.stepHeading), the instructions, the photo in its
- * grey well, and the answers under it, so the step reads as one unit. One copy for the tool's
- * desktop layout and the landing page's preview of the task, so a change to the wording or the look
- * shows in both. Other attributes (a class, data attributes) go on the card. The instructions name
- * both questions in order, the first in sidewalkQuestionCopy.js's words. They match the tutorial: a
- * box is only the model's guess, then the two questions as a numbered list, with only the nearest
- * sidewalk counting. It does not say "Review objects on or beside the sidewalk": that made boxed
- * objects read as part of the sidewalk, and Question 1 does that job. The instructions are one
- * short paragraph with no list. After his review the same day the paragraph names the two questions
- * by what they ask rather than quoting the first. They do not number the questions: the box panel's
- * "Question 1 of 2" labels do that. Its last sentence says the mouse and that the boxes to draw are
- * the objects we missed, obstructing or not, and to leave out objects off the sidewalk. It said
- * "objects that are obstructing the sidewalk", but every object on the path is boxed.
+ * Contributors' Step 2 card, despite the file's name: the heading
+ * (TRAY_COPY.stepHeading), the instructions, the photo in its grey well, and
+ * the answers under it. One copy for the tool's desktop layout and the landing
+ * page's preview of the task, so a change shows in both. Other attributes (a
+ * class, data attributes) go on the card.
+ *
+ * The instructions are one short paragraph that names the two questions by
+ * what they ask. They do not number them, since the box panel does. The boxes
+ * to draw are the objects we missed, obstructing or not, but not objects off
+ * the sidewalk.
  *
  * Once Step 1 is answered Only a path (`pathOnly`) the paragraph is about the
  * path, with no sidewalk question, in "tap" words on a touch screen (`touch`).

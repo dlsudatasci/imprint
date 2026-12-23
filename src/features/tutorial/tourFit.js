@@ -46,13 +46,11 @@ export const STILL_FRAMES = 6;
 export const STILL_MAX_MS = 2000;
 
 /**
- * Resolves once the element `selector` finds has kept the same place and
- * height for STILL_FRAMES frames in a row, or after STILL_MAX_MS. The tour
- * library measures a step's highlight once, when the step shows, and the
- * answers sheet moves by transform, which it does not see: on a slower phone
- * the sheet was still sliding then, and the highlight stayed where the target
- * had been, over half of Still to decide. A fixed wait guessed at how long
- * the slide takes; this waits for the slide to end. `frame` and `now` are for
+ * Resolves once the element `selector` finds has kept the same place and height
+ * for STILL_FRAMES frames in a row, or after STILL_MAX_MS. The tour library
+ * measures a step's highlight once, when the step shows, and the answers sheet
+ * moves by transform, which it does not see, so a step measured while the sheet
+ * slides would have its highlight in the wrong place. `frame` and `now` are for
  * tests.
  */
 export function whenStill(selector, { frame = (f) => requestAnimationFrame(f), now = () => performance.now() } = {}) {

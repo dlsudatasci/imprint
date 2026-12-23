@@ -14,8 +14,7 @@ import DefaultInputSection from "@/ui/annotation-tool/DefaultInputSection";
  * The About page and the annotation guide describe the task from taskFacts.js.
  * These tests hold it to the tool itself, so a change to the tool's wording
  * fails here, naming the line that is now wrong, instead of the public pages
- * quietly describing an older tool (which is how the old guide ended up
- * showing a 1 to 10 slider).
+ * quietly describing an older tool.
  */
 const empty = emptySceneLevel();
 const decode = (html) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');

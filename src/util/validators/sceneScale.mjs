@@ -19,8 +19,8 @@
  * tool with each submit like canvasVersion, so a page loaded before the change
  * (old scale, no sceneScale) is never mistaken for one after it. A sceneLevel
  * without it is on the old scale. Everything that reads the answers reads them
- * through toCurrentScale, so old and new rows agree. The database is a
- * testing one, so old rows are left as they are rather than rewritten.
+ * through toCurrentScale, so old and new rows agree, and old rows are left as
+ * they are rather than rewritten.
  *
  * The later scene questions rename the answers and change what is asked, now
  * Step 3 (validators/sceneQuestions.mjs): no_sidewalk and walkability are no

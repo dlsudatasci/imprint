@@ -6,10 +6,10 @@ import { ObjectId } from "mongodb";
  * and run from a script.
  *
  * A photo counts when it is a contributor's completed annotation and was not
- * last saved in a rushed session. "Rushed" is the thesis's quality rule for a
- * session answered too fast, computed for the retraining data by the model
- * repository's `quality/screens.py`, `screen2`. The two must agree:
- * `leaderboard.fixture.json` is run through both.
+ * last saved in a rushed session, one answered too fast. The model repository
+ * applies the same rule to the retraining data (`quality/screens.py`,
+ * `screen2`). The two must agree: `leaderboard.fixture.json` is run through
+ * both.
  *
  * Nothing here leaves the server but a name and a count. `userKey` (the
  * account's `_id` as text) is internal.

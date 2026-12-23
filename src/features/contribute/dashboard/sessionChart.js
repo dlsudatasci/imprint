@@ -1,12 +1,8 @@
 /**
  * The obstruction chart in a recent session's row.
  *
- * A chart that averages the session into five columns has nothing to say what
- * a column is. It got a line saying how many obstructions in how many photos.
- *
- * One wide column per photo across the row is too many to read at 50, so the
- * chart stays compact. Now the columns stay compact, side by side, one per
- * photo up to ten; a longer session groups neighbouring photos into ten
+ * The columns are compact, so a session of 50 photos still fits: one per photo
+ * up to ten, and a longer session groups neighbouring photos into ten
  * columns. A grouped column is as tall as its photos' average, since groups
  * can differ by a photo, and says its total.
  */

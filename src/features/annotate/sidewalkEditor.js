@@ -11,9 +11,9 @@ import {
  * mutates the one it is given.
  *
  * Annotators click points around a stretch of walking space and close the
- * shape. Every shape is walking space, and the outline is their union (cut outs
- * were removed). A finished shape can be selected, and its points dragged,
- * added (from the handle in the middle of an edge) or deleted.
+ * shape. Every shape is walking space, and the outline is their union. A
+ * finished shape can be selected, and its points dragged, added (from the
+ * handle in the middle of an edge) or deleted.
  *
  * Actions that carry a point also carry imageWidth, imageHeight and tolerance
  * (image pixels). Points are clamped to the image and snapped to an image edge
@@ -42,10 +42,9 @@ export function initialSidewalkState(mask) {
     mask: saved
       ? {
           noSidewalk: saved.noSidewalk === true,
-          // Walking-space shapes only. A saved mask can hold cut outs only in
-          // the development database, from early testing. Dropping them lets
-          // that outline load and be submitted again, since the server now
-          // refuses cut outs.
+          // Walking-space shapes only. An early saved mask can hold cut outs,
+          // which the server refuses. Dropping them lets that outline load and
+          // be submitted again.
           polygons: saved.polygons
             .filter((p) => p?.kind === "walk")
             .map((p) => ({ ...p, points: (p.points || []).map((pt) => ({ ...pt })) })),

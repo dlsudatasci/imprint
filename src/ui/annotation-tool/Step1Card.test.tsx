@@ -6,8 +6,8 @@ import { TRAY_COPY } from "@/features/annotate/objectTrays";
 /**
  * Step 1's instructions above the photo, on the tool's desktop layout and in
  * the landing page's preview: one short paragraph naming the two questions by
- * what they ask, only the nearest of two sidewalks counting. Without "Question
- * 1" and "Question 2", which a pilot participant found wordy.
+ * what they ask, only the nearest of two sidewalks counting, without "Question
+ * 1" and "Question 2".
  */
 const decode = (html: string) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 const render = (props: { instructionsId?: string | null; pathOnly?: boolean; touch?: boolean } = {}) =>
@@ -47,7 +47,7 @@ describe("Step1Card", () => {
     expect(render({ instructionsId: null })).not.toContain("id=");
   });
 
-  it("no longer says to review objects on or beside the sidewalk, and has no em dash or semicolon", () => {
+  it("does not say to review objects on or beside the sidewalk, and has no em dash or semicolon", () => {
     expect(render()).not.toContain("on or beside the sidewalk");
     expect(render()).not.toMatch(/[—;]/);
   });

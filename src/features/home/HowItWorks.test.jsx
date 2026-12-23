@@ -239,7 +239,7 @@ describe("HowItWorks on phones and tablets", () => {
   });
 });
 
-// The first pilot participants did not know scrolling plays the phone preview
+// It is easy to miss that scrolling plays the phone preview
 describe("the phone preview's scroll cue", () => {
   it("shows at the start, and not once the first box has opened", () => {
     expect(SCROLL_CUE_END).toBe(touchTickOf("tree-open", "end"));

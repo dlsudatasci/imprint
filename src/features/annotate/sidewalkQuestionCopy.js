@@ -24,7 +24,7 @@ export const SIDEWALK_QUESTION_COPY = Object.freeze({
   incomplete: "Please say whether each object is on the sidewalk.",
   /**
    * What counts as the path, in the tour's "What Counts as the Path" step and
-   * the guide. Replaced the one-sentence `tutorial`.
+   * the guide.
    */
   pathPoints: Object.freeze([
     "The path is the sidewalk, or any paved path made for walking.",

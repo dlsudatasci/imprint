@@ -58,8 +58,7 @@ const SHORTCUT_HIDDEN_ON = new Set(["/contribute", "/contribute/annotate", "/con
  * Its label follows the session in browser storage: Resume Tutorial, Resume
  * Session, or Let's Annotate! (the dashboard's wording).
  *
- * The phone menu uses the same rule as the laptop bar. One rule now serves
- * both.
+ * The phone menu uses the same rule as the laptop bar.
  *
  * While a contributor's email address is not confirmed only Resume Tutorial is
  * offered: a session cannot start yet, and the dashboard says why.
@@ -76,10 +75,9 @@ export const NOTIFICATION_HISTORY_LIMIT = 3;
 
 /**
  * Tags the server writes to a user's `activities` feed, and how the tray shows
- * each. Registration and profile completion keep the old tray's wording ("Welcome
- * to Imprint!", "Profile completed"). A session's own line is shown as stored.
- * "email" is written when the address is confirmed (/api/auth/verify-email).
- * "message" is a campaign email's copy in the tray (src/util/campaigns).
+ * each. A session's own line is shown as stored. "email" is written when the
+ * address is confirmed (/api/auth/verify-email). "message" is a campaign
+ * email's copy in the tray (src/util/campaigns).
  */
 const ACTIVITY_VIEWS = {
   // A message from a campaign email, with its own short title and the page it
@@ -103,8 +101,8 @@ const ACTIVITY_VIEWS = {
  * The tray's history: the most recent entries of the user's activity feed
  * (users.activities, written by register, choose-username, complete-profile,
  * verify-email, annotationComplete and annotationAbandon, read through
- * /api/extractUser), newest first, at most `limit`. The old tray's history was static
- * text that every user saw. Entries without a usable date or text are skipped.
+ * /api/extractUser), newest first, at most `limit`. Entries without a usable
+ * date or text are skipped.
  */
 export function notificationHistory(activities, limit = NOTIFICATION_HISTORY_LIMIT) {
   return usableEntries(activities)

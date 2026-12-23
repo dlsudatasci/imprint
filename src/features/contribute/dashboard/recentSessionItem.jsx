@@ -6,48 +6,22 @@ import { chartColumns, chartSummary, MAX_CHART_COLUMNS } from "./sessionChart";
  * One row in the dashboard's session history.
  *
  * Renders two ways. A finished session shows its results: an obstruction
- * chart and the average Ease of Navigation answer (once called "Accessible to
- * Me", the same field). The active session shows how far it got and a link
- * back into it.
+ * chart and the average Ease of Navigation answer. The active session shows
+ * how far it got and a link back into it. There is at most one active session,
+ * and /api/recentSessions puts it first.
  *
- * There is at most one active session, and /api/recentSessions puts it first.
- *
- * What each part says:
- * - The chart counted every box ruled on, No and Not an object included. It
- *   now counts obstructions, boxes answered Yes (countObstructions).
- * - "Ease of navigation" says which question it averages, with the nearest
- *   answer word ("Slightly obstructed"), still color-coded.
- * - The active row repeated the page's own Resume and Stop buttons. It now
- *   shows its progress and a Resume link. Stopping is done once, at the top
- *   of the page, behind a confirmation.
- * - Dates in Philippine time, city names as people write them, labels in
- *   sentence case, thumbnails decorative.
- *
- * How it is laid out:
+ * - The chart counts obstructions, boxes answered Yes (countObstructions).
+ * - Ease of Navigation runs 1 Fully obstructed to 5 Unobstructed, higher is
+ *   better (validators/sceneScale.mjs), so the darkest tile is the highest.
+ *   Shown only when the list has it (`showAccess`), since annotators answer no
+ *   scene-level questions. A session without it, in a list with it, says why.
+ * - The active row has no Stop button: stopping is done at the top of the
+ *   page, behind a confirmation.
  * - The cities are named ("Makati, San Juan and 2 more"), the whole list on
- *   hover. It said "Several cities".
- * - The chart says what it counts in words (SessionChart). It is compact: a
- *   column a photo up to ten, ten groups past that, in the middle of a plot
- *   ten columns wide, and no Photo 1 to Photo n under it.
- * - Five thumbnails from 1024 px, four on a phone or tablet, the +n counting the rest.
- * - Accessible to me only when the list has it (`showAccess`): annotators
- *   answer no scene-level questions, so it was an empty column beside every
- *   one of their sessions. Then the chart takes its space. A session without
- *   it, in a list with it, says why.
- * - The chart (10 rem) and the answer (8 rem) keep the same width down the list.
- * - Ease of navigation runs 1 Fully obstructed to 5 Unobstructed, higher is better
- *   (validators/sceneScale.mjs), so the darkest tile is the highest.
+ *   hover. Dates are in Philippine time, and the thumbnails are decorative.
  *
- * Proportions: the thumbnails up to 72 px (92 looked daunting on a laptop)
- * and Accessible to me's tile 64 px on the chart's baseline. Each column is a
- * label (the date level with "Obstructions found" and "Accessible to me",
- * those two centred), the 72 px picture, then a caption under it: the cities
- * under the thumbnails, the total under the chart, the answer word under the
- * number, so nothing hangs below the rest. Side by side from 768 px, as on a
- * laptop (four thumbnails and a +n on a tablet, sharing the row where 72 px
- * do not fit); on a phone Accessible to me beside the chart, under the
- * thumbnails, the chart as wide as is left (its columns a little thinner on a
- * 360 px phone).
+ * Side by side from 768 px. On a phone the answer sits beside the chart, under
+ * the thumbnails.
  */
 
 // The chart's plot and Accessible to me's tile sit in a 72 px band, their

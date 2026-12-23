@@ -36,10 +36,9 @@ export function isTaxonomyCategory(category) {
 }
 
 /**
- * The taxonomy grouped by permanence, as the thesis's obstruction categories
- * table lists it, in its order (for the About page and the annotation guide).
- * Temporary objects come and go with daily street use, permanent ones are
- * fixed infrastructure. taxonomy.test.js checks the two groups hold every
+ * The taxonomy grouped by permanence, for the About page and the annotation
+ * guide. Temporary objects come and go with daily street use, permanent ones
+ * are fixed infrastructure. taxonomy.test.js checks the two groups hold every
  * category exactly once.
  */
 export const TAXONOMY_BY_PERMANENCE = Object.freeze({

@@ -17,7 +17,7 @@ const COPY = AUTH_COPY.forgot;
  * account.
  *
  * Only applies to password accounts. Someone who signed up with Google has no
- * password to reset and receives nothing, which the page now says under the
+ * password to reset and receives nothing, which the page says under the
  * form, so they are not left waiting for an email.
  *
  * The same AuthScreen as the other auth pages, wording from authCopy.js,

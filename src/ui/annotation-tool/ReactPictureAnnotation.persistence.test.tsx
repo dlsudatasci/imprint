@@ -990,7 +990,7 @@ describe("the timing two quality checks need", () => {
   });
 });
 
-describe("what was done to each suggestion, in the manuscript's names", () => {
+describe("what was done to each suggestion", () => {
   type Entry = { id: string; disposition: string; obstructs: boolean | null };
   async function sentEntries(tool: Tool) {
     const fetchMock = vi.fn(async () => ({ status: 200, ok: true, json: async () => ({}) }));
@@ -1453,7 +1453,7 @@ describe("touch on the photo", () => {
     expect(annotator.isBoxHidden("a-car")).toBe(false);
   });
 
-  it("puts Show all and Hide all beside the step's name at the top of the sheet, and the list pulled up no longer repeats them", () => {
+  it("puts Show all and Hide all beside the step's name at the top of the sheet, and the list pulled up does not repeat them", () => {
     const tool = onPhone();
     const peek = () => host.querySelector("#box-review-section-peek")!;
     const peekButton = (text: string) => Array.from(peek().querySelectorAll("button")).find((b) => b.textContent?.trim() === text);

@@ -30,8 +30,8 @@ import AnnotatePage from "@/pages/contribute/annotate";
 
 /**
  * The annotate page checks the phone's saved copy of a session against the
- * server's on a cold visit: a phone left overnight held a copy of a session
- * that was no longer the account's, and Next was refused.
+ * server's on a cold visit: a phone left overnight can hold a copy of a session
+ * that is not the account's current one, and Next would be refused.
  */
 const batch = (...ids) => ({ imgRecords: ids.map((_id, i) => ({ _id, imageID: i + 1 })), isAnnotator: true });
 let host;

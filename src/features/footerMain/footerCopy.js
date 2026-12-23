@@ -13,7 +13,6 @@ export const REPOSITORY_URL = "https://github.com/dlsudatasci/imprint";
 export const LAB_URL = "https://dlsucomet.github.io/";
 
 export const FOOTER_COPY = Object.freeze({
-  // The old footer's words, brought back
   thanks: "Thank you for joining us in knowing our streets better.",
   invite: "Feel free to send us a message or view our repository.",
   emailLabel: "Email",

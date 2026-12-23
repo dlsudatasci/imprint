@@ -3,8 +3,7 @@ import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
 
 /**
  * Recent sessions come five at a time: the five most recent first, then five
- * more each time Show more is pressed. They were the eight most recent and no
- * more.
+ * more each time Show more is pressed.
  */
 export const RECENT_SESSIONS_PAGE = 5;
 const MAX_PAGE = 20;
@@ -32,11 +31,9 @@ export const SESSION_THUMBNAILS = 5;
 
 /**
  * Where a session's photos were, as the dashboard names them: the cities by
- * how many photos each had, most first (ties by name). It said "Several
- * cities" for any session in more than one, which told nothing.
+ * how many photos each had, most first (ties by name).
  *
- *   one        "Makati City" ("Makati" alone looked
- *              unfinished; every Imprint city is a city, and "Quezon City"
+ *   one        "Makati City" (every Imprint city is a city, and "Quezon City"
  *              stays as it is)
  *   two        "Makati and San Juan"
  *   three      "Makati, San Juan and Pasig"
@@ -76,9 +73,7 @@ export function normalizeCityDisplay(slug) {
 /**
  * Obstructions in one annotation: its boxes answered Yes to "does it obstruct
  * the sidewalk?", suggestions and drawn boxes alike. The same rule as the
- * landing page's figures (validators/publicStats.js, OBSTRUCTION_COND). The
- * dashboard's chart used to count every box ruled on, No and Not an object
- * included.
+ * landing page's figures (validators/publicStats.js, OBSTRUCTION_COND).
  */
 export function countObstructions(annotation) {
   const boxes = [...(annotation?.selectedObjectsID ?? []), ...(annotation?.newObjects ?? [])];

@@ -689,7 +689,7 @@ describe("POST /api/annotationSubmit", () => {
       });
     });
 
-    it("returns 422 for an outline with a cut out, removed", async () => {
+    it("returns 422 for an outline with a cut out", async () => {
       const { mocks, res } = await submitAs({
         sidewalkMask: {
           noSidewalk: false,

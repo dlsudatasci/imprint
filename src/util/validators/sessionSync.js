@@ -3,12 +3,10 @@
  * with the account's session on the server.
  *
  * The annotate page keeps the batch in localStorage so it does not reload it
- * for every image, and it used to trust that copy completely. An annotator who
- * left a phone overnight came back to a copy of a session that was no longer
- * the account's current one, and Next said "That image is not part of your
- * current session." The copy goes out of step when the session is stopped,
- * finished or replaced in another tab or on another device, or when the
- * tutorial's practice photos are written over it.
+ * for every image. An answer sent from an out-of-date copy is refused ("That
+ * image is not part of your current session."). The copy goes out of step when
+ * the session is stopped, finished or replaced in another tab or on another
+ * device, or when the tutorial's practice photos are written over it.
  */
 import { DEFAULT_MODEL_VERSION } from "./annotationGet";
 

@@ -112,7 +112,6 @@ export const AUTH_COPY = Object.freeze({
     toDashboard: "Go to dashboard",
     toLogin: "Go to log in",
   }),
-  // The old wording, kept
   username: Object.freeze({
     title: "Welcome to Imprint!",
     subtitle: "Please choose a username to continue.",
@@ -121,7 +120,6 @@ export const AUTH_COPY = Object.freeze({
     submit: "Continue to Dashboard",
     submitting: "Saving...",
   }),
-  // The old wording, kept (no need to describe the research here)
   profile: Object.freeze({
     title: "Almost there!",
     subtitle: "We just need a few more details to set up your Imprint profile so you can start mapping with us.",

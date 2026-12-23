@@ -45,7 +45,7 @@ export const moveSheet = (detail) => window.dispatchEvent(new CustomEvent(SHEET_
 const SHEET_SETTLE_MS = 260;
 // How long after the sheet goes back down, from a step that pulled it up, the
 // next step also waits for its target to keep still: a step measured before
-// the sheet landed had its highlight where the sheet had been
+// the sheet lands would have its highlight in the wrong place
 const SHEET_DOWN_SETTLE_MS = 400;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -174,7 +174,7 @@ export function useTour({
       // Any other step, just after the sheet went down, waits for its target
       // to keep still, so its highlight is not measured where the sheet had
       // been. The tour library always waits on what `before` returns, so it
-      // is always a promise (an undefined one stopped the whole page).
+      // is always a promise (an undefined one would stop the whole page).
       return {
         ...step,
         before: () => {

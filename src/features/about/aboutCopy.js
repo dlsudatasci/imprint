@@ -2,28 +2,18 @@
  * Every string the About page shows, so tests can check them: no em dashes and
  * no semicolons in user-facing copy.
  *
- * Written in general terms: Imprint is a platform, so the page explains what
- * volunteers do and why their view matters, not what the study measures. Where
- * each statement comes from:
- * - Labels "train the models": only the obstruction classifier is retrained,
- *   the detector is frozen. Now "help the model get better at telling which
- *   objects get in people's way".
- * - "Simple micro-tasks": the thesis places the task at the
- *   distributed-intelligence level. Removed.
- * - The lists of things people value and that get in the way (ramps, tactile
- *   paving, manholes): not what Imprint records. Replaced by the 18 categories
- *   and the questions about the sidewalk, six, after the first step asks
- *   whether there is a sidewalk.
- * - The same object judged differently by different people: the wheelchair
- *   user and the pole, from the thesis's introduction.
- * - The photos: Mapillary and ATLAS-3. ATLAS-3 is described, not named, as photos from
- *   an earlier research group. It was made by an earlier research group, not a public
- *   dataset, with faces and plates blurred.
- * - Taking part: the consent form (18 or older, voluntary, unpaid, stop any
- *   time).
+ * Written in general terms: the page explains what volunteers do and why their
+ * view matters, not what the study measures. It has to match what Imprint does:
+ * - Only the obstruction classifier is retrained, so no line says volunteers
+ *   "train the models".
+ * - It names only what Imprint records: the 18 categories and the questions
+ *   about the sidewalk.
+ * - ATLAS-3 is described, not named, as photos from an earlier research group.
+ * - Taking part follows the consent form (18 or older, voluntary, unpaid, stop
+ *   any time).
  *
- * Left out on purpose: the study's hypotheses, which are withheld until the
- * debriefing, and that some photos are reference images.
+ * It leaves out the study's hypotheses and that some photos are reference
+ * images.
  */
 export const ABOUT_COPY = Object.freeze({
   eyebrow: "About Imprint",

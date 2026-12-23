@@ -1,8 +1,9 @@
 /**
- * The guided tour shown on the first tutorial image (src/pages/contribute/tutorial.jsx),
- * and on every photo of a contributor's real session from the ? button
- * (src/pages/contribute/annotate.jsx, useTour.jsx). The contributor tutorial is the
- * practice photo alone from then, so contributors see the tour in sessions only.
+ * The guided tour shown on the first tutorial image
+ * (src/pages/contribute/tutorial.jsx), and on every photo of a contributor's
+ * real session from the ? button (src/pages/contribute/annotate.jsx,
+ * useTour.jsx). The contributor tutorial is the practice photo alone, so
+ * contributors see the tour in sessions only.
  *
  * Annotators and contributors share the interface but not the task. Annotators
  * build the ground truth, so they box every object from the 18 categories anywhere
@@ -18,28 +19,27 @@
  * Sidewalk (canvas, drawing tools, What Counts as Walking Space, Sidewalk
  * Outline, Next: Obstructions) and four in Obstructions (canvas, What Counts as
  * an Obstruction, the list and confirmation, Next Image). Contributors have one
- * tour. It has six steps, each short, most with a numbered list, since the
- * pilot sessions found a longer tutorial harder than the task: Check Each Box
- * (where the object is, then whether it obstructs, without the question
- * numbers), What Counts as the Path (the sidewalk nearest you only), Your
- * Answers, Severity, Scene-Level Assessment (the same nearest sidewalk) and
- * Next Image. Your Answers and Next Image have no list, and Severity no intro.
- * Check Each Box has no line on the dashed boxes, Your Answers names Hide all
- * and Show all, and Next Image is two sentences, without Finish Session. Your
- * Answers is one sentence and Severity one paragraph with no list.
- * A contributor step has `intro`, `points` (possibly none), `after` (text after
- * the list) and `note`, with `touchIntro`, `touchPoints`, `touchAfter` and
- * `touchNote` where the touch wording differs. buildTourSteps returns them, and
- * `content` as the same text joined into plain sentences, and the tour (useTour)
- * builds the list. Each step stays within CONTRIBUTOR_BUDGET (tourSteps.test.js
- * checks). Check Each Box sits right of the photo. The question's wording and
- * the path's lines come from sidewalkQuestionCopy.js, the one place they are
- * spelled out.
+ * tour. It has six short steps, most with a numbered list, since a longer
+ * tutorial would be harder than the task: Check Each Box (where the object is,
+ * then whether it obstructs, without the question numbers), What Counts as the
+ * Path (the sidewalk nearest you only), Your Answers, Severity, Scene-Level
+ * Assessment (the same nearest sidewalk) and Next Image. Your Answers and Next
+ * Image have no list, and Severity no intro. Check Each Box has no line on the
+ * dashed boxes, Your Answers names Hide all and Show all, and Next Image is two
+ * sentences, without Finish Session. Your Answers is one sentence and Severity
+ * one paragraph with no list. A contributor step has `intro`, `points`
+ * (possibly none), `after` (text after the list) and `note`, with `touchIntro`,
+ * `touchPoints`, `touchAfter` and `touchNote` where the touch wording differs.
+ * buildTourSteps returns them, and `content` as the same text joined into plain
+ * sentences, and the tour (useTour) builds the list. Each step stays within
+ * CONTRIBUTOR_BUDGET (tourSteps.test.js checks). Check Each Box sits right of
+ * the photo. The question's wording and the path's lines come from
+ * sidewalkQuestionCopy.js, the one place they are spelled out.
  *
  * tourTargets() and tourStepCount() take the role and the annotator step, so
- * the "Step n of N" counter matches the tour on screen. No tour has beacons
- * (the laptop's went): a ? button runs the tour again, in the top bar on a
- * phone and in the progress strip on a laptop.
+ * the "Step n of N" counter matches the tour on screen. No tour has beacons on
+ * its points: a ? button runs the tour again, in the top bar on a phone and in
+ * the progress strip on a laptop.
  *
  * They also take the input: "pointer" (the default, the tours above) or
  * "touch", the tours for the sheet layout on a phone or tablet

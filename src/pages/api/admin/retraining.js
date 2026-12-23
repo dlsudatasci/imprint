@@ -59,8 +59,8 @@ export default async function handler(req, res) {
 
   // Update-predictions.mjs writes only the classifier's proposals and never
   // clears or replaces an image's suggestions, so a cycle reports the
-  // proposals written, the images skipped as already current, and served
-  // images left out of a partial run, in place of images cleared and missing
+  // proposals written, the images skipped as already current, and the served
+  // images left out of a partial run
   const retrainingCycles = cycles.map((c) => ({
     modelVersion: c.modelVersion,
     timestamp: c.timestamp,

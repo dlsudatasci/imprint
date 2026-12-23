@@ -12,7 +12,7 @@ import { useScrollProgress } from "./howItWorks/useScrollProgress";
 
 /**
  * The landing page's preview of the contributor task, right under the
- * figures (added on the redesign of the landing page).
+ * figures.
  *
  * Scrolling plays it: the section is a tall track holding a frame that sticks
  * to the screen, and how far the track has scrolled is how far the preview
@@ -20,9 +20,7 @@ import { useScrollProgress } from "./howItWorks/useScrollProgress";
  * while the frame is still sliding into view, which grows from a little
  * smaller to its full size as it arrives, so the eye is drawn in rather than
  * kept waiting. A short scroll after it pins, the camera goes close in, and
- * it plays over 4.1 screens of scrolling (after 6 screens with nothing moving
- * until the frame had pinned felt slow, going close in as it arrived felt
- * rushed, and half a screen of stillness after it felt slow).
+ * it plays over 4.1 screens of scrolling.
  *
  * It takes the screen's height: the camera goes close in on the photo while
  * objects are answered and drawn, then back out to the whole page for Step 2
@@ -49,12 +47,11 @@ import { useScrollProgress } from "./howItWorks/useScrollProgress";
  * the top of the frame, where the tool's top bar would be, since a card over
  * the bottom would cover the sheet.
  *
- * The first pilot participants did not know that scrolling plays it on a
- * phone, so at its start the phone and tablet preview shows a "Keep scrolling
- * to play" pill near the bottom of the frame (showsScrollCue), which fades as
- * it starts to play and comes back at the start. Not with reduced motion,
- * whose preview has its own buttons, and not on a laptop, where the step rail
- * moves with the scroll.
+ * On a phone it is easy to miss that scrolling plays it, so at its start the
+ * phone and tablet preview shows a "Keep scrolling to play" pill near the
+ * bottom of the frame (showsScrollCue), which fades as it starts to play and
+ * comes back at the start. Not with reduced motion, whose preview has its own
+ * buttons, and not on a laptop, where the step rail moves with the scroll.
  */
 
 const DemoStage = dynamic(() => import("./howItWorks/DemoStage"), {
@@ -219,7 +216,7 @@ function StepRail({ active, share = null, children }) {
 }
 
 /**
- * The screen below the navbar. The public pages' navbar became a sticky 64 px
+ * The screen below the navbar. The public pages' navbar is a sticky 64 px
  * bar (`--nav-h`), so the frame sticks under it and is that much shorter, and
  * the preview is never under the bar. svh where the browser has it, so a
  * phone's address bar showing and hiding does not change it.

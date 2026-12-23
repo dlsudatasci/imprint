@@ -3,9 +3,8 @@ import { cachedSessionCheck } from "@/util/validators/sessionSync";
 
 /**
  * Brings the browser's saved copy of a session into step with the server's.
- * The dashboard and the navbar trusted the saved copy, so a session finished
- * on a phone still read Resume Session on the laptop until Resume was
- * pressed. They now show the saved copy at once and then ask.
+ * A session finished on a phone can still look open in a laptop's saved copy,
+ * so the dashboard and the navbar show the copy at once and then ask.
  *
  * Asks /api/annotationGet (an empty body only reports what is active) and
  * keeps, replaces or clears the saved copy (validators/sessionSync.js).

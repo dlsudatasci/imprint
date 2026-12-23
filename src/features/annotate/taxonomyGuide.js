@@ -1,9 +1,9 @@
 /**
  * The "What to Box" list beside the canvas for annotators.
  *
- * Groups and order follow the thesis's obstruction categories table.
+ * Groups and order match TAXONOMY_BY_PERMANENCE (src/util/taxonomy.js).
  * Annotators box these objects anywhere in the image, so no description says
- * "on the sidewalk". The rules are the thesis's annotation rules.
+ * "on the sidewalk".
  */
 const entry = (value, label, description) => Object.freeze({ value, label, description });
 

@@ -210,8 +210,7 @@ export function toModelDevCandidates({ images = [], doneCounts = new Map(), open
  *       random among ties
  *
  * No city shares: the 1,002 images are fixed, so which annotator does which
- * city does not change the training set (the earlier city-proportional draw
- * kept handing out images from finished cities). Candidates the annotator has
+ * city does not change the training set. Candidates the annotator has
  * completed (`completedByMe`) are never picked. Returns at most `requested`
  * images, fewer when fewer remain. `random` is there for tests.
  */

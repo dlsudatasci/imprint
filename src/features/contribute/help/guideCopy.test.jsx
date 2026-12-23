@@ -9,9 +9,9 @@ import { SIDEWALK_QUESTION_COPY } from "@/features/annotate/sidewalkQuestionCopy
 import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
 
 /**
- * The guide after the first two pilot sessions: a box is only the model's
- * guess, what counts as the path is listed under the path question (only the
- * sidewalk nearest you counts), and Step 2 rates that same sidewalk.
+ * What the guide says: a box is only a guess, what counts as the path is listed
+ * under the path question (only the sidewalk nearest you counts), and the
+ * sidewalk questions rate that same sidewalk.
  */
 const decode = (html) => html.replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
 const step = (id) => GUIDE_COPY.steps.find((s) => s.id === id);
@@ -114,7 +114,7 @@ describe("the guide's wording", () => {
     expect(text()).not.toMatch(/\bPause\b|\bStop\b|The first time|tutorial|practice photos/);
   });
 
-  it("no longer has the paragraph on the lists, the severity scale or Back to Question, but says where a Not an object box goes", () => {
+  it("has no paragraph on the lists, the severity scale or Back to Question, but says where a Not an object box goes", () => {
     expect(text()).not.toMatch(/Every answer sorts the object|Back to Question/);
     expect(step("not-an-object").paragraphs[0]).toMatch(/choose Not an object\. The box then leaves the photo and is listed under Not an object, where you can open it and choose Restore\.$/);
   });

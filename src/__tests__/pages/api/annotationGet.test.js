@@ -1203,7 +1203,7 @@ describe("POST /api/annotationGet annotator model-dev draw", () => {
   });
 });
 
-// A session slow to start in the first pilot sessions
+// How quickly a session starts
 describe("annotationGet's speed", () => {
   const timing = (res) => res._headers["Server-Timing"];
   const served = (n) => Array.from({ length: n }, (_, i) => ({ _id: `img-${i}`, imageID: i + 1, isReference: false, poolStatus: "served", annotationList: [] }));

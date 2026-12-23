@@ -109,7 +109,7 @@ describe("drawing shapes", () => {
     expect(s.mask.polygons).toEqual([]);
   });
 
-  it("leaves the state unchanged on SET_TOOL, which no longer exists", () => {
+  it("leaves the state unchanged on SET_TOOL, which is not an action", () => {
     const before = initialSidewalkState(null);
     expect(sidewalkReducer(before, { ...ctx, type: "SET_TOOL", tool: "cutout" })).toBe(before);
     const drawing = run(before, { type: "START_SHAPE", point: pt(20, 20) });

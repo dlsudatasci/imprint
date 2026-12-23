@@ -25,12 +25,11 @@ import { NAV_COPY as COPY, PUBLIC_LINKS, annotateShortcut, trayEntries, historyD
  * noise.
  *
  * How it behaves:
- * - A 64 px bar (`h-16`, was 70 px on a phone and 110 px from 768 px). On the
- *   public pages it is `sticky` and made of `.nav-material` (globals.scss):
- *   the page ground at 72% over a blur, with a scroll-edge line only once the
- *   page has scrolled under it. The contributor layout keeps it in the page
- *   (`sticky` false), so nothing floats over the annotation tool or the
- *   tutorial's tour.
+ * - A 64 px bar (`h-16`). On the public pages it is `sticky` and made of
+ *   `.nav-material` (globals.scss): the page ground at 72% over a blur, with a
+ *   scroll-edge line only once the page has scrolled under it. The contributor
+ *   layout keeps it in the page (`sticky` false), so nothing floats over the
+ *   annotation tool or the tutorial's tour.
  * - The current page is marked by weight and colour (NavLink), and Volunteer
  *   is the bar's one filled button.
  * - Menus open from their button (transform-origin at the trigger), close on
@@ -39,9 +38,7 @@ import { NAV_COPY as COPY, PUBLIC_LINKS, annotateShortcut, trayEntries, historyD
  * - The notification tray shows what is real: the profile reminder when the
  *   profile is unfinished, then under Earlier the user's last three entries
  *   of their own activity feed (notificationHistory), fetched from
- *   /api/extractUser the first time the tray opens. The greyed "Welcome to
- *   Imprint!" and "Profile Completed" entries it replaced were the same
- *   static text for everyone.
+ *   /api/extractUser the first time the tray opens.
  * - Messages: a campaign email is also a `message` entry in the feed. On load
  *   the bar asks /api/extractUser only whether one is unread (`{ unread: true
  *   }`), and shows the dot for it as for the unfinished profile. Opening the
@@ -412,8 +409,7 @@ export default function Nav({ sticky = false }) {
                       </Link>
                     </li>
                   )}
-                  {/* Notifications open and shut from their own row: they
-                      used to be listed in full whenever the menu opened.
+                  {/* Notifications open and shut from their own row.
                       Shut, the row carries the unread dot, and the feed is
                       read, and a message marked seen, only once the row is
                       opened. */}

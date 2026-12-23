@@ -46,6 +46,14 @@ const INDEXES = [
   // The annotate page hits this on every load and every submit.
   ['sessions', { userId: 1, status: 1 }, { name: 'user_status' },
     'the "do I have an active session?" lookup'],
+  // annotationGet checks for an active session and then inserts one, so two
+  // starts at the same moment could both insert. The second is refused and is
+  // given the first one's session instead.
+  ['sessions', { userId: 1 }, {
+      unique: true, name: 'uniq_active_session',
+      partialFilterExpression: { status: 'active' },
+    },
+    'one active session per person'],
 
   // The upsert key in annotationSubmit. Unique makes the "one row per user per
   // image" rule structural instead of a convention.
@@ -112,7 +120,8 @@ try {
         console.error(`  ✗ ${label.padEnd(34)} DUPLICATES EXIST — index not created`);
         console.error(`      Find them before retrying, e.g.:`);
         const field = Object.keys(keys)[0];
-        console.error(`      db.${coll}.aggregate([{$group:{_id:"$${field}",n:{$sum:1}}},{$match:{n:{$gt:1}}}])`);
+        const match = opts.partialFilterExpression ? `{$match:${JSON.stringify(opts.partialFilterExpression)}},` : '';
+        console.error(`      db.${coll}.aggregate([${match}{$group:{_id:"$${field}",n:{$sum:1}}},{$match:{n:{$gt:1}}}])`);
       } else if (err.codeName === 'IndexOptionsConflict' || err.code === 85 || err.code === 86) {
         console.error(`  ✗ ${label.padEnd(34)} an index with this name/shape already exists with different options`);
         console.error(`      Drop it first: db.${coll}.dropIndex("${opts.name}")`);

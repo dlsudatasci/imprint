@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "./auth/[...nextauth]";
 import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { ObjectId } from "mongodb";
-import { sanitizeReportedTotal } from "@/util/validators/annotationComplete";
+import { completedCount, sessionTotal } from "@/util/validators/sessionPosition";
 import { shouldShowNasaTlx } from "@/util/validators/nasaTlx";
 import { takesContributorInstruments } from "@/util/validators/contributorInstruments";
 import { SCENE_SCALE } from "@/util/validators/sceneScale.mjs";
@@ -18,6 +18,10 @@ import { notifyRetrainingReady } from "@/util/retrainingNotice";
  * "completed" here, so an interrupted session never inflates anyone's count.
  * Stopping early goes through /api/annotationAbandon instead, which counts only
  * the images actually finished.
+ *
+ * The session must have every photo sent, or nothing is changed and the answer
+ * is 409 { code: "SESSION_NOT_FINISHED" }. A second call for a session already
+ * finished (a double request, or a reload) gets a 200 and counts nothing again.
  *
  * The new total is recounted from the database rather than taken from the
  * request. The count stored on the user record is a cached copy of that number,
@@ -37,7 +41,6 @@ const handler = async (req, res) => {
         const { db } = await connectToDatabase();
         const userId = session.user._id;
         const username = session.user.username;
-        const { total } = req.body;
         const date = new Date();
 
         try {
@@ -51,47 +54,65 @@ const handler = async (req, res) => {
                 return res.status(403).json(EMAIL_NOT_VERIFIED_RESPONSE);
             }
 
-            // Snapshot before and after the promotion. Counting the difference
-            // rather than the pending rows keeps this correct when someone
-            // re-annotates an image they'd already finished in an earlier
-            // session: that row goes back to "pending" but was already counted,
-            // so it contributes 0 to the delta instead of double-counting.
+            const activeSession = await db.collection("sessions").findOne({ userId, status: "active" });
+
+            if (activeSession && completedCount(activeSession) < sessionTotal(activeSession)) {
+                return res.status(409).json({
+                    message: "Some photos in this session have not been sent yet.",
+                    code: "SESSION_NOT_FINISHED",
+                });
+            }
+
+            // Before and after, so the finished screen can tell whether this
+            // session crossed a milestone
             const previousTotal = await db
                 .collection("annotations")
                 .countDocuments({ userId: userId, status: "completed" });
 
-            await db.collection("sessions").updateOne(
-                { userId: userId, status: "active" },
-                { $set: { status: "completed", completedAt: date } }
-            );
+            // The answers first and the session second: if the server stops in
+            // between, the session is still active and finishing it again works.
+            if (activeSession) {
+                await db.collection("annotations").updateMany(
+                    { userId: userId, status: "pending" },
+                    { $set: { status: "completed" } }
+                );
+            }
 
-            await db.collection("annotations").updateMany(
-                { userId: userId, status: "pending" },
-                { $set: { status: "completed" } }
-            );
+            // Only the request that closes the session does the counting below
+            const closed = activeSession
+                ? await db.collection("sessions").updateOne(
+                    { _id: activeSession._id, status: "active" },
+                    { $set: { status: "completed", completedAt: date } }
+                )
+                : null;
 
             const newTotal = await db
                 .collection("annotations")
                 .countDocuments({ userId: userId, status: "completed" });
 
-            const sessionDelta = newTotal - previousTotal;
+            const sessionNumber = await db
+                .collection("sessions")
+                .countDocuments({ userId, status: "completed" });
 
-            const reportedTotal = sanitizeReportedTotal(total, sessionDelta);
+            if (!closed?.modifiedCount) {
+                return res.status(200).json({
+                    message: "This session was already finished.",
+                    previousTotal: newTotal,
+                    newTotal,
+                    sessionNumber,
+                    shouldShowNasaTlx: false,
+                    sessionId: null,
+                });
+            }
 
-            // The session was just marked completed — look it up by the
-            // timestamp we wrote so we can find which images were in it.
-            const completedSession = await db.collection("sessions").findOne({
-                userId: userId,
-                status: "completed",
-                completedAt: date,
-            });
+            const finishedCount = completedCount(activeSession);
 
             // For reference images: append an annotator's judgments to the
             // Image record (referenceGroundTruth), the annotation team's answers
             // that contributors are later scored against (Chapter 5). Only
             // annotators' answers are copied (1 Oct 2026). A contributor's
             // answers stay in the annotations collection like any other.
-            const sessionImageIDs = completedSession?.imageIDs || [];
+            const sessionImageIDs = activeSession.imageIDs || [];
             if (sessionImageIDs.length > 0) {
                 const refImages = await db
                     .collection("Image")
@@ -149,18 +170,14 @@ const handler = async (req, res) => {
                 );
             }
 
-            const sessionNumber = await db
-                .collection("sessions")
-                .countDocuments({ userId, status: "completed" });
-
             await db.collection("users").updateOne(
                 { _id: new ObjectId(userId) },
                 {
-                    $inc: { totalAnnotations: sessionDelta },
+                    $set: { totalAnnotations: newTotal },
                     $push: {
                         activities: {
                             $each: [{
-                                activity: `You finished ${reportedTotal} annotations`,
+                                activity: `You finished ${finishedCount} annotation${finishedCount === 1 ? "" : "s"}`,
                                 date: date,
                                 tag: "Annotation Session Done",
                             }],
@@ -175,7 +192,7 @@ const handler = async (req, res) => {
                 userId: userId,
                 username: username,
                 outcome: "completed",
-                imagesCompleted: total,
+                imagesCompleted: finishedCount,
             });
 
             // Annotators are not prompted for the NASA-TLX (decided 3 Oct
@@ -212,7 +229,7 @@ const handler = async (req, res) => {
                 newTotal: newTotal,
                 sessionNumber,
                 shouldShowNasaTlx: takesInstruments && shouldShowNasaTlx(sessionNumber),
-                sessionId: completedSession?._id?.toString() || null,
+                sessionId: activeSession._id?.toString() || null,
             });
 
         } catch (error) {

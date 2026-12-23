@@ -1350,3 +1350,23 @@ describe("POST /api/annotationGet showTourHint", () => {
     expect(res._json).not.toHaveProperty("showTourHint");
   });
 });
+
+describe("POST /api/annotationGet, two starts at once", () => {
+  it("gives the second start the session the first one made, not a second session", async () => {
+    const mocks = setupMocks();
+    const image = { _id: "img-1", imageID: 1, poolStatus: "served", isReference: false, city: "makati", annotationList: [] };
+    const other = { _id: "img-9", imageID: 9, poolStatus: "served", isReference: false, city: "makati", annotationList: [] };
+    mocks.imageCol.aggregate.mockReturnValue({ toArray: vi.fn().mockResolvedValue([image]) });
+    mocks.imageCol.find.mockReturnValue({ toArray: vi.fn().mockResolvedValue([other]) });
+    mocks.annotationsCol.find.mockReturnValue({ toArray: vi.fn().mockResolvedValue([]) });
+    mocks.sessionsCol.findOne
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ userId: MOCK_USER_ID, status: "active", imageIDs: ["img-9"], completedImageIDs: [], totalCount: 5 });
+    mocks.sessionsCol.insertOne.mockRejectedValue(Object.assign(new Error("E11000 duplicate key"), { code: 11000 }));
+    const res = createMockRes();
+    await handler(createMockReq({ body: { annotationTotalCount: 5 } }), res);
+    expect(res._json.isExistingSession).toBe(true);
+    expect(res._json.imgRecords.map((img) => img.imageID)).toEqual([9]);
+    expect(logTelemetryEvent).not.toHaveBeenCalled();
+  });
+});

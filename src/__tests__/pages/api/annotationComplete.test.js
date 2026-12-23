@@ -11,6 +11,7 @@ vi.mock("@/util/retrainingNotice", () => ({ notifyRetrainingReady: vi.fn() }));
 import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";
 import { notifyRetrainingReady } from "@/util/retrainingNotice";
+import { logTelemetryEvent } from "@/util/telemetryLogger";
 import handler from "@/pages/api/annotationComplete.js";
 
 function setupMocks({ hasSession = true } = {}) {
@@ -211,6 +212,7 @@ describe("POST /api/annotationComplete", () => {
       userId: MOCK_USER_ID,
       completedAt: new Date(),
       imageIDs: sessionImageIDs,
+      completedImageIDs: [1, 2, 3],
     });
     const req = createMockReq({ body: { total: 10 } });
     const res = createMockRes();
@@ -244,7 +246,7 @@ describe("POST /api/annotationComplete", () => {
     await handler(req, res);
 
     expect(mocks.sessionsCol.updateOne).toHaveBeenCalledWith(
-      { userId: MOCK_USER_ID, status: "active" },
+      { _id: new ObjectId("cccccccccccccccccccccccc"), status: "active" },
       expect.objectContaining({ $set: expect.objectContaining({ status: "completed" }) })
     );
   });
@@ -346,7 +348,7 @@ describe("POST /api/annotationComplete", () => {
       expect(res._json.shouldShowNasaTlx).toBe(false);
       expect(res._json.sessionNumber).toBe(1);
       expect(mocks.sessionsCol.updateOne).toHaveBeenCalledWith(
-        { userId: MOCK_USER_ID, status: "active" },
+        { _id: new ObjectId("cccccccccccccccccccccccc"), status: "active" },
         expect.objectContaining({ $set: expect.objectContaining({ status: "completed" }) })
       );
       expect(mocks.annotationsCol.updateMany).toHaveBeenCalledWith(
@@ -442,5 +444,73 @@ describe("POST /api/annotationComplete, the retraining-ready email (S26)", () =>
     expect(failing._json).toEqual(normal._json);
     expect(console.error).toHaveBeenCalledWith("Retraining notice check failed:", expect.any(Error));
     console.error.mockRestore();
+  });
+});
+
+describe("POST /api/annotationComplete, only a finished session", () => {
+  const session = (extra) => ({ _id: new ObjectId("cccccccccccccccccccccccc"), userId: MOCK_USER_ID, status: "active", imageIDs: ["a", "b", "c"], completedImageIDs: [1, 2, 3], ...extra });
+  const finish = async (mocks) => {
+    const res = createMockRes();
+    await handler(createMockReq({ body: { total: 3 } }), res);
+    return { res, ...mocks };
+  };
+
+  it("refuses a session with photos not sent yet, and changes nothing", async () => {
+    const mocks = setupMocks();
+    mocks.sessionsCol.findOne.mockResolvedValue(session({ completedImageIDs: [1, 2] }));
+    const { res } = await finish(mocks);
+    expect(res._status).toBe(409);
+    expect(res._json.code).toBe("SESSION_NOT_FINISHED");
+    expect(mocks.sessionsCol.updateOne).not.toHaveBeenCalled();
+    expect(mocks.annotationsCol.updateMany).not.toHaveBeenCalled();
+    expect(mocks.imageCol.updateMany).not.toHaveBeenCalled();
+    expect(mocks.usersCol.updateOne).not.toHaveBeenCalled();
+    expect(logTelemetryEvent).not.toHaveBeenCalled();
+  });
+
+  it("answers a second finish of the same session without counting it again", async () => {
+    const mocks = setupMocks();
+    mocks.sessionsCol.findOne.mockResolvedValue(null);
+    mocks.annotationsCol.countDocuments.mockReset().mockResolvedValue(10);
+    const { res } = await finish(mocks);
+    expect(res._status).toBe(200);
+    expect(res._json).toMatchObject({ previousTotal: 10, newTotal: 10, shouldShowNasaTlx: false, sessionId: null });
+    expect(mocks.usersCol.updateOne).not.toHaveBeenCalled();
+    expect(mocks.imageCol.updateMany).not.toHaveBeenCalled();
+    expect(logTelemetryEvent).not.toHaveBeenCalled();
+  });
+
+  it("counts once when two finishes arrive together and the other one closed the session", async () => {
+    const mocks = setupMocks();
+    mocks.sessionsCol.findOne.mockResolvedValue(session());
+    mocks.sessionsCol.updateOne.mockResolvedValue({ modifiedCount: 0 });
+    const { res } = await finish(mocks);
+    expect(res._status).toBe(200);
+    expect(res._json.sessionId).toBeNull();
+    expect(mocks.imageCol.updateMany).not.toHaveBeenCalled();
+    expect(logTelemetryEvent).not.toHaveBeenCalled();
+  });
+
+  it("saves the recounted total, so a retried finish cannot leave it wrong", async () => {
+    const mocks = setupMocks();
+    mocks.sessionsCol.findOne.mockResolvedValue(session());
+    await finish(mocks);
+    expect(mocks.usersCol.updateOne.mock.calls[0][1].$set).toEqual({ totalAnnotations: 10 });
+  });
+
+  it("completes the answers before it closes the session, so a stop in between can be retried", async () => {
+    const mocks = setupMocks();
+    mocks.sessionsCol.findOne.mockResolvedValue(session());
+    await finish(mocks);
+    expect(mocks.annotationsCol.updateMany.mock.invocationCallOrder[0]).toBeLessThan(mocks.sessionsCol.updateOne.mock.invocationCallOrder[0]);
+  });
+
+  it("logs the number of photos the server has, not the one in the request", async () => {
+    const mocks = setupMocks();
+    mocks.sessionsCol.findOne.mockResolvedValue(session());
+    const res = createMockRes();
+    await handler(createMockReq({ body: { total: { $gt: 0 } } }), res);
+    expect(res._status).toBe(200);
+    expect(logTelemetryEvent).toHaveBeenCalledWith(expect.objectContaining({ event: "SESSION_END", imagesCompleted: 3 }));
   });
 });

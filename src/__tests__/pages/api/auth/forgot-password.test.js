@@ -13,7 +13,7 @@ import handler from "@/pages/api/auth/forgot-password.js";
 function setupMocks({ userExists = true } = {}) {
   const usersCol = createMockCollection({
     findOne: vi.fn().mockResolvedValue(
-      userExists ? { email: "user@example.com", username: "testuser" } : null
+      userExists ? { email: "user@example.com", username: "testuser", hashedPassword: "hash" } : null
     ),
   });
   const db = createMockDb({ users: usersCol });
@@ -86,5 +86,18 @@ describe("POST /api/auth/forgot-password address normalization", () => {
     expect(mocks.usersCol.findOne).toHaveBeenCalledWith({ email: "user@example.com" });
     expect(mocks.usersCol.updateOne.mock.calls[0][0]).toEqual({ email: "user@example.com" });
     expect(mockSendMail.mock.calls[0][0].to).toBe("user@example.com");
+  });
+});
+
+describe("POST /api/auth/forgot-password for a Google account", () => {
+  it("sends nothing and gives the same answer: a password would lock the person out of Google sign-in", async () => {
+    const mocks = setupMocks();
+    mocks.usersCol.findOne.mockResolvedValue({ email: "user@example.com", username: "testuser" });
+    const res = createMockRes();
+    await handler(createMockReq({ body: { email: "user@example.com" } }), res);
+    expect(res._status).toBe(200);
+    expect(res._json.message).toBe("If that email exists, a reset link has been sent.");
+    expect(mockSendMail).not.toHaveBeenCalled();
+    expect(mocks.usersCol.updateOne).not.toHaveBeenCalled();
   });
 });

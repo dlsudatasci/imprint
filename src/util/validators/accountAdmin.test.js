@@ -14,7 +14,7 @@ describe("constants", () => {
   });
 
   it("deletes every collection that stores a userId, apart from users and Image", () => {
-    expect([...USER_DATA_COLLECTIONS].sort()).toEqual(["annotations", "exit_surveys", "nasa_tlx", "sessions", "telemetry_logs"]);
+    expect([...USER_DATA_COLLECTIONS].sort()).toEqual(["annotations", "email_sends", "exit_surveys", "nasa_tlx", "sessions", "telemetry_logs"]);
   });
 });
 

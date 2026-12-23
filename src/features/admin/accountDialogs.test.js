@@ -3,20 +3,21 @@ import { deletionSummary, roleChangeCopy, deleteCopy } from "./accountDialogs";
 
 describe("deletionSummary", () => {
   it("lists every collection in a fixed order with singular and plural wording", () => {
-    const rows = deletionSummary({ annotations: 1, sessions: 2, telemetry_logs: 1200, nasa_tlx: 0, exit_surveys: 1, referenceImages: 3 });
+    const rows = deletionSummary({ annotations: 1, sessions: 2, telemetry_logs: 1200, nasa_tlx: 0, exit_surveys: 1, email_sends: 4, referenceImages: 3 });
     expect(rows.map((r) => r.text)).toEqual([
       "1 annotation",
       "2 sessions",
       "1,200 activity log entries",
       "0 NASA-TLX responses",
       "1 exit survey response",
+      "4 records of emails sent",
       "3 reference image answer key entries",
     ]);
   });
 
   it("treats missing counts as zero", () => {
     expect(deletionSummary().every((r) => r.n === 0)).toBe(true);
-    expect(deletionSummary()).toHaveLength(6);
+    expect(deletionSummary()).toHaveLength(7);
   });
 });
 

@@ -105,3 +105,12 @@ describe("GET /api/admin/contributors", () => {
     expect(res._json.contributors).toEqual([]);
   });
 });
+
+describe("GET /api/admin/contributors, last active", () => {
+  it("reads the date annotations are stored with", async () => {
+    const { annotationsCol } = setupAdminMocks([]);
+    await handler(createMockReq({ method: "GET" }), createMockRes());
+    const [group] = annotationsCol.aggregate.mock.calls[0][0];
+    expect(group.$group.lastActive).toEqual({ $max: "$date" });
+  });
+});

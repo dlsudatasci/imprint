@@ -75,6 +75,10 @@ const handler = async (req, res) => {
     if (imageID === undefined || imageID === null) {
       return res.status(400).json({ message: "Missing required field: imageID." });
     }
+    // It goes into database queries, so an object could match another photo
+    if (typeof imageID !== "number" && typeof imageID !== "string") {
+      return res.status(400).json({ message: "Invalid imageID." });
+    }
 
     // The role decides what is validated and stored, so it is read before
     // validation. It comes from the database, not the session, because an

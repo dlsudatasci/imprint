@@ -223,13 +223,8 @@ const handler = async (req, res) => {
     const allowedSizes = isAnnotator ? ANNOTATOR_SESSION_SIZES : ALLOWED_SESSION_SIZES;
     timer.mark("auth");
 
-    // 1. Check for an existing active session
-    const existingSession = await db.collection("sessions").findOne({
-      userId: userId,
-      status: "active",
-    });
-
-    if (existingSession) {
+    // Answers with the session already in progress
+    const sendExisting = async (existingSession) => {
       const imgRecords = await db
         .collection("Image")
         .find({ _id: { $in: existingSession.imageIDs } })
@@ -288,7 +283,15 @@ const handler = async (req, res) => {
         tau,
         showTourHint,
       });
-    }
+    };
+
+    // 1. Check for an existing active session
+    const existingSession = await db.collection("sessions").findOne({
+      userId: userId,
+      status: "active",
+    });
+
+    if (existingSession) return await sendExisting(existingSession);
 
     timer.mark("check");
 
@@ -473,15 +476,25 @@ const handler = async (req, res) => {
 
     // Pinning the image list now is what lets the session resume: the same
     // batch comes back on reload instead of a fresh random draw.
-    await db.collection("sessions").insertOne({
-      userId: userId,
-      username: username, // Denormalized so session exports are readable
-      imageIDs: imageIDs,
-      totalCount: annotationTotalCount,
-      status: "active",
-      createdAt: new Date(),
-      tau,
-    });
+    try {
+      await db.collection("sessions").insertOne({
+        userId: userId,
+        username: username, // Denormalized so session exports are readable
+        imageIDs: imageIDs,
+        totalCount: annotationTotalCount,
+        status: "active",
+        createdAt: new Date(),
+        tau,
+      });
+    } catch (error) {
+      // Another tab started a session a moment earlier, and the database allows
+      // one active session per person (uniq_active_session). Give that one back.
+      const started = error?.code === 11000
+        ? await db.collection("sessions").findOne({ userId, status: "active" })
+        : null;
+      if (!started) throw error;
+      return await sendExisting(started);
+    }
 
     // The three reads for SESSION_START, together, after the insert as before
     const [cumulativeSessionsToDate, lastSessionEnd, distinctActiveDaysResult] = await Promise.all([

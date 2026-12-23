@@ -19,7 +19,8 @@
  * A role change is refused (409) while the person has a session in progress.
  *
  * A deletion removes the users document, the person's annotations, sessions,
- * telemetry, NASA-TLX and exit-survey responses, and their entries in reference
+ * telemetry, NASA-TLX and exit-survey responses, the record of emails sent to
+ * them, and their entries in reference
  * images' referenceGroundTruth. Image annotationCount is left as it is (decided
  * 1 Oct 2026). An ACCOUNT_DELETED event records who deleted, when, and how many
  * records were removed, but nothing that identifies the deleted person.
@@ -35,10 +36,14 @@ import {
 } from "@/util/validators/accountAdmin";
 import { signupRole, signupPilot } from "@/util/validators/newAccountRole";
 
+/**
+ * Records are matched by account id. The username only finds old records that
+ * carry no id, so a record of another account is never matched by its name.
+ */
 function ownedBy(target) {
   const id = String(target._id);
   const or = [{ userId: { $in: [id, new ObjectId(id)] } }];
-  if (target.username) or.push({ username: target.username });
+  if (target.username) or.push({ userId: null, username: target.username });
   return { $or: or };
 }
 

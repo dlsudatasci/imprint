@@ -1438,3 +1438,15 @@ describe("POST /api/annotationSubmit, a photo whose suggestions were updated (S3
     expect(logTelemetryEvent.mock.calls.map((c) => c[0].event)).not.toContain("SUBMIT_REFUSED_MODEL_UPDATED");
   });
 });
+
+describe("POST /api/annotationSubmit imageID", () => {
+  it.each([[{ $gt: 0 }], [[1, 2]], [true]])("refuses %j, which could match a different photo", async (imageID) => {
+    getServerSession.mockResolvedValue(mockAuthSession());
+    const db = createMockDb();
+    connectToDatabase.mockResolvedValue({ db });
+    const res = createMockRes();
+    await handler(createMockReq({ body: { imageID } }), res);
+    expect(res._status).toBe(400);
+    expect(db.collection).not.toHaveBeenCalled();
+  });
+});

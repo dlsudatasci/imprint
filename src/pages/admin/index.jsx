@@ -86,7 +86,7 @@ function OverviewTab() {
               {data.modelVersions.map((m) => (
                 <div key={m.version} className="flex justify-between items-center">
                   <span className="text-sm font-medium text-body">{m.version}</span>
-                  <Badge tone="info">{m.count} sessions</Badge>
+                  <Badge tone="info">{m.count.toLocaleString()} annotations</Badge>
                 </div>
               ))}
             </div>

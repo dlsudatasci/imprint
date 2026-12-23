@@ -62,7 +62,7 @@ export default async function handler(req, res) {
       city: citySlug ? req.query.city : "All Areas",
       totalImages,
       totalAnnotations: annStats?.total ?? 0,
-      avgAccessibilityRating: annStats ? parseFloat(annStats.avgRating?.toFixed(1)) : 0,
+      avgAccessibilityRating: parseFloat(annStats?.avgRating?.toFixed(1)) || 0,
       totalContributors: annStats?.users?.length ?? 0,
       avgObstructionsPerImage: parseFloat(avgObs?.avg?.toFixed(1)) || 0,
       totalObstructions: avgObs?.total ?? 0,

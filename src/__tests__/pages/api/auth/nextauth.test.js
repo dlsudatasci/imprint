@@ -109,3 +109,43 @@ describe("signIn callback", () => {
     expect(result).toBe("/login?error=UsePassword");
   });
 });
+
+describe("jwt callback: the username and account come from the database", () => {
+  const OTHER_ID = "bbbbbbbbbbbbbbbbbbbbbbbb";
+
+  it("a new Google sign-in cannot take over another account by claiming its username", async () => {
+    // The victim's record is found by username, and nobody has this Google address
+    db(async (filter) => (filter.username === "victim" && !filter.email ? { _id: new ObjectId(OTHER_ID), username: "victim", role: "admin" } : null));
+    const signedIn = await jwt({ token: {}, user: { email: "new@example.com", name: "New" }, account: { provider: "google" } });
+    const forged = await jwt({ token: signedIn, trigger: "update", session: { username: "victim" } });
+    expect(forged.user._id).toBeUndefined();
+    expect(forged.user.username).toBeUndefined();
+    expect(forged.user.isNewGoogleUser).toBe(true);
+    // Nor on the next request, when a token without an _id is looked up
+    const next = await jwt({ token: forged });
+    expect(next.user._id).toBeUndefined();
+  });
+
+  it("a signed-in person cannot rename themselves in their own session", async () => {
+    db(async () => ({ _id: new ObjectId(USER_ID), username: "real_name" }));
+    const token = await jwt({ token: { user: { _id: USER_ID, username: "real_name", email: "me@example.com" } }, trigger: "update", session: { username: "someone_else" } });
+    expect(token.user.username).toBe("real_name");
+    expect(token.user._id).toBe(USER_ID);
+  });
+
+  it("picks up the saved username and the account's id once a Google sign-in has chosen one", async () => {
+    const users = db(async (filter) => (filter.email === "new@example.com" ? { _id: new ObjectId(USER_ID), username: "picked" } : null));
+    const token = await jwt({ token: { user: { email: "New@Example.com", isNewGoogleUser: true } }, trigger: "update", session: { username: "picked" } });
+    expect(users.findOne).toHaveBeenCalledWith({ email: "new@example.com" }, { projection: { username: 1 } });
+    expect(token.user).toMatchObject({ _id: USER_ID, username: "picked", isNewGoogleUser: false });
+  });
+
+  it("still asks for a username when the database cannot be read", async () => {
+    connectToDatabase.mockRejectedValue(new Error("down"));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const token = await jwt({ token: { user: { email: "new@example.com", isNewGoogleUser: true } }, trigger: "update", session: { username: "picked" } });
+    errorSpy.mockRestore();
+    expect(token.user.isNewGoogleUser).toBe(true);
+    expect(token.user.username).toBeUndefined();
+  });
+});

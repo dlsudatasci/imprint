@@ -86,8 +86,9 @@ const handler = async (req, res) => {
     // the problem. Both leak whether an account exists, which is the accepted
     // trade for a usable signup — the reset flow is where that's guarded.
     //
-    // These are checks, not constraints: two simultaneous signups can both pass
-    // here. Add unique indexes on users.email and users.username to close it.
+    // Two simultaneous signups can both pass these checks. The unique indexes
+    // on users.email and users.username (scripts/ensure-indexes.mjs) refuse the
+    // second one, which is answered with the same 409 in the catch below.
     const existingEmail = await db.collection("users").findOne({ email });
     if (existingEmail) {
       return res.status(409).json({ message: "This email is already registered." });
@@ -151,6 +152,10 @@ const handler = async (req, res) => {
     return res.status(201).json({ message: "User created successfully", emailSent });
 
   } catch (error) {
+    if (error?.code === 11000) {
+      const message = error.keyPattern?.username ? "This username is taken." : "This email is already registered.";
+      return res.status(409).json({ message });
+    }
     console.error("Registration Error:", error);
     return res.status(500).json({ message: "Internal Server Error" });
   }

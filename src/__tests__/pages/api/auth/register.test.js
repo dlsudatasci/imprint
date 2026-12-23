@@ -320,3 +320,20 @@ describe("POST /api/auth/register email verification", () => {
     expect(mocks.usersCol.updateOne).toHaveBeenCalledWith({ email: "new@example.com" }, { $set: { emailVerifySentAt: null } });
   });
 });
+
+describe("POST /api/auth/register, two sign-ups at once", () => {
+  const duplicate = (field) => Object.assign(new Error("E11000 duplicate key"), { code: 11000, keyPattern: { [field]: 1 } });
+
+  it.each([
+    ["email", "This email is already registered."],
+    ["username", "This username is taken."],
+  ])("says the %s is taken when the database refuses the second one", async (field, message) => {
+    const { usersCol } = setupMocks();
+    usersCol.insertOne.mockRejectedValue(duplicate(field));
+    const res = createMockRes();
+    await handler(createMockReq({ body: validBody }), res);
+    expect(res._status).toBe(409);
+    expect(res._json.message).toBe(message);
+    expect(mockSendMail).not.toHaveBeenCalled();
+  });
+});

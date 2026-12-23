@@ -3,10 +3,12 @@
  *
  * Returns contributor counts, annotation totals, session health (completion
  * and abandonment rates, the average duration of contributors' completed
- * sessions), and model version distribution.
+ * sessions), and how many annotations were made on each model version.
+ * "Today" starts at midnight in the Philippines.
  */
 import { requireAdmin } from "@/util/adminAuth";
 import { annotatorIdForms, completedSessionQuery, averageSessionDurationMs } from "@/util/validators/sessionDuration";
+import { getManilaDateString } from "@/util/validators/telemetryStats";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -18,9 +20,7 @@ export default async function handler(req, res) {
   if (!auth) return;
   const { db } = auth;
 
-  const now = new Date();
-  const todayStart = new Date(now);
-  todayStart.setHours(0, 0, 0, 0);
+  const todayStart = new Date(`${getManilaDateString(new Date())}T00:00:00+08:00`);
 
   const [
     totalAnnotations,
@@ -60,14 +60,10 @@ export default async function handler(req, res) {
       },
     ]).toArray(),
 
-    db.collection("telemetry_logs").aggregate([
-      { $match: { event: "SESSION_START" } },
-      {
-        $group: {
-          _id: { $ifNull: ["$modelVersion", "unknown"] },
-          count: { $sum: 1 },
-        },
-      },
+    // Contributors' annotations only: an annotator's have no model version
+    db.collection("annotations").aggregate([
+      { $match: { servedModelVersion: { $type: "string" } } },
+      { $group: { _id: "$servedModelVersion", count: { $sum: 1 } } },
       { $sort: { count: -1 } },
     ]).toArray(),
   ]);

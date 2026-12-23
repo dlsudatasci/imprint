@@ -50,9 +50,9 @@ const handler = async (req, res) => {
     try {
         const { db } = await connectToDatabase();
 
-        // Check if user exists
+        // Only a password account can be reset (see forgot-password.js)
         const user = await db.collection("users").findOne({ email });
-        if (!user) {
+        if (!user || typeof user.hashedPassword !== "string") {
             return res.status(400).json({ message: "Invalid or expired reset token." });
         }
 

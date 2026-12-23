@@ -39,11 +39,14 @@ const handler = async (req, res) => {
             });
 
             if (activeSession) {
-                // Mark session as abandoned
-                await db.collection("sessions").updateOne(
-                    { _id: activeSession._id },
+                // Only the request that closes the session does the counting below
+                const closed = await db.collection("sessions").updateOne(
+                    { _id: activeSession._id, status: "active" },
                     { $set: { status: "abandoned", abandonedAt: new Date() } }
                 );
+                if (!closed.modifiedCount) {
+                    return res.status(404).json({ message: "No active session found to abandon." });
+                }
 
                 const completedImages = activeSession.completedImageIDs || [];
                 const completedCount = completedImages.length;

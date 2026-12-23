@@ -37,7 +37,9 @@ const handler = async (req, res) => {
         const { db } = await connectToDatabase();
 
         const user = await db.collection("users").findOne({ email });
-        if (!user) {
+        // A Google account has no password. Giving it one would block Google
+        // sign-in for that address (see signIn in [...nextauth].js).
+        if (!user || typeof user.hashedPassword !== "string") {
             // Same 200 and same wording as the success path — anything else
             // turns this endpoint into an account-existence oracle
             return res.status(200).json({ message: "If that email exists, a reset link has been sent." });

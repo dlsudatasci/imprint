@@ -13,7 +13,7 @@ export const EDITABLE_ROLES = Object.freeze(["user", "annotator"]);
 export const ROLE_LABELS = Object.freeze({ user: "Contributor", annotator: "Annotator", admin: "Admin" });
 
 /** Collections whose documents carry the person's userId and are deleted with the account. */
-export const USER_DATA_COLLECTIONS = Object.freeze(["annotations", "sessions", "telemetry_logs", "nasa_tlx", "exit_surveys"]);
+export const USER_DATA_COLLECTIONS = Object.freeze(["annotations", "sessions", "telemetry_logs", "nasa_tlx", "exit_surveys", "email_sends"]);
 
 /** The name an admin types to confirm a deletion: the username, or the email if none was chosen yet. */
 export function accountLabel(user) {

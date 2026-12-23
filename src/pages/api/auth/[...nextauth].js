@@ -109,13 +109,30 @@ export const authOptions = {
      */
     jwt: async ({ token, user, account, trigger, session }) => {
       // Onboarding progress, pushed up from the client after choose-username,
-      // complete-profile, or finishing the tutorial. These only ever clear a
-      // "you still need to do X" flag, so there's nothing to gain by forging
-      // one — the underlying write already happened through its own endpoint.
+      // complete-profile, or finishing the tutorial. The browser only says that
+      // something changed. The profile and tutorial flags just clear a "you
+      // still need to do X" prompt, so there's nothing to gain by forging one.
+      // The username and the email check are read back from the database.
       if (trigger === "update" && session) {
-        if (session.username) {
-          token.user.username = session.username;
-          token.user.isNewGoogleUser = false;
+        // Never taken from the request: annotations are saved under this name,
+        // and a browser could otherwise claim someone else's. The account is
+        // found by _id, or by the address Google verified for a new sign-in
+        // that has no _id yet.
+        if (session.username && (token.user?._id || token.user?.email)) {
+          try {
+            const { db } = await connectToDatabase();
+            const account = token.user._id
+              ? { _id: new ObjectId(token.user._id) }
+              : { email: normalizeEmail(token.user.email) };
+            const dbUser = await db.collection("users").findOne(account, { projection: { username: 1 } });
+            if (dbUser?.username) {
+              token.user.username = dbUser.username;
+              token.user.isNewGoogleUser = false;
+              if (!token.user._id) token.user._id = dbUser._id.toString();
+            }
+          } catch (error) {
+            console.error("Failed to refresh username", error);
+          }
         }
         if (session.profileCompleted) {
           token.user.isProfileIncomplete = false;
@@ -196,11 +213,15 @@ export const authOptions = {
       // Backfill for tokens minted before _id was part of the session. Those
       // cookies are still valid for up to 30 days, and every authenticated
       // endpoint keys off session.user._id, so without this their owners get
-      // 401s until the token expires.
-      if (token.user && !token.user._id && token.user.username) {
+      // 401s until the token expires. The email has to match too, so a username
+      // alone never gives anyone an account.
+      if (token.user && !token.user._id && token.user.username && token.user.email) {
         try {
           const { db } = await connectToDatabase();
-          const dbUser = await db.collection("users").findOne({ username: token.user.username });
+          const dbUser = await db.collection("users").findOne({
+            username: token.user.username,
+            email: normalizeEmail(token.user.email),
+          });
           if (dbUser) {
             token.user._id = dbUser._id.toString();
           }

@@ -118,3 +118,13 @@ describe("GET /api/publicStats", () => {
     expect(json).toHaveProperty("commonObstructions");
   });
 });
+
+describe("GET /api/publicStats with annotations but no scene answers", () => {
+  it("reports a rating of 0, not null", async () => {
+    const annotations = createMockCollection({ aggregate: vi.fn().mockReturnValue({ toArray: vi.fn().mockResolvedValue([{ _id: null, total: 3, avgRating: null, users: ["u1"] }]) }) });
+    connectToDatabase.mockResolvedValue({ db: createMockDb({ annotations }) });
+    const res = createMockRes();
+    await handler(createMockReq({ method: "GET" }), res);
+    expect(res._json.avgAccessibilityRating).toBe(0);
+  });
+});

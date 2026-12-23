@@ -138,7 +138,7 @@ describe("the login cookie (S13)", () => {
   });
 
   it("keeps every field the update branch sets, and nothing else", async () => {
-    db(async () => ({ role: "user", emailVerifiedAt: new Date("2026-10-26") }));
+    db(async () => ({ role: "user", username: "picked_name", emailVerifiedAt: new Date("2026-10-26") }));
     let token = { user: { _id: USER_ID, isNewGoogleUser: true, isProfileIncomplete: true, hasCompletedTutorial: false, needsEmailVerification: true } };
     token = await jwt({ token, trigger: "update", session: { username: "picked_name" } });
     token = await jwt({ token, trigger: "update", session: { profileCompleted: true } });

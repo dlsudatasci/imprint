@@ -18,7 +18,7 @@ vi.mock("@/util/sessionCache", () => ({
 
 import { useSession } from "next-auth/react";
 import Nav from "./index";
-import { NAV_COPY, LEADERBOARD_LINK, showsLeaderboardLink, annotateShortcut, notificationHistory, trayEntries, historyDate, NOTIFICATION_HISTORY_LIMIT } from "./navCopy";
+import { NAV_COPY, LEADERBOARD_LINK, showsLeaderboardLink, annotateShortcut, trayEntries, historyDate, NOTIFICATION_HISTORY_LIMIT } from "./navCopy";
 import { isUnreadMessage, hasUnreadMessage } from "@/util/notifications.mjs";
 
 /**
@@ -146,34 +146,34 @@ describe("navbar", () => {
   });
 });
 
-describe("notificationHistory", () => {
+describe("trayEntries", () => {
   it("keeps the newest entries first, at most three by default", () => {
     expect(NOTIFICATION_HISTORY_LIMIT).toBe(3);
     const many = Array.from({ length: 6 }, (_, i) => ({ activity: `You finished ${i} annotations`, tag: "Annotation Session Done", date: `2026-10-0${i + 1}T00:00:00Z` }));
-    const out = notificationHistory(many);
+    const out = trayEntries(many, null).earlier;
     expect(out.map((h) => h.text)).toEqual(["You finished 5 annotations", "You finished 4 annotations", "You finished 3 annotations"]);
   });
 
   it("words registration and the profile, and skips entries it cannot place", () => {
-    const out = notificationHistory([
+    const { earlier: out } = trayEntries([
       { activity: "Registered to Imprint", tag: "register", date: "2026-10-01T00:00:00Z" },
       { activity: "Completed your profile", tag: "profile", date: "2026-10-02T00:00:00Z" },
       { activity: "Something new", tag: "other", date: "2026-09-01T00:00:00Z" },
       { activity: "", tag: "register", date: "2026-10-03T00:00:00Z" },
       { activity: "No date", tag: "register" },
       null,
-    ], 10);
+    ], null, 10);
     expect(out.map(({ title, text }) => ({ title, text }))).toEqual([
       { title: "Profile completed", text: "You're all set to start mapping." },
       { title: "Welcome to Imprint!", text: "Thanks for joining our community." },
       { title: "Something new", text: "" },
     ]);
-    expect(notificationHistory(undefined)).toEqual([]);
+    expect(trayEntries(undefined, null)).toEqual({ unread: [], earlier: [] });
   });
 
   // Email verification: written by /api/auth/verify-email
   it("words the email confirmation", () => {
-    const out = notificationHistory([{ activity: "Confirmed your email", tag: "email", date: "2026-10-25T00:00:00Z" }]);
+    const out = trayEntries([{ activity: "Confirmed your email", tag: "email", date: "2026-10-25T00:00:00Z" }], null).earlier;
     expect(out.map(({ title, text }) => ({ title, text }))).toEqual([
       { title: "Email confirmed", text: "Your email address is confirmed." },
     ]);
@@ -193,9 +193,9 @@ describe("notificationHistory", () => {
 const SEEN = "2026-11-16T01:00:00Z";
 const message = (date, extra = {}) => ({ tag: "message", title: "Your first session is waiting", activity: "Start with 5 photos, about 5 minutes.", date, campaign: "welcome-nudge", ...extra });
 
-describe("ACTIVITY_VIEWS.message, through notificationHistory and trayEntries", () => {
+describe("a message in the bell, through trayEntries", () => {
   it("shows a message's title and text, and its text as the title when the title is missing", () => {
-    const out = notificationHistory([message("2026-11-16T02:00:00Z"), message("2026-11-15T02:00:00Z", { title: undefined, activity: "No title here." })]);
+    const out = trayEntries([message("2026-11-16T02:00:00Z"), message("2026-11-15T02:00:00Z", { title: undefined, activity: "No title here." })], null).unread;
     expect(out.map(({ title, text }) => ({ title, text }))).toEqual([
       { title: "Your first session is waiting", text: "Start with 5 photos, about 5 minutes." },
       { title: "No title here.", text: "" },
@@ -220,12 +220,12 @@ describe("a bell message that opens a page", () => {
   const linked = (date, extra = {}) => ({ tag: "message", title: "Tell us about your experience", activity: "The optional exit questionnaire takes a few minutes.", date, campaign: "exit-questionnaire", href: "/contribute/exit-survey", ...extra });
 
   it("passes a path on this site on, and ignores any other href", () => {
-    const out = notificationHistory([
+    const { unread: out } = trayEntries([
       linked("2026-11-16T03:00:00Z"),
       linked("2026-11-16T02:00:00Z", { href: "https://evil.example" }),
       linked("2026-11-16T01:00:00Z", { href: "//evil.example" }),
       message("2026-11-16T00:00:00Z"),
-    ], 4);
+    ], null);
     expect(out.map((m) => m.href)).toEqual(["/contribute/exit-survey", undefined, undefined, undefined]);
     // An old message renders
     expect(out[3]).toEqual({ title: "Your first session is waiting", text: "Start with 5 photos, about 5 minutes.", time: out[3].time });

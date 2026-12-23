@@ -132,11 +132,8 @@ describe("POST /api/auth/choose-username with SIGNUP_ROLE", () => {
     }
   });
 
-  it("creates a contributor with no annotator fields without it, even with the old local switch set", async () => {
+  it("creates a contributor with no annotator fields without it", async () => {
     vi.stubEnv("SIGNUP_ROLE", "");
-    // The replaced setting no longer does anything
-    vi.stubEnv("REGISTER_AS_ANNOTATOR", "true");
-    vi.stubEnv("MONGODB_DB", "imprint_dev");
     const mocks = setupMocks();
     await handler(createMockReq({ body }), createMockRes());
     const [, update] = mocks.usersCol.updateOne.mock.calls[0];

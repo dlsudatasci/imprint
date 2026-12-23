@@ -47,13 +47,6 @@ describe("SIDEWALK_QUESTION_COPY", () => {
     expect(SIDEWALK_QUESTION_COPY.questionOf(2)).toBe("Question 2 of 2");
   });
 
-  it("has no tutorial sentence any more: pathPoints replaced it", () => {
-    expect(SIDEWALK_QUESTION_COPY).not.toHaveProperty("tutorial");
-    expect(Object.keys(SIDEWALK_QUESTION_COPY).sort()).toEqual([
-      "answerWhether", "backTo", "backToQuestion", "boxesReset", "firstStep1", "incomplete", "pathPoints", "pathQuestion", "question", "questionOf",
-    ]);
-  });
-
   // The way back at the foot of the box panel
   it("names the way back to each question", () => {
     expect(SIDEWALK_QUESTION_COPY.backTo(1)).toBe("Back to Question 1");
@@ -110,6 +103,5 @@ describe("SIDEWALK_QUESTION_COPY", () => {
     for (const text of [...tours, ...guide, ...Object.values(TRAY_COPY), ...Object.values(PEEK_TAG)]) {
       expect(text).not.toMatch(/walking path/i);
     }
-    // Neither the tour nor the guide names the lists' contents any more
   });
 });

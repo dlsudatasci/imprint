@@ -98,12 +98,6 @@ export function placeCard({ targets = [], avoid = [], card, viewport, prefer = "
   return { left: Math.round(best.left), top: Math.round(best.top), side: best.side };
 }
 
-/** Whether the card at this place covers any target */
-export function coversTarget(place, card, targets) {
-  const rect = { left: place.left, top: place.top, width: card.width, height: card.height };
-  return targets.some((t) => overlap(rect, t) > 0);
-}
-
 /** The lit parts' margin and corner radius, CSS px, as the tour's spotlight */
 export const SPOTLIGHT_PAD = 6;
 export const SPOTLIGHT_RADIUS = 10;

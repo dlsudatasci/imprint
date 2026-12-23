@@ -201,7 +201,6 @@ describe("DefaultInputSection", () => {
       expect(render({ onSidewalk: undefined, selected: true, obstructs: true, severity: 3 })).toContain("Is it on the sidewalk");
     });
 
-    // Back to Question 1 in the footer replaced Go back
     it("gives the obstruction question Back to Question 1 in its footer, with no Go back and no Not an object", () => {
       for (const html of [render({}), render({ isRejected: true, obstructs: false }), render({ editable: true, value: "bollard" }), render({ editable: true, value: "bollard", obstructs: false })]) {
         expect(html).toContain("obstruct the sidewalk?");

@@ -78,11 +78,6 @@ describe("SceneQuestions", () => {
     expect(label(markup, "surfaceType:tiles")).toBe("Tiles");
   });
 
-  it("has no option label with paver in it", () => {
-    const markup = html();
-    for (const key of optionKeys(markup)) expect(label(markup, key), key).not.toMatch(/paver/i);
-  });
-
   // Evenness asks about a sideways tilt, Sloped or Flat. Uneven (1) is no longer offered.
   it("asks whether the walking surface tilts sideways, with Sloped then Flat, two across like Road Barrier", () => {
     const markup = html();

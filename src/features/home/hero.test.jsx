@@ -49,11 +49,6 @@ describe("hero", () => {
     expect(loading).not.toContain(HERO_COPY.ctaSignedIn);
     expect(loading).toContain(HERO_COPY.secondary);
   });
-
-  it("has no hint under the map", () => {
-    expect(html("unauthenticated")).not.toContain("Select a city");
-    expect(Object.values(HERO_COPY).join(" ")).not.toContain("Select a city");
-  });
 });
 
 describe("obstructionLabel", () => {

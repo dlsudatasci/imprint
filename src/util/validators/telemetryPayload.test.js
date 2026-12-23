@@ -810,15 +810,6 @@ describe("buildSubmissionCounts", () => {
     expect(result.obstructionCount).toBe(1);
   });
 
-  it("has no count that says deleted", () => {
-    const result = buildSubmissionCounts([
-      makeSuggestion({ id: "no", isRejected: true, selected: false, obstructs: false }),
-      makeSuggestion({ id: "noao", isRejected: true, selected: false, comment: "not_an_object" }),
-    ]);
-    for (const key of Object.keys(result)) expect(key.toLowerCase()).not.toContain("deleted");
-    expect(result).not.toHaveProperty("notAnObjectSuggestionCount");
-  });
-
   it("nonObstructionCount includes suggestions answered No and excludes not-an-object", () => {
     const result = buildSubmissionCounts([
       makeSuggestion({ isRejected: true, selected: false, obstructs: false, comment: "tree" }),

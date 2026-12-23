@@ -4,8 +4,6 @@ import {
   annotatorStepsFor,
   enabledAnnotatorSteps,
   annotatorStepHeading,
-  nextAnnotatorStep,
-  previousAnnotatorStep,
 } from "./annotatorSteps.js";
 
 describe("annotator steps", () => {
@@ -33,22 +31,7 @@ describe("annotator steps", () => {
     expect(Object.isFrozen(ANNOTATOR_STEPS)).toBe(true);
   });
 
-  it("gives the neighbouring enabled step in both lists, or null at either end", () => {
-    expect(nextAnnotatorStep("objects")).toBe("sidewalk");
-    expect(nextAnnotatorStep("sidewalk")).toBe("obstructions");
-    expect(previousAnnotatorStep("obstructions")).toBe("sidewalk");
-    expect(previousAnnotatorStep("sidewalk")).toBe("objects");
-    expect(nextAnnotatorStep("obstructions")).toBeNull();
-    expect(previousAnnotatorStep("objects")).toBeNull();
-
-    const twoSteps = annotatorStepsFor({ askSidewalk: false });
-    expect(nextAnnotatorStep("objects", twoSteps)).toBe("obstructions");
-    expect(previousAnnotatorStep("obstructions", twoSteps)).toBe("objects");
-  });
-
   it("throws for an unknown step", () => {
     expect(() => annotatorStepHeading("nope")).toThrow();
-    expect(() => nextAnnotatorStep("nope")).toThrow();
-    expect(() => previousAnnotatorStep("nope")).toThrow();
   });
 });

@@ -1,7 +1,7 @@
 import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "./auth/[...nextauth]";
-import { getManilaDateString } from "@/util/validators/telemetryStats";
+import { calculateStreak } from "@/util/validators/telemetryStats";
 
 /**
  * GET /api/telemetryStats — the dashboard's two calculated figures:
@@ -62,47 +62,9 @@ export default async function handler(req, res) {
 
         const avgTimePerImageMs = imageMetrics.length > 0 ? imageMetrics[0].avgImageDurationMs : 0;
 
-        // Walk backwards from the most recent active day, counting while the
-        // dates stay consecutive. The aggregation already sorted them newest
-        // first and collapsed duplicates, so this is a single pass.
-        let currentStreak = 0;
-        if (activeDays.length > 0) {
-            const today = new Date();
-            const todayString = getManilaDateString(today);
-
-            const yesterday = new Date(today);
-            yesterday.setDate(yesterday.getDate() - 1);
-            const yesterdayString = getManilaDateString(yesterday);
-
-            const mostRecentString = activeDays[0]._id;
-
-            // Yesterday still counts: someone who hasn't annotated *yet* today
-            // hasn't lost their streak, they just haven't extended it. Anything
-            // older means the chain is already broken, so the streak is 0.
-            if (mostRecentString === todayString || mostRecentString === yesterdayString) {
-                // Parsed as UTC midnight deliberately — these are calendar-day
-                // labels being stepped through, not real instants, so local
-                // timezone must not enter into it
-                let checkDate = new Date(mostRecentString + "T00:00:00Z");
-
-                for (const row of activeDays) {
-                    const expectedString = checkDate.toISOString().split("T")[0];
-
-                    if (row._id === expectedString) {
-                        currentStreak++;
-                        checkDate.setUTCDate(checkDate.getUTCDate() - 1);
-                    } else {
-                        // First gap ends the streak — everything older is a
-                        // separate run and doesn't count toward the current one
-                        break;
-                    }
-                }
-            }
-        }
-
         return res.status(200).json({
             averageTimePerImageSeconds: (avgTimePerImageMs / 1000).toFixed(2),
-            currentStreak: currentStreak,
+            currentStreak: calculateStreak(activeDays.map((day) => day._id)),
         });
     } catch (error) {
         console.error("Failed to fetch telemetry stats:", error);

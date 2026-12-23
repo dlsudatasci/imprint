@@ -7,9 +7,7 @@ import {
   matchBoxesByIoU,
   computePRF1,
   computeObstructionAgreement,
-  computeSeverityMAE,
   computeSceneLevelAgreement,
-  computeReferencePerformance,
   detectDegenerateFlags,
   computePairwiseAgreement,
   buildReferenceStandard,
@@ -161,29 +159,6 @@ describe("computeObstructionAgreement", () => {
   });
 });
 
-describe("computeSeverityMAE", () => {
-  it("returns null for no severity data", () => {
-    const result = computeSeverityMAE([{ predicted: {}, groundTruth: {} }]);
-    expect(result.mae).toBeNull();
-  });
-
-  it("computes zero MAE for identical severity", () => {
-    const pairs = [
-      { predicted: { severity: 3 }, groundTruth: { severity: 3 } },
-    ];
-    expect(computeSeverityMAE(pairs).mae).toBe(0);
-  });
-
-  it("computes correct MAE", () => {
-    const pairs = [
-      { predicted: { severity: 1 }, groundTruth: { severity: 3 } },
-      { predicted: { severity: 4 }, groundTruth: { severity: 2 } },
-    ];
-    // |1-3| + |4-2| = 2 + 2 = 4, MAE = 4/2 = 2
-    expect(computeSeverityMAE(pairs).mae).toBe(2);
-  });
-});
-
 // Step 1 as its own field, then each of the six questions both people
 // answered
 describe("computeSceneLevelAgreement", () => {
@@ -232,45 +207,10 @@ describe("computeSceneLevelAgreement", () => {
     expect(result.overallRate).toBe(1);
   });
 
-  it("is passed each row's hasSidewalk by the pairwise and reference scores", () => {
+  it("is passed each row's hasSidewalk by the pairwise score", () => {
     const a = { selectedObjectsID: [], newObjects: [], sceneLevel: sidewalk, sceneScale: 2, hasSidewalk: true };
     const b = { selectedObjectsID: [], newObjects: [], sceneLevel: path, sceneScale: 2, hasSidewalk: false };
     expect(computePairwiseAgreement(a, b).sceneLevelAgreement.fields.hasSidewalk).toEqual({ a: true, b: false, match: false });
-    expect(computeReferencePerformance(a, b).sceneLevelAgreement.fields.hasSidewalk).toEqual({ a: true, b: false, match: false });
-  });
-});
-
-describe("computeReferencePerformance", () => {
-  it("computes full metrics for matching annotations", () => {
-    const contributor = {
-      selectedObjectsID: [box(0, 0, 100, 100, { obstructs: true, severity: 3, comment: "tree" })],
-      newObjects: [],
-      sceneLevel: { sidewalkWidth: "two_people", overallAccessibility: 3, surfaceEvenness: 3, surfaceType: "concrete", surfaceCondition: 2, roadBarrier: false },
-    };
-    const groundTruth = {
-      selectedObjectsID: [box(0, 0, 100, 100, { obstructs: true, severity: 4, comment: "tree" })],
-      newObjects: [],
-      sceneLevel: { sidewalkWidth: "two_people", overallAccessibility: 3, surfaceEvenness: 3, surfaceType: "concrete", surfaceCondition: 2, roadBarrier: false },
-    };
-
-    const result = computeReferencePerformance(contributor, groundTruth);
-
-    expect(result.precision).toBe(1);
-    expect(result.recall).toBe(1);
-    expect(result.f1).toBe(1);
-    expect(result.matchedBoxes).toBe(1);
-    expect(result.obstructionAgreement.rate).toBe(1);
-    expect(result.severityMAE.mae).toBe(1);
-    expect(result.sceneLevelAgreement.overallRate).toBe(1);
-  });
-
-  it("handles empty annotations", () => {
-    const result = computeReferencePerformance(
-      { selectedObjectsID: [], newObjects: [], sceneLevel: null },
-      { selectedObjectsID: [], newObjects: [], sceneLevel: null }
-    );
-    expect(result.f1).toBe(0);
-    expect(result.matchedBoxes).toBe(0);
   });
 });
 
@@ -359,30 +299,6 @@ describe("detectDegenerateFlags", () => {
 describe("not-an-object exclusion", () => {
   const naoBox = (x, y, w, h) => box(x, y, w, h, { comment: "not_an_object", obstructs: false });
 
-  it("computeReferencePerformance ignores not-an-object boxes on both sides", () => {
-    const contributor = {
-      selectedObjectsID: [
-        box(0, 0, 100, 100, { obstructs: true, severity: 3 }),
-        naoBox(200, 200, 50, 50),
-      ],
-      newObjects: [],
-      sceneLevel: null,
-    };
-    const groundTruth = {
-      selectedObjectsID: [
-        box(0, 0, 100, 100, { obstructs: true, severity: 3 }),
-        naoBox(300, 300, 50, 50),
-      ],
-      newObjects: [],
-      sceneLevel: null,
-    };
-    const result = computeReferencePerformance(contributor, groundTruth);
-    expect(result.contributorBoxCount).toBe(1);
-    expect(result.groundTruthBoxCount).toBe(1);
-    expect(result.precision).toBe(1);
-    expect(result.recall).toBe(1);
-  });
-
   it("detectDegenerateFlags ignores not-an-object obstructs values", () => {
     const annotations = Array.from({ length: 12 }, (_, i) => ({
       selectedObjectsID: [
@@ -454,7 +370,6 @@ describe("scene answers on two scales", () => {
     const a = { selectedObjectsID: [], newObjects: [], sceneLevel: oldScale };
     const b = { selectedObjectsID: [], newObjects: [], sceneLevel: newScale, sceneScale: 2 };
     expect(computePairwiseAgreement(a, b).sceneLevelAgreement.overallRate).toBe(1);
-    expect(computeReferencePerformance(a, b).sceneLevelAgreement.overallRate).toBe(1);
     // Marked as new, the old numbers mean the opposite and do not agree
     expect(computePairwiseAgreement({ ...a, sceneScale: 2 }, b).sceneLevelAgreement.overallRate).toBe(+(4 / 6).toFixed(4));
   });

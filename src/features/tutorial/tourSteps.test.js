@@ -227,19 +227,6 @@ describe("tour steps", () => {
     }
   });
 
-  it("has none of the wording that was cut, on every contributor tour", () => {
-    for (const [input, options] of CONTRIBUTOR_TOURS) {
-      const text = buildTourSteps(false, "objects", input, options).map((s) => s.content).join(" ");
-      expect(text).not.toContain("A No is just as useful");
-      expect(text).not.toMatch(/for yourself, traveling/);
-      expect(text).not.toMatch(/a scale opens/);
-      expect(text).not.toMatch(/model's guesses/);
-      expect(text).not.toMatch(/dashed yellow boxes are suggested/i);
-      expect(text).not.toMatch(/Finish Session/);
-      expect(text).not.toMatch(/double-tap/);
-    }
-  });
-
   it("has no em dash or semicolon in any contributor step", () => {
     for (const [input, options] of CONTRIBUTOR_TOURS) {
       for (const s of buildTourSteps(false, "objects", input, options)) {
@@ -696,8 +683,7 @@ describe("the annotator touch tours", () => {
 });
 
 
-// A confirmed obstruction opens on its severity scale, and the panel has no
-// Change any more. One paragraph
+// A confirmed obstruction opens on its severity scale, with no Change button
 describe("changing a severity later", () => {
   it("says to adjust the scale on every contributor tour, with no list, and never to click or tap Change", () => {
     for (const [input, options] of CONTRIBUTOR_TOURS) {

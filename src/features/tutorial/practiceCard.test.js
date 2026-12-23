@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { placeCard, coversTarget, unionRect, spotlightPath, centringScroll, photoAndQuestionScroll, CARD_MARGIN, SPOTLIGHT_PAD } from "./practiceCard";
+import { placeCard, unionRect, spotlightPath, centringScroll, photoAndQuestionScroll, CARD_MARGIN, SPOTLIGHT_PAD } from "./practiceCard";
 
 /**
  * The practice's card beside its target and never over it, on screen at five
@@ -21,6 +21,12 @@ const LAPTOPS = [
 ];
 const CARD = { width: 264, height: 104 };
 const rect = (left, top, width, height) => ({ left, top, width, height });
+
+/** Whether the card at this place covers any target */
+function coversTarget(place, card, targets) {
+  return targets.some((t) => place.left < t.left + t.width && t.left < place.left + card.width
+    && place.top < t.top + t.height && t.top < place.top + card.height);
+}
 
 function onScreen(place, card, viewport) {
   return place.left >= CARD_MARGIN && place.top >= CARD_MARGIN

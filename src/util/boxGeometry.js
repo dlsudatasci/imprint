@@ -85,15 +85,6 @@ export function isTooSmallToKeep(mark, scale = 1) {
 }
 
 /**
- * A point just inside the box's top-left corner, however small it is. Not the centre,
- * where a smaller box may be.
- */
-export function pointInsideMark(mark) {
-  const m = normalizeMark(mark);
-  return { x: m.x + Math.min(1, m.width / 2), y: m.y + Math.min(1, m.height / 2) };
-}
-
-/**
  * Tiny boxes are hard to click, so a click that hits no box also selects a small one
  * within NEAR_HIT_CANVAS_PX. Larger boxes keep the strict rule, so one can be drawn
  * right beside them.

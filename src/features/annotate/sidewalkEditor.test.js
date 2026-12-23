@@ -230,7 +230,7 @@ describe("hit-testing", () => {
     expect(pickShape([walkShape, middle, small], pt(145, 145)).id).toBe("w3");
     expect(pickShape([walkShape, small], pt(10, 10)).id).toBe("w1");
     expect(pickShape([walkShape], pt(500, 500))).toBeNull();
-    // The kind no longer matters: a larger legacy cut out does not beat a smaller shape
+    // The kind does not matter: a larger legacy cut out does not beat a smaller shape
     const legacyCutout = { id: "c1", kind: "cutout", points: square(100, 100, 100) };
     expect(pickShape([legacyCutout, small], pt(160, 160)).id).toBe("w2");
   });

@@ -7,6 +7,7 @@ vi.mock("@/pages/api/auth/[...nextauth]", () => ({ authOptions: {} }));
 
 import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";
+import { getManilaDateString } from "@/util/validators/telemetryStats";
 import handler from "@/pages/api/telemetryStats.js";
 
 function setupMocks({ hasSession = true, avgMs = 12000, dates = [] } = {}) {
@@ -56,6 +57,26 @@ describe("GET /api/telemetryStats", () => {
     const res = createMockRes();
     await handler(req, res);
     expect(res._json.averageTimePerImageSeconds).toBe("0.00");
+  });
+
+  describe("currentStreak", () => {
+    const daysAgo = (n) => getManilaDateString(new Date(Date.now() - n * 24 * 60 * 60 * 1000));
+    const streakFor = async (dates) => {
+      setupMocks({ dates });
+      const res = createMockRes();
+      await handler(createMockReq({ method: "GET" }), res);
+      return res._json.currentStreak;
+    };
+
+    it("counts the days in a row up to today or yesterday, and stops at a gap", async () => {
+      expect(await streakFor([daysAgo(0), daysAgo(1), daysAgo(3)])).toBe(2);
+      expect(await streakFor([daysAgo(1), daysAgo(2), daysAgo(3)])).toBe(3);
+    });
+
+    it("is 0 with no active day, or when the last one was before yesterday", async () => {
+      expect(await streakFor([])).toBe(0);
+      expect(await streakFor([daysAgo(2), daysAgo(3)])).toBe(0);
+    });
   });
 
   it("returns 401 when not authenticated", async () => {

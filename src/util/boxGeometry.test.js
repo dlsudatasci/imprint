@@ -6,7 +6,6 @@ import {
   modelCopyArea,
   isBelowMinimumSize,
   isTooSmallToKeep,
-  pointInsideMark,
   distanceToMark,
   pickNearSmallBox,
   SMALL_BOX_CANVAS_PX,
@@ -129,29 +128,6 @@ describe("isTooSmallToKeep", () => {
     expect(isTooSmallToKeep({ x: 50, y: 50, width: -3, height: -30 }, 1)).toBe(true);
     expect(isTooSmallToKeep({ x: 0, y: 0, width: 4, height: 40 }, 0)).toBe(true);
     expect(isTooSmallToKeep({ x: 0, y: 0, width: 10, height: 40 }, undefined)).toBe(false);
-  });
-});
-
-describe("pointInsideMark", () => {
-  const inside = (m, p) => p.x > Math.min(m.x, m.x + m.width) && p.x < Math.max(m.x, m.x + m.width)
-    && p.y > Math.min(m.y, m.y + m.height) && p.y < Math.max(m.y, m.y + m.height);
-
-  it("is one pixel inside the top-left corner of a normal box", () => {
-    expect(pointInsideMark({ x: 10, y: 20, width: 50, height: 40 })).toEqual({ x: 11, y: 21 });
-  });
-
-  it("lands inside a sliver narrower than two pixels", () => {
-    const sliver = { x: 10, y: 20, width: 0.6, height: 1.2 };
-    const p = pointInsideMark(sliver);
-    expect(p).toEqual({ x: 10.3, y: 20.6 });
-    expect(inside(sliver, p)).toBe(true);
-  });
-
-  it("lands inside a box drawn up and to the left", () => {
-    const flipped = { x: 60, y: 60, width: -50, height: -0.5 };
-    const p = pointInsideMark(flipped);
-    expect(p).toEqual({ x: 11, y: 59.75 });
-    expect(inside(flipped, p)).toBe(true);
   });
 });
 

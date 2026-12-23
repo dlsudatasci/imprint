@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "./[...nextauth]";
 import { connectToDatabase } from "@/util/mongodb";
 import { validateDemographics, validateOccupation, validateCities } from "@/util/validators/completeProfile";
-import { newAccountFields } from "@/util/validators/newAccountRole";
+import { newGoogleAccountFields } from "@/util/validators/newAccountRole";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
 /** The activity-feed line written when a profile is completed. */
@@ -97,27 +97,7 @@ export default function handler(req, res) {
                     temporaryMobility,
                     updatedAt: new Date(),
                 },
-                $setOnInsert: {
-                    createdAt: new Date(),
-                    // Only a Google account is created here, and Google has
-                    // verified the address
-                    emailVerifiedAt: new Date(),
-                    // role "user" (contributor), or with SIGNUP_ROLE=annotator
-                    // on the server, role "annotator" and the annotator fields.
-                    // A contributor also gets isPilot true while
-                    // SIGNUP_PILOT=true (see newAccountRole). On insert only, so
-                    // an existing account keeps its role and fields.
-                    ...newAccountFields(),
-                    totalAnnotations: 0,
-                    hasCompletedTutorial: false,
-                    activities: [
-                        {
-                            activity: "Registered to Imprint",
-                            date: new Date(),
-                            tag: "register",
-                        },
-                    ],
-                }
+                $setOnInsert: newGoogleAccountFields(),
             };
 
             await db.collection("users").updateOne(

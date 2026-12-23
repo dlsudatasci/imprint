@@ -435,22 +435,30 @@ function BoundingBox({ args, color = BOX_SUCCESS, position = [0, 0, 0], drawStar
 const globalDummy = new THREE.Object3D();
 const globalTarget = new THREE.Vector3();
 
-function FaceStandard({ position, showPassword = false, reduced = false }) {
-    const group = useRef();
-    const eyes = useRef();
-    const mouth = useRef();
-
+/**
+ * Turns a face toward the pointer, or away to (awayX, awayY) while the password
+ * is shown. With reduced motion it faces forward instead of following.
+ */
+function useGaze(group, { awayX, awayY, showPassword, reduced }) {
     useFrame((state) => {
         if (!group.current) return;
-        // Pole: upper left
-        const x = showPassword ? -12 : (reduced ? 0 : (state.pointer.x * state.viewport.width) / 6);
-        const y = showPassword ? 12 : (reduced ? 0 : (state.pointer.y * state.viewport.height) / 6);
+        const x = showPassword ? awayX : (reduced ? 0 : (state.pointer.x * state.viewport.width) / 6);
+        const y = showPassword ? awayY : (reduced ? 0 : (state.pointer.y * state.viewport.height) / 6);
         globalTarget.set(x, y, 5);
 
         globalDummy.position.copy(group.current.position);
         globalDummy.lookAt(globalTarget);
         group.current.quaternion.slerp(globalDummy.quaternion, 0.05);
     });
+}
+
+function FaceStandard({ position, showPassword = false, reduced = false }) {
+    const group = useRef();
+    const eyes = useRef();
+    const mouth = useRef();
+
+    // Pole: upper left
+    useGaze(group, { awayX: -12, awayY: 12, showPassword, reduced });
 
     useBlink(eyes, mouth, "scale", reduced);
 
@@ -490,17 +498,8 @@ function FaceHalfMoons({ position, showPassword = false, reduced = false }) {
     const eyes = useRef();
     const mouth = useRef();
 
-    useFrame((state) => {
-        if (!group.current) return;
-        // Potted Plant: lower left
-        const x = showPassword ? -12 : (reduced ? 0 : (state.pointer.x * state.viewport.width) / 6);
-        const y = showPassword ? -12 : (reduced ? 0 : (state.pointer.y * state.viewport.height) / 6);
-        globalTarget.set(x, y, 5);
-
-        globalDummy.position.copy(group.current.position);
-        globalDummy.lookAt(globalTarget);
-        group.current.quaternion.slerp(globalDummy.quaternion, 0.05);
-    });
+    // Potted Plant: lower left
+    useGaze(group, { awayX: -12, awayY: -12, showPassword, reduced });
 
     useBlink(eyes, mouth, "subtle", reduced);
 
@@ -532,17 +531,8 @@ function FaceDots({ position, showPassword = false, reduced = false }) {
     const eyes = useRef();
     const mouth = useRef();
 
-    useFrame((state) => {
-        if (!group.current) return;
-        // Bench: just left
-        const x = showPassword ? -12 : (reduced ? 0 : (state.pointer.x * state.viewport.width) / 6);
-        const y = showPassword ? 0 : (reduced ? 0 : (state.pointer.y * state.viewport.height) / 6);
-        globalTarget.set(x, y, 5);
-
-        globalDummy.position.copy(group.current.position);
-        globalDummy.lookAt(globalTarget);
-        group.current.quaternion.slerp(globalDummy.quaternion, 0.05);
-    });
+    // Bench: just left
+    useGaze(group, { awayX: -12, awayY: 0, showPassword, reduced });
 
     useBlink(eyes, mouth, "scale", reduced);
 
@@ -569,6 +559,27 @@ function FaceDots({ position, showPassword = false, reduced = false }) {
     );
 }
 
+/**
+ * How far a prop is into its entrance, 0 to 1. Null when there is nothing to
+ * animate, with the prop already put in place: before its turn, and with reduced
+ * motion. Then it has its final size, no idle movement and no pointer parallax,
+ * so the scene still shows three props with their boxes and only holds still.
+ */
+function entranceEase(prop, elapsed, { position, delay, reduced }) {
+    if (reduced) {
+        prop.scale.setScalar(1);
+        prop.position.set(...position);
+        prop.rotation.set(0, 0, 0);
+        return null;
+    }
+    if (elapsed <= delay) {
+        prop.scale.set(0.01, 0.01, 0.01);
+        prop.position.set(...position);
+        return null;
+    }
+    return easeOutCubic(Math.min(elapsed - delay, 1));
+}
+
 function UtilityPole({ position, delay = 0, showPassword = false, reduced = false, reaction }) {
     const group = useRef();
     const react = useReactionOffsets(reaction, 0);
@@ -576,24 +587,8 @@ function UtilityPole({ position, delay = 0, showPassword = false, reduced = fals
     useFrame((state) => {
         if (!group.current) return;
 
-        // Reduced motion: final scale, no entrance, no idle oscillation, no
-        // pointer parallax. The scene still shows what it is for — three props,
-        // each with its box drawn — it just holds still while doing it.
-        if (reduced) {
-            group.current.scale.setScalar(1);
-            group.current.position.set(...position);
-            group.current.rotation.set(0, 0, 0);
-            return;
-        }
-
-        if (state.clock.elapsedTime <= delay) {
-            group.current.scale.set(0.01, 0.01, 0.01);
-            group.current.position.set(...position);
-            return;
-        }
-
-        const progress = Math.min((state.clock.elapsedTime - delay) * 1.0, 1);
-        const ease = easeOutCubic(progress);
+        const ease = entranceEase(group.current, state.clock.elapsedTime, { position, delay, reduced });
+        if (ease === null) return;
 
         const sway = Math.sin(state.clock.elapsedTime * 1.5) * 0.05;
         group.current.scale.setScalar(ease);
@@ -656,24 +651,8 @@ function Bench({ position, delay = 0, showPassword = false, reduced = false, rea
     useFrame((state) => {
         if (!group.current) return;
 
-        // Reduced motion: final scale, no entrance, no idle oscillation, no
-        // pointer parallax. The scene still shows what it is for — three props,
-        // each with its box drawn — it just holds still while doing it.
-        if (reduced) {
-            group.current.scale.setScalar(1);
-            group.current.position.set(...position);
-            group.current.rotation.set(0, 0, 0);
-            return;
-        }
-
-        if (state.clock.elapsedTime <= delay) {
-            group.current.scale.set(0.01, 0.01, 0.01);
-            group.current.position.set(...position);
-            return;
-        }
-
-        const progress = Math.min((state.clock.elapsedTime - delay) * 1.0, 1);
-        const ease = easeOutCubic(progress);
+        const ease = entranceEase(group.current, state.clock.elapsedTime, { position, delay, reduced });
+        if (ease === null) return;
 
         const breatheY = 1 + Math.sin(state.clock.elapsedTime * 2) * 0.03;
         const breatheXZ = 1 - Math.sin(state.clock.elapsedTime * 2) * 0.015;
@@ -747,24 +726,8 @@ function PottedPlant({ position, delay = 0, showPassword = false, reduced = fals
     useFrame((state) => {
         if (!group.current) return;
 
-        // Reduced motion: final scale, no entrance, no idle oscillation, no
-        // pointer parallax. The scene still shows what it is for — three props,
-        // each with its box drawn — it just holds still while doing it.
-        if (reduced) {
-            group.current.scale.setScalar(1);
-            group.current.position.set(...position);
-            group.current.rotation.set(0, 0, 0);
-            return;
-        }
-
-        if (state.clock.elapsedTime <= delay) {
-            group.current.scale.set(0.01, 0.01, 0.01);
-            group.current.position.set(...position);
-            return;
-        }
-
-        const progress = Math.min((state.clock.elapsedTime - delay) * 1.0, 1);
-        const ease = easeOutCubic(progress);
+        const ease = entranceEase(group.current, state.clock.elapsedTime, { position, delay, reduced });
+        if (ease === null) return;
 
         group.current.scale.setScalar(ease);
 

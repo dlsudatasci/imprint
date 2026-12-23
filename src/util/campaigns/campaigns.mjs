@@ -1,5 +1,6 @@
 import { FIRST_SESSION } from "../../features/annotate/firstSession.mjs";
 import { publicPhotoCount } from "../publicPhotoCount.mjs";
+import { escapeHtml } from "../escapeHtml.mjs";
 
 /**
  * Participant email campaigns. Plain Node with no `@/` imports, so the
@@ -97,15 +98,6 @@ export const WELCOME_NUDGE_COPY = Object.freeze({
 
 export function greeting(username) {
   return username ? `Hey ${username}!` : "Hey!";
-}
-
-export function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 /** A user id as text, whether it came as an ObjectId or a string. */

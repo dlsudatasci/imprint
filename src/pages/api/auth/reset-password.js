@@ -1,7 +1,7 @@
 import { connectToDatabase } from "@/util/mongodb";
-import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from "@/util/validation";
+import { hashToken } from "@/util/hashToken";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
 /**
@@ -57,7 +57,7 @@ const handler = async (req, res) => {
         }
 
         // Hash the cleartext token from the request to compare with DB
-        const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+        const hashedToken = hashToken(token);
 
         // Check mapping validity and expiration
         const isValidToken = user.resetPasswordToken === hashedToken;

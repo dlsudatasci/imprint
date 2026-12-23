@@ -6,7 +6,7 @@ import { ObjectId } from "mongodb";
 import { completedCount, sessionTotal } from "@/util/validators/sessionPosition";
 import { shouldShowNasaTlx } from "@/util/validators/nasaTlx";
 import { takesContributorInstruments } from "@/util/validators/contributorInstruments";
-import { SCENE_SCALE } from "@/util/validators/sceneScale.mjs";
+import { saveReferenceAnswers } from "@/util/referenceAnswers";
 import { needsEmailVerification, EMAIL_NOT_VERIFIED_RESPONSE } from "@/util/validators/emailVerification.mjs";
 import { notifyRetrainingReady } from "@/util/retrainingNotice";
 
@@ -107,63 +107,9 @@ const handler = async (req, res) => {
 
             const finishedCount = completedCount(activeSession);
 
-            // For reference images: append an annotator's judgments to the Image
-            // record (referenceGroundTruth), the annotation team's answers that
-            // contributors are later scored against. Only annotators' answers
-            // are copied. A contributor's answers stay in the annotations
-            // collection like any other.
             const sessionImageIDs = activeSession.imageIDs || [];
             if (sessionImageIDs.length > 0) {
-                const refImages = await db
-                    .collection("Image")
-                    .find(
-                        { _id: { $in: sessionImageIDs }, isReference: true },
-                        { projection: { _id: 1, imageID: 1 } }
-                    )
-                    .toArray();
-
-                if (refImages.length > 0) {
-                    const refImageIDs = refImages.map((img) => img.imageID);
-                    const refAnnotations = await db
-                        .collection("annotations")
-                        .find({ userId, imageID: { $in: refImageIDs }, source: "annotator" })
-                        .toArray();
-
-                    // The sidewalk outline is deliberately not copied: contributors
-                    // are never scored on outlines, and the agreement outlines on
-                    // flagged reference images are read from the annotations
-                    // collection.
-                    const ops = refAnnotations.map((ann) => ({
-                        updateOne: {
-                            filter: { imageID: ann.imageID },
-                            update: {
-                                $push: {
-                                    referenceGroundTruth: {
-                                        userId,
-                                        source: ann.source,
-                                        sceneLevel: ann.sceneLevel,
-                                        // Contributors' Step 1, null for an annotator's row
-                                        hasSidewalk: ann.hasSidewalk ?? null,
-                                        // The scale the answers are on (validators/sceneScale.mjs)
-                                        ...(ann.sceneScale === SCENE_SCALE ? { sceneScale: SCENE_SCALE } : {}),
-                                        selectedObjectsID: ann.selectedObjectsID,
-                                        newObjects: ann.newObjects,
-                                        // Made on the fixed canvas
-                                        ...(ann.canvasVersion === 2 ? { canvasVersion: 2 } : {}),
-                                        submittedAt: date,
-                                    },
-                                },
-                            },
-                        },
-                    }));
-
-                    if (ops.length > 0) {
-                        await db.collection("Image").bulkWrite(ops);
-                    }
-                }
-            }
-
-            if (sessionImageIDs.length > 0) {
+                await saveReferenceAnswers(db, { userId, sessionImageIDs, submittedAt: date });
                 await db.collection("Image").updateMany(
                     { _id: { $in: sessionImageIDs } },
                     { $inc: { annotationCount: 1 } }

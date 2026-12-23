@@ -80,6 +80,17 @@ export function validateSceneLevel(sceneLevel, hasSidewalk) {
   return { valid: true, sceneLevel: normalized };
 }
 
+/** What is wrong with an image's two box lists before any box is looked at, or null. */
+function boxListProblem(selectedObjectsID, newObjects) {
+  if (!Array.isArray(selectedObjectsID) || !Array.isArray(newObjects)) {
+    return "selectedObjectsID and newObjects must be arrays.";
+  }
+  if (selectedObjectsID.length + newObjects.length > MAX_BOXES_PER_IMAGE) {
+    return "Too many boxes for a single image.";
+  }
+  return null;
+}
+
 /**
  * Contributors' boxes. hasSidewalk (Step 1) picks the rules: with a sidewalk
  * (true, the default) every real box says whether it is on it. With only a
@@ -89,13 +100,8 @@ export function validateSceneLevel(sceneLevel, hasSidewalk) {
 export const PATH_HAS_NO_SIDEWALK_ANSWER = "With only a path, objects have no sidewalk answer.";
 
 export function validateBoxes(selectedObjectsID, newObjects, { requireSeverity = true, hasSidewalk = true } = {}) {
-  if (!Array.isArray(selectedObjectsID) || !Array.isArray(newObjects)) {
-    return { valid: false, message: "selectedObjectsID and newObjects must be arrays." };
-  }
-
-  if (selectedObjectsID.length + newObjects.length > MAX_BOXES_PER_IMAGE) {
-    return { valid: false, message: "Too many boxes for a single image." };
-  }
+  const listProblem = boxListProblem(selectedObjectsID, newObjects);
+  if (listProblem) return { valid: false, message: listProblem };
 
   for (const box of newObjects) {
     if (box.comment === NOT_AN_OBJECT) {
@@ -180,13 +186,8 @@ const hasNumericMark = (box) =>
  * classifier is trained on.
  */
 export function validateAnnotatorBoxes(selectedObjectsID, newObjects) {
-  if (!Array.isArray(selectedObjectsID) || !Array.isArray(newObjects)) {
-    return { valid: false, message: "selectedObjectsID and newObjects must be arrays." };
-  }
-
-  if (selectedObjectsID.length + newObjects.length > MAX_BOXES_PER_IMAGE) {
-    return { valid: false, message: "Too many boxes for a single image." };
-  }
+  const listProblem = boxListProblem(selectedObjectsID, newObjects);
+  if (listProblem) return { valid: false, message: listProblem };
 
   for (const box of newObjects) {
     if (box?.comment === NOT_AN_OBJECT) {

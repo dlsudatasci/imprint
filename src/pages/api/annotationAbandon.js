@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "./auth/[...nextauth]";
 import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { ObjectId } from "mongodb";
-import { SCENE_SCALE } from "@/util/validators/sceneScale.mjs";
+import { saveReferenceAnswers } from "@/util/referenceAnswers";
 import { notifyRetrainingReady } from "@/util/retrainingNotice";
 
 /**
@@ -58,60 +58,11 @@ const handler = async (req, res) => {
                         { $set: { status: "completed" } }
                     );
 
-                    // Append completed reference-image judgments to the Image
-                    // record, same as annotationComplete does for full sessions.
-                    const refImages = await db
-                        .collection("Image")
-                        .find(
-                            { _id: { $in: activeSession.imageIDs || [] }, isReference: true },
-                            { projection: { _id: 1, imageID: 1 } }
-                        )
-                        .toArray();
-
-                    if (refImages.length > 0) {
-                        const refImageIDs = refImages.map((img) => img.imageID);
-                        const completedRefIDs = refImageIDs.filter((id) => completedImages.includes(id));
-
-                        if (completedRefIDs.length > 0) {
-                            const refAnnotations = await db
-                                .collection("annotations")
-                                // Only annotators' answers become reference answers.
-                                .find({ userId, imageID: { $in: completedRefIDs }, status: "completed", source: "annotator" })
-                                .toArray();
-
-                            // The sidewalk outline is deliberately not copied: contributors
-                            // are never scored on outlines, and the agreement outlines on
-                            // flagged reference images are read from the annotations
-                            // collection.
-                            const ops = refAnnotations.map((ann) => ({
-                                updateOne: {
-                                    filter: { imageID: ann.imageID },
-                                    update: {
-                                        $push: {
-                                            referenceGroundTruth: {
-                                                userId,
-                                                source: ann.source,
-                                                sceneLevel: ann.sceneLevel,
-                                                // Contributors' Step 1, null for an annotator's row
-                                                hasSidewalk: ann.hasSidewalk ?? null,
-                                                // The scale the answers are on (validators/sceneScale.mjs)
-                                                ...(ann.sceneScale === SCENE_SCALE ? { sceneScale: SCENE_SCALE } : {}),
-                                                selectedObjectsID: ann.selectedObjectsID,
-                                                newObjects: ann.newObjects,
-                                                // Made on the fixed canvas
-                                                ...(ann.canvasVersion === 2 ? { canvasVersion: 2 } : {}),
-                                                submittedAt: new Date(),
-                                            },
-                                        },
-                                    },
-                                },
-                            }));
-
-                            if (ops.length > 0) {
-                                await db.collection("Image").bulkWrite(ops);
-                            }
-                        }
-                    }
+                    await saveReferenceAnswers(db, {
+                        userId,
+                        sessionImageIDs: activeSession.imageIDs || [],
+                        sentImageIDs: completedImages,
+                    });
 
                     await db.collection("Image").updateMany(
                         { imageID: { $in: completedImages } },

@@ -1,5 +1,5 @@
-import nodemailer from "nodemailer";
 import { connectToDatabase } from "@/util/mongodb";
+import { createMailTransport } from "@/util/mailer";
 import { sendCampaign } from "@/util/campaigns/sendCampaign.mjs";
 import { campaignRouteAllowed } from "@/util/campaigns/internalAccess.mjs";
 
@@ -26,13 +26,6 @@ function notFound(res) {
   return res.status(404).json({ message: "Not Found" });
 }
 
-function mailTransport() {
-  return nodemailer.createTransport({
-    service: process.env.EMAIL_SERVICE || "gmail",
-    auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
-  });
-}
-
 export default async function handler(req, res) {
   if (req.method !== "POST") return notFound(res);
   if (!campaignRouteAllowed(req, process.env.CAMPAIGN_SECRET)) return notFound(res);
@@ -42,7 +35,7 @@ export default async function handler(req, res) {
     const { db } = await connectToDatabase();
     const result = await sendCampaign({
       db,
-      transport: mailTransport(),
+      transport: createMailTransport(),
       campaign: body.campaign,
       mode: body.mode,
       previewTo: body.previewTo,

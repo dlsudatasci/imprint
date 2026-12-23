@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/util/mongodb";
 import {
-  USERNAME_PATTERN,
+  signupProblem,
   EMAIL_PATTERN,
   MAX_EMAIL_LENGTH,
   MIN_PASSWORD_LENGTH,
@@ -67,18 +67,8 @@ const handler = async (req, res) => {
       });
     }
 
-    if (!USERNAME_PATTERN.test(username)) {
-      return res.status(422).json({
-        message: "Username must be 3-30 characters, using letters, numbers, dots, underscores, or hyphens.",
-      });
-    }
-
-    if (consentAgreed !== true) {
-      return res.status(422).json({ message: "You must agree to the Informed Consent Form." });
-    }
-    if (ageConfirmed !== true) {
-      return res.status(422).json({ message: "You must confirm that you are at least 18 years old." });
-    }
+    const problem = signupProblem({ username, consentAgreed, ageConfirmed });
+    if (problem) return res.status(422).json({ message: problem });
 
     // ---------------------------
 

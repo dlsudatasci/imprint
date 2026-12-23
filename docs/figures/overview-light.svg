@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" width="1000" height="250" role="img" aria-labelledby="t" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title id="t">A street photo gets boxes and hints, people say which objects would block their way, and the model is trained again with their answers and gives new hints</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="#64748b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="10" y="16" width="172" height="122" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="96.0" y="58" text-anchor="middle" font-size="18" font-weight="600" fill="#111827">Street photo</text>
+<text x="96.0" y="88" text-anchor="middle" font-size="14.5" fill="#6b7280">A sidewalk in</text>
+<text x="96.0" y="109" text-anchor="middle" font-size="14.5" fill="#6b7280">Metro Manila</text>
+<path d="M189 77.0H225" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="232" y="16" width="238" height="122" rx="14" fill="#e8f0fb" stroke="#004aad" stroke-width="1.5"/>
+<text x="351.0" y="58" text-anchor="middle" font-size="18" font-weight="600" fill="#111827">Boxes and hints</text>
+<text x="351.0" y="88" text-anchor="middle" font-size="14.5" fill="#6b7280">Objects are boxed, and some</text>
+<text x="351.0" y="109" text-anchor="middle" font-size="14.5" fill="#6b7280">are hinted as obstructions</text>
+<path d="M477 77.0H513" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="520" y="16" width="202" height="122" rx="14" fill="#e8f0fb" stroke="#004aad" stroke-width="1.5"/>
+<text x="621.0" y="58" text-anchor="middle" font-size="18" font-weight="600" fill="#111827">People answer</text>
+<text x="621.0" y="88" text-anchor="middle" font-size="14.5" fill="#6b7280">They say which objects</text>
+<text x="621.0" y="109" text-anchor="middle" font-size="14.5" fill="#6b7280">would block their way</text>
+<path d="M729 77.0H765" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="772" y="16" width="218" height="122" rx="14" fill="#e8f0fb" stroke="#004aad" stroke-width="1.5"/>
+<text x="881.0" y="58" text-anchor="middle" font-size="18" font-weight="600" fill="#111827">Retraining</text>
+<text x="881.0" y="88" text-anchor="middle" font-size="14.5" fill="#6b7280">The model is trained again</text>
+<text x="881.0" y="109" text-anchor="middle" font-size="14.5" fill="#6b7280">with their answers</text>
+<path d="M881.0 145V198Q881.0 216 863.0 216H369.0Q351.0 216 351.0 198V145" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="554.0" y="199" width="124" height="34" rx="17" fill="#004aad"/><text x="616.0" y="221" text-anchor="middle" font-size="14.5" font-weight="600" fill="#ffffff">New hints</text></svg>

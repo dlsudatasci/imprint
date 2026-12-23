@@ -18,6 +18,7 @@ import {
   toModelDevCandidates,
   pickAnnotatorModelDev,
   leastAnnotatedPipeline,
+  SERVER_ONLY_FIELDS,
   withRecordProposal,
   reachedCountOf,
 } from "@/util/validators/annotationGet";
@@ -170,7 +171,7 @@ async function drawAnnotatorModelDev(db, userId, completedImageIDs, requested) {
   // The candidates carry only their ids, so the chosen ones are read in full
   const full = await db
     .collection("Image")
-    .find({ _id: { $in: picked.map((img) => img._id) } })
+    .find({ _id: { $in: picked.map((img) => img._id) } }, { projection: SERVER_ONLY_FIELDS })
     .toArray();
   // Keep the draw's random order: find() returns storage order, roughly by city and frame
   const byId = new Map(full.map((img) => [String(img._id), img]));
@@ -202,7 +203,10 @@ const handler = async (req, res) => {
     const username = session.user.username;
 
     const { annotationTotalCount } = req.body;
-    const user = await db.collection("users").findOne({ _id: new ObjectId(userId) });
+    const user = await db.collection("users").findOne(
+      { _id: new ObjectId(userId) },
+      { projection: { role: 1, emailVerifiedAt: 1, tourHintSeenAt: 1, frequentlyWalkedCities: 1 } }
+    );
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -224,7 +228,7 @@ const handler = async (req, res) => {
     const sendExisting = async (existingSession) => {
       const imgRecords = await db
         .collection("Image")
-        .find({ _id: { $in: existingSession.imageIDs } })
+        .find({ _id: { $in: existingSession.imageIDs } }, { projection: SERVER_ONLY_FIELDS })
         .toArray();
 
       // $in gives no ordering guarantee, but the client walks this array by

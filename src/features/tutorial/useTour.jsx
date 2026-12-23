@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Joyride } from "react-joyride";
+import dynamic from "next/dynamic";
 
 import { buildTourSteps, tourInputFor, tourStepCount, tourWordsFor } from "@/features/tutorial/tourSteps";
 import TourCard, { TourStepBody } from "@/features/tutorial/TourCard";
 import { fitBesideTarget, whenStill } from "@/features/tutorial/tourFit";
 import { SHEET_EVENT } from "@/ui/annotation-tool/index";
+
+// Loaded the first time a tour opens, so photos load without it. If it can't
+// be loaded, no card shows and the tool works as it does without a tour.
+const Joyride = dynamic(() => import("react-joyride").then((m) => m.Joyride).catch(() => () => null), { ssr: false });
 
 /**
  * The tour (react-joyride), shared by the tutorial page and a contributor's

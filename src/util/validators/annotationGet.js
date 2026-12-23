@@ -51,15 +51,21 @@ export const ANNOTATOR_MODEL_DEV_MATCH = { isReference: { $ne: true }, poolStatu
 export const CONTRIBUTOR_DEPLOYMENT_MATCH = { isReference: false, poolStatus: "served" };
 
 /**
+ * Fields of an Image record that stay on the server (see toClientImage), so
+ * they are not read from the database when photos are served.
+ */
+export const SERVER_ONLY_FIELDS = Object.freeze({ referenceGroundTruth: 0, step3AnnotationList: 0 });
+
+/**
  * The draw for every Image aggregate in annotationGet: the images `match`
  * allows, least annotated first and at random among ties, at most `limit` of
- * them, each as its whole record with annotationCount defaulted to 0.
+ * them, each as its record without SERVER_ONLY_FIELDS and with annotationCount
+ * defaulted to 0.
  *
  * The sort carries only each image's id, its count and its random number. A
  * whole record is about 7 KB, since it keeps every suggestion above the
  * floor, and the contributor draws sort every served deployment image. The
  * chosen ones are looked up after $limit, and $lookup keeps the sorted order.
- * `rand` no longer reaches the client, and nothing read it.
  */
 export function leastAnnotatedPipeline(match, limit) {
   return [
@@ -68,7 +74,7 @@ export function leastAnnotatedPipeline(match, limit) {
     { $addFields: { rand: { $rand: {} } } },
     { $sort: { annotationCount: 1, rand: 1 } },
     { $limit: limit },
-    { $lookup: { from: "Image", localField: "_id", foreignField: "_id", as: "doc" } },
+    { $lookup: { from: "Image", localField: "_id", foreignField: "_id", pipeline: [{ $project: SERVER_ONLY_FIELDS }], as: "doc" } },
     { $unwind: "$doc" },
     { $replaceRoot: { newRoot: { $mergeObjects: ["$doc", { annotationCount: "$annotationCount" }] } } },
   ];

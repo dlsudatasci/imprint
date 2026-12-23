@@ -306,3 +306,42 @@ describe("GET /api/recentSessions", () => {
     expect(res._json.sessions).toHaveLength(1);
   });
 });
+
+describe("GET /api/recentSessions, one read each", () => {
+  const row = (id, completedImageIDs) => ({ _id: id, userId: MOCK_USER_ID, status: "completed", completedImageIDs, completedAt: new Date(), createdAt: new Date() });
+
+  it("reads the annotations once and the photos once, however many sessions, with only the fields it uses", async () => {
+    const { annotationsCol, imageCol } = setupMocks({
+      completedSessions: [row("s1", [1, 2]), row("s2", [3]), row("s3", [4])],
+      activeSession: { _id: "a1", status: "active", imageIDs: ["6ac4cfd8d52b60835699bbc4"], completedImageIDs: [], totalCount: 1, createdAt: new Date() },
+    });
+    await handler(createMockReq({ method: "GET" }), createMockRes());
+    expect(annotationsCol.find).toHaveBeenCalledTimes(1);
+    expect(annotationsCol.find.mock.calls[0][0]).toEqual({ userId: MOCK_USER_ID, imageID: { $in: [1, 2, 3, 4] } });
+    expect(Object.keys(annotationsCol.find.mock.calls[0][1].projection)).not.toContain("sidewalkMask");
+    expect(imageCol.find).toHaveBeenCalledTimes(1);
+    expect(imageCol.find.mock.calls[0][1]).toEqual({ projection: { imageID: 1, url: 1, imageUrl: 1, src: 1 } });
+  });
+
+  it("gives each session only its own photos' answers and thumbnails", async () => {
+    const { annotationsCol, imageCol } = setupMocks({ completedSessions: [row("s1", [1, 2]), row("s2", [3])] });
+    const box = { obstructs: true, comment: "tree" };
+    annotationsCol.find.mockReturnValue({ toArray: vi.fn().mockResolvedValue([
+      { imageID: 3, city: "makati", selectedObjectsID: [box, box] },
+      { imageID: 1, city: "pasig", newObjects: [box] },
+    ]) });
+    imageCol.find.mockReturnValue({ toArray: vi.fn().mockResolvedValue([{ _id: "x3", imageID: 3, url: "/3.jpg" }, { _id: "x2", imageID: 2, src: "/2.jpg" }]) });
+    const res = createMockRes();
+    await handler(createMockReq({ method: "GET" }), res);
+    const [first, second] = res._json.sessions;
+    expect(first).toMatchObject({ chartData: [1, 0], imageUrls: ["/2.jpg"], cities: ["Pasig"] });
+    expect(second).toMatchObject({ chartData: [2], imageUrls: ["/3.jpg"], cities: ["Makati"] });
+  });
+
+  it("reads no annotations or photos for someone with no sessions", async () => {
+    const { annotationsCol, imageCol } = setupMocks();
+    await handler(createMockReq({ method: "GET" }), createMockRes());
+    expect(annotationsCol.find).not.toHaveBeenCalled();
+    expect(imageCol.find).not.toHaveBeenCalled();
+  });
+});

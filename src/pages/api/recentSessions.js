@@ -5,6 +5,51 @@ import { ObjectId } from "mongodb";
 import { countObstructions, pageParams, sessionPlaces, SESSION_THUMBNAILS } from "@/util/validators/recentSessions";
 import { sceneAnswersOf } from "@/util/validators/sceneScale.mjs";
 
+/** What countObstructions, sceneAnswersOf and the city names read from an annotation */
+const ANNOTATION_FIELDS = {
+  imageID: 1,
+  city: 1,
+  "sceneLevel.overallAccessibility": 1,
+  sceneScale: 1,
+  "selectedObjectsID.obstructs": 1,
+  "selectedObjectsID.comment": 1,
+  "newObjects.obstructs": 1,
+  "newObjects.comment": 1,
+};
+
+/** A photo's address, under the names it has been stored with */
+const IMAGE_FIELDS = { imageID: 1, url: 1, imageUrl: 1, src: 1 };
+
+/**
+ * The photos with these ids, keyed by both their _id and their imageID as
+ * text. Sessions have stored photos as ObjectIds, as ObjectId strings and
+ * (completedImageIDs, today) as the numeric Image.imageID, so all three have
+ * to be found.
+ */
+async function imagesById(db, ids) {
+  if (ids.length === 0) return new Map();
+  const objectIds = ids.filter((id) => typeof id === "string" && ObjectId.isValid(id)).map((id) => new ObjectId(id));
+  const images = await db
+    .collection("Image")
+    .find({ $or: [{ _id: { $in: [...ids, ...objectIds] } }, { imageID: { $in: ids } }] }, { projection: IMAGE_FIELDS })
+    .toArray();
+  const byId = new Map();
+  for (const img of images) {
+    byId.set(String(img.imageID), img);
+    byId.set(String(img._id), img);
+  }
+  return byId;
+}
+
+/** The first few photos' addresses, in the session's order. A photo no longer there is left out. */
+function thumbnails(ids, images) {
+  return ids
+    .map((id) => images.get(String(id)))
+    .filter(Boolean)
+    .slice(0, SESSION_THUMBNAILS)
+    .map((img) => img.url || img.imageUrl || img.src || "");
+}
+
 /**
  * GET|POST /api/recentSessions — the session history shown on the dashboard.
  *
@@ -18,8 +63,8 @@ import { sceneAnswersOf } from "@/util/validators/sceneScale.mjs";
  * Sessions where nothing was completed are excluded, so opening a batch and
  * leaving immediately doesn't produce an empty row.
  *
- * Note this runs a couple of queries per session in a loop. That is fine at a
- * limit of eight, but worth combining into a single query if the limit grows.
+ * The annotations and the photos of every session on the page are read
+ * together, one query each, with only the fields used here.
  *
  * Annotators get their sessions too. Their rows have no accessibility
  * average, since annotators answer no scene-level questions (see below).
@@ -41,154 +86,95 @@ export default async function handler(req, res) {
     const userId = session.user._id;
     const { offset, limit } = pageParams(req.query);
 
-    // 1. Fetch completed or abandoned sessions for the user, sorted by newest
-    // first: this page, and one more to know whether there are older ones
-    const found = await db
-      .collection("sessions")
-      .find({ 
-        userId: userId, 
-        status: { $in: ["completed", "abandoned"] },
-        "completedImageIDs.0": { $exists: true } 
-      })
-      .sort({ createdAt: -1 })
-      .skip(offset)
-      .limit(limit + 1)
-      .toArray();
-    const hasMore = (found?.length ?? 0) > limit;
-    const sessions = (found || []).slice(0, limit);
-
-    const recentSessions = [];
-
-    // 2. For each session, gather its details
-    for (const s of sessions) {
-      const completedImageIDs = s.completedImageIDs || [];
-      if (completedImageIDs.length === 0) continue;
-
-      // Fetch the annotations corresponding to this session's images
-      const annotations = await db
-        .collection("annotations")
+    // 1. The user's finished sessions, newest first: this page, and one more to
+    // know whether there are older ones. The active session comes with the
+    // first page only, so Show more never repeats it.
+    const [found, activeSession] = await Promise.all([
+      db
+        .collection("sessions")
         .find({
           userId: userId,
-          imageID: { $in: completedImageIDs }
+          status: { $in: ["completed", "abandoned"] },
+          "completedImageIDs.0": { $exists: true },
         })
-        .toArray();
-      
-      // Calculate Chart Data & Average Score
+        .sort({ createdAt: -1 })
+        .skip(offset)
+        .limit(limit + 1)
+        .toArray(),
+      offset === 0 ? db.collection("sessions").findOne({ userId: userId, status: "active" }) : null,
+    ]);
+    const hasMore = found.length > limit;
+    const sessions = found.slice(0, limit).filter((s) => s.completedImageIDs?.length > 0);
+
+    // 2. Every session's annotations and photos, in one read each
+    const completedIDs = sessions.flatMap((s) => s.completedImageIDs);
+    const [annotations, images] = await Promise.all([
+      completedIDs.length === 0
+        ? []
+        : db
+          .collection("annotations")
+          .find({ userId: userId, imageID: { $in: completedIDs } }, { projection: ANNOTATION_FIELDS })
+          .toArray(),
+      imagesById(db, [...completedIDs, ...(activeSession?.imageIDs || [])]),
+    ]);
+    const annotationByImage = new Map(annotations.map((ann) => [String(ann.imageID), ann]));
+
+    // 3. Each session's row
+    const recentSessions = sessions.map((s) => {
       let totalScore = 0;
       let validScores = 0;
+      // Obstructions per image, in the order they were annotated, so the chart
+      // reads left to right as the session went
       const chartData = [];
       // Photos per city, so the cities are named most photos first
       const photosByCity = new Map();
-      
-      // Create a map for quick annotation lookup
-      const annotationMap = {};
-      annotations.forEach((ann) => {
-        annotationMap[ann.imageID] = ann;
-        
+
+      for (const id of s.completedImageIDs) {
+        const ann = annotationByImage.get(String(id));
+        // Only boxes answered Yes count
+        chartData.push(countObstructions(ann));
+        if (!ann) continue;
+
         // On the scale where higher is better, 5 Unobstructed, rows answered
         // before 22 Oct 2026 turned round (validators/sceneScale.mjs). The
         // fields before sceneLevel (sceneRatings, the 1 to 10 slider's
-        // accessibilityRating) are no longer averaged in: no one knows which
-        // way they ran, and the public figure never counted them.
+        // accessibilityRating) are left out: no one knows which way they ran,
+        // and the public figure never counted them.
         const rating = sceneAnswersOf(ann)?.overallAccessibility;
         if (rating !== undefined && rating !== null) {
           totalScore += Number(rating);
           validScores++;
         }
-        
         if (ann.city) {
           photosByCity.set(ann.city, (photosByCity.get(ann.city) || 0) + 1);
         }
-      });
+      }
 
       // A batch tops up from other cities when the user's own run dry, so a
       // session can legitimately span several. They are named, most photos
       // first ("Makati, San Juan and 2 more"). null when no annotation names
       // a city, and the row then shows the date alone.
       const places = sessionPlaces(photosByCity);
-      
-      // null when nothing in the session has an accessibility answer, as for
-      // annotators, who answer no scene-level questions. The dashboard hides
-      // the score then instead of showing "-".
-      const averageScore = validScores > 0 ? (totalScore / validScores).toFixed(1) : null;
 
-      // Thumbnails. The three-way $or is legacy tolerance: completedImageIDs
-      // has been written as ObjectIds, as ObjectId strings, and (currently, via
-      // annotationSubmit) as the numeric Image.imageID. Old sessions are still
-      // in the collection, so all three shapes have to resolve.
-      //
-      // Worth a migration to one representation — then this collapses to a
-      // single $in and the string-compare matching below goes away too.
-      let images = await db
-        .collection("Image")
-        .find({
-          $or: [
-            { _id: { $in: completedImageIDs } },
-            { _id: { $in: completedImageIDs.map(id => { try { return new ObjectId(id); } catch { return null; } }).filter(Boolean) } },
-            { imageID: { $in: completedImageIDs } }
-          ]
-        })
-        .toArray();
-
-      const imageUrls = [];
-      for (const imgId of completedImageIDs) {
-        if (imageUrls.length >= SESSION_THUMBNAILS) break;
-        const matchedImg = images.find(img => 
-          img._id.toString() === String(imgId) || 
-          String(img.imageID) === String(imgId)
-        );
-        if (matchedImg) {
-          imageUrls.push(matchedImg.url || matchedImg.imageUrl || matchedImg.src || "");
-        }
-      }
-
-      // Obstructions per image, in the order they were annotated, so the
-      // chart reads left to right as the session went. Only boxes answered
-      // Yes count (countObstructions). Every photo is sent: they used to be
-      // averaged into five buckets.
-      for (const imgId of completedImageIDs) {
-        chartData.push(countObstructions(annotationMap[imgId]));
-      }
-
-      recentSessions.push({
+      return {
         id: s._id,
         date: s.completedAt || s.abandonedAt || s.createdAt,
         location: places.label,
         cities: places.names,
-        totalImages: completedImageIDs.length,
-        imageUrls: imageUrls,
-        chartData: chartData,
-        averageScore: averageScore
-      });
-    }
-    // 4. Also fetch the active session if it exists and prepend it, on the
-    // first page only, so Show more never repeats it
-    const activeSession = offset === 0 ? await db.collection("sessions").findOne({ userId: userId, status: "active" }) : null;
+        totalImages: s.completedImageIDs.length,
+        imageUrls: thumbnails(s.completedImageIDs, images),
+        chartData,
+        // null when nothing in the session has an accessibility answer, as for
+        // annotators, who answer no scene-level questions. The dashboard hides
+        // the score then instead of showing "-".
+        averageScore: validScores > 0 ? (totalScore / validScores).toFixed(1) : null,
+      };
+    });
+
     if (activeSession) {
       const activeImageIDs = activeSession.imageIDs || [];
-      const completedImageIDs = activeSession.completedImageIDs || [];
+      const sentCount = (activeSession.completedImageIDs || []).length;
       const totalImages = activeSession.totalCount || activeImageIDs.length;
-      const currentCount = activeSession.currentCount || Math.min(completedImageIDs.length + 1, totalImages);
-      
-      let activeImages = await db.collection("Image").find({
-         $or: [
-           { _id: { $in: activeImageIDs } },
-           { _id: { $in: activeImageIDs.map(id => { try { return new ObjectId(id); } catch { return null; } }).filter(Boolean) } },
-           { imageID: { $in: activeImageIDs } }
-         ]
-      }).toArray();
-
-      const activeImageUrls = [];
-      for (const imgId of activeImageIDs) {
-        if (activeImageUrls.length >= SESSION_THUMBNAILS) break;
-        const matchedImg = activeImages.find(img => 
-          img._id.toString() === String(imgId) || 
-          String(img.imageID) === String(imgId)
-        );
-        if (matchedImg) {
-          activeImageUrls.push(matchedImg.url || matchedImg.imageUrl || matchedImg.src || "");
-        }
-      }
 
       recentSessions.unshift({
         id: activeSession._id,
@@ -196,11 +182,11 @@ export default async function handler(req, res) {
         date: activeSession.createdAt,
         location: null,
         cities: [],
-        totalImages: totalImages,
-        currentCount: currentCount,
-        imageUrls: activeImageUrls,
+        totalImages,
+        currentCount: activeSession.currentCount || Math.min(sentCount + 1, totalImages),
+        imageUrls: thumbnails(activeImageIDs, images),
         chartData: [],
-        averageScore: 0
+        averageScore: 0,
       });
     }
 

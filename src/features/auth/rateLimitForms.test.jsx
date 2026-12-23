@@ -249,3 +249,25 @@ describe("check your inbox", () => {
     expect(host.textContent).not.toContain(TOO_MANY);
   });
 });
+
+describe("the login page's scene", () => {
+  afterEach(() => { delete window.matchMedia; });
+  const screenWide = (matches) => { window.matchMedia = () => ({ matches, addEventListener() {}, removeEventListener() {} }); };
+
+  it("loads on a wide screen, and never on a small one, where its panel is hidden", async () => {
+    screenWide(false);
+    await mount(<Login />);
+    await vi.dynamicImportSettled();
+    expect(host.querySelector("[data-scene]")).toBeNull();
+    expect(field("username")).not.toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(host);
+    screenWide(true);
+    await mount(<Login />);
+    await vi.waitFor(async () => {
+      await act(async () => {});
+      expect(host.querySelector("[data-scene]")).not.toBeNull();
+    });
+  });
+});

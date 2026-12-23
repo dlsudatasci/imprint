@@ -128,3 +128,20 @@ describe("GET /api/publicStats with annotations but no scene answers", () => {
     expect(res._json.avgAccessibilityRating).toBe(0);
   });
 });
+
+describe("GET /api/publicStats caching", () => {
+  it("lets a browser keep the figures for a minute, but never an error", async () => {
+    setupMockDb();
+    const res = createMockRes();
+    await handler(createMockReq({ method: "GET", query: {} }), res);
+    expect(res._headers["Cache-Control"]).toBe("public, max-age=60");
+
+    connectToDatabase.mockRejectedValue(new Error("down"));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const failed = createMockRes();
+    await handler(createMockReq({ method: "GET", query: {} }), failed);
+    errorSpy.mockRestore();
+    expect(failed._status).toBe(500);
+    expect(failed._headers["Cache-Control"]).toBeUndefined();
+  });
+});

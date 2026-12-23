@@ -1,19 +1,29 @@
 import { useState, useEffect, useCallback } from "react";
 import { signIn, useSession } from "next-auth/react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { EyeIcon, EyeOffIcon } from "@/ui";
 import Image from "next/image";
 
 import Page from "@/ui/page";
-import InteractiveObstructions from "@/ui/InteractiveObstructions";
 import { AuthCard, Button, Input, Checkbox, Container } from "@/ui";
 import GoogleMark from "@/features/auth/GoogleMark";
 import { AUTH_COPY, RESEARCHER_EMAIL } from "@/features/auth/authCopy";
 import { signInRateLimited, TOO_MANY_ATTEMPTS_ERROR } from "@/features/auth/authResponse";
 import { afterLoginPath } from "@/util/loginReturn.mjs";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 const COPY = AUTH_COPY.login;
+
+// The scene's 3D library is most of this page's code, so it loads on its own,
+// after the form. If it can't be loaded, the page works without it.
+const InteractiveObstructions = dynamic(
+  () => import("@/ui/InteractiveObstructions").catch(() => () => null),
+  { ssr: false },
+);
+// Where the scene's panel shows (its lg: classes)
+const SCENE_QUERY = "(min-width: 1024px)";
 
 /**
  * Sign-in page, offering both a password account and Google.
@@ -52,6 +62,7 @@ export default function Login() {
   const { data: session, status } = useSession();
   const loading = status === "loading";
   const router = useRouter();
+  const showScene = useMediaQuery(SCENE_QUERY) === true;
 
   // Set by the signIn callback when someone tries Google on an email that
   // already belongs to a password account. We refuse to link the two (an
@@ -128,7 +139,7 @@ export default function Login() {
           so nothing here lined up with the navbar above it. */}
       <Container className="flex flex-col lg:flex-row lg:min-h-[calc(100vh_-_var(--nav-h))]">
 
-        {/* Left Side: Interactive 3D Canvas (Hidden on small screens).
+        {/* Left Side: Interactive 3D Canvas (not loaded on small screens).
             55/45 rather than the 58/50 this used to be — those totalled 108%,
             so flex silently shrank both and the panel never got the width it
             asked for. 55/45 is what was actually rendering, minus the overflow.
@@ -139,7 +150,7 @@ export default function Login() {
             viewports. --nav-h is declared in globals.scss next to a note about
             where it comes from. */}
         <div className="hidden lg:block lg:w-[55%] lg:h-[calc(100vh_-_var(--nav-h))] relative">
-          <InteractiveObstructions showPassword={showPassword} reaction={reaction} />
+          {showScene && <InteractiveObstructions showPassword={showPassword} reaction={reaction} />}
         </div>
 
         {/* Right Side: Auth Form */}

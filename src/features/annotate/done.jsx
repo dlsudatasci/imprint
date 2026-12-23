@@ -1,15 +1,18 @@
 /* eslint-disable @next/next/no-img-element */
 import React, { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
 
 import { H1, H3, Button, Card, Badge, Container } from "@/ui";
-import Confetti from "react-confetti";
-import { useWindowSize } from "react-use";
 import { getCrossedMilestone } from "@/util/milestones";
 import { clearSession } from "@/util/sessionCache";
 import NasaTlx from "@/features/contribute/NasaTlx";
+
+// Only this screen needs it, so photos load without it. If it can't be loaded,
+// the screen still finishes the session.
+const DoneConfetti = dynamic(() => import("./DoneConfetti").catch(() => () => null), { ssr: false });
 
 /**
  * The screen shown after a contributor finishes their batch.
@@ -21,7 +24,6 @@ import NasaTlx from "@/features/contribute/NasaTlx";
 export default function AnnotationDone({ data, total }) {
   const { data: session, status } = useSession();
   const loading = status === "loading";
-  const { width, height } = useWindowSize();
   const [crossedMilestone, setCrossedMilestone] = React.useState(null);
   const [commitFailed, setCommitFailed] = React.useState(false);
   const [showNasaTlx, setShowNasaTlx] = React.useState(false);
@@ -101,13 +103,7 @@ export default function AnnotationDone({ data, total }) {
         sessionId={nasaTlxInfo?.sessionId}
         onComplete={() => setShowNasaTlx(false)}
       />
-      <Confetti
-        width={width}
-        height={height}
-        recycle={false}
-        numberOfPieces={commitFailed ? 0 : crossedMilestone ? 1200 : 500}
-        gravity={0.15}
-      />
+      <DoneConfetti pieces={commitFailed ? 0 : crossedMilestone ? 1200 : 500} />
       <Container as="section" className="flex flex-col items-center justify-center min-h-[70vh] py-12">
 
         {/* The commit failed. Say so plainly and say what it means: the work

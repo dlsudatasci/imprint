@@ -476,7 +476,7 @@ describe("leastAnnotatedPipeline", () => {
       { $addFields: { rand: { $rand: {} } } },
       { $sort: { annotationCount: 1, rand: 1 } },
       { $limit: 7 },
-      { $lookup: { from: "Image", localField: "_id", foreignField: "_id", as: "doc" } },
+      { $lookup: { from: "Image", localField: "_id", foreignField: "_id", pipeline: [{ $project: { referenceGroundTruth: 0, step3AnnotationList: 0 } }], as: "doc" } },
       { $unwind: "$doc" },
       { $replaceRoot: { newRoot: { $mergeObjects: ["$doc", { annotationCount: "$annotationCount" }] } } },
     ]);

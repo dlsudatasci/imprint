@@ -1,21 +1,24 @@
+import Image from 'next/image';
 import { cn } from '../cn';
 
 /**
  * The Imprint wordmark: the glyph plus an optional text label.
  *
- * `src` is a prop rather than a fixed path because the image file belongs to
- * the host app, not to the component library. It defaults to Imprint's own
- * public path, so call sites in this app can leave it alone.
+ * next/image sends the glyph at about the size it is shown, since the file
+ * itself is 1563 px wide. It is asked for at twice the shown height, so it
+ * stays sharp on phones with very dense screens.
  */
 export default function Logo({ subTitle, height = 40, src = '/images/logo/imprint.png' }) {
   const isWordmark = subTitle === 'Imprint';
 
   return (
     <div className="flex items-center gap-2">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src={src}
         alt="Imprint"
+        width={height * 2}
+        height={height * 2}
+        loading="eager"
         style={{ height: `${height}px` }}
         className="object-contain w-auto"
       />

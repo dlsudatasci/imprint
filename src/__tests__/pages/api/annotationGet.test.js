@@ -64,7 +64,7 @@ function mockModelDevPool(mocks, { pool = [], done = [], openSessions = [] } = {
   mocks.imageCol.find.mockImplementation((filter = {}, options = {}) => {
     const excluded = filter.imageID?.$nin || [];
     const wanted = filter._id?.$in?.map(String);
-    const rows = options.projection
+    const rows = options.projection?.imageID
       ? pool.filter((img) => !excluded.includes(img.imageID)).map(({ _id, imageID }) => ({ _id, imageID }))
       : pool.filter((img) => wanted?.includes(String(img._id)));
     return { toArray: vi.fn().mockResolvedValue(rows) };
@@ -1177,7 +1177,7 @@ describe("POST /api/annotationGet annotator model-dev draw", () => {
 
     expect(res._json.imgRecords).toHaveLength(10);
     expect(res._json.imgRecords.filter((img) => img.isReference)).toHaveLength(4);
-    const fullRead = mocks.imageCol.find.mock.calls.find((c) => !c[1]?.projection);
+    const fullRead = mocks.imageCol.find.mock.calls.find((c) => !c[1]?.projection?.imageID);
     expect(fullRead[0]._id.$in).toHaveLength(6);
   });
 
@@ -1367,5 +1367,23 @@ describe("POST /api/annotationGet, two starts at once", () => {
     expect(res._json.isExistingSession).toBe(true);
     expect(res._json.imgRecords.map((img) => img.imageID)).toEqual([9]);
     expect(logTelemetryEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/annotationGet reads only what it uses", () => {
+  it("leaves the answer key and the kept suggestions in the database, on a resume and in a draw", async () => {
+    const mocks = setupMocks({ activeSession: { userId: MOCK_USER_ID, status: "active", imageIDs: ["img-1"], completedImageIDs: [], totalCount: 1 } });
+    mocks.imageCol.find.mockReturnValue({ toArray: vi.fn().mockResolvedValue([{ _id: "img-1", imageID: 1 }]) });
+    await handler(createMockReq({ body: {} }), createMockRes());
+    expect(mocks.imageCol.find).toHaveBeenCalledWith({ _id: { $in: ["img-1"] } }, { projection: { referenceGroundTruth: 0, step3AnnotationList: 0 } });
+
+    const lookup = leastAnnotatedPipeline({}, 5).find((stage) => stage.$lookup).$lookup;
+    expect(lookup.pipeline).toEqual([{ $project: { referenceGroundTruth: 0, step3AnnotationList: 0 } }]);
+  });
+
+  it("reads four fields of the account, not its activity feed", async () => {
+    const mocks = setupMocks();
+    await handler(createMockReq({ body: {} }), createMockRes());
+    expect(mocks.usersCol.findOne.mock.calls[0][1]).toEqual({ projection: { role: 1, emailVerifiedAt: 1, tourHintSeenAt: 1, frequentlyWalkedCities: 1 } });
   });
 });

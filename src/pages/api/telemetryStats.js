@@ -35,41 +35,43 @@ export default async function handler(req, res) {
 
         const matchUser = { userId };
 
-        // Average time per image (the only image metric the dashboard uses)
-        const imageMetrics = await db.collection("telemetry_logs").aggregate([
-            { $match: { ...matchUser, event: "IMAGE_SUBMITTED" } },
-            {
-                $group: {
-                    _id: null,
-                    avgImageDurationMs: { $avg: "$imageDurationMs" },
-                }
-            }
-        ]).toArray();
-
-        const avgTimePerImageMs = imageMetrics.length > 0 ? imageMetrics[0].avgImageDurationMs : 0;
-
-        // Active streak — consecutive days with at least one photo sent. A day
-        // spent going back to fix photos counts too (IMAGE_RESUBMITTED), as
-        // annotationGet's active days do. The average above stays on
-        // IMAGE_SUBMITTED, one event per photo.
-        const uniqueDatesCursor = await db.collection("telemetry_logs").aggregate([
-            { $match: { ...matchUser, event: { $in: ["IMAGE_SUBMITTED", "IMAGE_RESUBMITTED"] } } },
-            {
-                $project: {
-                    dateString: {
-                        $dateToString: { format: "%Y-%m-%d", date: "$timestamp", timezone: "Asia/Manila" }
+        const logs = db.collection("telemetry_logs");
+        const [imageMetrics, activeDays] = await Promise.all([
+            // Average time per image (the only image metric the dashboard uses)
+            logs.aggregate([
+                { $match: { ...matchUser, event: "IMAGE_SUBMITTED" } },
+                {
+                    $group: {
+                        _id: null,
+                        avgImageDurationMs: { $avg: "$imageDurationMs" },
                     }
                 }
-            },
-            { $group: { _id: "$dateString" } },
-            { $sort: { _id: -1 } }
-        ]).toArray();
+            ]).toArray(),
+            // Active streak — consecutive days with at least one photo sent. A
+            // day spent going back to fix photos counts too (IMAGE_RESUBMITTED),
+            // as annotationGet's active days do. The average above stays on
+            // IMAGE_SUBMITTED, one event per photo.
+            logs.aggregate([
+                { $match: { ...matchUser, event: { $in: ["IMAGE_SUBMITTED", "IMAGE_RESUBMITTED"] } } },
+                {
+                    $project: {
+                        dateString: {
+                            $dateToString: { format: "%Y-%m-%d", date: "$timestamp", timezone: "Asia/Manila" }
+                        }
+                    }
+                },
+                { $group: { _id: "$dateString" } },
+                { $sort: { _id: -1 } }
+            ]).toArray(),
+        ]);
+
+        const avgTimePerImageMs = imageMetrics.length > 0 ? imageMetrics[0].avgImageDurationMs : 0;
 
         // Walk backwards from the most recent active day, counting while the
         // dates stay consecutive. The aggregation already sorted them newest
         // first and collapsed duplicates, so this is a single pass.
         let currentStreak = 0;
-        if (uniqueDatesCursor.length > 0) {
+        if (activeDays.length > 0) {
             const today = new Date();
             const todayString = getManilaDateString(today);
 
@@ -77,7 +79,7 @@ export default async function handler(req, res) {
             yesterday.setDate(yesterday.getDate() - 1);
             const yesterdayString = getManilaDateString(yesterday);
 
-            const mostRecentString = uniqueDatesCursor[0]._id;
+            const mostRecentString = activeDays[0]._id;
 
             // Yesterday still counts: someone who hasn't annotated *yet* today
             // hasn't lost their streak, they just haven't extended it. Anything
@@ -88,7 +90,7 @@ export default async function handler(req, res) {
                 // timezone must not enter into it
                 let checkDate = new Date(mostRecentString + "T00:00:00Z");
 
-                for (const row of uniqueDatesCursor) {
+                for (const row of activeDays) {
                     const expectedString = checkDate.toISOString().split("T")[0];
 
                     if (row._id === expectedString) {

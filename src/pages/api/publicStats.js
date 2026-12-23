@@ -15,9 +15,9 @@ import { publicPhotoFilter } from "@/util/publicPhotoCount.mjs";
  * returned is therefore an aggregate: no usernames, no individual records,
  * nothing identifying who contributed what.
  *
- * Runs four separate database aggregations rather than one. They group at
- * different levels — whole images, then individual boxes — and combining them
- * would be harder to follow than four straightforward passes.
+ * Runs four separate reads at once rather than one. They group at different
+ * levels — whole images, then individual boxes — and combining them would be
+ * harder to follow than four straightforward passes.
  */
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -35,29 +35,33 @@ export default async function handler(req, res) {
   try {
     const { db } = await connectToDatabase();
 
-    const totalImages = await db.collection("Image").countDocuments(imageFilter);
+    const annotations = db.collection("annotations");
 
-    const [annStats] = await db.collection("annotations").aggregate([
-      { $match: filter },
-      {
-        $group: {
-          _id: null,
-          total: { $sum: 1 },
-          // Ease of Navigation, 5 Unobstructed to 1 Fully obstructed, rows answered before 22
-          // Oct 2026 turned round (validators/sceneScale.mjs)
-          avgRating: { $avg: currentScaleExpr("overallAccessibility") },
-          users: { $addToSet: "$userId" },
+    // Four reads that do not depend on each other. What blocks sidewalks is
+    // the boxes answered Yes to the obstruction question, the model's
+    // suggestions and contributors' own boxes alike (validators/publicStats.js,
+    // one rule for the last two)
+    const [totalImages, [annStats], obstructions, [avgObs]] = await Promise.all([
+      db.collection("Image").countDocuments(imageFilter),
+      annotations.aggregate([
+        { $match: filter },
+        {
+          $group: {
+            _id: null,
+            total: { $sum: 1 },
+            // Ease of Navigation, 5 Unobstructed to 1 Fully obstructed, rows
+            // answered before 22 Oct 2026 turned round (validators/sceneScale.mjs)
+            avgRating: { $avg: currentScaleExpr("overallAccessibility") },
+            users: { $addToSet: "$userId" },
+          },
         },
-      },
-    ]).toArray();
+      ]).toArray(),
+      annotations.aggregate(commonObstructionsPipeline(filter)).toArray(),
+      annotations.aggregate(obstructionsPerImagePipeline(filter)).toArray(),
+    ]);
 
-    // What blocks sidewalks: boxes answered Yes to the obstruction question,
-    // the model's suggestions and contributors' own boxes alike
-    // (validators/publicStats.js, one rule for both figures)
-    const obstructions = await db.collection("annotations").aggregate(commonObstructionsPipeline(filter)).toArray();
-
-    const [avgObs] = await db.collection("annotations").aggregate(obstructionsPerImagePipeline(filter)).toArray() || [null];
-
+    // The same figures for every visitor, so a browser may keep them a minute
+    res.setHeader("Cache-Control", "public, max-age=60");
     return res.status(200).json({
       city: citySlug ? req.query.city : "All Areas",
       totalImages,

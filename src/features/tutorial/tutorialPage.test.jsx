@@ -4,15 +4,15 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { writeSession, writeTutorialFlag, readSessionData, readTutorialFlag, readCurrentCount, readReachedCount, writeReachedCount } from "@/util/sessionCache";
 
-// One object, as next-auth hands back between renders: a new one each time re-runs the page's effects forever.
-// A test swaps it for one with a new `update`, as a session fetched again gives (6 Nov 2026).
+// One object, as next-auth hands back between renders: a new one each time re-runs the page's
+// effects forever. A test swaps it for one with a new `update`, as a session fetched again gives.
 const sessionHolder = vi.hoisted(() => ({ value: { status: "authenticated", update: async () => {} } }));
 vi.mock("next-auth/react", () => ({ useSession: () => sessionHolder.value }));
 vi.mock("next-auth/next", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/pages/api/auth/[...nextauth]", () => ({ authOptions: {} }));
 vi.mock("@/util/mongodb", () => ({ connectToDatabase: vi.fn() }));
 vi.mock("next/router", () => ({ default: { replace: vi.fn(), reload: vi.fn() } }));
-// The tour's props, for its steps (S16b)
+// The tour's props, for its steps
 const joyride = vi.hoisted(() => ({ props: null }));
 vi.mock("react-joyride", () => ({
   Joyride: (props) => {
@@ -21,7 +21,7 @@ vi.mock("react-joyride", () => ({
   },
 }));
 vi.mock("@/ui/page", () => ({ default: ({ children }) => <div>{children}</div> }));
-// The form's props, for the ? button (S16b)
+// The form's props, for the ? button
 const seen = vi.hoisted(() => ({ form: null }));
 vi.mock("@/features/annotate/form", () => ({
   default: (props) => {
@@ -43,7 +43,7 @@ import { ids } from "@/features/home/howItWorks/demoScript";
 import { practiceLockFor, PRACTICE_STEPS } from "@/features/tutorial/practiceSteps";
 import { emptySceneLevel } from "@/util/validators/sceneQuestions.mjs";
 
-/** 23 Oct 2026: the tutorial wrote its practice photos over a real session's saved copy */
+/** The tutorial must not write its practice photos over a real session's saved copy */
 let host;
 let root;
 async function open(props = {}) {
@@ -86,7 +86,7 @@ describe("the tutorial and a real session's saved copy", () => {
   });
 
   it("starts as before when there is no session, or the copy is its own", async () => {
-    // A contributor's tutorial is the first photo alone (S30), an annotator's three
+    // A contributor's tutorial is the first photo alone, an annotator's three
     await open();
     expect(Router.replace).not.toHaveBeenCalled();
     expect(readTutorialFlag()).toBe(true);
@@ -105,8 +105,8 @@ describe("the tutorial and a real session's saved copy", () => {
   });
 });
 
-// S16b (3 Nov 2026): no beacons on a laptop, the ? button in their place, as on a phone.
-// An annotator's photos from S30: a contributor's tutorial is the practice photo alone.
+// No beacons on a laptop, the ? button in their place, as on a phone. An annotator's
+// photos: a contributor's tutorial is the practice photo alone.
 describe("the tour's ? button on a laptop", () => {
   it("is passed to the form on the desktop layout", async () => {
     arriveAt(2, 2);
@@ -120,12 +120,12 @@ describe("the tour's ? button on a laptop", () => {
   });
 });
 
-// S16b (3 Nov 2026): the tour library calls .then on what a step's `before`
-// returns, and an undefined one stopped the whole page
+// The tour library calls .then on what a step's `before` returns, and an
+// undefined one stopped the whole page
 describe("the tour's steps", () => {
   it("each give the tour library a promise before they show", async () => {
     // An annotator's tour from the ? button, on the second image. The
-    // contributor tour's are checked in a session (sessionTour.test.jsx, S30).
+    // contributor tour's are checked in a session (sessionTour.test.jsx).
     arriveAt(2, 2);
     await open({ isAnnotator: true });
     await stageWait();
@@ -142,8 +142,8 @@ describe("the tour's steps", () => {
   });
 });
 
-// 6 Nov 2026: going back in the tutorial, and the tab coming back into view.
-// An annotator's three photos from S30.
+// Going back in the tutorial, and the tab coming back into view. An
+// annotator's three photos.
 describe("the tutorial's place", () => {
   const PRACTICE = { imgRecords: [{ imageID: "T1", answered: true }, { imageID: "T2", answered: true }, { imageID: "T3" }] };
   const arriveWith = (current, reached) => arriveAt(current, reached, PRACTICE);
@@ -186,7 +186,7 @@ describe("the tutorial's place", () => {
     expect(readReachedCount()).toBe(1);
   });
 
-  // Annotators: contributors practise on a fresh start instead (S19)
+  // Annotators: contributors practise on a fresh start instead
   it("runs the tour by itself on a fresh start, not on coming back to the first image", async () => {
     await open({ isAnnotator: true });
     await tourWait();
@@ -206,10 +206,10 @@ describe("the tutorial's place", () => {
   });
 });
 
-// S20 (7 Nov 2026): the laptop's message pill and the tour hint sit in the same place
+// The laptop's message pill and the tour hint sit in the same place
 describe("the tour hint and the message pill", () => {
   const hint = () => Array.from(host.querySelectorAll("[role='status']")).find((el) => /see the tour again/.test(el.textContent));
-  // An annotator's tour from the ? button, on the second image (S30: a contributor has no second)
+  // An annotator's tour from the ? button, on the second image (a contributor has no second)
   async function openTour() {
     arriveAt(2, 2);
     await open({ isAnnotator: true });
@@ -239,13 +239,13 @@ describe("the tour hint and the message pill", () => {
   });
 });
 
-// S19 (7 Nov 2026): contributors practise on the first image instead of the tour
+// Contributors practise on the first image instead of the tour
 describe("the practice on the first image", () => {
   const card = () => document.querySelector("[data-practice-card]");
   const cardText = () => card()?.textContent ?? "";
   const tree = (extra = {}) => ({ id: ids.tree, comment: "tree", editable: false, mark: { x: 471, y: 71, width: 60, height: 159 }, severity: null, ...extra });
   const car = (extra = {}) => ({ id: ids.car, comment: "car", editable: false, mark: { x: 330, y: 173, width: 72, height: 64 }, severity: null, ...extra });
-  // Step 1 answered Yes unless a test says otherwise (S15)
+  // Step 1 answered Yes unless a test says otherwise
   const toolState = ({ treeBox = tree(), carBox = car(), openId = null, hasSidewalk = true } = {}) => ({
     boxes: [treeBox, carBox],
     openId,
@@ -280,14 +280,14 @@ describe("the practice on the first image", () => {
   it("starts on a contributor's fresh start, not the tour", async () => {
     await start();
     expect(card()).toBeTruthy();
-    // Step 1 first (S15): only its Yes, no box open and no outline
+    // Step 1 first: only its Yes, no box open and no outline
     expect(cardText()).toMatch(/Practice 1 of 11/);
     expect(cardText()).toMatch(/Step 1: this photo has a sidewalk raised on a curb\. Choose Yes\./);
     expect(cardText()).toMatch(/Skip practice/);
     expect(joyride.props).toBeNull();
     expect(seen.form.practiceLock).toBe(lockAt("presence"));
     expect(seen.form.practiceHighlight).toBeNull();
-    // Answered Yes: the tree, as before
+    // Answered Yes: the tree
     await send(toolState(), "presence");
     expect(cardText()).toMatch(/Practice 2 of 11/);
     expect(cardText()).toMatch(/Click the dashed box on the tree\./);
@@ -308,7 +308,7 @@ describe("the practice on the first image", () => {
     expect(joyride.props).toBeNull();
   });
 
-  // At once from 8 Nov 2026 (Rans: the half second on the old line was a drag), the check mark on the new line
+  // At once, with no wait on the old line, and the check mark on the new line
   it("moves on as soon as the step is done, with a check mark for half a second", async () => {
     await start();
     // Step 1 not answered yet: nothing moves on
@@ -392,7 +392,7 @@ describe("the practice on the first image", () => {
     expect(joyride.props).toBeNull();
     // The image is still the first, to finish freely
     expect(seen.form.current).toBe(1);
-    // The button at the top is Practice on the first image (8 Nov 2026)
+    // The button at the top is Practice on the first image
     expect(typeof seen.form.onShowTour).toBe("function");
     expect(seen.form.tourButton).toEqual({ label: "Practice", title: "Redo the practice" });
     const hint = Array.from(host.querySelectorAll("[role='status']")).find((el) => /redo the practice/.test(el.textContent));
@@ -405,7 +405,7 @@ describe("the practice on the first image", () => {
     await throughTheTree(true);
     expect(step()).toBe(6);
     await act(async () => Array.from(card().querySelectorAll("button")).find((b) => b.textContent === "Skip practice").click());
-    // What the tool saved: the tree answered on the photo (the tutorial's only one, S30)
+    // What the tool saved: the tree answered on the photo (the tutorial's only one)
     const saved = readSessionData();
     saved.imgRecords[0] = { ...saved.imgRecords[0], annotationList: saved.imgRecords[0].annotationList.map((b) => (b.id === ids.tree ? { ...b, onSidewalk: true, obstructs: true, severity: 2 } : b)), userSceneLevel: { sidewalkWidth: "two_people" } };
     writeSession({ data: saved });
@@ -426,7 +426,7 @@ describe("the practice on the first image", () => {
     expect(cached.imgRecords[0]).toEqual(JSON.parse(JSON.stringify(TUTORIAL_IMAGES[0])));
     expect(cached.imgRecords[0].userSceneLevel).toBeUndefined();
     expect(seen.form.data.annotationList.find((b) => b.id === ids.tree).onSidewalk).toBeUndefined();
-    // And it runs as before
+    // And it runs
     await send(toolState({ openId: ids.tree }));
     expect(step()).toBe(3);
   });
@@ -455,7 +455,7 @@ describe("the practice on the first image", () => {
 
   it("pulses the target once more on a press anywhere but the card", async () => {
     await start();
-    // Past Step 1 (S15), which outlines nothing on the photo
+    // Past Step 1, which outlines nothing on the photo
     await send(toolState(), "presence");
     expect(seen.form.practiceHighlight.pulse).toBe(0);
     await act(async () => document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));
@@ -497,7 +497,7 @@ describe("the practice on the first image", () => {
     expect(step()).toBe(3);
   });
 
-  // S30 (14 Nov 2026): the practice photo is the whole tutorial
+  // The practice photo is the whole tutorial
   it("allows Finish Tutorial at its last step only, and finishing completes the tutorial with no photo 2", async () => {
     reduceMotion();
     await start();
@@ -586,7 +586,7 @@ describe("the practice on the first image", () => {
     }
   });
 
-  // Someone mid-tutorial when S30 is deployed: Next Image or Previous loads a copy saved by the three-photo tutorial
+  // Someone who began the older three-photo tutorial: Next Image or Previous loads its saved copy
   it("completes a contributor's tutorial once from an old three-photo copy saved past photo 1", async () => {
     const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
     const realFetch = window.fetch;

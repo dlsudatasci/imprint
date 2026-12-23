@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { GO_TO_IMAGE_EVENT, requestImage, answerSignature, leaveAction, FINISH_BEFORE_LEAVING } from "./imageNavigation";
 
-// 6 Nov 2026: moving between a session's images without losing an answer
+// Moving between a session's images without losing an answer
 const mark = (x) => ({ x, y: 10, width: 20, height: 30, type: "RECT" });
 const no = (id) => ({ id, comment: "car", mark: mark(1), editable: false, selected: false, isRejected: true, onSidewalk: true, obstructs: false });
 
@@ -44,7 +44,7 @@ describe("answerSignature", () => {
     for (const v of variants) expect(answerSignature({ scene: { sidewalkWidth: "one_person" }, ...v })).not.toBe(base);
   });
 
-  // S15 (9 Nov 2026): changing Step 1 is a change when moving between images
+  // Changing Step 1 is a change when moving between images
   it("changes with Step 1's answer, a path box with no sidewalk answer included", () => {
     const scene = { sidewalkWidth: null, overallAccessibility: 4, surfaceEvenness: 1, surfaceType: null, surfaceCondition: null, roadBarrier: null };
     const yes = answerSignature({ boxes, scene, hasSidewalk: true });
@@ -60,7 +60,7 @@ describe("answerSignature", () => {
     expect(answerSignature({ scene: { roadBarrier: false } })).not.toBe(answerSignature({ scene: { roadBarrier: true } }));
   });
 
-  // S20 (7 Nov 2026): the panel turns a label into the option's value when it opens
+  // The panel turns a label into the option's value when it opens
   it("reads a category written as its value, its label or in lower case as one, and a typed-in one as written", () => {
     const as = (comment) => answerSignature({ boxes: [{ ...no("a"), comment }] });
     expect(as("Utility Post")).toBe(as("utility_post"));

@@ -9,7 +9,7 @@ import {
 
 describe("USERNAME_PATTERN", () => {
   it("accepts valid usernames", () => {
-    expect(USERNAME_PATTERN.test("francis_bawa")).toBe(true);
+    expect(USERNAME_PATTERN.test("ana_cruz")).toBe(true);
     expect(USERNAME_PATTERN.test("user.name")).toBe(true);
     expect(USERNAME_PATTERN.test("user-name")).toBe(true);
     expect(USERNAME_PATTERN.test("abc")).toBe(true);

@@ -14,7 +14,7 @@ import { createVerificationToken, sendVerificationEmail } from "@/util/verificat
 /**
  * POST /api/auth/register — creates a password account.
  *
- * The address is stored trimmed and lowercased (S9), so the unique index on
+ * The address is stored trimmed and lowercased, so the unique index on
  * users.email allows one account per address whatever its case. The account
  * starts unconfirmed (emailVerifiedAt null) and this sends "Confirm your email
  * for IMPRINT" with a link to /verify-email that works for 24 hours. Until the
@@ -43,7 +43,7 @@ const handler = async (req, res) => {
       consentAgreed,
       ageConfirmed,
     } = req.body;
-    // Trimmed and lowercased before it is checked, compared or stored (S9)
+    // Trimmed and lowercased before it is checked, compared or stored
     const email = normalizeEmail(req.body.email);
 
     // --- SECURITY VALIDATION ---
@@ -125,7 +125,7 @@ const handler = async (req, res) => {
       ...newAccountFields(),
       consentAgreedAt: dateRegistered,
       ageConfirmedAt: dateRegistered,
-      // Email verification (S9): only the token's hash is stored
+      // Email verification: only the token's hash is stored
       emailVerifiedAt: null,
       emailVerifyToken: hashedToken,
       emailVerifyExpire: verificationExpiry(dateRegistered),

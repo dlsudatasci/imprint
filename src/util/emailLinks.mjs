@@ -1,9 +1,9 @@
 import crypto from "crypto";
 
 /**
- * Signed links in participant emails (S29, 16 Nov 2026): the stop link works
- * without signing in, so it carries the account id and an HMAC of it. Plain
- * Node with no `@/` imports, so the campaign sender and any script can use it.
+ * Signed links in participant emails: the stop link works without signing in,
+ * so it carries the account id and an HMAC of it. Plain Node with no `@/`
+ * imports, so the campaign sender and any script can use it.
  *
  * The key is derived from NEXTAUTH_SECRET with a label of its own, so a token
  * made here can never stand in for anything NextAuth signs, and changing the

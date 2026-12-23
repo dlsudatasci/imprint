@@ -7,26 +7,23 @@ import { emptySceneLevel } from "@/util/validators/sceneQuestions.mjs";
  * The landing page's preview of the contributor task (HowItWorks).
  *
  * A scripted run through one image, played by scrolling: the cursor answers
- * Step 1 (S15: Yes, there is a sidewalk), the model's suggestions, rates a
+ * Step 1 (Yes, there is a sidewalk), the model's suggestions, rates a
  * severity, draws a box the model missed, answers Step 3 and moves to the
- * next image. Pure: `demoFrame(progress)`
- * replays every step up to that point of the scroll and returns what the
- * screen shows, so scrolling back and forth always lands on the same picture.
+ * next image. Pure: `demoFrame(progress)` replays every step up to that point
+ * of the scroll and returns what the screen shows, so scrolling back and
+ * forth always lands on the same picture.
  *
- * The answers are illustrative. They follow the real tool's rules (the same
- * fields change as when a contributor clicks, see ReactPictureAnnotation's
- * onSelectObstruction, onUnselectObstruction, onSetObstructs and
- * onSetSeverity), but which object gets which answer is only for show:
- * Tree #1 first, Yes with severity 1, then Car and Lamp Post #1 not on the
- * path, Motorcycle #1 on it but No, the drawn Lamp Post #2 Yes with severity 4, and Step 3
- * (S15, 9 Nov 2026) in its order: Limited (two_people), Unobstructed (5),
- * Flat (3), Concrete or asphalt, Intact (3) and Barrier (true). The numbered
- * answers run worst to best (22 Oct 2026, validators/sceneScale.mjs). The
- * photo has a sidewalk, so every box keeps both questions. Every object is first answered
- * on the sidewalk question, as the tool asks it before the obstruction
- * question (S12, 2 Nov 2026). Car #1 and Lamp Post #1 get No there, so their
- * boxes leave the photo and they are listed under Not obstructions (Rans,
- * 2 Nov 2026), and the rest Yes.
+ * The answers are illustrative. They follow the real tool's rules (the same fields change
+ * as when a contributor clicks, see ReactPictureAnnotation's onSelectObstruction,
+ * onUnselectObstruction, onSetObstructs and onSetSeverity), but which object gets which
+ * answer is only for show: Tree #1 first, Yes with severity 1, then Car and Lamp Post #1
+ * not on the path, Motorcycle #1 on it but No, the drawn Lamp Post #2 Yes with severity 4,
+ * and Step 3 in its order: Limited (two_people), Unobstructed (5), Flat (3), Concrete or
+ * asphalt, Intact (3) and Barrier (true). The numbered answers run worst to best
+ * (validators/sceneScale.mjs). The photo has a sidewalk, so every box keeps both
+ * questions. Every object is first answered on the sidewalk question, as the tool asks it
+ * before the obstruction question. Car #1 and Lamp Post #1 get No there, so their boxes
+ * leave the photo and they are listed under Not obstructions, and the rest Yes.
  *
  * Time is in ticks, 0 to 1000, across the whole scroll, the first ENTRANCE_END
  * of them while the preview slides into view (HowItWorks). The script is one
@@ -47,9 +44,9 @@ export const DRAW_FROM = Object.freeze([428, 96]);
 export const DRAW_TO = Object.freeze([450, 216]);
 
 /**
- * Cursor targets. The stage turns each into a point (see DemoStage).
- * Exported with the mutations below for the phone and tablet script
- * (touchScript.js, 22 Oct 2026), so both previews give the same answers.
+ * Cursor targets. The stage turns each into a point (see DemoStage). Exported
+ * with the mutations below for the phone and tablet script (touchScript.js),
+ * so both previews give the same answers.
  */
 export const OFF = Object.freeze({ kind: "off" });
 export const box = (id) => ({ kind: "box", id });
@@ -151,7 +148,7 @@ export function chooseCategory(value) {
   };
 }
 
-/** Step 1 (S15, onPresenceAnswer): the preview's photo has a sidewalk, so nothing is reset */
+/** Step 1 (onPresenceAnswer): the preview's photo has a sidewalk, so nothing is reset */
 export function answerPresence(value) {
   return (s) => {
     s.hasSidewalk = value;
@@ -183,8 +180,8 @@ export const ENTRANCE_END = 122;
 /**
  * The tick the camera starts to go close in: a short scroll after the page
  * pins, so it is seen whole as it slides in and settles, and the next scroll
- * goes close in (Rans, 15 Oct 2026: going close in while it was still
- * arriving felt rushed, and half a screen of stillness after it felt slow).
+ * goes close in (going close in while it was still arriving felt rushed, and
+ * half a screen of stillness after it felt slow).
  */
 export const HOLD_END = 142;
 /** The tick Next Image's save finishes. The second photo shows until the end. */
@@ -196,7 +193,7 @@ export const wait = (beats) => ({ beats });
 export const until = (tick) => ({ until: tick });
 /** A move, press, drag or hold, named so tests and the stills can find it */
 export const step = (name, type, beats, more = {}) => ({ name, type, beats, ...more });
-/** The sidewalk question for the object `name` (S12): Yes, or "no" */
+/** The sidewalk question for the object `name`: Yes, or "no" */
 export const answerOnSidewalk = (name, then, answer = "yes") => [
   step(`${name}-to-sidewalk`, "move", 3, { to: ui(`sidewalk-${answer}`) }),
   step(`${name}-sidewalk`, "press", 1.5, { then }),
@@ -217,7 +214,7 @@ const answerOffPath = (key) => [
   // A moment to see the box gone from the photo and listed under Not obstructions
   wait(1.5),
 ];
-/** Step 1 (S15): move to Yes, then click it */
+/** Step 1: move to Yes, then click it */
 export const answerStep1 = () => [
   step("to-presence", "move", 6, { to: ui("presence", { value: true }) }),
   step("presence", "press", 2, { then: answerPresence(true) }),
@@ -238,7 +235,7 @@ const sceneAnswer = (field, value) => [
  * 0 to LAST_TICK, except that what comes before an `until` is stretched to
  * end at its tick, and what follows starts there.
  */
-/** Step 3's scripted answers, in the order shown (S15), shared with touchScript.js */
+/** Step 3's scripted answers, in the order shown, shared with touchScript.js */
 export const STEP3_ANSWERS = Object.freeze([
   ["sidewalkWidth", "two_people"],
   ["overallAccessibility", 5],
@@ -254,7 +251,7 @@ const TIMELINE = [
   // The page slides in and pins, and the whole of it holds still a moment
   wait(1),
   until(HOLD_END),
-  // Step 1 first (S15), still in the whole-page shot, above the photo's card
+  // Step 1 first, still in the whole-page shot, above the photo's card
   ...answerStep1(),
   // Then the camera goes close in, and the cursor sets off for Tree #1
   { camera: "photo" },
@@ -268,7 +265,7 @@ const TIMELINE = [
   step("tree-severity", "drag", 9, { to: ui("slider", { value: 1 }), during: (s, t) => { s.picker = Math.round(3 - 2 * t); } }),
   step("tree-to-confirm", "move", 5, { to: ui("confirm") }),
   step("tree-confirm", "press", 2, { then: confirmSeverity(ids.tree) }),
-  // Straight on to the rest, close in (no look back at the lists: it broke the flow, Rans, 15 Oct 2026)
+  // Straight on to the rest, close in (no look back at the lists: it broke the flow)
   { chapter: "answer" },
   // Car #1's panel opens over the step card's corner, and DemoStage fades the
   // card for it (the overlap depends on the screen). Motorcycle #1's does not
@@ -290,7 +287,7 @@ const TIMELINE = [
   // The drawn box's panel, its category list and its severity all open over
   // the step card's corner, one after another: the card is at full strength
   // while the box is drawn, fades as the panel appears, and stays faded until
-  // the severity is in (Rans, 15 Oct 2026)
+  // the severity is in
   { card: "faded" },
   step("to-category", "move", 5, { to: ui("category") }),
   step("category-open", "press", 2, { then: (s) => { s.dropdown = { highlighted: null }; } }),
@@ -307,7 +304,7 @@ const TIMELINE = [
   step("drawn-to-confirm", "move", 4, { to: ui("confirm") }),
   step("drawn-confirm", "press", 2, { then: confirmSeverity(DRAWN_ID) }),
   { card: "shown" },
-  // Step 3 in the whole-page shot (Rans, 15 Oct 2026)
+  // Step 3 in the whole-page shot
   { camera: "overview" },
   { chapter: "scene" },
   wait(2),
@@ -370,22 +367,20 @@ export const STEPS = LAID_OUT.steps;
 export const CHAPTERS = LAID_OUT.chapters;
 /**
  * Where the camera looks from each tick on: the whole page while the preview
- * slides in and for a moment after it pins (until HOLD_END), close in on the
- * photo for Steps 1 to 3 without a break, then the whole page for Step 2 and
- * Next Image. Step 2 is answered in the whole-page shot, not centred on its own: a
- * close shot of the narrow column left empty ground beside it (Rans, 15 Oct
- * 2026). The stage measures each region and eases the camera there (see
- * DemoStage), so these are targets, not paths. On a phone the stage swaps in
- * readable regions for the whole page.
+ * slides in and for a moment after it pins (until HOLD_END), close in on the photo
+ * for Steps 1 to 3 without a break, then the whole page for Step 2 and Next Image.
+ * Step 2 is answered in the whole-page shot, not centred on its own: a close shot
+ * of the narrow column left empty ground beside it. The stage measures each region
+ * and eases the camera there (see DemoStage), so these are targets, not paths. On
+ * a phone the stage swaps in readable regions for the whole page.
  */
 export const CAMERA = LAID_OUT.camera;
 
 /**
  * When the step card is faded, from each tick on: while a panel opens over its
- * corner, so it is faded before the panel appears rather than after, and
- * stays faded through steps that follow close on each other (Rans, 15 Oct
- * 2026). DemoStage also fades it whenever the action comes under it at
- * another screen size.
+ * corner, so it is faded before the panel appears rather than after, and stays
+ * faded through steps that follow close on each other. DemoStage also fades it
+ * whenever the action comes under it at another screen size.
  */
 export const CARD = LAID_OUT.card;
 
@@ -419,8 +414,8 @@ export function freshBoxes(imageIndex) {
     selected: false,
     isRejected: false,
     initialState: { comment: b.comment, mark: { ...b.mark } },
-    // The practice's proposal on Tree #1 (S3, 6 Nov 2026), so the preview
-    // shows the model's hint on Question 2 as the tutorial does
+    // The practice's proposal on Tree #1, so the preview shows the model's
+    // hint on Question 2 as the tutorial does
     ...(typeof b.proposedObstructs === "boolean" ? { proposedObstructs: b.proposedObstructs } : {}),
   }));
 }
@@ -438,7 +433,7 @@ export function initialState() {
     picker: null,
     dropdown: null,
     scene: emptyScene(),
-    // Step 1 (S15): null until the cursor answers it
+    // Step 1: null until the cursor answers it
     hasSidewalk: null,
     saving: false,
   };

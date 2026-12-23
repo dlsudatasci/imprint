@@ -16,9 +16,8 @@ import { SHEET_LAYOUT_QUERY, TOUCH_DEVICE_QUERY } from "@/hooks/useAnnotateLayou
 import { GUIDE_COPY } from "./guideCopy";
 
 /**
- * The annotation guide's pictures on phones and tablets (23 Oct 2026,
- * IMPRINT_guide_touch_stills.md): the screen the tool shows there, not the
- * laptop page shrunk to the column.
+ * The annotation guide's pictures on phones and tablets: the screen the tool
+ * shows there, not the laptop page shrunk to the column.
  */
 let root = null;
 let host = null;
@@ -97,7 +96,7 @@ describe("SessionPickerStill", () => {
     expect(frame.querySelector("h2").className).toContain("text-2xl");
   });
 
-  it("shows the picker's own times, measured on 16 Nov 2026 (S29)", () => {
+  it("shows the picker's own times", () => {
     const el = render(<SessionPickerStill />);
     const text = el.querySelector('[data-guide-still="session-picker"]').textContent;
     for (const time of ["4-5 minutes", "8-10 minutes", "15-20 minutes", "30-40 minutes"]) expect(text).toContain(time);

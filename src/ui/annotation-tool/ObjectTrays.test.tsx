@@ -4,11 +4,11 @@ import ObjectTrays, { ObjectTraysPeek, SheetStepHeading } from "./ObjectTrays";
 import { buildTrays, buildPeekChips } from "@/features/annotate/objectTrays";
 import { buildDisplayLabels } from "@/util/buildDisplayLabels";
 
-// Contributor Step 1: lists of answers under the photo (7 Oct 2026)
+// Contributor Step 1: lists of answers under the photo
 type Box = { id: string; comment?: string } & Record<string, unknown>;
 const mark = { x: 10, y: 10, width: 60, height: 60, type: "RECT" };
-// Answered on the sidewalk (S12) unless a test says otherwise, so the
-// obstruction answer decides the list. Not an object boxes carry no answer.
+// Answered on the sidewalk unless a test says otherwise, so the obstruction
+// answer decides the list. Not an object boxes carry no answer.
 const onSidewalkFor = (comment?: string) => (comment === "not_an_object" ? {} : { onSidewalk: true });
 const suggestion = (id: string, comment: string, extra: Record<string, unknown> = {}): Box => ({ id, mark, comment, editable: false, selected: false, initialState: { comment, mark }, ...onSidewalkFor((extra.comment as string) ?? comment), ...extra });
 const drawn = (id: string, comment: string, extra = {}): Box => ({ id, mark, comment, editable: true, selected: false, onSidewalk: true, ...extra });
@@ -41,7 +41,7 @@ describe("ObjectTrays", () => {
     expect(html).toContain('id="box-review-section"');
     expect(html).toMatch(/Still to decide <span[^>]*>3<\/span>/);
     expect(count(html, 'data-tray="toDecide"')).toBe(3);
-    // Dashed amber for suggestions, dashed green for the box the contributor drew (blue before 5 Nov 2026)
+    // Dashed amber for suggestions, dashed green for the box the contributor drew
     expect(chip(html, "Tree #1")).toContain("border-dashed border-warning");
     expect(chip(html, "Bollard #1")).toContain("border-dashed border-success");
     expect(chip(html, "Bollard #1")).toContain('<svg data-drawn="true"');
@@ -66,18 +66,18 @@ describe("ObjectTrays", () => {
     expect(yes).toMatch(/>Tree #1</);
     expect(no).toContain(">Not obstructions</h3>");
     expect(no).toMatch(/>Car #1</);
-    // Drawn boxes have a pencil before the name (8 Oct 2026), and say so to screen readers
+    // Drawn boxes have a pencil before the name, and say so to screen readers
     expect(yes).toMatch(/<svg data-drawn="true"[\s\S]*?<\/svg>Bollard #1<span class="sr-only">, drawn by you<\/span>/);
     expect(no).toMatch(/<svg data-drawn="true"[\s\S]*?<\/svg>Planter #1/);
     expect(count(html, "data-drawn")).toBe(2);
     expect(html).not.toContain(">Drawn<");
-    // Plain white chips in the lists (8 Oct 2026), no green or amber fills
+    // Plain white chips in the lists, no green or amber fills
     for (const l of [yes, no]) {
       expect(l).not.toContain("bg-success-soft");
       expect(l).not.toContain("bg-warning-soft");
       expect(l).toContain("border-line bg-surface text-ink");
     }
-    // No count beside the list titles (8 Oct 2026)
+    // No count beside the list titles
     expect(yes).not.toContain("tabular-nums");
     expect(no).not.toContain("tabular-nums");
     // One object still to decide: one empty slot after each list's chips
@@ -114,7 +114,7 @@ describe("ObjectTrays", () => {
     expect(html).not.toContain('data-slot="empty"');
   });
 
-  it("says when the image has no objects at all, and still shows both lists with their empty slots (17 Oct 2026)", () => {
+  it("says when the image has no objects at all, and still shows both lists with their empty slots", () => {
     const html = render([]);
     expect(html).toContain("No suggestions in this image. Draw a box around any object on the sidewalk we missed.");
     for (const id of ["object-tray-not-obstructions", "object-tray-obstructions"]) {
@@ -148,8 +148,8 @@ describe("ObjectTrays", () => {
   });
 });
 
-// Rans (5 Nov 2026): a drawn box is green on the photo, so its chip and pencil are too
-describe("a drawn box's colour in the answers (5 Nov 2026)", () => {
+// A drawn box is green on the photo, so its chip and pencil are too
+describe("a drawn box's colour in the answers", () => {
   const boxes = [suggestion("a", "tree"), drawn("c", "bollard"), drawn("d", "planter", { obstructs: false })];
 
   it("dashes a drawn box's chip in green, with a green wash on hover, and no brand blue", () => {
@@ -177,7 +177,7 @@ describe("a drawn box's colour in the answers (5 Nov 2026)", () => {
   });
 });
 
-// Hiding boxes on the photo (8 Oct 2026)
+// Hiding boxes on the photo
 describe("ObjectTrays eye toggles", () => {
   const noop = () => undefined;
   const boxes = [
@@ -208,8 +208,8 @@ describe("ObjectTrays eye toggles", () => {
     expect(html).not.toContain("data-hidden-summary");
   });
 
-  // S17 (4 Nov 2026): a box marked Not an object leaves the photo, as one
-  // off the path does, so there is nothing to hide or show
+  // A box marked Not an object leaves the photo, as one off the path does, so
+  // there is nothing to hide or show
   it("gives a Not an object chip no eye, never shows it hidden, and leaves it out of the hidden count", () => {
     const html = renderWith(["d"]);
     expect(chip(html, "Bench")).not.toContain("data-eye");
@@ -242,7 +242,7 @@ describe("ObjectTrays eye toggles", () => {
   });
 });
 
-// 10 Oct 2026: Hide all, and the open object's chip filled and outlined
+// Hide all, and the open object's chip filled and outlined
 describe("ObjectTrays Hide all and the open object", () => {
   const noop = () => undefined;
   const boxes = [suggestion("a", "tree"), suggestion("b", "car", { isRejected: true, obstructs: false }), drawn("c", "bollard")];
@@ -276,7 +276,7 @@ describe("ObjectTrays Hide all and the open object", () => {
   });
 });
 
-// 14 Oct 2026: the first row of the sheet, the step's name with Show all and Hide all
+// The first row of the sheet, the step's name with Show all and Hide all
 describe("SheetStepHeading", () => {
   const html = (hiddenCount: number, boxCount: number) =>
     renderToStaticMarkup(<SheetStepHeading heading="Step 1 of 3: Objects" hiddenCount={hiddenCount} boxCount={boxCount} onShowAll={() => undefined} onHideAll={() => undefined} />);
@@ -310,7 +310,7 @@ describe("ObjectTraysPeek's first row", () => {
     expect(withRow).toContain(">Hide all<");
   });
 
-  // S17 (4 Nov 2026): a box marked Not an object is off the photo, as one off the path is
+  // A box marked Not an object is off the photo, as one off the path is
   it("counts neither a Not an object box nor one off the path, on the phone as on the laptop", () => {
     const mixed = [
       suggestion("a", "car"),
@@ -334,8 +334,8 @@ describe("ObjectTraysPeek's first row", () => {
   });
 });
 
-// S12 (2 Nov 2026, changed the same day by Rans): a box answered not on the
-// sidewalk or the path people walk on is listed under Not obstructions
+// A box answered not on the sidewalk or the path people walk on is listed
+// under Not obstructions
 describe("boxes off the walking path", () => {
   const off = (box: Box): Box => ({ ...box, onSidewalk: false, obstructs: false, severity: null });
   const boxes = [
@@ -392,7 +392,7 @@ describe("boxes off the walking path", () => {
   });
 });
 
-// 21 Oct 2026: every object in one row at the top of the contributors' sheet, what is left first
+// Every object in one row at the top of the contributors' sheet, what is left first
 describe("ObjectTraysPeek's chip row", () => {
   const drawn = (id: string, extra = {}): Box => ({ id, mark, comment: "bench", editable: true, selected: false, onSidewalk: true, ...extra });
   const boxes = [
@@ -431,7 +431,7 @@ describe("ObjectTraysPeek's chip row", () => {
   });
 });
 
-// S16b (3 Nov 2026): the phone tour's Your Answers step lights exactly the lists
+// The phone tour's Your Answers step lights exactly the lists
 describe("the lists' tour target", () => {
   it("holds Still to decide and both cards, with no padding of its own, and not the Not an object row", () => {
     const html = render([suggestion("a", "tree"), suggestion("b", "car", { comment: "not_an_object", isRejected: true })]);

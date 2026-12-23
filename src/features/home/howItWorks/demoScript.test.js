@@ -71,8 +71,8 @@ describe("the preview script", () => {
       expect(cameraAt(tick)).toBe("overview");
       expect(at(tick).cursor.visible).toBe(false);
     }
-    // Step 1 (S15) in the whole-page shot, from the moment it pins: Step 1's
-    // card is above the photo's, out of the close shot
+    // Step 1 in the whole-page shot, from the moment it pins: Step 1's card
+    // is above the photo's, out of the close shot
     expect(tickOf("to-presence")).toBe(HOLD_END);
     for (const tick of [HOLD_END, tickOf("presence")]) expect(cameraAt(tick)).toBe("overview");
     expect(at(tickOf("presence") - 0.1).hasSidewalk).toBeNull();
@@ -103,7 +103,7 @@ describe("the preview script", () => {
     expect(at(tickOf("drawn-severity")).cardFaded).toBe(true);
   });
 
-  it("goes Tree #1, then Car, Motorcycle and Lamp Post #1 (Rans, 15 Oct 2026)", () => {
+  it("goes Tree #1, then Car, Motorcycle and Lamp Post #1", () => {
     const opens = STEPS.filter((s) => s.name.endsWith("-open") && s.name !== "category-open").map((s) => s.name);
     expect(opens).toEqual(["tree-open", "car-open", "moto-open", "lamp-open"]);
   });
@@ -124,7 +124,7 @@ describe("the preview script", () => {
     expect(trayIds(done).obstructions).toEqual(["tut1-box2"]);
   });
 
-  // S12 (Rans, 2 Nov 2026): Car and Lamp Post #1 are not on the path, Motorcycle #1 is but does not obstruct
+  // Car and Lamp Post #1 are not on the path, Motorcycle #1 is but does not obstruct
   it("answers Car and Lamp Post #1 No to the path question and Motorcycle #1 Yes then No, each closing its panel and landing under Not obstructions", () => {
     expect(at(mid("car-to-sidewalk")).selectedId).toBe("tut1-box3");
     expect(at(mid("car-to-sidewalk")).cursor.to).toEqual({ kind: "ui", name: "sidewalk-no" });
@@ -177,7 +177,7 @@ describe("the preview script", () => {
     expect(trayIds(f).toDecide).toEqual([]);
   });
 
-  it("answers the six Step 3 questions in order (S15)", () => {
+  it("answers the six Step 3 questions in order", () => {
     const answered = STEPS.filter((s) => s.type === "press" && SCENE_KEYS.includes(s.name)).map((s) => s.name);
     expect(answered).toEqual([...SCENE_KEYS]);
     expect(at(tickOf("sidewalkWidth", "end")).scene).toMatchObject({ sidewalkWidth: "two_people", overallAccessibility: null });
@@ -189,7 +189,7 @@ describe("the preview script", () => {
     expect(tickOf("roadBarrier", "end")).toBeLessThan(tickOf("to-next"));
   });
 
-  it("starts each photo with Step 1 unanswered and Step 3 empty (S15)", () => {
+  it("starts each photo with Step 1 unanswered and Step 3 empty", () => {
     expect(at(0).hasSidewalk).toBeNull();
     expect(at(0).scene).toEqual(emptySceneLevel());
     expect(demoFrame(1).hasSidewalk).toBeNull();
@@ -266,7 +266,7 @@ describe("the preview script", () => {
   });
 });
 
-describe("replay (shared with the phone and tablet script, 22 Oct 2026)", () => {
+describe("replay (shared with the phone and tablet script)", () => {
   it("is how demoFrame plays the steps: the same screen and cursor at every tick", () => {
     for (let tick = 0; tick <= TICKS; tick += 7.5) {
       // At the frame's own tick: tick / TICKS * TICKS can land a hair off tick
@@ -281,7 +281,7 @@ describe("replay (shared with the phone and tablet script, 22 Oct 2026)", () => 
   });
 });
 
-// S12 (2 Nov 2026): the tool asks whether each object is on the sidewalk first
+// The tool asks whether each object is on the sidewalk first
 describe("the sidewalk question in the preview", () => {
   it("asks it of every object, laptop and phone alike: No for Car and Lamp Post #1, Yes before the obstruction answer for the rest", async () => {
     const { TOUCH_STEPS } = await import("./touchScript");

@@ -1,5 +1,5 @@
 {
-  "about": "S32: one set of users, sessions, telemetry and annotations for the leaderboard's count (src/util/leaderboard.mjs) and for the training repository's screens.py screen2, which must exclude the same sessions. Made-up accounts.",
+  "about": "One set of users, sessions, telemetry and annotations for the leaderboard's count (src/util/leaderboard.mjs) and for the model repository's screens.py screen2, which must exclude the same sessions. Made-up accounts.",
   "users": [
     {
       "_id": "0000000000000000000000a1",

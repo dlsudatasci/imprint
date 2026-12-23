@@ -12,7 +12,7 @@ import {
   type LoupePlace,
 } from "./loupe";
 
-/** The magnifier while a corner is dragged on touch (9 Oct 2026). */
+/** The magnifier while a corner is dragged on touch. */
 const area = { width: 390, height: 500 };
 
 describe("loupePlacement", () => {
@@ -36,7 +36,7 @@ describe("loupePlacement", () => {
   });
 });
 
-// 15 Oct 2026: outside the box being fitted, for both roles on every device
+// Outside the box being fitted, for both roles on every device
 const half = LOUPE_SIZE_PX / 2;
 const square = (p: LoupePlace) => ({ x1: p.left, y1: p.top, x2: p.left + LOUPE_SIZE_PX, y2: p.top + LOUPE_SIZE_PX });
 const boxEdges = (b: { left: number; top: number; width: number; height: number }) => ({

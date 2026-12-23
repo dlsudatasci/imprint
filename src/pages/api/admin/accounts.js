@@ -1,14 +1,14 @@
 /**
- * /api/admin/accounts — the admin Accounts tab (added 1 Oct 2026).
+ * /api/admin/accounts — the admin Accounts tab.
  *
  * GET   every account with username, email, role, sign-up date, whether the
- *       profile is complete, whether it is a pilot account (isPilot, S11),
- *       whether the email address is confirmed (emailVerified, S9), and
- *       number of annotations, plus signupRole: the role new sign-ups get from
- *       the server's SIGNUP_ROLE setting (6 Oct 2026), so the tab can warn while
- *       every new account is an annotator, and signupPilot: whether the
- *       server's SIGNUP_PILOT setting marks new contributors as pilot accounts
- *       (S11, 23 Oct 2026), so the tab can warn while the pilot runs.
+ *       profile is complete, whether it is a pilot account (isPilot), whether
+ *       the email address is confirmed (emailVerified), and number of
+ *       annotations, plus signupRole: the role new sign-ups get from the
+ *       server's SIGNUP_ROLE setting, so the tab can warn while every new
+ *       account is an annotator, and signupPilot: whether the server's
+ *       SIGNUP_PILOT setting marks new contributors as pilot accounts, so the
+ *       tab can warn while the pilot runs.
  * POST  { action: "preview", userId }                    counts of what a deletion would remove
  *       { action: "delete",  userId, confirmName }        deletes the account and everything it
  *                                                         recorded; confirmName must be its username
@@ -20,10 +20,10 @@
  *
  * A deletion removes the users document, the person's annotations, sessions,
  * telemetry, NASA-TLX and exit-survey responses, the record of emails sent to
- * them, and their entries in reference
- * images' referenceGroundTruth. Image annotationCount is left as it is (decided
- * 1 Oct 2026). An ACCOUNT_DELETED event records who deleted, when, and how many
- * records were removed, but nothing that identifies the deleted person.
+ * them, and their entries in reference images' referenceGroundTruth. Image
+ * annotationCount is left as it is. An ACCOUNT_DELETED event records who
+ * deleted, when, and how many records were removed, but nothing that identifies
+ * the deleted person.
  */
 import { ObjectId } from "mongodb";
 import { requireAdmin } from "@/util/adminAuth";

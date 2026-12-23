@@ -1,8 +1,8 @@
 import { sitePath } from "./notifications.mjs";
 
 /**
- * The exit questionnaire invitation on the site (S33, 17 Nov 2026). Plain
- * module, the database handed in.
+ * The exit questionnaire invitation on the site. Plain module, the database
+ * handed in.
  *
  * One fact decides both the dashboard's Exit Questionnaire button and the
  * bell message's link: the person was sent `exit-questionnaire` and has no

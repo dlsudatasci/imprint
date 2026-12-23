@@ -75,14 +75,14 @@ const handler = async (req, res) => {
                         if (completedRefIDs.length > 0) {
                             const refAnnotations = await db
                                 .collection("annotations")
-                                // Only annotators' answers become reference answers (1 Oct 2026).
+                                // Only annotators' answers become reference answers.
                                 .find({ userId, imageID: { $in: completedRefIDs }, status: "completed", source: "annotator" })
                                 .toArray();
 
                             // The sidewalk outline is deliberately not copied: contributors
                             // are never scored on outlines, and the agreement outlines on
                             // flagged reference images are read from the annotations
-                            // collection (6 Oct 2026).
+                            // collection.
                             const ops = refAnnotations.map((ann) => ({
                                 updateOne: {
                                     filter: { imageID: ann.imageID },
@@ -92,13 +92,13 @@ const handler = async (req, res) => {
                                                 userId,
                                                 source: ann.source,
                                                 sceneLevel: ann.sceneLevel,
-                                                // Contributors' Step 1 (S15), null for an annotator's row
+                                                // Contributors' Step 1, null for an annotator's row
                                                 hasSidewalk: ann.hasSidewalk ?? null,
-                                                // The scale the answers are on (22 Oct 2026, validators/sceneScale.mjs)
+                                                // The scale the answers are on (validators/sceneScale.mjs)
                                                 ...(ann.sceneScale === SCENE_SCALE ? { sceneScale: SCENE_SCALE } : {}),
                                                 selectedObjectsID: ann.selectedObjectsID,
                                                 newObjects: ann.newObjects,
-                                                // Made on the fixed canvas (9 Oct 2026)
+                                                // Made on the fixed canvas
                                                 ...(ann.canvasVersion === 2 ? { canvasVersion: 2 } : {}),
                                                 submittedAt: new Date(),
                                             },
@@ -157,9 +157,9 @@ const handler = async (req, res) => {
                 });
 
                 // A contributor's sent photos just became completed, so the
-                // next retraining cycle may now be ready (S26). Everything is
-                // saved by now, and nothing in the check, the role lookup
-                // included, can change what this route answers.
+                // next retraining cycle may now be ready. Everything is saved
+                // by now, and nothing in the check, the role lookup included,
+                // can change what this route answers.
                 if (completedCount > 0) {
                     try {
                         const userRecord = await db.collection("users").findOne(

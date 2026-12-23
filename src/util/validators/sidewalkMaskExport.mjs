@@ -1,14 +1,14 @@
 import { pseudonymize } from "./retrainingExport.mjs";
 
 /**
- * Rows for `scripts/export-data.mjs --masks` (6 Oct 2026). Plain .mjs with no
- * "@/" imports, since the script imports it with Node.
+ * Rows for `scripts/export-data.mjs --masks`. Plain .mjs with no "@/"
+ * imports, since the script imports it with Node.
  *
  *   rows            completed annotator outlines on non-reference images
  *                   (model-development), for training and evaluation
  *   agreementRows   completed annotator outlines on the 30 reference images
  *                   flagged sidewalkAgreement: true, for agreement between
- *                   annotators only, never for training (chapter_4.tex line 116)
+ *                   annotators only, never for training
  *
  * An outline on any other reference image should not exist (the server stores
  * null there) and is excluded and counted.

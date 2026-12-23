@@ -2,9 +2,8 @@ import { describe, it, expect } from "vitest";
 import { placeCard, coversTarget, unionRect, spotlightPath, centringScroll, photoAndQuestionScroll, CARD_MARGIN, SPOTLIGHT_PAD } from "./practiceCard";
 
 /**
- * S19 (7 Nov 2026): the practice's card beside its target and never over it,
- * on screen at every size S16 checked: the five phone sizes and the four
- * laptop sizes.
+ * The practice's card beside its target and never over it, on screen at five
+ * phone sizes and four laptop sizes.
  */
 
 const PHONES = [
@@ -117,8 +116,8 @@ describe("placeCard", () => {
 });
 
 describe("placeCard next to something (touch, step 6)", () => {
-  // Measured in headless Chrome on 8 Nov 2026: the Add box button, the post's
-  // outline, the new box after Add box, and the card's size, at each phone size
+  // Measured in headless Chrome: the Add box button, the post's outline, the
+  // new box after Add box, and the card's size, at each phone size
   const box4 = ([l, t, r, b]) => rect(l, t, r - l, b - t);
   const MEASURED = [
     { viewport: PHONES[0], card: { width: 208, height: 180 }, addBox: [12, 229, 125, 273], post: [210, 121, 229, 189], box: [108, 136, 212, 198] },
@@ -175,7 +174,7 @@ describe("unionRect", () => {
   });
 });
 
-// 8 Nov 2026 (Rans): the screen dimmed but for what the step lights up, as the tour does
+// The screen dimmed but for what the step lights up, as the tour does
 describe("spotlightPath", () => {
   const cutOuts = (d) => d.split("M").filter(Boolean).length - 1;
 
@@ -194,7 +193,7 @@ describe("spotlightPath", () => {
     expect(cutOuts(spotlightPath([photo, rect(700, 100, 50, 50)], 800, 800))).toBe(2);
   });
 
-  // S23 B (12 Nov 2026): the white post and the new box beside it on a phone
+  // The white post and the new box beside it on a phone
   it("cuts out parts that overlap as one, so their overlap never fills back in", () => {
     const post = rect(257, 250, 21, 81);
     const box = rect(150, 260, 110, 70);
@@ -233,11 +232,11 @@ describe("centringScroll", () => {
   });
 });
 
-describe("placeCard at Step 1 on a phone, with the picture lit (S31)", () => {
-  // Measured in headless Chrome on the tutorial (17 Nov 2026): the picture
-  // without its black margins, Step 1's heading and line, its Yes, the
-  // Step 1 section in the answers sheet and the top bar. The card is the
-  // full-width one (cardWide), its line on two lines.
+describe("placeCard at Step 1 on a phone, with the picture lit", () => {
+  // Measured in headless Chrome on the tutorial: the picture without its
+  // black margins, Step 1's heading and line, its Yes, the Step 1 section in
+  // the answers sheet and the top bar. The card is the full-width one
+  // (cardWide), its line on two lines.
   const LAYOUTS = [
     {
       viewport: { width: 360, height: 740 },
@@ -286,7 +285,7 @@ describe("placeCard at Step 1 on a phone, with the picture lit (S31)", () => {
   });
 });
 
-describe("photoAndQuestionScroll (S31)", () => {
+describe("photoAndQuestionScroll", () => {
   const page = { viewportHeight: 720, maxScroll: 2000 };
 
   it("centres the photo and the question when both fit", () => {

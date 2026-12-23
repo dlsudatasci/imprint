@@ -9,7 +9,7 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-# Yarn only: yarn.lock is the lockfile, so an npm one is never committed (26 Oct 2026)
+# Yarn only: yarn.lock is the lockfile, so an npm one is never committed
 package-lock.json
 
 # testing
@@ -44,19 +44,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-
-
 # IDEs
 .idea/
 .vscode/
-.cursor/
-.claude/
-
-# Agents
-.agents/
-skills-lock.json
-
-# Spec and planning docs (local-only, not needed to run)
-IMPRINT_MASTER_PLAN.md
-IMPRINT_*_SPEC.md
-TESTING_SUMMARY.md

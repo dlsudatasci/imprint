@@ -126,7 +126,7 @@ describe("POST /api/auth/complete-profile", () => {
     expect(options.upsert).toBe(true);
   });
 
-  // The navbar's notifications show it (16 Oct 2026)
+  // The navbar's notifications show it
   it("adds Completed your profile to the activity feed, after the profile is saved, keeping the newest 100", async () => {
     const mocks = setupMocks();
     await handler(createMockReq({ body: validBody }), createMockRes());
@@ -148,8 +148,8 @@ describe("POST /api/auth/complete-profile", () => {
   });
 });
 
-// SIGNUP_ROLE server switch (6 Oct 2026): a Google user who completes the
-// profile before choosing a username creates the account here
+// SIGNUP_ROLE server switch: a Google user who completes the profile before
+// choosing a username creates the account here
 describe("POST /api/auth/complete-profile with SIGNUP_ROLE", () => {
   afterEach(() => vi.unstubAllEnvs());
 
@@ -176,8 +176,8 @@ describe("POST /api/auth/complete-profile with SIGNUP_ROLE", () => {
   });
 });
 
-// SIGNUP_PILOT server switch (S11, 23 Oct 2026): a Google user who completes
-// the profile before choosing a username creates the account here
+// SIGNUP_PILOT server switch: a Google user who completes the profile before
+// choosing a username creates the account here
 describe("POST /api/auth/complete-profile with SIGNUP_PILOT", () => {
   afterEach(() => vi.unstubAllEnvs());
 
@@ -213,8 +213,8 @@ describe("POST /api/auth/complete-profile with SIGNUP_PILOT", () => {
   });
 });
 
-// Email verification (S9): only a Google account is created here, and Google
-// has verified the address
+// Email verification: only a Google account is created here, and Google has
+// verified the address
 describe("POST /api/auth/complete-profile email verification", () => {
   it("creates the account confirmed, on insert only, so an existing account is never confirmed here", async () => {
     const mocks = setupMocks();

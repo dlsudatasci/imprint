@@ -23,7 +23,7 @@ const handler = async (req, res) => {
         return res.status(405).json({ message: `Method ${req.method} Not Allowed` });
     }
 
-    // Trimmed and lowercased, as register stores it (S9)
+    // Trimmed and lowercased, as register stores it
     const email = normalizeEmail(req.body.email);
 
     // Guard the type before touching string methods — a JSON body can send an

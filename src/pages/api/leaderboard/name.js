@@ -6,7 +6,7 @@ import { toUserId } from "@/util/leaderboard.mjs";
 
 /**
  * POST /api/leaderboard/name — a contributor's choice to show their username
- * on the leaderboard or a number instead (S32, 17 Nov 2026).
+ * on the leaderboard or a number instead.
  *
  * Body `{ show: true | false }`. Sets `users.leaderboardName` ("shown" or
  * "hidden") and `users.leaderboardChoiceAt`. Names are read fresh on every

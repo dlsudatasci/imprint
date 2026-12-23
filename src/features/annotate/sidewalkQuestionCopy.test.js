@@ -7,17 +7,15 @@ import { buildTourSteps } from "@/features/tutorial/tourSteps";
 import { GUIDE_COPY } from "@/features/contribute/help/guideCopy";
 import Step1Card from "@/ui/annotation-tool/Step1Card";
 
-// S12 (2 Nov 2026): the sidewalk question's wording, decided by Rans. The
-// list of its own was dropped the same day: a No is listed under Not
-// obstructions.
+// The sidewalk question's wording. A No is listed under Not obstructions.
 describe("SIDEWALK_QUESTION_COPY", () => {
   it("keeps the decided wording word for word", () => {
     expect(SIDEWALK_QUESTION_COPY.question).toBe("Is it on the sidewalk?");
     expect(SIDEWALK_QUESTION_COPY.incomplete).toBe("Please say whether each object is on the sidewalk.");
   });
 
-  // 13 Nov 2026: asked only once Step 1 says there is a sidewalk (S15), so
-  // it no longer says "or the path people walk on", which it did from 2 Nov
+  // Asked only once Step 1 says there is a sidewalk, so it does not say "or
+  // the path people walk on", which it did
   it("asks about the sidewalk only, never the path, wherever the question is quoted", () => {
     for (const line of [
       SIDEWALK_QUESTION_COPY.question,
@@ -31,8 +29,8 @@ describe("SIDEWALK_QUESTION_COPY", () => {
     expect(SIDEWALK_QUESTION_COPY.pathQuestion.after).toBe(" obstruct the path?");
   });
 
-  // S16 (3 Nov 2026): what counts as the path, in three lines, with Rans's
-  // rule on two sidewalks (only the nearest counts) as the third
+  // What counts as the path, in three lines, with the rule on two sidewalks
+  // (only the nearest counts) as the third
   it("says what counts as the path in three lines, the third the nearest-sidewalk rule", () => {
     expect(SIDEWALK_QUESTION_COPY.pathPoints).toEqual([
       "The path is the sidewalk, or any paved path made for walking.",
@@ -56,7 +54,7 @@ describe("SIDEWALK_QUESTION_COPY", () => {
     ]);
   });
 
-  // S17 (4 Nov 2026): the way back at the foot of the box panel
+  // The way back at the foot of the box panel
   it("names the way back to each question", () => {
     expect(SIDEWALK_QUESTION_COPY.backTo(1)).toBe("Back to Question 1");
     expect(SIDEWALK_QUESTION_COPY.backTo(2)).toBe("Back to Question 2");
@@ -81,7 +79,7 @@ describe("SIDEWALK_QUESTION_COPY", () => {
     for (const text of texts) expect(text).not.toMatch(/[—;]/);
   });
 
-  // Only a path (S15, 9 Nov 2026)
+  // Only a path
   it("words the path's one question, its way back and the Step 1 messages", () => {
     expect(`${SIDEWALK_QUESTION_COPY.pathQuestion.before}Tree${SIDEWALK_QUESTION_COPY.pathQuestion.after}`).toBe("Does Tree obstruct the path?");
     expect(SIDEWALK_QUESTION_COPY.backToQuestion).toBe("Back to the question");
@@ -91,9 +89,9 @@ describe("SIDEWALK_QUESTION_COPY", () => {
 
   it("is what the tour and the guide show, and Step 1's instructions keep the nearest-sidewalk rule", () => {
     for (const input of ["pointer", "touch"]) {
-      // Step 1 first from S15
+      // Step 1 first
       const [, check, path] = buildTourSteps(false, "objects", input);
-      // The tour says it as an instruction (Rans, 5 Nov 2026)
+      // The tour says it as an instruction
       expect(check.content).toContain(SIDEWALK_QUESTION_COPY.answerWhether);
       expect(SIDEWALK_QUESTION_COPY.answerWhether).toBe("Answer whether it's on the sidewalk.");
       expect(path.points).toEqual([...SIDEWALK_QUESTION_COPY.pathPoints]);
@@ -101,7 +99,7 @@ describe("SIDEWALK_QUESTION_COPY", () => {
     const guide = GUIDE_COPY.steps.flatMap((step) => step.paragraphs).join(" ");
     expect(guide).toContain(SIDEWALK_QUESTION_COPY.question);
     expect(GUIDE_COPY.steps.find((step) => step.id === "answer").pathPoints).toBe(SIDEWALK_QUESTION_COPY.pathPoints);
-    // Step 1's instructions name the questions by what they ask (Rans, 3 Nov 2026), with no numbers from S18, and the nearest-sidewalk rule
+    // Step 1's instructions name the questions by what they ask, with no numbers, and the nearest-sidewalk rule
     const card = renderToStaticMarkup(React.createElement(Step1Card, { photo: null, answers: null })).replace(/&#x27;/g, "'");
     expect(card).toContain("answer whether it's on the sidewalk and whether it's an obstruction. If the photo shows two sidewalks, only the one nearest you counts.");
   });
@@ -112,6 +110,6 @@ describe("SIDEWALK_QUESTION_COPY", () => {
     for (const text of [...tours, ...guide, ...Object.values(TRAY_COPY), ...Object.values(PEEK_TAG)]) {
       expect(text).not.toMatch(/walking path/i);
     }
-    // Neither the tour (S16b) nor the guide (Rans, 5 Nov 2026) names the lists' contents any more
+    // Neither the tour nor the guide names the lists' contents any more
   });
 });

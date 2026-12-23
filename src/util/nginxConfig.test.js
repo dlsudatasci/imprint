@@ -4,11 +4,10 @@ import { AUTH_COPY } from "@/features/auth/authCopy";
 import { TOO_MANY_ATTEMPTS_ERROR } from "@/features/auth/authResponse";
 
 /**
- * deploy/coolify/nginx.conf's request limit for sign-in, sign-up and password reset
- * (S8, 26 Oct 2026), read from the file. nginx itself is checked by hand on
- * staging (`nginx -t` and a curl loop, see "Rate limiting" in DEPLOYMENT.md);
- * this keeps the file saying what S8 decided: which paths are limited, which
- * never are, and what the forms are sent on a 429.
+ * deploy/coolify/nginx.conf's request limit for sign-in, sign-up and password
+ * reset, read from the file. nginx itself is checked by hand (see "Rate limiting"
+ * in DEPLOYMENT.md). This checks which paths are limited, which never are, and what
+ * the forms are sent on a 429.
  */
 const root = process.cwd();
 const conf = readFileSync(`${root}/deploy/coolify/nginx.conf`, "utf8");
@@ -88,7 +87,7 @@ const NEVER = [
   "/",
 ];
 
-describe("deploy/coolify/nginx.conf request limit (S8)", () => {
+describe("deploy/coolify/nginx.conf request limit", () => {
   it("declares the zone and the 429 status in the http context, before the server block", () => {
     const before = top.slice(0, top.findIndex((d) => d.words[0] === "server")).map((d) => d.words.join(" "));
     expect(before).toContain("limit_req_zone $binary_remote_addr zone=imprint_auth:10m rate=10r/m");
@@ -148,7 +147,7 @@ describe("deploy/coolify/nginx.conf request limit (S8)", () => {
     expect(existsSync(`${root}/src/pages/api/auth/[...nextauth].js`)).toBe(true);
   });
 
-  // S13: room for the app's response headers, a safety margin for the login cookie
+  // Room for the app's response headers, a safety margin for the login cookie
   it("gives the app's response headers room, for the whole server", () => {
     const lines = server.map((d) => d.words.join(" "));
     expect(lines).toContain("proxy_buffer_size 16k");

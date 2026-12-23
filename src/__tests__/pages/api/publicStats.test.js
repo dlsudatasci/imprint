@@ -91,7 +91,7 @@ describe("GET /api/publicStats", () => {
     expect(JSON.stringify(aggregateCalls)).not.toContain("isObstruction");
   });
 
-  // 22 Oct 2026: 5 is Easily accessible, rows from before turned round in the database
+  // 5 is Easily accessible, and older rows are turned round in the database
   it("averages Accessible to Me on the scale where higher is better", async () => {
     const mockDb = setupMockDb();
     await handler(createMockReq({ method: "GET", query: {} }), createMockRes());

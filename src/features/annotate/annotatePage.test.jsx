@@ -4,11 +4,11 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { writeSession, writeTutorialFlag, readSessionData, readTutorialFlag, readCurrentCount, readReachedCount, writeReachedCount, SESSION_KEYS } from "@/util/sessionCache";
 
-vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "authenticated", data: { user: { username: "rans" } } }) }));
+vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "authenticated", data: { user: { username: "ana" } } }) }));
 vi.mock("next/router", () => ({ default: { reload: vi.fn() } }));
 vi.mock("@/ui/page", () => ({ default: ({ children }) => <div>{children}</div> }));
 vi.mock("@/features/layout/contentSkeleton", () => ({ default: () => <p>loading</p> }));
-// The picker's and the form's props, for the session started in place (S16)
+// The picker's and the form's props, for the session started in place
 const seen = vi.hoisted(() => ({ picker: null, form: null }));
 vi.mock("@/features/annotate/selection", () => ({
   default: (props) => {
@@ -30,8 +30,8 @@ import AnnotatePage from "@/pages/contribute/annotate";
 
 /**
  * The annotate page checks the phone's saved copy of a session against the
- * server's on a cold visit (23 Oct 2026): a phone left overnight held a copy
- * of a session that was no longer the account's, and Next was refused.
+ * server's on a cold visit: a phone left overnight held a copy of a session
+ * that was no longer the account's, and Next was refused.
  */
 const batch = (...ids) => ({ imgRecords: ids.map((_id, i) => ({ _id, imageID: i + 1 })), isAnnotator: true });
 let host;
@@ -130,7 +130,7 @@ describe("the tutorial's practice photos", () => {
   });
 });
 
-// The suggestion threshold τ comes with the batch (S2, 29 Oct 2026)
+// The suggestion threshold τ comes with the batch
 describe("the batch's suggestion threshold", () => {
   it("is passed to the form from the saved batch", async () => {
     writeSession({ total: 2, current: 1, data: { ...batch("a", "b"), tau: 0.38 } });
@@ -145,7 +145,7 @@ describe("the batch's suggestion threshold", () => {
   });
 });
 
-// S16 (3 Nov 2026): Start Session shows image 1 without reloading the page
+// Start Session shows image 1 without reloading the page
 describe("a session started from the picker", () => {
   it("shows the form on image 1 of the served count, with no reload, no second annotationGet and no cold-visit check", async () => {
     window.scrollTo = vi.fn();
@@ -176,7 +176,7 @@ describe("a session started from the picker", () => {
   });
 });
 
-// 6 Nov 2026: the progress strip opens any image up to the furthest reached
+// The progress strip opens any image up to the furthest reached
 describe("the furthest image reached", () => {
   it("is passed to the form from the saved copy, after going back", async () => {
     writeSession({ total: 3, current: 1, data: batch("a", "b", "c"), reached: 3 });

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { SESSION_CHANGED_CODES, isSessionChanged, batchIds, sameBatch, cachedSessionCheck, batchModelVersions } from "./sessionSync";
 import { DEFAULT_MODEL_VERSION } from "./annotationGet";
 
-// 23 Oct 2026: a phone left overnight held a copy of a session that was no longer current
+// A phone left overnight holds a copy of a session that is no longer current
 const batch = (...ids) => ({ imgRecords: ids.map((_id, i) => ({ _id, imageID: i + 1 })) });
 
 describe("sameBatch", () => {
@@ -49,7 +49,7 @@ describe("cachedSessionCheck", () => {
   });
 });
 
-// S34 (19 Nov 2026): a session left open across a prediction update
+// A session left open across a prediction update
 describe("cachedSessionCheck after a prediction update", () => {
   const versioned = (...pairs) => ({ imgRecords: pairs.map(([_id, modelVersion], i) => ({ _id, imageID: i + 1, ...(modelVersion ? { modelVersion } : {}) })) });
   const server = (...pairs) => ({ isExistingSession: true, ...versioned(...pairs) });
@@ -79,7 +79,7 @@ describe("isSessionChanged", () => {
   it("reads the codes annotationSubmit sends", () => {
     expect(isSessionChanged({ code: SESSION_CHANGED_CODES.noSession })).toBe(true);
     expect(isSessionChanged({ code: SESSION_CHANGED_CODES.otherSession })).toBe(true);
-    // S34: the photo's suggestions were updated after the page loaded them
+    // The photo's suggestions were updated after the page loaded them
     expect(SESSION_CHANGED_CODES.modelUpdated).toBe("MODEL_UPDATED");
     expect(isSessionChanged({ code: "MODEL_UPDATED" })).toBe(true);
     expect(isSessionChanged({ message: "Invalid sidewalk width value." })).toBe(false);

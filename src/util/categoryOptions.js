@@ -6,9 +6,9 @@ import { TAXONOMY_CATEGORIES } from "@/util/taxonomy";
  * build their list from CATEGORY_OPTIONS, so the dropdown cannot drift from the
  * taxonomy.
  *
- * "Car" covers every motor vehicle with four or more wheels (decided 4 Oct
- * 2026). The label is just "Car" (6 Oct 2026). The rule is shown in the
- * annotators' "What to Box" list instead. The stored value stays "car".
+ * "Car" covers every motor vehicle with four or more wheels. The label is
+ * just "Car". The rule is shown in the annotators' "What to Box" list
+ * instead. The stored value stays "car".
  */
 const LABELS = {
   bench: "Bench",
@@ -36,11 +36,11 @@ export const CATEGORY_OPTIONS = Object.freeze(
 );
 
 /**
- * The category option a value names, or null (S20, 7 Nov 2026): the value
- * itself (`utility_post`), its label in any case ("Utility Post", "utility
- * post") or the value with spaces for underscores. The box panel turns such a
- * value into the option's value when it opens, and answerSignature reads both
- * as one category, so a category written two ways is not a change.
+ * The category option a value names, or null: the value itself
+ * (`utility_post`), its label in any case ("Utility Post", "utility post") or
+ * the value with spaces for underscores. The box panel turns such a value
+ * into the option's value when it opens, and answerSignature reads both as
+ * one category, so a category written two ways is not a change.
  */
 export function matchCategory(value) {
   if (typeof value !== "string" || !value) return null;

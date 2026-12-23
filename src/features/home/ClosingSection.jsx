@@ -6,10 +6,10 @@ import { CLOSING_COPY as COPY } from "./closingCopy";
 /**
  * The end of the landing page, after the task preview: the way in.
  *
- * One plain card (Rans, 15 Oct 2026, replacing the "Sidewalk conditions in
- * Metro Manila" and "What your work goes toward" sections that sat here): the
- * heading and its line, and the button beside them on a laptop, under them on
- * a phone. Border-led, no shadow (design system D6), nothing else.
+ * One plain card (replacing the "Sidewalk conditions in Metro Manila" and
+ * "What your work goes toward" sections that sat here): the heading and its
+ * line, and the button beside them on a laptop, under them on a phone.
+ * Border-led, no shadow, nothing else.
  *
  * The button reads Start volunteering for visitors and Go to your dashboard
  * for anyone signed in. Nothing shows while the session is still loading, so

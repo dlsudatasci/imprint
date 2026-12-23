@@ -17,7 +17,7 @@ describe("PROFILE_QUESTIONS", () => {
     }
   });
 
-  it("asks the temporary mobility question with the wording decided in methodology 7b", () => {
+  it("asks the temporary mobility question with the agreed wording", () => {
     expect(PROFILE_QUESTIONS.temporaryMobility.label).toBe(
       "Are you currently experiencing any temporary condition that affects how you walk?"
     );

@@ -22,10 +22,10 @@ vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { usernam
 import AnnotateForm, { KEEP_FOCUS_KEY } from "./index";
 
 /**
- * The phone screen (12 Oct 2026): the site's navbar and footer are hidden, the
- * photo can go full screen on phones and tablets (never with a mouse), a phone
- * held sideways gets a way into full screen, and the tutorial's top bar has a
- * tour button.
+ * The phone screen: the site's navbar and footer are hidden, the photo can go
+ * full screen on phones and tablets (never with a mouse), a phone held
+ * sideways gets a way into full screen, and the tutorial's top bar has a tour
+ * button.
  */
 let root;
 let host;
@@ -109,8 +109,7 @@ describe("the phone screen and the site chrome", () => {
 });
 
 describe("the full-screen photo", () => {
-  // Tablets from later on 12 Oct 2026, which have the sheet layout either way
-  // up. Never with a mouse: the desktop tool is as it was.
+  // Tablets, which have the sheet layout either way up. Never with a mouse.
   it("is offered on a phone and on a tablet either way up, all in the sheet layout, and not with a mouse", () => {
     for (const [width, height] of [[390, 844], [820, 1180], [1180, 820], [1366, 1024]]) {
       const chrome = { hidden: false, setHidden: vi.fn() };
@@ -227,7 +226,7 @@ describe("the full-screen photo", () => {
     expect(document.body.textContent).toContain("Turn your phone sideways for a bigger photo.");
   });
 
-  // 12 Oct 2026: the tutorial holds its tour while the photo is full screen
+  // The tutorial holds its tour while the photo is full screen
   it("tells the page when full screen starts and ends, once each, and never on the way in", async () => {
     device({ width: 390, height: 844 });
     const onFocusChange = vi.fn();

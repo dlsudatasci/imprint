@@ -14,7 +14,7 @@ import {
   sendVerificationEmail,
 } from "./verificationEmail";
 
-// The verification mail (S9, decided 21 Oct 2026)
+// The verification mail
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => vi.unstubAllEnvs());
 
@@ -43,12 +43,12 @@ describe("the link", () => {
 describe("the mail", () => {
   it("is titled Confirm your email for IMPRINT and carries the link in the button, the fallback and the text", () => {
     const url = "https://imprint.example.org/verify-email?token=t&email=x%40y.z";
-    const mail = buildVerificationMail({ to: "x@y.z", username: "rans_test", url, from: "imprint@example.com" });
+    const mail = buildVerificationMail({ to: "x@y.z", username: "ana_test", url, from: "imprint@example.com" });
     expect(mail.subject).toBe("Confirm your email for IMPRINT");
     expect(mail.to).toBe("x@y.z");
     expect(mail.from).toBe('"Imprint Support" <imprint@example.com>');
     expect(mail.html).toContain('href="https://imprint.example.org/verify-email?token=t&amp;email=x%40y.z"');
-    expect(mail.html).toContain("Hello rans_test,");
+    expect(mail.html).toContain("Hello ana_test,");
     expect(mail.text).toContain(url);
   });
 
@@ -59,7 +59,7 @@ describe("the mail", () => {
   });
 
   it("has no em dashes or semicolons in its words", () => {
-    const words = Object.values(VERIFY_EMAIL_COPY).map((v) => (typeof v === "function" ? v("rans") : v));
+    const words = Object.values(VERIFY_EMAIL_COPY).map((v) => (typeof v === "function" ? v("ana") : v));
     for (const s of words) expect(s).not.toMatch(/[—;]/);
     expect(VERIFY_EMAIL_COPY.body).toContain("24 hours");
   });
@@ -68,7 +68,7 @@ describe("the mail", () => {
     vi.stubEnv("EMAIL_SERVICE", "gmail");
     vi.stubEnv("EMAIL_USER", "imprint@example.com");
     vi.stubEnv("EMAIL_PASS", "app-password");
-    await sendVerificationEmail({ to: "x@y.z", username: "rans_test", token: "t0k" });
+    await sendVerificationEmail({ to: "x@y.z", username: "ana_test", token: "t0k" });
     expect(mockCreateTransport).toHaveBeenCalledWith({
       service: "gmail",
       auth: { user: "imprint@example.com", pass: "app-password" },

@@ -2,15 +2,14 @@ import { IconButton } from "@/ui";
 import { PauseIcon, StopIcon, HelpIcon } from "@/ui/icons";
 
 /**
- * The top of the annotation screen on phones and tablets (contributors, 9 Oct
- * 2026, IMPRINT_contributor_mobile.md section 4.2), in place of the progress
- * strip and the big "Sidewalk #n" title: which image this is, a thin bar for
- * the share of the session done, and Pause and Stop, which open the same
- * dialogs as on the desktop.
+ * The top of the annotation screen on phones and tablets, in place of the
+ * progress strip and the big "Sidewalk #n" title: which image this is, a thin
+ * bar for the share of the session done, and Pause and Stop, which open the
+ * same dialogs as on the desktop.
  *
- * In the tutorial it also has a ? button (12 Oct 2026) that shows the step's
- * tour again, since the touch tours have no beacons to tap, and from S30 (14
- * Nov 2026) on every photo of a contributor's session.
+ * It also has a ? button that shows the step's tour again, since the touch
+ * tours have no beacons to tap: in the tutorial, and on every photo of a
+ * contributor's session.
  */
 export default function MobileTopBar({ current, total, onPause, onStop, onShowTour, tourButton = null, isTutorial = false }) {
   const done = total > 0 ? Math.min(1, Math.max(0, (current - 1) / total)) : 0;
@@ -37,7 +36,7 @@ export default function MobileTopBar({ current, total, onPause, onStop, onShowTo
           </div>
         </div>
         {onShowTour && (
-          // The tutorial's first image: the same ?, which does the practice again (S19)
+          // The tutorial's first image: the same ?, which does the practice again
           <IconButton aria-label={tourButton?.title ?? "Show the tour"} title={tourButton?.title ?? "Show the tour"} onClick={onShowTour}>
             <HelpIcon size={20} />
           </IconButton>

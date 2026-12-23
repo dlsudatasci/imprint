@@ -1,32 +1,30 @@
 /**
  * GET /api/admin/quality/reference-performance — per-contributor accuracy on
- * reference images, scored against the whole annotation team (Option B,
- * decided 2 Oct 2026, pipeline_methodology.md 7l).
+ * reference images, scored against the whole annotation team.
  *
  * For each reference image the annotators' answers (Image.referenceGroundTruth,
  * one entry per annotator, the latest if there are several) are merged into one
  * answer key: an object counts when more than half of the annotators boxed it.
  * Contributors' boxes and categories are scored against that key (precision,
  * recall, F1). Their obstruction, severity and scene answers are compared with
- * each annotator in turn and averaged. Until 2 Oct 2026 this compared every
- * contributor with the first annotator's answers only.
+ * each annotator in turn and averaged.
  *
  * Boxes under the minimum size (about 20 by 20 pixels at the model's 640 pixel
- * size, the retraining export's rule) are left out on both sides from 6 Oct
- * 2026, so the image's width and height are loaded. answerKey.boxesBelowMinimumSize
- * counts the annotator boxes left out.
+ * size, the retraining export's rule) are left out on both sides, so the image's
+ * width and height are loaded. answerKey.boxesBelowMinimumSize counts the annotator
+ * boxes left out.
  *
- * Recall counts only the answer-key objects within each contributor's task
- * from 8 Nov 2026 (S21, pipeline_methodology.md 7x): those overlapping a
- * suggestion the contributor was shown, and those most of their annotators
- * said obstruct. Precision still counts every box, and F1 comes from the two.
- * The response says so with recallRule: "in-task". Per contributor it sums
- * inTaskObjects, outOfTaskObjects, truePositivesOutOfTask (boxes that matched
- * an object outside the task, counted for precision only),
- * imagesWithoutInTaskObjects (recall and F1 null there) and
- * suggestionsWithoutInitialState (suggestions saved before S5, matched by
- * their own box). answerKey.objectsMostlyObstructing counts the objects most
- * annotators said obstruct, which does not depend on the contributor.
+ * Recall counts only the answer-key objects within each contributor's task:
+ * those overlapping a suggestion the contributor was shown, and those most of
+ * their annotators said obstruct. Precision still counts every box, and F1
+ * comes from the two. The response says so with recallRule: "in-task". Per
+ * contributor it sums inTaskObjects, outOfTaskObjects, truePositivesOutOfTask
+ * (boxes that matched an object outside the task, counted for precision
+ * only), imagesWithoutInTaskObjects (recall and F1 null there) and
+ * suggestionsWithoutInitialState (older suggestions saved without
+ * initialState, matched by their own box). answerKey.objectsMostlyObstructing
+ * counts the objects most annotators said obstruct, which does not depend on
+ * the contributor.
  */
 import { requireAdmin } from "@/util/adminAuth";
 import { ObjectId } from "mongodb";

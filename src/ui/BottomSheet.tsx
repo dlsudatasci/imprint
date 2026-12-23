@@ -2,10 +2,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { snapPoints, clampSheet, nearestSnap, springStep, SNAP_ORDER } from "./sheetSnap";
 
 /**
- * The answers sheet on phones and tablets (contributors, 9 Oct 2026,
- * IMPRINT_contributor_mobile.md section 4.4), like the card in Grab's booking
- * screen: the photo fills the screen above it and stays usable, and the sheet
- * is pulled up to show more.
+ * The answers sheet on phones and tablets: the photo fills the screen above
+ * it and stays usable, and the sheet is pulled up to show more.
  *
  * Written here rather than taken from a library: it must not be modal, and it
  * shares the screen with the photo's own touch handling. vaul is built on a
@@ -22,23 +20,23 @@ import { snapPoints, clampSheet, nearestSnap, springStep, SNAP_ORDER } from "./s
  * the photo's canvas is not rebuilt during a drag. No animation with reduced
  * motion.
  *
- * From 21 Oct 2026 it moves like a sheet on iOS (apple-design): it follows the
- * finger 1:1, a release lands where its speed carries it, and it gets there on
- * a critically damped spring that starts at the finger's speed, instead of a
- * fixed 200 ms slide. It can be grabbed again mid-way and follows the finger
- * from where it is on the screen. It never rests higher than its content needs
- * (sheetSnap.js), and the content shows as it is pulled up.
+ * It moves like a sheet on iOS: it follows the finger 1:1, a release lands
+ * where its speed carries it, and it gets there on a critically damped spring
+ * that starts at the finger's speed, instead of a fixed 200 ms slide. It can
+ * be grabbed again mid-way and follows the finger from where it is on the
+ * screen. It never rests higher than its content needs (sheetSnap.js), and the
+ * content shows as it is pulled up.
  *
- * `compact` is the sheet under the full-screen photo (12 Oct 2026): at rest
- * only the handle shows, and the footer comes up with the sheet. The same
- * elements in the same places, so nothing is rebuilt when it changes.
+ * `compact` is the sheet under the full-screen photo: at rest only the handle
+ * shows, and the footer comes up with the sheet. The same elements in the
+ * same places, so nothing is rebuilt when it changes.
  *
  * Only the body scrolls (`data-sheet-scroll`). The container clips the sheet
  * while it is slid down, and must never scroll itself: a browser asked to
  * bring something into view scrolls a hidden-overflow box too, which shifted
- * the whole screen and left it shifted (found 12 Oct 2026). So it uses
- * `overflow: clip`, which cannot be scrolled, with `hidden` for browsers
- * without it, and is marked `data-no-scroll` for the caller's guard.
+ * the whole screen and left it shifted. So it uses `overflow: clip`, which
+ * cannot be scrolled, with `hidden` for browsers without it, and is marked
+ * `data-no-scroll` for the caller's guard.
  */
 
 export type SheetSnap = "collapsed" | "half" | "full" | "panel";
@@ -306,8 +304,8 @@ export default function BottomSheet({ id, snap, onSnapChange, header, children, 
       <div
         ref={footerRef}
         inert={footerAway}
-        // Nothing in it (a box open on the first photo, 28 Oct 2026): not
-        // shown, so it measures 0 and the sheet's points leave it out
+        // Nothing in it (a box open on the first photo): not shown, so it
+        // measures 0 and the sheet's points leave it out
         className={`absolute inset-x-0 bottom-0 z-20 pointer-events-auto bg-surface border-t border-line px-4 pt-3${footer ? "" : " hidden"}`}
         style={{
           paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))",

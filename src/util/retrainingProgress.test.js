@@ -7,11 +7,11 @@ vi.mock("next-auth/next", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/pages/api/auth/[...nextauth]", () => ({ authOptions: {} }));
 
 /**
- * S26 (12 Nov 2026): the counting moved out of /api/admin/retraining so the
- * retraining-ready email reads the same numbers. The route's own tests cover
- * the counting rules unchanged.
+ * The counting moved out of /api/admin/retraining so the retraining-ready
+ * email reads the same numbers. The route's own tests cover the counting
+ * rules unchanged.
  */
-describe("retrainingProgress module (S26)", () => {
+describe("retrainingProgress module", () => {
   it("is what the admin route still exports", () => {
     expect(route.RETRAINING_INCREMENT).toBe(RETRAINING_INCREMENT);
     expect(route.INITIAL_MODEL_VERSION).toBe(INITIAL_MODEL_VERSION);

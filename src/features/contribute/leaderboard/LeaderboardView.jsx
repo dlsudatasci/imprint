@@ -77,9 +77,9 @@ function Row({ row, as: Tag = "li" }) {
 }
 
 /**
- * The leaderboard page's content (S32, 17 Nov 2026): the top 20 contributors
- * by photos annotated properly, the viewer's own place, and their choice to
- * show their username or a number.
+ * The leaderboard page's content: the top 20 contributors by photos annotated
+ * properly, the viewer's own place, and their choice to show their username
+ * or a number.
  *
  * Everything comes from GET /api/leaderboard. `you` is null for an admin, who
  * sees the board alone. A contributor who has never chosen (`nameChoice`
@@ -198,12 +198,12 @@ export default function LeaderboardView() {
               </div>
             )}
 
-            {/* The way to a better place (Rans, 17 Nov 2026): a small card
-                like the one that ends the landing page (ClosingSection), the
-                words on the left and the button beside them, under them on a
-                phone. Someone on the board has finished a session, so the
-                button starts one. Someone not yet on it goes to the
-                dashboard, which shows their next step. */}
+            {/* The way to a better place: a small card like the one that ends
+                the landing page (ClosingSection), the words on the left and
+                the button beside them, under them on a phone. Someone on the
+                board has finished a session, so the button starts one.
+                Someone not yet on it goes to the dashboard, which shows their
+                next step. */}
             {you && (
               <section
                 aria-labelledby="leaderboard-nudge-title"

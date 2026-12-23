@@ -3,11 +3,11 @@ import nodemailer from "nodemailer";
 import { VERIFY_LINK_TTL_MS } from "@/util/validators/emailVerification.mjs";
 
 /**
- * The verification mail (S9), server side only: the token, its hash, the link
- * and the message. Built like the password reset in forgot-password.js: 32
- * random bytes go in the link and only their SHA-256 is stored, so anyone able
- * to read the users collection still cannot confirm an address with it. The
- * link is built from NEXTAUTH_URL, never from the request's Host header.
+ * The verification mail, server side only: the token, its hash, the link and
+ * the message. Built like the password reset in forgot-password.js: 32 random
+ * bytes go in the link and only their SHA-256 is stored, so anyone able to
+ * read the users collection still cannot confirm an address with it. The link
+ * is built from NEXTAUTH_URL, never from the request's Host header.
  *
  * The rules (expiry, resend wait, the gate) are in
  * src/util/validators/emailVerification.mjs.

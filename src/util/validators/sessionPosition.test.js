@@ -3,7 +3,7 @@ import { capPosition, completedCount, sessionTotal, wasSent } from "./sessionPos
 import { leaveAction } from "@/util/imageNavigation";
 import { reachedCountOf } from "./annotationGet";
 
-// S20 (7 Nov 2026): the server never stores a position past the next unfinished photo
+// The server never stores a position past the next unfinished photo
 describe("capPosition", () => {
   const session = { total: 10, completedCount: 6 };
 

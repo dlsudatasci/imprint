@@ -11,8 +11,8 @@ import {
 import { initialSidewalkState, sidewalkReducer } from "./sidewalkEditor";
 
 /**
- * The Sidewalk step's drawing tools (13 Oct 2026): only the ones that apply
- * to what the annotator is doing are shown.
+ * The Sidewalk step's drawing tools: only the ones that apply to what the
+ * annotator is doing are shown.
  */
 const at = { imageWidth: 640, imageHeight: 360, tolerance: 0 };
 const run = (state, ...actions) => actions.reduce((s, action) => sidewalkReducer(s, { ...at, ...action }), state);

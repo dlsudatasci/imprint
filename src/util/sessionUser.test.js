@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { ObjectId } from "mongodb";
 import { SESSION_USER_FIELDS, NEVER_IN_SESSION, toSessionUser, withoutPrivateFields } from "./sessionUser";
 
-/** The login cookie's copy of a person (S13, 26 Oct 2026). */
+/** The login cookie's copy of a person. */
 describe("sessionUser", () => {
   it("lists the fields the app reads, and none it must never send", () => {
     expect([...SESSION_USER_FIELDS].sort()).toEqual([
@@ -18,12 +18,12 @@ describe("sessionUser", () => {
   it("keeps only the listed fields, with _id as a string", () => {
     const id = new ObjectId("6ac4cfd8d52b60835699bbc4");
     const out = toSessionUser({
-      _id: id, username: "rans_test", email: "r@example.com", role: "user", age: "20-24",
+      _id: id, username: "ana_test", email: "r@example.com", role: "user", age: "20-24",
       hashedPassword: "$2b$10$x", activities: [{ activity: "x" }], isPilot: true, totalAnnotations: 40,
       emailVerifiedAt: null, isProfileIncomplete: false,
     });
     expect(out).toEqual({
-      _id: "6ac4cfd8d52b60835699bbc4", username: "rans_test", email: "r@example.com", role: "user",
+      _id: "6ac4cfd8d52b60835699bbc4", username: "ana_test", email: "r@example.com", role: "user",
       emailVerifiedAt: null, isProfileIncomplete: false,
     });
   });

@@ -1,10 +1,10 @@
 import { Card, Badge } from "@/ui";
 
 /**
- * The suggestion threshold τ on the admin Retraining tab (S2, 29 Oct 2026):
- * the value in use, the detector it was chosen for, when, and its validation
- * precision and recall. With nothing stored it says the default is in use.
- * `tau` is tauSummary's shape (validators/tauSetting.mjs).
+ * The suggestion threshold τ on the admin Retraining tab: the value in use,
+ * the detector it was chosen for, when, and its validation precision and
+ * recall. With nothing stored it says the default is in use. `tau` is
+ * tauSummary's shape (validators/tauSetting.mjs).
  */
 export default function TauCard({ tau }) {
   if (!tau) return null;

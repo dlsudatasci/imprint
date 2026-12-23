@@ -16,8 +16,8 @@ import { needsEmailVerification } from "@/util/validators/emailVerification.mjs"
 const COPY = AUTH_COPY.checkEmail;
 
 /**
- * "Check your inbox" (S9), where a new password account lands after signing
- * up, and where the dashboard and the annotate page send a contributor whose
+ * "Check your inbox", where a new password account lands after signing up,
+ * and where the dashboard and the annotate page send a contributor whose
  * email address is not confirmed yet. It names the address, sends a new link
  * (/api/auth/resend-verification, at most one per five minutes), and offers
  * the dashboard: the tutorial, the profile and the guide stay open while the
@@ -46,7 +46,7 @@ export default function CheckEmail({ email = null, confirmed = false }) {
     try {
       const r = await fetch("/api/auth/resend-verification", { method: "POST" });
       const data = await readJson(r);
-      // A 429 is the five-minute wait (the app's message) or the request limit (S8)
+      // A 429 is the five-minute wait (the app's message) or the request limit
       const message = isRateLimited(r) ? rateLimitMessage(data) : data.message || COPY.offline;
       setResend({ busy: false, message, ok: r.ok });
     } catch {

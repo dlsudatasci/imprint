@@ -23,7 +23,7 @@ import * as THREE from 'three';
 import CrayonFilters from './CrayonFilters';
 import { quietClockDeprecation } from '@/util/threeConsole';
 
-// Before the <Canvas> below mounts and fiber makes its THREE.Clock (26 Oct 2026)
+// Before the <Canvas> below mounts and fiber makes its THREE.Clock
 quietClockDeprecation();
 
 /**

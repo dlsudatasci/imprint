@@ -11,10 +11,9 @@ import {
 } from "./milestones.js";
 
 /**
- * The distance ladder (recalibrated 17 Oct 2026, IMPRINT_dashboard_audit.md).
- * chapter_5.tex: early milestones are attainable at the volume a typical
- * contributor is projected to reach. chapter_4.tex projects about 40 photos
- * each, and the deployment pool holds 675.
+ * The distance ladder: early milestones are attainable at the volume a
+ * typical contributor is projected to reach, about 40 photos each, and the
+ * deployment pool holds 675.
  */
 const PROJECTED_PHOTOS = 40;
 const POOL_SIZE = 675;
@@ -90,7 +89,7 @@ describe("getCrossedMilestone", () => {
   });
 });
 
-describe("previousMilestone and stepProgress (17 Oct 2026)", () => {
+describe("previousMilestone and stepProgress", () => {
   it("measure each step of the ladder on its own", () => {
     expect(previousMilestone(0)).toBeNull();
     expect(stepProgress(0)).toBe(0);

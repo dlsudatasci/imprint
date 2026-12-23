@@ -1,5 +1,5 @@
 /**
- * Which way Step 2's numbered answers run (22 Oct 2026).
+ * Which way Step 2's numbered answers run.
  *
  * Until 22 Oct 2026 the first answer was the best one and was stored as 1:
  * Accessible to Me ran 1 Easily accessible to 5 Not accessible, Surface
@@ -22,15 +22,15 @@
  * through toCurrentScale, so old and new rows agree. The database is a
  * testing one, so old rows are left as they are rather than rewritten.
  *
- * S15 (9 Nov 2026) renames the answers and changes what is asked, now Step 3
- * (validators/sceneQuestions.mjs): no_sidewalk and walkability are no longer
- * asked (whether there is a sidewalk is Step 1, hasSidewalk), surfaceCondition
- * keeps its name and its 1 to 3 scale with redefined answers (Broken, Cracked,
- * Intact), and overallAccessibility its 1 to 5 scale as Ease of Navigation.
- * Three fields are added: surfaceEvenness (1 to 3, born higher is better, so
- * never in SCENE_SCALE_TOP and never turned round), surfaceType (a word) and
- * roadBarrier (true or false), which flipAnswer leaves as they are. The labels
- * above are kept as history.
+ * The later scene questions rename the answers and change what is asked, now
+ * Step 3 (validators/sceneQuestions.mjs): no_sidewalk and walkability are no
+ * longer asked (whether there is a sidewalk is Step 1, hasSidewalk),
+ * surfaceCondition keeps its name and its 1 to 3 scale with redefined answers
+ * (Broken, Cracked, Intact), and overallAccessibility its 1 to 5 scale as Ease
+ * of Navigation. Three fields are added: surfaceEvenness (1 to 3, born higher
+ * is better, so never in SCENE_SCALE_TOP and never turned round), surfaceType
+ * (a word) and roadBarrier (true or false), which flipAnswer leaves as they
+ * are. The labels above are kept as history.
  */
 export const SCENE_SCALE = 2;
 

@@ -1,5 +1,5 @@
 /**
- * Rules for the admin Accounts tab (/api/admin/accounts), decided 1 Oct 2026.
+ * Rules for the admin Accounts tab (/api/admin/accounts).
  *
  * An admin can list every account, switch a person between contributor and
  * annotator, and delete an account with everything it recorded (the consent form,
@@ -81,9 +81,9 @@ export function roleUpdate(role, now = new Date()) {
 
 /**
  * One row of the Accounts table. isPilot is true only for an account created
- * while SIGNUP_PILOT=true (S11, see newAccountRole.js), which the tab marks with
- * a Pilot badge. emailVerified is whether the address is confirmed (S9,
- * emailVerifiedAt set).
+ * while SIGNUP_PILOT=true (see newAccountRole.js), which the tab marks with a
+ * Pilot badge. emailVerified is whether the address is confirmed
+ * (emailVerifiedAt set).
  */
 export function summarizeAccount(user, annotationCount = 0, actorId = null, hasActiveSession = false) {
   const role = roleOf(user);

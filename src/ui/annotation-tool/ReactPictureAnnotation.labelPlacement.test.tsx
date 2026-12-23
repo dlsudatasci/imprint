@@ -7,12 +7,11 @@ import { placeLabel } from "./Shape";
 import { writeSession } from "@/util/sessionCache";
 
 /**
- * Box names on the photo do not cover each other (17 Oct 2026, apple-design
- * check). Each name was painted at its box's top-left corner as the box was
- * drawn, so boxes side by side painted their names over each other ("Car #1"
- * read "r #1" on a phone). Names are now placed first, in the lists' order,
- * and a name that would cover an earlier one moves down below it, inside its
- * own box.
+ * Box names on the photo do not cover each other. Each name was painted at
+ * its box's top-left corner as the box was drawn, so boxes side by side
+ * painted their names over each other ("Car #1" read "r #1" on a phone).
+ * Names are now placed first, in the lists' order, and a name that would
+ * cover an earlier one moves down below it, inside its own box.
  */
 type Shape = { getAnnotationData(): { id: string }; paint: (...args: unknown[]) => unknown };
 type Tool = { shapes: Shape[]; selectBoxById(id: string): void; onShapeChange(): void; onClose(): void };
@@ -132,8 +131,8 @@ describe("names on the photo", () => {
     for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) expect(overlap(placed[i], placed[j])).toBe(false);
   });
 
-  // From S17 (4 Nov 2026) the open box is the only one on the photo, so the
-  // names are compared once it closes, drawn in the new order
+  // The open box is the only one on the photo, so the names are compared once
+  // it closes, drawn in the new order
   it("stay where they are when a box is clicked, though the drawing order changes", () => {
     const tool = mount();
     const before = nameSpots(tool);

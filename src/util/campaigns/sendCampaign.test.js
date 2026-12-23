@@ -6,8 +6,8 @@ import { hasUnreadMessage } from "@/util/notifications.mjs";
 import { trayEntries } from "@/features/navbarMain/navCopy";
 
 /**
- * The campaign sender (S29, 16 Nov 2026), on an in-memory database and a fake
- * transport: no test sends a real email.
+ * The campaign sender, on an in-memory database and a fake transport: no test
+ * sends a real email.
  */
 const NOW = new Date("2026-11-16T01:30:00Z");
 const HOUR = 60 * 60 * 1000;
@@ -25,7 +25,7 @@ const contributor = (n, extra = {}) => ({
   activities: [],
   ...extra,
 });
-const admin = { _id: oid(900), role: "admin", username: "rans-admin", email: "rans@example.org", emailVerifiedAt: ago(500), createdAt: ago(900) };
+const admin = { _id: oid(900), role: "admin", username: "ana-admin", email: "ana@example.org", emailVerifiedAt: ago(500), createdAt: ago(900) };
 
 let transport;
 let sleep;
@@ -94,7 +94,7 @@ describe("sendCampaign, preview", () => {
   it("writes exactly two bell messages, both to the admin and both starting [Preview], and no send record or telemetry", async () => {
     const users = [contributor(1), contributor(2), { ...admin, activities: [{ tag: "register", activity: "Registered to Imprint", date: ago(900) }] }];
     const { db, collections } = setup(users);
-    await run(db, { mode: "preview", previewTo: "rans-admin" });
+    await run(db, { mode: "preview", previewTo: "ana-admin" });
     const adminFeed = collections.users.rows.find((u) => u.role === "admin").activities;
     const messages = adminFeed.filter((a) => a.tag === "message");
     expect(messages).toEqual([
@@ -109,7 +109,7 @@ describe("sendCampaign, preview", () => {
 
   it("gives the admin the bell's dot for the preview messages", async () => {
     const { db, collections } = setup([{ ...admin, notificationsSeenAt: ago(1) }]);
-    await run(db, { mode: "preview", previewTo: "rans-admin" });
+    await run(db, { mode: "preview", previewTo: "ana-admin" });
     const row = collections.users.rows[0];
     expect(hasUnreadMessage(row.activities, row.notificationsSeenAt)).toBe(true);
     expect(trayEntries(row.activities, row.notificationsSeenAt).unread.map((m) => m.title)).toEqual([
@@ -121,11 +121,11 @@ describe("sendCampaign, preview", () => {
   it("sends both variants to the admin with [Preview], and answers previewSent and previewBell", async () => {
     const users = [contributor(1), admin];
     const { db, collections } = setup(users);
-    const result = await run(db, { mode: "preview", previewTo: "rans-admin" });
+    const result = await run(db, { mode: "preview", previewTo: "ana-admin" });
     expect(result).toEqual({ ok: true, campaign: "welcome-nudge", mode: "preview", previewSent: 2, previewBell: 2 });
     expect(transport.sendMail).toHaveBeenCalledTimes(2);
     const mails = transport.sendMail.mock.calls.map(([m]) => m);
-    expect(mails.map((m) => m.to)).toEqual(["rans@example.org", "rans@example.org"]);
+    expect(mails.map((m) => m.to)).toEqual(["ana@example.org", "ana@example.org"]);
     expect(mails.map((m) => m.subject)).toEqual(["[Preview] Your first sidewalk is waiting on Imprint", "[Preview] One step left to start on Imprint"]);
     // The stop link is real, signed for the admin
     for (const m of mails) expect(m.text).toContain(`u=${admin._id}`);

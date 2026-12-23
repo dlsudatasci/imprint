@@ -1,11 +1,11 @@
 /**
- * The suggestion threshold τ (S2, 29 Oct 2026).
+ * The suggestion threshold τ.
  *
  * "A configurable threshold, τ, on the detection model's confidence score
- * determines which candidate objects are presented" (chapter_4.tex line 180),
- * chosen on the validation-set precision-recall curve at precision 0.80 (D7).
- * Every box with confidence 0.1 or more is stored and only those at or above
- * τ are shown (D8), so τ is a setting, not a constant in the browser bundle.
+ * determines which candidate objects are presented", chosen on the
+ * validation-set precision-recall curve at precision 0.80. Every box with
+ * confidence 0.1 or more is stored and only those at or above τ are shown, so
+ * τ is a setting, not a constant in the browser bundle.
  *
  * It is one document in the `settings` collection, versioned with the
  * detector and shown on the admin Retraining tab:
@@ -13,14 +13,13 @@
  *   { _id: "tau", value, modelVersion, chosenAt, validationPrecision, validationRecall }
  *
  * written only by scripts/set-tau.mjs, which logs TAU_CHANGED. With no valid
- * document the threshold is 0.5, as it was before.
+ * document the threshold is 0.5.
  *
  * Each session keeps the τ it started with (`tau` on the session document),
- * so a batch shows the same suggestions from its first image to its last,
- * and annotationSubmit checks against what was shown. A new session reads the
+ * so a batch shows the same suggestions from its first image to its last, and
+ * annotationSubmit checks against what was shown. A new session reads the
  * stored value, so changing it changes what new sessions show, with no
- * deploy. Sessions started before 29 Oct 2026 have no `tau` and use the
- * stored value.
+ * deploy. Older sessions have no `tau` and use the stored value.
  *
  * `.mjs` with no `@/` imports, because the script imports it directly with
  * Node. Tests import it normally.

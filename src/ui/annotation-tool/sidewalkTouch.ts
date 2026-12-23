@@ -1,8 +1,7 @@
 import { TOUCH_SLOP_PX, type Point } from "./touchGesture";
 
 /**
- * Touch and pen gestures in the annotators' Sidewalk step (12 Oct 2026,
- * IMPRINT_mobile_followup.md section 5.5).
+ * Touch and pen gestures in the annotators' Sidewalk step.
  *
  * A pure reducer in the style of touchGesture.ts, which is for boxes. The tool
  * works out what a press landed on, passes it in with the press, and carries

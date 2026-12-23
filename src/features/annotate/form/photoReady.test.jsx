@@ -25,10 +25,9 @@ vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { usernam
 import AnnotateForm, { PHOTO_READY_FALLBACK_MS } from "./index";
 
 /**
- * The current photo first (S16, 3 Nov 2026): on a laptop the progress strip
- * holds the thumbnails of the images still to come until the photo is on
- * screen, or for 4 seconds if it never is, and then the next two photos are
- * fetched.
+ * The current photo first: on a laptop the progress strip holds the
+ * thumbnails of the images still to come until the photo is on screen, or for
+ * 4 seconds if it never is, and then the next two photos are fetched.
  */
 const images = Array.from({ length: 5 }, (_, i) => ({ imageID: `I${i + 1}`, url: `/corpus-images/${i + 1}.jpg`, annotationList: [] }));
 let root;

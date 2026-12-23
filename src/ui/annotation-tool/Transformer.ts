@@ -2,14 +2,14 @@ import { IShape, IShapeBase, boxStrokeColor } from "./Shape";
 import { pickCorner, markCorners, TOUCH_HANDLE_HIT_PX, TOUCH_HANDLE_DOT_PX } from "./touchGeometry";
 
 /**
- * The mouse's round handles (Rans, 5 Nov 2026), CSS px: a 6 px dot, smaller
- * than a finger's 10 px, grabbed within 7 px of its centre so the whole dot
- * can be grabbed (the square was 10 stage px, about 4 to 6 CSS px either side).
+ * The mouse's round handles, CSS px: a 6 px dot, smaller than a finger's 10 px,
+ * grabbed within 7 px of its centre so the whole dot can be grabbed (the square
+ * was 10 stage px, about 4 to 6 CSS px either side).
  */
 export const MOUSE_HANDLE_DOT_PX = 6;
 export const MOUSE_HANDLE_HIT_PX = 7;
 
-/** "mouse": eight round handles (square until 5 Nov 2026). "touch": four round corner handles (9 Oct 2026). */
+/** "mouse": eight round handles. "touch": four round corner handles. */
 export type TransformerMode = "mouse" | "touch";
 
 export interface ITransformer {
@@ -40,15 +40,15 @@ export interface ITransformer {
  * Handle positions are recalculated from the box on every read rather than
  * stored, so they follow it as it moves.
  *
- * In touch mode (9 Oct 2026) there are four round handles at the corners
- * instead, sized in CSS px so a finger can grab them at any zoom: a 10 px dot
- * with a 22 px reach. The touch gesture moves a corner itself (moveCorner in
+ * In touch mode there are four round handles at the corners instead, sized in
+ * CSS px so a finger can grab them at any zoom: a 10 px dot with a 22 px
+ * reach. The touch gesture moves a corner itself (moveCorner in
  * touchGeometry.ts). A rejected box gets no handles, since it cannot move.
  *
- * From 5 Nov 2026 (Rans) the mouse's eight handles look like the touch ones,
- * white dots ringed in the box's colour with a soft shadow, in place of the
- * dark squares, smaller (MOUSE_HANDLE_DOT_PX) and still eight, so one side can
- * be dragged on its own.
+ * The mouse's eight handles look like the touch ones, white dots ringed in the
+ * box's colour with a soft shadow, in place of the dark squares, smaller
+ * (MOUSE_HANDLE_DOT_PX) and still eight, so one side can be dragged on its
+ * own.
  */
 export default class Transformer implements ITransformer {
   private readonly shape: IShape;
@@ -104,9 +104,9 @@ export default class Transformer implements ITransformer {
   };
 
   /**
-   * Where the handle being dragged is now, image px, for the magnifier
-   * (10 Oct 2026). Read from the box as it is, so it follows the resize. Null
-   * when no handle is being dragged.
+   * Where the handle being dragged is now, image px, for the magnifier. Read
+   * from the box as it is, so it follows the resize. Null when no handle is
+   * being dragged.
    */
   public activeHandlePoint = () => {
     const handle = this.getAllCentersTable()[this.currentNodeCenterIndex];

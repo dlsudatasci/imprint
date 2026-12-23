@@ -4,9 +4,9 @@ import { RectShape, defaultShapeStyle, drawnBoxStyle } from "./Shape";
 import { TOUCH_HANDLE_DOT_PX } from "./touchGeometry";
 
 /**
- * A box's handles (Rans, 5 Nov 2026): on the desktop the mouse's eight
- * handles are white dots ringed in the box's colour, as the touch corners
- * are, in place of the dark squares, and the whole dot can be grabbed.
+ * A box's handles: on the desktop the mouse's eight handles are white dots
+ * ringed in the box's colour, as the touch corners are, in place of the dark
+ * squares, and the whole dot can be grabbed.
  */
 type Op = { op: string; [key: string]: unknown };
 
@@ -44,7 +44,7 @@ const paint = (transformer: Transformer) => {
   return ops;
 };
 
-describe("the mouse's handles (5 Nov 2026)", () => {
+describe("the mouse's handles", () => {
   it("are eight white dots ringed in the box's colour, at the corners and the edges' middles, and no squares", () => {
     const ops = paint(new Transformer(box(), 1, "mouse", 1));
     expect(ops.filter((o) => o.op === "fillRect")).toHaveLength(0);
@@ -79,7 +79,7 @@ describe("the mouse's handles (5 Nov 2026)", () => {
   });
 });
 
-describe("the touch handles, as they were (9 Oct 2026)", () => {
+describe("the touch handles, as they were", () => {
   it("are four white corner dots, 10 px, ringed 2.5 px, and none on a rejected box", () => {
     const ops = paint(new Transformer(box(), 1, "touch", 1));
     const arcs = ops.filter((o) => o.op === "arc");

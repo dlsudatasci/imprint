@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { writeSession, writeTutorialFlag, readSessionData, readTutorialFlag, readReachedCount, writeReachedCount } from "@/util/sessionCache";
 import { syncCachedSession } from "./syncCachedSession";
 
-// 27 Oct 2026: the dashboard and navbar trusted a saved copy of a session finished on another device
+// The dashboard and navbar must not trust a saved copy of a session finished on another device
 const batch = (...ids) => ({ imgRecords: ids.map((_id) => ({ _id })) });
 const server = (body, ok = true) => { globalThis.fetch = vi.fn(async () => ({ ok, json: async () => body })); };
 
@@ -33,7 +33,7 @@ describe("syncCachedSession", () => {
     expect(readTutorialFlag()).toBe(false);
   });
 
-  // 6 Nov 2026: the furthest image reached comes with the replacing session, never the old one's
+  // The furthest image reached comes with the replacing session, never the old one's
   it("takes the furthest image reached from the replacing session", async () => {
     writeReachedCount(2);
     server({ isExistingSession: true, currentCount: 1, reachedCount: 3, ...batch("c", "d", "e") });

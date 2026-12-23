@@ -8,10 +8,10 @@ import SessionSizeOptions, { SESSION_PICKER_COPY } from "@/features/annotate/Ses
 export const PICKER_STAGE = Object.freeze({ width: 800, height: 500 });
 
 /**
- * On a phone (23 Oct 2026), the size a phone shows the picker at, scaled to
- * fit its frame. Under 640 px the real picker (selection.jsx) is a different
- * layout: two cards a row, Cancel above Start, both full width. The card is
- * about 760 px tall there, so the picture is 360 by 800 (its frame 9 by 20).
+ * On a phone, the size a phone shows the picker at, scaled to fit its frame.
+ * Under 640 px the real picker (selection.jsx) is a different layout: two
+ * cards a row, Cancel above Start, both full width. The card is about 760 px
+ * tall there, so the picture is 360 by 800 (its frame 9 by 20).
  */
 export const PICKER_PHONE_STAGE = Object.freeze({ width: 360, height: 800 });
 /** Under this width the real picker is its phone layout (Tailwind's `sm`) */
@@ -21,16 +21,16 @@ export const PICKER_PHONE_QUERY = "(max-width: 639.98px)";
 export const PICKER_STILL_SELECTED = 10;
 
 /**
- * The annotation guide's picture for "Start a session" (16 Oct 2026): the
- * session picker as a contributor sees it, built from the picker's own words
- * and size cards (SessionSizeOptions), with 10 chosen. The landing page's
- * preview starts inside the tool, so it has no picture of this step.
+ * The annotation guide's picture for "Start a session": the session picker as
+ * a contributor sees it, built from the picker's own words and size cards
+ * (SessionSizeOptions), with 10 chosen. The landing page's preview starts
+ * inside the tool, so it has no picture of this step.
  *
  * Laid out at a fixed size and scaled to its frame, like the preview. On a
- * phone (23 Oct 2026, IMPRINT_guide_touch_stills.md) it is the picker as a
- * phone shows it, in an upright frame: before, the laptop picture was shrunk
- * to about half size and showed the laptop layout. Decorative: inert and
- * hidden from screen readers, since the guide's text says what it shows.
+ * phone it is the picker as a phone shows it, in an upright frame: before,
+ * the laptop picture was shrunk to about half size and showed the laptop
+ * layout. Decorative: inert and hidden from screen readers, since the guide's
+ * text says what it shows.
  */
 export default function SessionPickerStill() {
   const frameRef = useRef(null);

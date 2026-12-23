@@ -10,7 +10,7 @@ import { connectToDatabase } from "@/util/mongodb";
 import { getServerSession } from "next-auth/next";
 import handler from "@/pages/api/notifications/seen.js";
 
-/** POST /api/notifications/seen (S29, 16 Nov 2026): opening the bell marks its messages read. */
+/** POST /api/notifications/seen: opening the bell marks its messages read. */
 let users;
 beforeEach(() => {
   vi.clearAllMocks();

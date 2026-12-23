@@ -15,7 +15,7 @@ function setupAdminMocks({ sessions = [], annotators = [] } = {}) {
 
   const usersCol = createMockCollection({
     findOne: vi.fn().mockResolvedValue({ _id: new ObjectId(MOCK_USER_ID), role: "admin" }),
-    // The annotator accounts (S22)
+    // The annotator accounts
     find: vi.fn().mockReturnValue({ toArray: vi.fn().mockResolvedValue(annotators) }),
   });
 
@@ -34,8 +34,8 @@ function setupAdminMocks({ sessions = [], annotators = [] } = {}) {
         { _id: "active", count: 5 },
       ]),
     }),
-    // The completed sessions the average duration reads (S22). The mock
-    // ignores the query, so every session given comes back.
+    // The completed sessions the average duration reads. The mock ignores the
+    // query, so every session given comes back.
     find: vi.fn().mockReturnValue({ toArray: vi.fn().mockResolvedValue(sessions) }),
   });
 
@@ -125,9 +125,9 @@ describe("GET /api/admin/stats", () => {
     expect(res._json.abandonmentRate).toBe(15);
   });
 
-  // S22 (9 Nov 2026): from the sessions collection, not SESSION_COMPLETE
-  // telemetry, which nothing writes
-  describe("average session duration (S22)", () => {
+  // From the sessions collection, not SESSION_COMPLETE telemetry, which
+  // nothing writes
+  describe("average session duration", () => {
     const at = (minutes) => new Date(Date.UTC(2026, 10, 9, 8, minutes));
     const run = async (options) => {
       const mocks = setupAdminMocks(options);

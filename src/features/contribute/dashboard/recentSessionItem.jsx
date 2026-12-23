@@ -6,54 +6,48 @@ import { chartColumns, chartSummary, MAX_CHART_COLUMNS } from "./sessionChart";
  * One row in the dashboard's session history.
  *
  * Renders two ways. A finished session shows its results: an obstruction
- * chart and the average Ease of Navigation answer ("Accessible to Me" before
- * S15, the same field). The active session shows
- * how far it got and a link back into it.
+ * chart and the average Ease of Navigation answer (once called "Accessible to
+ * Me", the same field). The active session shows how far it got and a link
+ * back into it.
  *
  * There is at most one active session, and /api/recentSessions puts it first.
  *
- * Audited 17 Oct 2026 (IMPRINT_dashboard_audit.md):
+ * What each part says:
  * - The chart counted every box ruled on, No and Not an object included. It
  *   now counts obstructions, boxes answered Yes (countObstructions).
- * - "Avg Score" did not say which question it averaged, and on a scale where
- *   1 is best the number read backwards. It is now "Ease of navigation" (S15,
- *   "Accessible to me" before) with the nearest answer word ("Slightly
- *   obstructed"), still color-coded
- *   (chapter_5.tex).
+ * - "Ease of navigation" says which question it averages, with the nearest
+ *   answer word ("Slightly obstructed"), still color-coded.
  * - The active row repeated the page's own Resume and Stop buttons. It now
  *   shows its progress and a Resume link. Stopping is done once, at the top
  *   of the page, behind a confirmation.
  * - Dates in Philippine time, city names as people write them, labels in
  *   sentence case, thumbnails decorative.
  *
- * Laid out again 22 Oct 2026 (dataviz and apple-design passes):
+ * How it is laid out:
  * - The cities are named ("Makati, San Juan and 2 more"), the whole list on
  *   hover. It said "Several cities".
- * - The chart says what it counts in words (SessionChart). It was five
- *   averaged columns. Then (Rans) compact again, as before: a column a photo
- *   up to ten, ten groups past that, in the middle of a plot ten columns
- *   wide, and no Photo 1 to Photo n under it.
+ * - The chart says what it counts in words (SessionChart). It is compact: a
+ *   column a photo up to ten, ten groups past that, in the middle of a plot
+ *   ten columns wide, and no Photo 1 to Photo n under it.
  * - Five thumbnails from 1024 px, four on a phone or tablet, the +n counting the rest.
  * - Accessible to me only when the list has it (`showAccess`): annotators
  *   answer no scene-level questions, so it was an empty column beside every
  *   one of their sessions. Then the chart takes its space. A session without
  *   it, in a list with it, says why.
  * - The chart (10 rem) and the answer (8 rem) keep the same width down the list.
- * - Ease of navigation runs 1 Fully obstructed to 5 Unobstructed, higher is
- *   better from 22 Oct 2026 (validators/sceneScale.mjs), so the darkest tile is the highest.
+ * - Ease of navigation runs 1 Fully obstructed to 5 Unobstructed, higher is better
+ *   (validators/sceneScale.mjs), so the darkest tile is the highest.
  *
- * Proportioned 22 Oct 2026 (Rans: the thumbnails and Accessible to me looked
- * small beside the chart, and out of line with it): the thumbnails up to 72
- * px (92 looked daunting on a laptop) and Accessible to me's tile 64 px on
- * the chart's baseline. Each column is a label (the date level with
- * "Obstructions found" and "Accessible to me", those two centred), the 72 px
- * picture, then a caption under it: the cities under the thumbnails, the
- * total under the chart, the answer word under the number, so nothing hangs
- * below the rest. Side by side
- * from 768 px, as on a laptop (four thumbnails and a +n on a tablet, sharing
- * the row where 72 px do not fit); on
- * a phone Accessible to me beside the chart, under the thumbnails, the chart
- * as wide as is left (its columns a little thinner on a 360 px phone).
+ * Proportions: the thumbnails up to 72 px (92 looked daunting on a laptop)
+ * and Accessible to me's tile 64 px on the chart's baseline. Each column is a
+ * label (the date level with "Obstructions found" and "Accessible to me",
+ * those two centred), the 72 px picture, then a caption under it: the cities
+ * under the thumbnails, the total under the chart, the answer word under the
+ * number, so nothing hangs below the rest. Side by side from 768 px, as on a
+ * laptop (four thumbnails and a +n on a tablet, sharing the row where 72 px
+ * do not fit); on a phone Accessible to me beside the chart, under the
+ * thumbnails, the chart as wide as is left (its columns a little thinner on a
+ * 360 px phone).
  */
 
 // The chart's plot and Accessible to me's tile sit in a 72 px band, their
@@ -182,14 +176,14 @@ function SessionChart({ counts }) {
 }
 
 /**
- * The average Ease of Navigation answer (S15, Accessible to Me before): the number on its color, and the
- * answer word nearest it under it, both centred in the column.
+ * The average Ease of Navigation answer: the number on its color, and the answer word nearest it
+ * under it, both centred in the column.
  */
 function Access({ averageScore }) {
   const numericScore = parseFloat(averageScore);
   const has = averageScore != null && numericScore > 0;
   const word = has ? accessWord(numericScore) : null;
-  // 5 is Unobstructed and 1 Fully obstructed, so higher is better (22 Oct 2026, S15)
+  // 5 is Unobstructed and 1 Fully obstructed, so higher is better
   let scoreClass = "bg-surface-subtle text-subtle";
   if (has && numericScore >= 4) scoreClass = "bg-primary text-white";
   else if (has && numericScore >= 2.5) scoreClass = "bg-primary-100 text-primary";

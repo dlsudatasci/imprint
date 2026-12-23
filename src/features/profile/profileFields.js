@@ -8,17 +8,14 @@ import { DEMOGRAPHIC_ALLOWLISTS, DEMOGRAPHIC_FIELDS } from "@/util/validators/co
  * (DEMOGRAPHIC_ALLOWLISTS in src/util/validators/completeProfile.js), and the
  * request body is built by buildProfileBody from the same field list, so the form
  * cannot silently leave out a field the server requires. That happened with
- * temporaryMobility, which the server required from 29 Sep 2026 while the form
- * never asked it, so no new profile could be saved.
+ * temporaryMobility, which the server required while the form never asked it, so
+ * no new profile could be saved.
  *
- * Wording (30 Sep to 1 Oct 2026):
+ * Wording:
  *   - frequentlyWalkedCities matches the manuscript's "cities frequently walked in"
  *     (the old wording asked which cities people "want to help us assess").
  *   - walkingFrequency asks about walking for any purpose, matching the
- *     manuscript's "walking and commuting frequency" and the classifier-feature
- *     rationale in pipeline_methodology.md 7c (the old wording asked only about
- *     exercise or leisure).
- *   - temporaryMobility uses the wording decided in pipeline_methodology.md 7b.
+ *     thesis's "walking and commuting frequency", not only exercise or leisure.
  */
 export const PROFILE_QUESTIONS = Object.freeze({
   frequentlyWalkedCities: {

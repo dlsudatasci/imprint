@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { ObjectId } from "mongodb";
 import { annotatorIdForms, completedSessionQuery, averageSessionDurationMs } from "./sessionDuration.js";
 
-// S22 (9 Nov 2026): the admin page's average session duration, from the
-// sessions collection, contributors' completed sessions only
+// The admin page's average session duration, from the sessions collection,
+// contributors' completed sessions only
 const at = (minutes) => new Date(Date.UTC(2026, 10, 9, 8, minutes));
 const session = (userId, status, startMin, endMin) => ({
   userId,

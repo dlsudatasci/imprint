@@ -9,11 +9,10 @@ import { spotlightPath, SPOTLIGHT_PAD } from "./practiceCard";
 import { SCENE_KEYS, emptySceneLevel } from "@/util/validators/sceneQuestions.mjs";
 
 /**
- * The practice's guide (S19), from Rans's review on 8 Nov 2026: the screen
- * dimmed but for the lit part, as the tour does, the page held still on a
- * laptop while it runs, and the card with its check mark. jsdom lays nothing
- * out, so where things go is checked in practiceCard.test.js and in the
- * browser.
+ * The practice's guide: the screen dimmed but for the lit part, as the tour
+ * does, the page held still on a laptop while it runs, and the card with its
+ * check mark. jsdom lays nothing out, so where things go is checked in
+ * practiceCard.test.js and in the browser.
  */
 beforeAll(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -59,7 +58,7 @@ describe("the practice's guide", () => {
     expect(path.getAttribute("fill-rule")).toBe("evenodd");
     expect(path.getAttribute("fill")).toBe("rgba(0, 0, 0, 0.5)");
     expect(path.style.pointerEvents).toBe("auto");
-    // S23 B: a finger on the dark part never zooms or scrolls the page
+    // A finger on the dark part never zooms or scrolls the page
     expect(path.style.touchAction).toBe("none");
     expect(layer().querySelector("svg").getAttribute("class")).toMatch(/(^|\s)touch-none(\s|$)/);
     expect(layer().querySelector("svg").getAttribute("aria-hidden")).toBe("true");
@@ -186,7 +185,7 @@ describe("Step 3's questions", () => {
   });
 });
 
-// S23 B (12 Nov 2026): on a phone the screen goes dark but for what the step lights
+// On a phone the screen goes dark but for what the step lights
 describe("the spotlight on the sheet layout", () => {
   const placed = [];
   afterEach(() => {
@@ -231,7 +230,7 @@ describe("the spotlight on the sheet layout", () => {
   });
 });
 
-describe("the photo lit with the question it is asked with (S31)", () => {
+describe("the photo lit with the question it is asked with", () => {
   const placed = [];
   let scrollTo;
   afterEach(() => {

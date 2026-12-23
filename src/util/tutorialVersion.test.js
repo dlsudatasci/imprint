@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { tutorialImageCount, tutorialVersionFor, TUTORIAL_IMAGE_COUNTS, TUTORIAL_VERSIONS, FINISH_TUTORIAL_LABEL } from "./tutorialVersion";
 import TUTORIAL_IMAGES from "@/data/tutorialImages";
 
-// S30 (14 Nov 2026): a one-photo tutorial for contributors
+// A one-photo tutorial for contributors
 describe("the tutorial's length and version", () => {
   it("is one photo, version 2, for contributors, and three photos, version 1, for annotators", () => {
     expect(tutorialImageCount()).toBe(1);

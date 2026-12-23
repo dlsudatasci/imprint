@@ -1,13 +1,11 @@
 /**
- * The admin page's average session duration (S22, 9 Nov 2026).
+ * The admin page's average session duration.
  *
- * Until S22 the page averaged `sessionDurationMs` over SESSION_COMPLETE
- * telemetry, which nothing writes: a finished session is logged as
- * SESSION_END with no duration. So the figure was always empty. It is now
- * read from the sessions collection: a completed session's length is from
- * `createdAt` (annotationGet, when the batch is drawn) to `completedAt`
- * (annotationComplete, when it is marked completed). A session missing
- * either time is left out.
+ * The telemetry cannot give this: a finished session is logged as SESSION_END
+ * with no duration. So it is read from the sessions collection: a completed
+ * session's length is from `createdAt` (annotationGet, when the batch is
+ * drawn) to `completedAt` (annotationComplete, when it is marked completed).
+ * A session missing either time is left out.
  *
  * Contributors only. A session's record has no role, so annotators are
  * left out by their user ids, read from `users` (role "annotator"), in both

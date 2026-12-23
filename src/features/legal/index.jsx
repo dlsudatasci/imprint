@@ -9,9 +9,8 @@ import { Container, cn } from "@/ui";
  * moving between them. Add any future legal page here too rather than giving it
  * a layout of its own.
  *
- * Redesigned 16 Oct 2026 (apple-design, IMPRINT_public_redesign.md): a plain
- * reading column on the page ground instead of a card, so the text is the
- * page. A segmented control switches between the two documents, the title
+ * A plain reading column on the page ground instead of a card, so the text is
+ * the page. A segmented control switches between the two documents, the title
  * is the page's h1, and each section's heading is an h2 with space above it,
  * so the page reads as one document and its outline is real.
  */

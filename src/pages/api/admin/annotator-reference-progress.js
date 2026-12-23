@@ -4,7 +4,7 @@
  *
  * Returns the total reference image count and per-annotator completion
  * counts, sorted by percentage descending. Shown at the top of the admin
- * Quality tab (8 Oct 2026).
+ * Quality tab.
  *
  * A reference image counts once per annotator, however many completed
  * annotation rows they have for it: the rows are grouped by annotator and image

@@ -7,7 +7,7 @@ import AccountsTab from "./AccountsTab";
 
 /**
  * The admin Accounts tab's notices and badges for the two sign-up switches:
- * SIGNUP_ROLE (6 Oct 2026) and SIGNUP_PILOT (S11, 23 Oct 2026).
+ * SIGNUP_ROLE and SIGNUP_PILOT.
  */
 
 const ROLE_NOTICE = "New sign-ups become annotators. Set SIGNUP_ROLE back before contributors open.";
@@ -33,7 +33,7 @@ function row(overrides) {
 }
 
 const ACCOUNTS = [
-  row({ id: "a".repeat(24), username: "francis", role: "admin", roleLabel: "Admin", isSelf: true, editable: false }),
+  row({ id: "a".repeat(24), username: "admin_one", role: "admin", roleLabel: "Admin", isSelf: true, editable: false }),
   row({ id: "c".repeat(24), username: "pilot_one", isPilot: true }),
   row({ id: "d".repeat(24), username: "pilot_two", isPilot: true, role: "annotator", roleLabel: "Annotator" }),
   row({ id: "e".repeat(24), username: "annotator_one", role: "annotator", roleLabel: "Annotator" }),
@@ -71,7 +71,7 @@ describe("the Accounts tab's Pilot badge", () => {
     for (const username of ["pilot_one", "pilot_two"]) {
       expect(pilotBadges(rowOf(el, username))).toHaveLength(1);
     }
-    for (const username of ["francis", "annotator_one", "contributor_one"]) {
+    for (const username of ["admin_one", "annotator_one", "contributor_one"]) {
       expect(pilotBadges(rowOf(el, username))).toHaveLength(0);
     }
   });
@@ -83,7 +83,7 @@ describe("the Accounts tab's Pilot badge", () => {
   });
 
   it("shows no badge when the server sends no isPilot", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a row from before S11
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a row without isPilot
     const accounts = ACCOUNTS.map(({ isPilot, ...rest }) => rest);
     const el = await mount({ accounts, signupRole: "user" });
     expect(pilotBadges(el)).toHaveLength(0);
@@ -125,7 +125,7 @@ describe("the Accounts tab's sign-up notices", () => {
   });
 });
 
-// Email verification (S9, decided 21 Oct 2026)
+// Email verification
 describe("the Accounts tab's email state", () => {
   const badgeIn = (el, username) =>
     [...rowOf(el, username).querySelectorAll("td")[1].querySelectorAll("span")].map((b) => b.textContent.trim());
@@ -133,7 +133,7 @@ describe("the Accounts tab's email state", () => {
   it("says whether each account's address is confirmed, under the address", async () => {
     const el = await mount({ accounts: ACCOUNTS, signupRole: "user", signupPilot: false });
     expect(badgeIn(el, "contributor_one")).toEqual(["Not confirmed"]);
-    for (const username of ["francis", "pilot_one", "annotator_one"]) {
+    for (const username of ["admin_one", "pilot_one", "annotator_one"]) {
       expect(badgeIn(el, username)).toEqual(["Confirmed"]);
     }
   });

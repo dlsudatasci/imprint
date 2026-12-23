@@ -1,20 +1,17 @@
 import { useEffect, useState } from "react";
 
 /**
- * Which layout the annotation tool uses (9 Oct 2026,
- * IMPRINT_contributor_mobile.md section 4.1), for both roles (annotators from
- * 12 Oct 2026). The sheet layout (the photo fills the screen and the answers
- * sit in a bottom sheet) under 1024 CSS px wide, and on every phone and tablet
- * whatever its width. The desktop layout from 1024 px with a mouse or trackpad
- * as the primary pointer.
+ * Which layout the annotation tool uses, for both roles. The sheet layout (the
+ * photo fills the screen and the answers sit in a bottom sheet) under 1024 CSS
+ * px wide, and on every phone and tablet whatever its width. The desktop
+ * layout from 1024 px with a mouse or trackpad as the primary pointer.
  *
- * Before 12 Oct 2026 the layout went by width alone, so an iPad was the sheet
- * layout upright and the desktop layout sideways, with touch added to it: two
- * tools on one device, and a tutorial with its beacons over a touch screen.
- * Now a device with a finger as its primary pointer is the sheet layout either
- * way up. A laptop with a touch screen has a mouse or trackpad as its primary
- * pointer and keeps the desktop layout, where a finger on the photo still
- * works.
+ * By width alone, an iPad would be the sheet layout upright and the desktop
+ * layout sideways, with touch added to it: two tools on one device, and a
+ * tutorial with its beacons over a touch screen. Now a device with a finger as
+ * its primary pointer is the sheet layout either way up. A laptop with a touch
+ * screen has a mouse or trackpad as its primary pointer and keeps the desktop
+ * layout, where a finger on the photo still works.
  */
 
 /** The widest the sheet layout goes with a mouse, CSS px */

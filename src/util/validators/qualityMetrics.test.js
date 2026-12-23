@@ -126,7 +126,7 @@ describe("computeObstructionAgreement", () => {
     expect(result.rate).toBeNull();
   });
 
-  it("compares only pairs where both sides answered Yes or No (4 Oct 2026)", () => {
+  it("compares only pairs where both sides answered Yes or No", () => {
     const pairs = [
       { predicted: { obstructs: true }, groundTruth: { obstructs: true } },
       { predicted: { obstructs: false }, groundTruth: { obstructs: null } },
@@ -184,8 +184,8 @@ describe("computeSeverityMAE", () => {
   });
 });
 
-// S15 (9 Nov 2026): Step 1 as its own field, then each of the six questions
-// both people answered
+// Step 1 as its own field, then each of the six questions both people
+// answered
 describe("computeSceneLevelAgreement", () => {
   const sidewalk = { sidewalkWidth: "two_people", overallAccessibility: 3, surfaceEvenness: 3, surfaceType: "concrete", surfaceCondition: 2, roadBarrier: false };
   const path = { sidewalkWidth: null, overallAccessibility: 3, surfaceEvenness: 2, surfaceType: null, surfaceCondition: null, roadBarrier: null };
@@ -308,7 +308,7 @@ describe("detectDegenerateFlags", () => {
     expect(flags.some((f) => f.type === "identical_scene_ratings")).toBe(true);
   });
 
-  it("flags identical Step 1 and scene answers, and not when only Step 1 varies (S15)", () => {
+  it("flags identical Step 1 and scene answers, and not when only Step 1 varies", () => {
     const same = makeAnnotations(12).map((a) => ({ ...a, hasSidewalk: true }));
     expect(detectDegenerateFlags(same, []).some((f) => f.type === "identical_scene_ratings")).toBe(true);
     const varied = same.map((a, i) => ({ ...a, hasSidewalk: i % 2 === 0 }));
@@ -318,7 +318,7 @@ describe("detectDegenerateFlags", () => {
     expect(detectDegenerateFlags(barrier, []).some((f) => f.type === "identical_scene_ratings")).toBe(false);
   });
 
-  it("does not flag identical scene ratings when only the sidewalk width varies (2 Oct 2026)", () => {
+  it("does not flag identical scene ratings when only the sidewalk width varies", () => {
     const widths = ["one_person", "two_people", "three_or_more"];
     const annotations = makeAnnotations(12).map((a, i) => ({
       ...a,
@@ -339,7 +339,7 @@ describe("detectDegenerateFlags", () => {
     const annotations = Array.from({ length: 12 }, (_, i) => ({
       selectedObjectsID: [{ obstructs: i % 2 === 0, severity: (i % 5) + 1 }],
       newObjects: [],
-      // A path every third image (S15), its four sidewalk-only answers null
+      // A path every third image, its four sidewalk-only answers null
       hasSidewalk: i % 3 !== 0,
       sceneLevel: {
         sidewalkWidth: i % 3 === 0 ? null : "two_people",
@@ -390,7 +390,7 @@ describe("not-an-object exclusion", () => {
         { comment: "not_an_object", obstructs: false },
       ],
       newObjects: [],
-      // A path every third image (S15), its four sidewalk-only answers null
+      // A path every third image, its four sidewalk-only answers null
       hasSidewalk: i % 3 !== 0,
       sceneLevel: {
         sidewalkWidth: i % 3 === 0 ? null : "two_people",
@@ -443,10 +443,10 @@ describe("computePairwiseAgreement", () => {
   });
 });
 
-// 22 Oct 2026: Step 2 runs worst to best. A row without sceneScale 2 was
-// answered the other way round, and is compared as the same answer turned round
+// The scene answers run worst to best. A row without sceneScale 2 was answered
+// the other way round, and is compared as the same answer turned round
 describe("scene answers on two scales", () => {
-  // surfaceEvenness was never on the old scale, so it is never turned round (S15)
+  // surfaceEvenness was never on the old scale, so it is never turned round
   const oldScale = { sidewalkWidth: "two_people", overallAccessibility: 2, surfaceEvenness: 3, surfaceType: "tiles", surfaceCondition: 1, roadBarrier: true };
   const newScale = { sidewalkWidth: "two_people", overallAccessibility: 4, surfaceEvenness: 3, surfaceType: "tiles", surfaceCondition: 3, roadBarrier: true };
 
@@ -468,12 +468,12 @@ describe("scene answers on two scales", () => {
   });
 });
 
-/* Option B answer key (2 Oct 2026, pipeline_methodology.md 7l). */
+/* The answer key built from several annotators. */
 const ann = (boxes, sceneLevel = null) => ({ selectedObjectsID: [], newObjects: boxes, sceneLevel });
 const tree = (x, extra = {}) => box(x, 0, 100, 100, { comment: "tree", obstructs: false, ...extra });
 const car = (x, extra = {}) => box(x, 0, 100, 100, { comment: "car", obstructs: false, ...extra });
-// The contributor's boxes as suggestions they were shown at those places (S21:
-// recall counts only objects in the task, and these tests are about scoring
+// The contributor's boxes as suggestions they were shown at those places
+// (recall counts only objects in the task, and these tests are about scoring
 // objects that were in it)
 const shownAnn = (boxes, sceneLevel = null) => ({
   selectedObjectsID: boxes.map((b) => ({ ...b, initialState: { comment: b.comment, mark: { ...b.mark } } })),
@@ -481,7 +481,7 @@ const shownAnn = (boxes, sceneLevel = null) => ({
   sceneLevel,
 });
 
-describe("computeIoU on normalized marks (4 Oct 2026)", () => {
+describe("computeIoU on normalized marks", () => {
   it("gives the same result for boxes stored with negative sizes once normalized", () => {
     const a = { x: 0, y: 0, width: 100, height: 100 };
     const b = { x: 50, y: 50, width: 100, height: 100 };
@@ -594,7 +594,7 @@ describe("computeReferencePerformanceAgainstTeam", () => {
     expect(r.annotatorCount).toBe(2);
   });
 
-  it("gives a numeric obstructionAgreement once annotators answer obstruction (Obstructions step, 4 Oct 2026)", () => {
+  it("gives a numeric obstructionAgreement once annotators answer obstruction (Obstructions step)", () => {
     // Both annotators box the tree. One says it obstructs, the other does not.
     const team = [
       ann([tree(0, { obstructs: true, severity: null })]),
@@ -606,7 +606,7 @@ describe("computeReferencePerformanceAgainstTeam", () => {
     expect(r.f1).toBe(1);
   });
 
-  it("gives obstructionAgreement null while annotators have no obstruction answers, and still scores boxes (4 Oct 2026)", () => {
+  it("gives obstructionAgreement null while annotators have no obstruction answers, and still scores boxes", () => {
     const team = [
       ann([tree(0, { obstructs: null }), car(300, { obstructs: null })]),
       ann([tree(0, { obstructs: null }), car(300, { obstructs: null })]),
@@ -618,8 +618,8 @@ describe("computeReferencePerformanceAgainstTeam", () => {
     expect(r.truePositives).toBe(2);
   });
 
-  it("returns no severity or scene comparison, since annotators record neither (3 Oct 2026)", () => {
-    // Annotator entries as stored from 3 Oct 2026: sceneLevel null, severity null
+  it("returns no severity or scene comparison, since annotators record neither", () => {
+    // Annotator entries as stored: sceneLevel null, severity null
     const team = [
       ann([tree(0, { obstructs: true, severity: null })], null),
       ann([tree(0, { obstructs: true, severity: null })], null),
@@ -645,7 +645,7 @@ describe("latestAnnotatorEntries", () => {
   });
 });
 
-describe("minimum box size in the answer key (6 Oct 2026)", () => {
+describe("minimum box size in the answer key", () => {
   // A 1280 by 960 photo is scaled by 0.5 to the model's 640 pixel copy, so a
   // box needs 40 by 40 pixels here to reach the minimum of 400 square pixels.
   const size = { width: 1280, height: 960 };

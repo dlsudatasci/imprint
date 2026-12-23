@@ -10,12 +10,11 @@ export const RETRAINING_TAXONOMY = new Set([
 export const NOT_AN_OBJECT = "not_an_object";
 
 /**
- * Objects smaller than about 20 by 20 pixels are not annotated (codebook,
- * chapter_4.tex line 61). The tool only warns about such boxes, so they are
- * stored, and this export leaves them out (decided 6 Oct 2026). The rule is the
- * one pipeline Step 3 applied to the suggestions: under 400 square pixels in
- * the 640 by 640 model copy. Copied from src/util/boxGeometry.js, which this
- * plain .mjs cannot import under Node. A test checks the two agree.
+ * Objects smaller than about 20 by 20 pixels are not annotated (codebook). The
+ * tool only warns about such boxes, so they are stored, and this export leaves
+ * them out. The rule is the one applied to the suggestions: under 400 square
+ * pixels in the 640 by 640 model copy. Copied from src/util/boxGeometry.js,
+ * which this plain .mjs cannot import under Node. A test checks the two agree.
  */
 export const MODEL_COPY_SIZE = 640;
 export const MIN_MODEL_AREA_PX = 400;
@@ -125,8 +124,8 @@ export function buildRetrainingRows({ annotations, userMap, imageMap }) {
         continue;
       }
 
-      // The classifier needs a Yes or No. Annotator boxes carry obstructs: null
-      // from 4 Oct 2026 until the obstruction step exists.
+      // The classifier needs a Yes or No. Early annotator boxes carry
+      // obstructs: null, from before the obstruction step existed.
       if (typeof box.obstructs !== "boolean") {
         summary.excludedNoJudgment++;
         continue;
@@ -158,13 +157,13 @@ export function buildRetrainingRows({ annotations, userMap, imageMap }) {
         finalBoxW: box.mark?.width ?? "",
         finalBoxH: box.mark?.height ?? "",
         obstructs: box.obstructs ?? "",
-        // Contributors' answer to the sidewalk question (S12, 2 Nov 2026).
-        // A box not on the sidewalk is kept, with obstructs false. Empty for
-        // annotator boxes, which are never asked it.
+        // Contributors' answer to the sidewalk question. A box not on the
+        // sidewalk is kept, with obstructs false. Empty for annotator boxes,
+        // which are never asked it.
         onSidewalk: typeof box.onSidewalk === "boolean" ? box.onSidewalk : "",
-        // Contributors' Step 1 (S15, 9 Nov 2026): true a sidewalk, false only
-        // a path, whose boxes have no onSidewalk (empty, as for Not an
-        // object). Empty for annotator rows, which have no Step 1.
+        // Contributors' Step 1: true a sidewalk, false only a path, whose
+        // boxes have no onSidewalk (empty, as for Not an object). Empty for
+        // annotator rows, which have no Step 1.
         hasSidewalk: typeof ann.hasSidewalk === "boolean" ? ann.hasSidewalk : "",
         severity: box.obstructs ? (box.severity ?? "") : "",
         userMobilityDisability: user?.disability ?? "",
@@ -174,9 +173,8 @@ export function buildRetrainingRows({ annotations, userMap, imageMap }) {
         userWalkingFrequency: user?.walkingFrequency ?? "",
         userTemporaryMobility: user?.temporaryMobility ?? "",
         servedModelVersion: ann.servedModelVersion ?? "",
-        // Whether the classifier's proposal was on screen for this box (S3,
-        // 6 Nov 2026). Rows are not filtered by it. Empty for boxes stored
-        // before S3.
+        // Whether the classifier's proposal was on screen for this box. Rows
+        // are not filtered by it. Empty for older boxes stored without one.
         proposalShown: typeof box.proposalShown === "boolean" ? box.proposalShown : "",
         pseudoUserId: pseudonymize(ann.userId),
       };
@@ -194,18 +192,18 @@ export function buildRetrainingRows({ annotations, userMap, imageMap }) {
 }
 
 /**
- * One box of a `--quality` pair (export-data.mjs), as stored. From S3
- * (6 Nov 2026) with the classifier's proposal the box was stored with
+ * One box of a `--quality` pair (export-data.mjs), as stored. With the
+ * classifier's proposal the box was stored with
  * (`initialState.proposedObstructs` and `obstructionProbability`, null when
- * it had none) and whether it was shown (`proposalShown`, null for boxes
- * stored before S3).
+ * it had none) and whether it was shown (`proposalShown`, null for older
+ * boxes stored without it).
  */
 export function qualityBox(box) {
   const init = box?.initialState;
   return {
     category: box.comment || box.label || "",
     obstructs: box.obstructs ?? null,
-    // Contributors only (S12, 2 Nov 2026), null for annotators
+    // Contributors only, null for annotators
     onSidewalk: typeof box.onSidewalk === "boolean" ? box.onSidewalk : null,
     severity: box.severity ?? null,
     x: box.mark?.x ?? null,

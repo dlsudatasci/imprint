@@ -4,7 +4,7 @@ import Button from "./Button";
 import { Display, Headline } from "./Typography";
 
 /**
- * Press feedback and the display sizes (16 Oct 2026, apple-design).
+ * Press feedback and the display sizes.
  */
 describe("Button", () => {
   it("answers on press, settling to 97% while held, and not with reduced motion or when disabled", () => {

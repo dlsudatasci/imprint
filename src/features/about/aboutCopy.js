@@ -1,31 +1,29 @@
 /**
- * Every string the About page shows, so tests can check them (16 Oct 2026): no
- * em dashes and no semicolons in user-facing copy.
+ * Every string the About page shows, so tests can check them: no em dashes and
+ * no semicolons in user-facing copy.
  *
- * Written in general terms, like the page before it (Rans, 16 Oct 2026):
- * Imprint is a platform, so the page explains what volunteers do and why their
- * view matters, not what the study measures. What it still had to fix from the
- * old page, and where the replacement comes from:
+ * Written in general terms: Imprint is a platform, so the page explains what
+ * volunteers do and why their view matters, not what the study measures. Where
+ * each statement comes from:
  * - Labels "train the models": only the obstruction classifier is retrained,
- *   the detector is frozen (chapter_1.tex Scope). Now "help the model get
- *   better at telling which objects get in people's way".
- * - "Simple micro-tasks": chapter_3.tex places the task at the
+ *   the detector is frozen. Now "help the model get better at telling which
+ *   objects get in people's way".
+ * - "Simple micro-tasks": the thesis places the task at the
  *   distributed-intelligence level. Removed.
  * - The lists of things people value and that get in the way (ramps, tactile
  *   paving, manholes): not what Imprint records. Replaced by the 18 categories
- *   (Table 4.1) and the questions about the sidewalk (§7n), six from S15
- *   (9 Nov 2026), after the first step asks whether there is a sidewalk.
- * - The same object judged differently by different people: chapter_1.tex and
- *   chapter_3.tex (the wheelchair user and the pole).
- * - The photos: Mapillary and ATLAS-3. ATLAS-3 is described, not named, as
- *   photos from an earlier research group (Rans, 16 Oct 2026). It was made by an earlier
- *   research group (§7h), not a public dataset, with faces and plates blurred.
- * - Taking part: appendix_C.tex (18 or older, voluntary, unpaid, stop any time).
+ *   and the questions about the sidewalk, six, after the first step asks
+ *   whether there is a sidewalk.
+ * - The same object judged differently by different people: the wheelchair
+ *   user and the pole, from the thesis's introduction.
+ * - The photos: Mapillary and ATLAS-3. ATLAS-3 is described, not named, as photos from
+ *   an earlier research group. It was made by an earlier research group, not a public
+ *   dataset, with faces and plates blurred.
+ * - Taking part: the consent form (18 or older, voluntary, unpaid, stop any
+ *   time).
  *
  * Left out on purpose: the study's hypotheses, which are withheld until the
- * debriefing (chapter_4.tex, Ethical Considerations), that some photos are
- * reference images (chapter_4.tex, Research Design), and devices, since the
- * consent form and the platform are being brought into line (§7u).
+ * debriefing, and that some photos are reference images.
  */
 export const ABOUT_COPY = Object.freeze({
   eyebrow: "About Imprint",

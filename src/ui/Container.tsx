@@ -49,7 +49,7 @@ const widths: Record<ContainerWidth, string> = {
 /**
  * The shell's classes, for an element that must sometimes be a Container and
  * sometimes not while React keeps what is inside it: the annotation screen
- * keeps one tool across the desktop and phone layouts (9 Oct 2026).
+ * keeps one tool across the desktop and phone layouts.
  */
 export function containerClass(width: ContainerWidth = 'page', className?: string) {
   return cn(SHELL, widths[width], className);

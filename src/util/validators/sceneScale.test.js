@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { SCENE_SCALE, SCENE_SCALE_TOP, flipAnswer, toCurrentScale, sceneAnswersOf, currentScaleExpr } from "./sceneScale.mjs";
 
-// 22 Oct 2026: Step 2's numbered answers run worst to best, higher is better
+// The numbered scene answers run worst to best, higher is better
 describe("flipAnswer", () => {
   it("turns an old-scale answer around", () => {
     expect([1, 2, 3, 4, 5].map((n) => flipAnswer(n, 5))).toEqual([5, 4, 3, 2, 1]);
@@ -39,7 +39,7 @@ describe("toCurrentScale", () => {
     expect(sceneAnswersOf({ sceneLevel: null })).toBeNull();
   });
 
-  // S15 (9 Nov 2026): surfaceEvenness was born higher is better, surfaceType is a word, roadBarrier true or false
+  // SurfaceEvenness was born higher is better, surfaceType is a word, roadBarrier true or false
   it("passes the three new fields through unchanged, on either scale", () => {
     const s15 = { sidewalkWidth: "two_people", overallAccessibility: 2, surfaceEvenness: 1, surfaceType: "pavers", surfaceCondition: 1, roadBarrier: false };
     for (const scale of [undefined, 1, SCENE_SCALE]) {

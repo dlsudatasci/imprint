@@ -102,10 +102,10 @@ export const authOptions = {
      *     directly on the server instead
      *
      * The token holds only the fields in SESSION_USER_FIELDS (src/util/
-     * sessionUser.js, S13): the last step on every call cuts token.user down to
+     * sessionUser.js): the last step on every call cuts token.user down to
      * them, after the flags below are worked out from the full record. So a
-     * cookie stays small whatever the account's history, and one minted before
-     * S13 with the whole record shrinks on its next request.
+     * cookie stays small whatever the account's history, and an old one with
+     * the whole record shrinks on its next request.
      */
     jwt: async ({ token, user, account, trigger, session }) => {
       // Onboarding progress, pushed up from the client after choose-username,
@@ -140,8 +140,8 @@ export const authOptions = {
         if (session.tutorialCompleted) {
           token.user.hasCompletedTutorial = true;
         }
-        // Email confirmed (S9), sent by /verify-email and /check-email. Unlike
-        // the flags above this one is read back from the database rather than
+        // Email confirmed, sent by /verify-email and /check-email. Unlike the
+        // flags above this one is read back from the database rather than
         // taken from the browser. The annotation routes check the database
         // themselves, so a forged flag would only change which page is shown,
         // but there is no reason to let it.
@@ -203,9 +203,9 @@ export const authOptions = {
         // record rather than being stored, so they can't get out of sync.
         token.user.isNewGoogleUser = !token.user.username;
         token.user.isProfileIncomplete = !token.user.age;
-        // Email verification (S9). Only page routing reads this: the
-        // annotation routes check the database on every request. Google has
-        // verified the address, and its accounts are created confirmed.
+        // Email verification. Only page routing reads this: the annotation
+        // routes check the database on every request. Google has verified the
+        // address, and its accounts are created confirmed.
         token.user.needsEmailVerification =
           account?.provider === "google" ? false : needsEmailVerification(token.user);
       }
@@ -230,8 +230,8 @@ export const authOptions = {
         }
       }
 
-      // Only the fields the app reads, on every call (S13). This is what keeps
-      // the activity feed, the demographics and the password hash out of the
+      // Only the fields the app reads, on every call. This is what keeps the
+      // activity feed, the demographics and the password hash out of the
       // cookie, and what shrinks a cookie minted before this change.
       if (token.user) {
         token.user = toSessionUser(token.user);
@@ -244,9 +244,10 @@ export const authOptions = {
      * Session Callback — what the browser actually gets to see.
      *
      * token.user already holds only the fields in SESSION_USER_FIELDS (the jwt
-     * callback above, S13), so it is passed on as it is. The password hash, the
-     * activity feed and the S9 token fields are removed once more anyway
-     * (NEVER_IN_SESSION), in case one is ever added to the allowlist by mistake.
+     * callback above), so it is passed on as it is. The password hash, the
+     * activity feed and the email verification token are removed once more
+     * anyway (NEVER_IN_SESSION), in case one is ever added to the allowlist by
+     * mistake.
      */
     session: async ({ session, token }) => {
       if (token.user) {

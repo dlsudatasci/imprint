@@ -10,22 +10,21 @@ import { HelpIcon, PauseIcon, StopIcon } from "@/ui/icons";
  * (gray circle) are not. Left/right arrows scroll the strip and hide at the edges.
  *
  * The thumbnails are the session's full-size photos. With `deferUpcoming`
- * (S16, 3 Nov 2026, while the current photo loads) the images still to come
- * are drawn as their numbered grey card, with no photo, so they do not take
- * the connection from the current one. The current image's thumbnail is the
- * same url as the photo, and the completed ones are cached, so those show at
- * once and nothing flickers on Next Image. Every thumbnail loads at low
- * priority.
+ * (while the current photo loads) the images still to come are drawn as their
+ * numbered grey card, with no photo, so they do not take the connection from
+ * the current one. The current image's thumbnail is the same url as the
+ * photo, and the completed ones are cached, so those show at once and nothing
+ * flickers on Next Image. Every thumbnail loads at low priority.
  *
  * In the tutorial, `onShowTour` adds a ? button beside Stop Tutorial that runs
- * the tour again (S16b, 3 Nov 2026, in place of the beacons on each point), as
- * the phone's top bar has. From S30 (14 Nov 2026) a contributor's session has
- * it too, beside Pause and Stop, with the same label and look.
+ * the tour again (in place of the beacons on each point), as the phone's top
+ * bar has. A contributor's session has it too, beside Pause and Stop, with the
+ * same label and look.
  *
- * `reached` (6 Nov 2026, the tutorial and every session): the furthest image
- * reached. After going back, the images up to it stay as they were: those
- * before it done, and every one of them can be opened, forward as well as
- * back. Without it, only the images before the one on screen are done.
+ * `reached` (the tutorial and every session): the furthest image reached.
+ * After going back, the images up to it stay as they were: those before it
+ * done, and every one of them can be opened, forward as well as back. Without
+ * it, only the images before the one on screen are done.
  *
  * A click asks the annotation tool for the image (imageNavigation.js): the
  * tool sends the image on screen again first if it was already sent and has
@@ -86,7 +85,7 @@ export default function ProgressStrip({ images, current, reached, onPause, onSto
       {/* Session controls — visually grouped with gray background. The panel
           fits its contents (snug around a 5-image session or the 3-image
           tutorial) and grows to the full width only when the thumbnails need
-          to scroll (2 Oct 2026). */}
+          to scroll. */}
       <div className="w-fit max-w-full mx-auto bg-gray-300 border border-gray-400 rounded-card px-4 py-3">
       {/* Strip with arrows */}
       <div className="relative flex items-center gap-2">
@@ -201,7 +200,7 @@ export default function ProgressStrip({ images, current, reached, onPause, onSto
           // eslint-disable-next-line react/forbid-elements -- the same pill as Pause and Stop beside it
           <button
             onClick={onShowTour}
-            // The tutorial's first image names it Practice: it does the practice again (S19)
+            // The tutorial's first image names it Practice: it does the practice again
             title={tourButton?.title ?? "Show the tour"}
             className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-body transition-colors px-3 py-1.5 rounded-control border border-line hover:border-primary/30 bg-surface"
           >

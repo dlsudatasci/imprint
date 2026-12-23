@@ -1,6 +1,6 @@
 /**
  * Removes an admin account's own annotation sessions and everything they
- * recorded, keeping the account itself (22 Oct 2026).
+ * recorded, keeping the account itself.
  *
  * An admin who annotates, to see what contributors see, is treated as a
  * contributor: their answers are stored as contributor data and counted in

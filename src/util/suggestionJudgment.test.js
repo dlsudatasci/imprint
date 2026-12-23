@@ -104,7 +104,7 @@ describe("getSuggestionPanelMode", () => {
     expect(getSuggestionPanelMode({ editable: false, selected: false, obstructs: false, severity: null, comment: "not_an_object" })).toBe("not_an_object");
   });
 
-  it("never returns 'severity' for annotators: a suggestion answered Yes with no severity is 'confirmed' (3 Oct 2026)", () => {
+  it("never returns 'severity' for annotators: a suggestion answered Yes with no severity is 'confirmed'", () => {
     const yesNoSeverity = { editable: false, selected: true, obstructs: true, severity: null, comment: "tree", onSidewalk: true };
     expect(getSuggestionPanelMode({ ...yesNoSeverity, askSeverity: false })).toBe("confirmed");
     expect(getSuggestionPanelMode({ ...yesNoSeverity, severity: undefined, askSeverity: false })).toBe("confirmed");
@@ -116,7 +116,7 @@ describe("getSuggestionPanelMode", () => {
     expect(getSuggestionPanelMode({ ...yesNoSeverity, askSeverity: true })).toBe("severity");
   });
 
-  it("sends a drawn box answered Yes with no severity to the severity picker, like a suggestion (7 Oct 2026)", () => {
+  it("sends a drawn box answered Yes with no severity to the severity picker, like a suggestion", () => {
     expect(getSuggestionPanelMode({ editable: true, selected: false, obstructs: true, severity: null, comment: "bollard", onSidewalk: true })).toBe("severity");
     expect(getSuggestionPanelMode({ editable: true, selected: false, obstructs: true, severity: undefined, comment: "bollard", onSidewalk: true })).toBe("severity");
     // Rated, answered No, or not yet answered: the drawn panel
@@ -134,8 +134,8 @@ describe("getSuggestionPanelMode", () => {
   });
 });
 
-// S12 (2 Nov 2026): whether the object is on the sidewalk or the path people
-// walk on comes first
+// Whether the object is on the sidewalk or the path people walk on comes
+// first
 describe("getSuggestionPanelMode, the sidewalk question", () => {
   const untouched = { editable: false, selected: false, obstructs: undefined, severity: undefined, comment: "tree" };
   const newDrawn = { editable: true, selected: false, obstructs: undefined, severity: undefined, comment: "bollard" };
@@ -204,7 +204,7 @@ describe("the sidewalk answer's patches", () => {
   });
 });
 
-// Annotators, Step 1 Objects (4 Oct 2026)
+// Annotators, Step 1 Objects
 describe("keepObjectPatch", () => {
   it("keeps the suggestion with no obstruction answer", () => {
     expect(keepObjectPatch()).toEqual({ selected: true, isRejected: false, obstructs: null, severity: null });
@@ -266,7 +266,7 @@ describe("isDecidedForObjects", () => {
   });
 });
 
-// Only a path (S15, 9 Nov 2026): no sidewalk question, straight to whether it obstructs
+// Only a path: no sidewalk question, straight to whether it obstructs
 describe("getSuggestionPanelMode with pathOnly", () => {
   const base = { editable: false, selected: false, obstructs: undefined, severity: null, comment: "tree", onSidewalk: undefined };
   it("skips the sidewalk question for a path", () => {
@@ -282,7 +282,7 @@ describe("getSuggestionPanelMode with pathOnly", () => {
   });
 });
 
-describe("applyPresenceChange (S15)", () => {
+describe("applyPresenceChange", () => {
   const box = (id, extra = {}) => ({ id, comment: "tree", mark: { x: 0, y: 0, width: 5, height: 5 }, editable: false, selected: false, isRejected: false, ...extra });
   const offPath = box("off", { ...offSidewalkPatch({ editable: false }) });
   const onYes = box("yes", { onSidewalk: true, selected: true, obstructs: true, severity: 4 });

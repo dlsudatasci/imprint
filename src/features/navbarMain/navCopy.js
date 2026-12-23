@@ -2,8 +2,7 @@ import { isUnreadMessage, sitePath } from "@/util/notifications.mjs";
 
 /**
  * Every string the navbar shows, and the rule for its annotate shortcut, so
- * tests can check them (16 Oct 2026): no em dashes and no semicolons in
- * user-facing copy.
+ * tests can check them: no em dashes and no semicolons in user-facing copy.
  */
 export const NAV_COPY = Object.freeze({
   navLabel: "Main",
@@ -35,7 +34,7 @@ export const PUBLIC_LINKS = Object.freeze([
   Object.freeze({ href: "/about", label: "About" }),
 ]);
 
-/** The leaderboard's link (S32), for signed-in contributors only. */
+/** The leaderboard's link, for signed-in contributors only. */
 export const LEADERBOARD_LINK = Object.freeze({ href: "/contribute/leaderboard", label: NAV_COPY.leaderboard });
 
 /**
@@ -59,12 +58,11 @@ const SHORTCUT_HIDDEN_ON = new Set(["/contribute", "/contribute/annotate", "/con
  * Its label follows the session in browser storage: Resume Tutorial, Resume
  * Session, or Let's Annotate! (the dashboard's wording).
  *
- * Until 16 Oct 2026 the phone menu used a different rule from the laptop bar
- * and showed the shortcut on the dashboard and the annotation page as well.
- * One rule now serves both.
+ * The phone menu uses the same rule as the laptop bar. One rule now serves
+ * both.
  *
- * While a contributor's email address is not confirmed (S9) only Resume
- * Tutorial is offered: a session cannot start yet, and the dashboard says why.
+ * While a contributor's email address is not confirmed only Resume Tutorial is
+ * offered: a session cannot start yet, and the dashboard says why.
  */
 export function annotateShortcut({ pathname, profileIncomplete, hasCompletedDemo, isTutorialSession, hasActiveSession, needsEmailVerification = false }) {
   if (SHORTCUT_HIDDEN_ON.has(pathname) || profileIncomplete || !hasCompletedDemo) return null;
@@ -73,19 +71,19 @@ export function annotateShortcut({ pathname, profileIncomplete, hasCompletedDemo
   return { href: "/contribute/annotate", label: hasActiveSession ? NAV_COPY.resumeSession : NAV_COPY.annotate };
 }
 
-/** How many past entries the tray lists, so it never builds up (Rans, 16 Oct 2026). */
+/** How many past entries the tray lists, so it never builds up. */
 export const NOTIFICATION_HISTORY_LIMIT = 3;
 
 /**
  * Tags the server writes to a user's `activities` feed, and how the tray shows
  * each. Registration and profile completion keep the old tray's wording ("Welcome
  * to Imprint!", "Profile completed"). A session's own line is shown as stored.
- * "email" is written when the address is confirmed (S9, /api/auth/verify-email).
- * "message" is a campaign email's copy in the tray (S29, src/util/campaigns).
+ * "email" is written when the address is confirmed (/api/auth/verify-email).
+ * "message" is a campaign email's copy in the tray (src/util/campaigns).
  */
 const ACTIVITY_VIEWS = {
-  // A message from a campaign email (S29), with its own short title
-  // and, from S33, the page it opens: a path on this site, anything else is ignored
+  // A message from a campaign email, with its own short title and the page it
+  // opens: a path on this site, anything else is ignored
   message: (a) => {
     const href = sitePath(a.href);
     return { ...(a.title ? { title: a.title, text: a.activity } : { title: a.activity, text: "" }), ...(href ? { href } : {}) };
@@ -102,12 +100,11 @@ const ACTIVITY_VIEWS = {
 };
 
 /**
- * The tray's history (16 Oct 2026): the most recent entries of the user's
- * activity feed (users.activities, written by register, choose-username,
- * complete-profile, verify-email, annotationComplete and annotationAbandon, read through
- * /api/extractUser), newest first, at most `limit`. The old tray's history
- * was static text that every user saw. Entries without a usable date or text
- * are skipped.
+ * The tray's history: the most recent entries of the user's activity feed
+ * (users.activities, written by register, choose-username, complete-profile,
+ * verify-email, annotationComplete and annotationAbandon, read through
+ * /api/extractUser), newest first, at most `limit`. The old tray's history was static
+ * text that every user saw. Entries without a usable date or text are skipped.
  */
 export function notificationHistory(activities, limit = NOTIFICATION_HISTORY_LIMIT) {
   return usableEntries(activities)
@@ -129,7 +126,7 @@ function viewOf({ a, time }) {
 }
 
 /**
- * The tray's two lists (S29): `unread`, every message newer than
+ * The tray's two lists: `unread`, every message newer than
  * `notificationsSeenAt`, newest first, shown under New; and `earlier`, the
  * last `limit` other entries, as notificationHistory gives them. A message
  * shown under New is not repeated under Earlier.

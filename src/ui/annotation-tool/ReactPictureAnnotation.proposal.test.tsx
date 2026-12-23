@@ -7,10 +7,10 @@ import { writeSession } from "@/util/sessionCache";
 import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
 
 /**
- * The classifier's proposal from the image record reaches the box panel (S3,
- * 6 Nov 2026): a suggestion whose record entry carries `proposedObstructs`
- * shows the hint on Question 2, one without shows nothing new, and a drawn
- * box and an annotator's panel never show it. Same stand-in canvas as
+ * The classifier's proposal from the image record reaches the box panel: a
+ * suggestion whose record entry carries `proposedObstructs` shows the hint on
+ * Question 2, one without shows nothing new, and a drawn box and an
+ * annotator's panel never show it. Same stand-in canvas as
  * ReactPictureAnnotation.panel.test.tsx.
  */
 type Tool = {
@@ -86,7 +86,7 @@ afterEach(() => {
 
 const hints = () => Array.from(host.querySelectorAll("[data-proposal-hint]")).map((el) => el.textContent);
 
-describe("the record's proposal in the tool (S3)", () => {
+describe("the record's proposal in the tool", () => {
   it("shows a suggestion's proposal that it obstructs on Question 2, and nothing for false or none", () => {
     const tool = mount();
     act(() => tool.selectBoxById("yes"));
@@ -95,7 +95,7 @@ describe("the record's proposal in the tool (S3)", () => {
     expect(new Set(hints())).toEqual(new Set([PROPOSAL_HINT_COPY.obstructs]));
     expect(host.textContent).toContain("Question 2 of 2");
 
-    // A proposal of false shows nothing (6 Nov 2026)
+    // A proposal of false shows nothing
     act(() => tool.selectBoxById("no"));
     expect(tool.state.proposedObstructs).toBe(false);
     expect(hints()).toEqual([]);

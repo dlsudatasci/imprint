@@ -54,7 +54,7 @@ const handler = async (req, res) => {
     }
 
     // Everyone sees the suggestions they were served, annotators on reference
-    // images included (decided 1 Oct 2026).
+    // images included.
     const detectedObjects = imageRecord.annotationList;
 
     return res.json({
@@ -66,7 +66,7 @@ const handler = async (req, res) => {
       newObjects: annotationRecord.newObjects,
       accessibilityRating: annotationRecord.accessibilityRating,
       sceneRatings: annotationRecord.sceneRatings,
-      // On the scale where higher is better, whichever it was answered on (22 Oct 2026)
+      // On the scale where higher is better, whichever it was answered on
       sceneLevel: sceneAnswersOf(annotationRecord),
       pavementType: annotationRecord.pavementType,
       username: annotationRecord.username,

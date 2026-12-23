@@ -4,10 +4,9 @@ import { Button, Container, Display, P } from "@/ui";
 import { NOT_FOUND_COPY as COPY } from "@/features/notFound/notFoundCopy";
 
 /**
- * The page for an address that does not exist (16 Oct 2026). Until then
- * Next.js showed its own bare "404 | This page could not be found." with no
- * navbar and no way back (apple-design, wayfinding). Static, so Next.js
- * builds it once.
+ * The page for an address that does not exist. Next.js would show its own
+ * bare "404 | This page could not be found." with no navbar and no way
+ * back (wayfinding). Static, so Next.js builds it once.
  */
 export default function NotFound() {
   return (

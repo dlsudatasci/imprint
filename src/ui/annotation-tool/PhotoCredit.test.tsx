@@ -9,9 +9,9 @@ import { writeSession } from "@/util/sessionCache";
 import TUTORIAL_IMAGES from "@/data/tutorialImages";
 
 /**
- * Each photo on the annotation screen is credited (16 Oct 2026, Rans):
- * Mapillary's images are CC BY-SA 4.0 and ask for a link to the image, ATLAS-3
- * is CC BY 4.0. Same stand-in canvas as ReactPictureAnnotation.labels.test.tsx.
+ * Each photo on the annotation screen is credited: Mapillary's images are CC
+ * BY-SA 4.0 and ask for a link to the image, ATLAS-3 is CC BY 4.0. Same
+ * stand-in canvas as ReactPictureAnnotation.labels.test.tsx.
  */
 describe("photoCredit", () => {
   it("credits a Mapillary photo with its license and a link to the image", () => {

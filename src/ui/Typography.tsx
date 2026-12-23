@@ -26,11 +26,11 @@ export function H1({ className, children }: Props) {
 }
 
 /**
- * The display sizes (16 Oct 2026, apple-design typography): tracking tightens
- * and leading closes up as the type grows, so the size, tracking and leading
- * are set together here rather than at each call site. `cn` does not merge
- * Tailwind classes, so a page passing `text-6xl` to H1 could lose to H1's own
- * `lg:text-5xl`. Use these instead of resizing H1 and H2.
+ * The display sizes: tracking tightens and leading closes up as the type
+ * grows, so the size, tracking and leading are set together here rather than
+ * at each call site. `cn` does not merge Tailwind classes, so a page passing
+ * `text-6xl` to H1 could lose to H1's own `lg:text-5xl`. Use these instead of
+ * resizing H1 and H2.
  *
  * Display: the one big heading at the top of a public page (h1 by default).
  * Headline: a section's statement heading on a long-form page (h2 by default).

@@ -179,7 +179,7 @@ describe("hasCachedSession", () => {
   });
 });
 
-// The furthest image reached (6 Nov 2026)
+// The furthest image reached
 describe("the reached count", () => {
   it("is set with every whole session: the one given, else the image it starts on, never past the last", () => {
     writeReachedCount(5);

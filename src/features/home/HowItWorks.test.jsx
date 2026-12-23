@@ -52,7 +52,7 @@ describe("HowItWorks", () => {
     expect(stage.closest("[inert]")).not.toBeNull();
     expect(stage.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(el.textContent).not.toContain("Next step");
-    // Framed like the map, in the page's own margins like the hero, the map and the figures (28 Oct 2026)
+    // Framed like the map, in the page's own margins like the hero, the map and the figures
     const frame = stage.closest(".rounded-card");
     expect(frame.className).toContain("border-line");
     expect(frame.closest(".max-w-7xl")).not.toBeNull();
@@ -72,7 +72,7 @@ describe("HowItWorks", () => {
     expect(el.querySelector("[data-frame]").style.transform).toBe("scale(0.88)");
   });
 
-  it("shows the chapters as steps on a line left of the preview, filling its height, the first one open (28 Oct 2026)", () => {
+  it("shows the chapters as steps on a line left of the preview, filling its height, the first one open", () => {
     const el = render({ reduced: false });
     const row = el.querySelector("[data-frame]");
     const rail = row.querySelector("[data-rail]");
@@ -94,7 +94,7 @@ describe("HowItWorks", () => {
     cards.slice(0, -1).forEach((card) => expect(card.querySelector("[data-step-bar]")).not.toBeNull());
     expect(cards.at(-1).querySelector("[data-step-bar]")).toBeNull();
     cards.slice(0, -1).forEach((card) => expect(card.querySelector("[data-step-bar]").style.transform).toBe("scaleY(0)"));
-    // No boxes: the space between the steps is the line (Rans, 28 Oct 2026)
+    // No boxes: the space between the steps is the line
     cards.forEach((card) => expect(card.className).not.toMatch(/(^|\s)(border|rounded-card|shadow-lg)(\s|$)/));
     // The steps fill the rail's height beside the preview: each but the last a share, the open
     // one three, the share moving on the fold's curve. The last takes only what it needs, so the
@@ -110,7 +110,7 @@ describe("HowItWorks", () => {
     rail.querySelectorAll("p").forEach((p) => expect(p.closest('[aria-hidden="true"]')).not.toBeNull());
   });
 
-  it("has no progress line along the preview's bottom on a laptop: the open card's bar shows how far through (28 Oct 2026)", () => {
+  it("has no progress line along the preview's bottom on a laptop: the open card's bar shows how far through", () => {
     const el = render({ reduced: false });
     const preview = el.querySelector("[data-frame]").lastElementChild;
     expect(preview.querySelector("[data-stage]")).not.toBeNull();
@@ -172,7 +172,7 @@ describe("HowItWorks", () => {
   });
 });
 
-describe("HowItWorks on phones and tablets (22 Oct 2026)", () => {
+describe("HowItWorks on phones and tablets", () => {
   it("plays the tool's phone layout under 1024 px, on the same track, with the chapter as a band across the top", () => {
     const el = render({ reduced: false, narrow: true });
     const track = el.querySelector("[data-track]");
@@ -198,7 +198,7 @@ describe("HowItWorks on phones and tablets (22 Oct 2026)", () => {
     expect(el.querySelector("[data-stage]").dataset.coarse).toBe("true");
   });
 
-  it("keeps the band one height for every chapter, as tall as the longest text and no taller, nothing cut short (28 Oct 2026)", () => {
+  it("keeps the band one height for every chapter, as tall as the longest text and no taller, nothing cut short", () => {
     const el = render({ reduced: true, narrow: true });
     const button = (name) => Array.from(el.querySelectorAll("button")).find((b) => b.textContent === name);
     for (let i = 0; i < COPY.touchChapters.length; i += 1) {
@@ -239,7 +239,7 @@ describe("HowItWorks on phones and tablets (22 Oct 2026)", () => {
   });
 });
 
-// S16 (3 Nov 2026): the first pilot participants did not know scrolling plays the phone preview
+// The first pilot participants did not know scrolling plays the phone preview
 describe("the phone preview's scroll cue", () => {
   it("shows at the start, and not once the first box has opened", () => {
     expect(SCROLL_CUE_END).toBe(touchTickOf("tree-open", "end"));

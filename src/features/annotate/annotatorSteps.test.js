@@ -9,7 +9,7 @@ import {
 } from "./annotatorSteps.js";
 
 describe("annotator steps", () => {
-  it("enables Objects, Sidewalk and Obstructions (6 Oct 2026)", () => {
+  it("enables Objects, Sidewalk and Obstructions", () => {
     expect(ANNOTATOR_STEPS.map((s) => s.key)).toEqual(["objects", "sidewalk", "obstructions"]);
     expect(enabledAnnotatorSteps().map((s) => s.key)).toEqual(["objects", "sidewalk", "obstructions"]);
   });

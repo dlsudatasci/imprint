@@ -1,20 +1,20 @@
 /**
- * Paints the annotator's sidewalk outline (Sidewalk step, 6 Oct 2026) on the
- * shapes canvas, before the boxes.
+ * Paints the annotator's sidewalk outline (Sidewalk step) on the shapes
+ * canvas, before the boxes.
  *
  * The fill shows exactly what is stored: the union of the walking-space
- * polygons (cut outs were removed on 6 Oct 2026). The polygons are filled in
- * opaque blue on an offscreen canvas, which is copied onto the shapes canvas at
- * the fill's transparency. Filling each shape with a translucent colour instead
- * would make overlaps look darker, as if that area counted twice.
+ * polygons (cut outs were removed). The polygons are filled in opaque blue on
+ * an offscreen canvas, which is copied onto the shapes canvas at the fill's
+ * transparency. Filling each shape with a translucent colour instead would make
+ * overlaps look darker, as if that area counted twice.
  *
  *   "edit"     the Sidewalk step: fill, solid blue strokes, the selected
  *              shape's point and edge handles, and the shape being drawn
  *   "overlay"  the Obstructions step: a faint fill only, as a guide
  *
- * With `touch` (annotators on a phone or tablet, 12 Oct 2026) the handles are
- * round and large enough for a finger, sized in CSS px so they keep their size
- * at any zoom. See sidewalkHandleRadii.
+ * With `touch` (annotators on a phone or tablet) the handles are round and
+ * large enough for a finger, sized in CSS px so they keep their size at any
+ * zoom. See sidewalkHandleRadii.
  */
 
 type Point = { x: number; y: number };
@@ -37,7 +37,7 @@ export interface SidewalkPaintOptions {
   hideFill?: boolean;
   /** Whether the cursor is near enough the draft's first point to close it. */
   nearFirstPoint?: boolean;
-  /** Finger-sized round handles (12 Oct 2026) */
+  /** Finger-sized round handles */
   touch?: boolean;
   /** Stage px to CSS px, so touch handles keep their size on screen */
   displayScale?: number;

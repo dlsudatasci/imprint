@@ -1,6 +1,6 @@
 /**
- * The annotator's sidewalk outline (Step 2, decided 6 Oct 2026), shared by the
- * annotation tool and the submit route. No DOM.
+ * The annotator's sidewalk outline (Step 2), shared by the annotation tool and
+ * the submit route. No DOM.
  *
  * The outline is a set of simple polygons in the display copy's pixels, the
  * same space as the box marks and Image.width and Image.height:
@@ -8,14 +8,13 @@
  *   { noSidewalk: false, polygons: [{ id: "w1", kind: "walk", points: [{ x, y }, ...] }, ...] }
  *
  * An outline is one or more walking-space polygons (kind "walk"), and the mask
- * it describes is their union. Cut outs were removed on 6 Oct 2026: they
- * invited cutting around objects standing on the sidewalk, which the outline
- * must run under. An image with no sidewalk or pedestrian path records
- * { noSidewalk: true, polygons: [] }, an empty mask kept as a negative example
- * (chapter_4.tex line 64). The pixel masks are drawn from these polygons
- * outside IMPRINT. Model-development images get an outline, and so do the 30
- * reference images flagged sidewalkAgreement: true, for agreement between
- * annotators only (6 Oct 2026).
+ * it describes is their union. Cut outs were removed: they invited cutting
+ * around objects standing on the sidewalk, which the outline must run under.
+ * An image with no sidewalk or pedestrian path records { noSidewalk: true,
+ * polygons: [] }, an empty mask kept as a negative example. The pixel masks
+ * are drawn from these polygons outside IMPRINT. Model-development images get
+ * an outline, and so do the 30 reference images flagged sidewalkAgreement:
+ * true, for agreement between annotators only.
  */
 
 export const SIDEWALK_MASK_LIMITS = Object.freeze({ maxPolygons: 30, maxPoints: 300 });
@@ -31,11 +30,10 @@ const MESSAGES = Object.freeze({
 
 /**
  * Model-development images get an outline, for training and evaluation.
- * Reference images get none, except the 30 marked sidewalkAgreement: true
- * (6 Oct 2026), whose outlines measure agreement between annotators and are
- * never used to train, tune or test a model (chapter_4.tex line 116). Only the
- * literal true counts. The flag is set by the thesis scripts
- * (apply_sidewalk_reference.mjs), not by IMPRINT.
+ * Reference images get none, except the 30 marked sidewalkAgreement: true,
+ * whose outlines measure agreement between annotators and are never used to
+ * train, tune or test a model. Only the literal true counts. The flag is set
+ * when the data is prepared, not by the site.
  */
 export function requiresSidewalkMask(image) {
   if (!image) return false;
@@ -160,8 +158,8 @@ export function normalizeSidewalkMask(mask, w, h) {
 function isValidPolygon(polygon, w, h) {
   if (polygon == null || typeof polygon !== "object") return false;
   if (typeof polygon.id !== "string" || polygon.id === "") return false;
-  // Walking space only. A "cutout" can only come from a page loaded before
-  // 6 Oct 2026, when cut outs were removed.
+  // Walking space only. A "cutout" can only come from an old page, from
+  // before cut outs were removed.
   if (polygon.kind !== "walk") return false;
   const { points } = polygon;
   if (!Array.isArray(points) || points.length < 3 || !points.every(isPoint)) return false;

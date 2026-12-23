@@ -4,7 +4,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import MobileTopBar from "./MobileTopBar";
 
-/** S19 (8 Nov 2026): the top bar's ? does the practice again on the tutorial's first image, and is named so */
+/** The top bar's ? does the practice again on the tutorial's first image, and is named so */
 beforeAll(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 });

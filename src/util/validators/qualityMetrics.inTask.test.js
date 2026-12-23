@@ -9,11 +9,10 @@ import {
 } from "./qualityMetrics";
 
 /*
- * S21 (8 Nov 2026, pipeline_methodology.md 7x): a contributor's recall on a
- * reference image counts only the answer-key objects within their task, those
- * overlapping a suggestion they were shown (by the model's own box,
- * initialState.mark) and those most of their annotators said obstruct.
- * Precision is unchanged.
+ * A contributor's recall on a reference image counts only the answer-key
+ * objects within their task, those overlapping a suggestion they were shown
+ * (by the model's own box, initialState.mark) and those most of their
+ * annotators said obstruct. Precision is unchanged.
  */
 
 const mark = (x, w = 100) => ({ x, y: 0, width: w, height: 100 });
@@ -37,7 +36,7 @@ const threeObjects = () =>
     [obj(0, "tree"), obj(300, "car"), obj(900, "bench")],
   ));
 
-describe("buildReferenceStandard obstructsYes (S21)", () => {
+describe("buildReferenceStandard obstructsYes", () => {
   it("counts the members who said the object obstructs, false, null and missing not counted", () => {
     const std = buildReferenceStandard(team(
       [obj(0, "tree", { obstructs: true })],
@@ -143,7 +142,7 @@ describe("(a) objects overlapping a suggestion the contributor was shown", () =>
     expect(inTaskObjects(std, contributor([suggestion(34, "tree")])).objects[0].bySuggestion).toBe(false);
   });
 
-  it("uses a suggestion's own box when it was saved without initialState (before S5) and counts it", () => {
+  it("uses a suggestion's own box when it was saved without initialState and counts it", () => {
     const std = threeObjects();
     const old = { mark: mark(0), comment: "tree", obstructs: false }; // no initialState
     const noMark = { ...suggestion(300, "car"), initialState: { comment: "car", mark: null } };
@@ -217,7 +216,7 @@ describe("an image with no objects in the task", () => {
   });
 });
 
-describe("computeReferencePerformanceAgainstTeam (S21)", () => {
+describe("computeReferencePerformanceAgainstTeam", () => {
   it("passes the in-task counts through and leaves obstruction agreement as it was", () => {
     const annotators = team(
       [obj(0, "tree", { obstructs: true }), obj(900, "bench")],

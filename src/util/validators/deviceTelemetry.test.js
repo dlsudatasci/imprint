@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { summarizeInputTypes, classifyDevice, classifyBrowser, sanitizeDeviceTelemetry, sanitizeQcTelemetry, sanitizeTourTelemetry, QC_FIELD_RULES, TOUR_FIELD_RULES, isPhone } from "./deviceTelemetry";
 
-/** Device and input telemetry for each submitted image (9 Oct 2026). */
+/** Device and input telemetry for each submitted image. */
 const UA = {
   iosSafari: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
   iosChrome: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0.6478.54 Mobile/15E148 Safari/604.1",
@@ -104,7 +104,7 @@ describe("sanitizeDeviceTelemetry", () => {
   });
 });
 
-// The full-screen photo on phones (12 Oct 2026)
+// The full-screen photo on phones
 describe("isPhone", () => {
   it("is a coarse pointer on a screen under 600 px, and nothing else", () => {
     expect(isPhone({ coarsePointer: true, screenMinSide: 599 })).toBe(true);
@@ -125,7 +125,7 @@ describe("full-screen telemetry", () => {
 });
 
 
-// The quality-check timing (S10, 28 Oct 2026)
+// The quality-check timing
 describe("sanitizeQcTelemetry", () => {
   const WEEK = 7 * 86400000;
   const good = {
@@ -207,7 +207,7 @@ describe("sanitizeQcTelemetry", () => {
   });
 });
 
-// The tour in a contributor's session (S30, 14 Nov 2026)
+// The tour in a contributor's session
 describe("sanitizeTourTelemetry", () => {
   const WEEK = 7 * 86400000;
 

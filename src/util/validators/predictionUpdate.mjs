@@ -1,20 +1,20 @@
 /**
  * The checks and the plan behind scripts/update-predictions.mjs, which writes
- * the obstruction classifier's proposed judgments after each retraining cycle
- * (16 Oct 2026).
+ * the obstruction classifier's proposed judgments after each retraining
+ * cycle.
  *
  * The manuscript keeps the detector's output fixed for the whole study and
  * refreshes only the classifier's: "The object detection and sidewalk
- * segmentation models are trained once and remain fixed for the entire study,
- * so the candidate boxes and masks a contributor sees never change" and "the
+ * segmentation models are trained once and remain fixed for the entire study, so
+ * the candidate boxes and masks a contributor sees never change" and "the
  * underlying candidate boxes and masks remain unchanged throughout, so the
  * proposed obstruction judgment is the only part of a suggestion that differs
- * from one cycle to the next" (chapter_4.tex, Human-in-the-Loop Workflow). After
- * each cycle "the same batch process reruns only the obstruction classifier
- * over every image in the deployment pool, updating their stored obstruction
- * judgments to the current model version and recording that version alongside
- * each judgment" (chapter_5.tex). The script used to replace every image's
- * suggestions with new boxes and new ids instead.
+ * from one cycle to the next" (Human-in-the-Loop Workflow). After each cycle
+ * "the same batch process reruns only the obstruction classifier over every
+ * image in the deployment pool, updating their stored obstruction judgments to
+ * the current model version and recording that version alongside each judgment".
+ * The script used to replace every image's suggestions with new boxes and new
+ * ids instead.
  *
  * So an update only adds, to suggestions the image already has, the
  * classifier's proposal for each: `proposedObstructs` (true or false) and
@@ -24,7 +24,7 @@
  * written unless every check passes: every image in the file exists, every
  * suggestion of each image gets exactly one proposal, and, unless partial
  * runs are allowed, every image served to contributors is in the file (the
- * whole pool is recomputed, chapter_4.tex).
+ * whole pool is recomputed).
  *
  * `.mjs` with no `@/` imports, because the script imports it directly with
  * Node (only the mongodb driver, which the script needs anyway). Tests
@@ -47,8 +47,8 @@
  *   }
  *
  * `decisionThreshold` is the cut-off chosen on the validation split
- * (chapter_4.tex, Obstruction Classifier). Each proposal's `obstructs` must be
- * its probability at or above it, so a file whose two disagree is refused.
+ * (Obstruction Classifier). Each proposal's `obstructs` must be its
+ * probability at or above it, so a file whose two disagree is refused.
  */
 
 import { ObjectId } from "mongodb";
@@ -58,7 +58,7 @@ export const MODEL_VERSION_PATTERN = /^v\d+-\w[\w-]*$/;
 /** Where the proposal goes on each suggestion */
 export const PROPOSAL_FIELDS = Object.freeze({ obstructs: "proposedObstructs", probability: "obstructionProbability" });
 
-/** Images served to contributors (Step 5): deployment and reference images alike */
+/** Images served to contributors: deployment and reference images alike */
 export const SERVED_POOL_STATUS = "served";
 
 const isProbability = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1;
@@ -221,9 +221,8 @@ export const ACTIVE_SESSION_STATUS = "active";
 
 /**
  * A session with no activity for this many hours does not hold back an
- * update (S34, 19 Nov 2026). 24 in the first draft of S34, lowered to 12 by
- * Rans on 19 Nov 2026 so retraining cycle 1 could go out that day. There is
- * no option to lower it.
+ * update. 12 hours, so an update can go out the same day. There is no option
+ * to lower it.
  */
 export const INACTIVE_SESSION_HOURS = 12;
 
@@ -235,11 +234,11 @@ const toTime = (d) => {
 };
 
 /**
- * When a session was last in use (S34): the latest of its createdAt, any
- * telemetry event of its user at or after createdAt, and the date of any
- * pending annotation of its user. Any event counts, a leaderboard view
- * included, so it errs towards treating a session as in use. Returns a Date,
- * or null when none of the three is a date.
+ * When a session was last in use: the latest of its createdAt, any telemetry
+ * event of its user at or after createdAt, and the date of any pending
+ * annotation of its user. Any event counts, a leaderboard view included, so
+ * it errs towards treating a session as in use. Returns a Date, or null when
+ * none of the three is a date.
  */
 export function sessionLastActivity({ createdAt, telemetryTimes = [], pendingDates = [] } = {}) {
   const created = toTime(createdAt);
@@ -288,8 +287,8 @@ export function userIdValues(userId, ObjectIdClass = ObjectId) {
 
 /**
  * Reads every active session and its user's latest activity, and counts the
- * sessions that hold back an update (S34). The sessions are only read, never
- * changed: their owners can resume them (Rans, 18 Nov 2026).
+ * sessions that hold back an update. The sessions are only read, never
+ * changed: their owners can resume them.
  */
 export async function countBlockingSessions(db, { now = new Date() } = {}) {
   const sessions = await db
@@ -328,15 +327,15 @@ export async function countBlockingSessions(db, { now = new Date() } = {}) {
 const sessionsWord = (n) => (n === 1 ? "1 session has" : `${n} sessions have`);
 
 /**
- * Whether an update may be written, given the session counts (S5, 29 Oct
- * 2026, and S34, 19 Nov 2026). annotationSubmit stores each contributor
- * answer with the image record's modelVersion, so a write while someone is
- * answering would label answers given on the old model's proposals with the
- * new one. With --apply any session with activity in the last
- * INACTIVE_SESSION_HOURS refuses the write, with no way round it. Sessions
- * inactive for longer are left open and ignored: the tool refuses an answer
- * given on suggestions that have since changed (MODEL_UPDATED) and loads the
- * photos again. A run without --apply only warns.
+ * Whether an update may be written, given the session counts.
+ * annotationSubmit stores each contributor answer with the image record's
+ * modelVersion, so a write while someone is answering would label answers
+ * given on the old model's proposals with the new one. With --apply any
+ * session with activity in the last INACTIVE_SESSION_HOURS refuses the write,
+ * with no way round it. Sessions inactive for longer are left open and
+ * ignored: the tool refuses an answer given on suggestions that have since
+ * changed (MODEL_UPDATED) and loads the photos again. A run without --apply
+ * only warns.
  *
  * Returns { refuse, line, message }: line is the counts, always printed, and
  * message the refusal or warning, or null. Counts only, never a name.
@@ -358,7 +357,7 @@ export function activeSessionCheck({ active = 0, blocking = 0, inactive = 0 } = 
   };
 }
 
-/** The session fields every logged update carries (S34), so the analysis can find answers given in the ignored sessions */
+/** The session fields every logged update carries, so the analysis can find answers given in the ignored sessions */
 export function sessionLogFields(sessions) {
   return {
     activeSessions: sessions.active,

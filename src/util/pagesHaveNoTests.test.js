@@ -4,11 +4,11 @@ import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 
 /**
- * S25 (12 Nov 2026): Next.js turns every file under src/pages into a route, so
- * a test file there is built into production as an address like
- * /api/health.test (a 500, since vitest is not running) and pulls vitest into
- * the standalone server. The API tests live in src/__tests__/pages/api, with
- * the same folders as the routes they test. This keeps them out.
+ * Next.js turns every file under src/pages into a route, so a test file there
+ * is built into production as an address like /api/health.test (a 500, since
+ * vitest is not running) and pulls vitest into the standalone server. The API
+ * tests live in src/__tests__/pages/api, with the same folders as the routes
+ * they test. This keeps them out.
  */
 const TEST_FILE = /\.(test|spec)\.(js|jsx|ts|tsx|mjs)$/;
 
@@ -32,7 +32,7 @@ function testFilesUnder(dir) {
 
 const PAGES = join(process.cwd(), "src", "pages");
 
-describe("src/pages holds no tests (S25)", () => {
+describe("src/pages holds no tests", () => {
   it("has no test file or __tests__ folder, so none is built as a route", () => {
     const found = testFilesUnder(PAGES);
     expect(found, `Move these out of src/pages, to src/__tests__/pages with the same folders:\n${found.join("\n")}`).toEqual([]);

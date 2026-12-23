@@ -362,13 +362,13 @@ function QualityTab() {
     impossibly_fast: "Impossibly fast submissions",
   };
 
-  // Suggestions saved before S5 (29 Oct 2026) have no model box, so recall's task used their saved box (S21)
+  // Older suggestions have no model box, so recall's task used their saved box
   const refSuggestionsWithoutModelBox = (refData?.contributors || [])
     .reduce((n, c) => n + (c.suggestionsWithoutInitialState ?? 0), 0);
 
   return (
     <div className="space-y-8">
-      {/* How far each annotator is through the reference images (8 Oct 2026) */}
+      {/* How far each annotator is through the reference images */}
       <div>
         <h3 className="font-display text-lg font-bold text-ink mb-1">Annotator Reference Progress</h3>
         <p className="text-muted text-sm mb-3">

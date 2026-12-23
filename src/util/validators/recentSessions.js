@@ -2,9 +2,9 @@ import { cityDisplayName } from "@/util/cities";
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
 
 /**
- * Recent sessions come five at a time (22 Oct 2026): the five most recent
- * first, then five more each time Show more is pressed. They were the eight
- * most recent and no more.
+ * Recent sessions come five at a time: the five most recent first, then five
+ * more each time Show more is pressed. They were the eight most recent and no
+ * more.
  */
 export const RECENT_SESSIONS_PAGE = 5;
 const MAX_PAGE = 20;
@@ -27,15 +27,15 @@ export function pageParams(query = {}) {
   };
 }
 
-/** Thumbnails sent per session: five, as tablets and desktops show; phones show four (22 Oct 2026) */
+/** Thumbnails sent per session: five, as tablets and desktops show; phones show four */
 export const SESSION_THUMBNAILS = 5;
 
 /**
- * Where a session's photos were, as the dashboard names them (22 Oct 2026):
- * the cities by how many photos each had, most first (ties by name). It said
- * "Several cities" for any session in more than one, which told nothing.
+ * Where a session's photos were, as the dashboard names them: the cities by
+ * how many photos each had, most first (ties by name). It said "Several
+ * cities" for any session in more than one, which told nothing.
  *
- *   one        "Makati City" (Rans, 22 Oct 2026: "Makati" alone looked
+ *   one        "Makati City" ("Makati" alone looked
  *              unfinished; every Imprint city is a city, and "Quezon City"
  *              stays as it is)
  *   two        "Makati and San Juan"
@@ -66,8 +66,7 @@ export function sessionPlaces(photosByCity) {
 }
 
 /**
- * A city slug as the dashboard shows it. Until 17 Oct 2026 only "laspinas"
- * was corrected, so a session in Quezon City read "quezoncity".
+ * A city slug as the dashboard shows it.
  */
 export function normalizeCityDisplay(slug) {
   if (typeof slug !== "string") return "Unknown";
@@ -79,7 +78,7 @@ export function normalizeCityDisplay(slug) {
  * the sidewalk?", suggestions and drawn boxes alike. The same rule as the
  * landing page's figures (validators/publicStats.js, OBSTRUCTION_COND). The
  * dashboard's chart used to count every box ruled on, No and Not an object
- * included (17 Oct 2026).
+ * included.
  */
 export function countObstructions(annotation) {
   const boxes = [...(annotation?.selectedObjectsID ?? []), ...(annotation?.newObjects ?? [])];

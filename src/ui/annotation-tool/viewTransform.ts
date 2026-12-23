@@ -1,13 +1,12 @@
 /**
- * How the photo sits on the stage (9 Oct 2026, IMPRINT_contributor_mobile.md
- * sections 4.3 and 5).
+ * How the photo sits on the stage.
  *
- * The fit letterboxes the photo into the stage. A view (zoom and pan: pinch
- * and pan by touch, and from S28, 13 Nov 2026, the Zoom in and Zoom out
- * buttons, the wheel and a trackpad pinch on a laptop) goes on top of it:
- * scaleState = applyView(fit, view). Everything that reads scaleState
- * (painting, calculateMousePosition, the transformer) then works zoomed with
- * no other change. At the identity view scaleState is the fit, number for number.
+ * The fit letterboxes the photo into the stage. A view (zoom and pan: pinch and
+ * pan by touch, and, the Zoom in and Zoom out buttons, the wheel and a trackpad
+ * pinch on a laptop) goes on top of it: scaleState = applyView(fit, view).
+ * Everything that reads scaleState (painting, calculateMousePosition, the
+ * transformer) then works zoomed with no other change. At the identity view
+ * scaleState is the fit, number for number.
  *
  * Stage px throughout, apart from image sizes (image px).
  */
@@ -147,11 +146,11 @@ export function ensureVisible(
 
 /**
  * The view that keeps the photo where it is on the screen after the stage
- * changes size, as far as the limits allow (22 Oct 2026). `shown` is the
- * photo's top-left corner on the stage before the change (scaleState's
- * origin), `fit` the new fit. On a phone or tablet an opened box makes the
- * photo area taller (the top of the sheet gets shorter), and re-centring the
- * photo in it moved the photo down just as the sheet came up over it.
+ * changes size, as far as the limits allow. `shown` is the photo's top-left
+ * corner on the stage before the change (scaleState's origin), `fit` the new
+ * fit. On a phone or tablet an opened box makes the photo area taller (the
+ * top of the sheet gets shorter), and re-centring the photo in it moved the
+ * photo down just as the sheet came up over it.
  */
 export function keepPhotoInPlace(shown: { x: number; y: number }, fit: Fit, zoom: number, limits: PanLimits): View {
   return clampView({ zoom, panX: shown.x - fit.originX, panY: shown.y - fit.originY }, limits);
@@ -159,13 +158,13 @@ export function keepPhotoInPlace(shown: { x: number; y: number }, fit: Fit, zoom
 
 /**
  * Whether the photo area is the size the stage was measured at, so a view
- * worked out now will still be right once the screen settles (22 Oct 2026).
- * Opening a box changes three things one after another: where the sheet rests,
- * then the photo area's bottom (the sheet's resting edge, held in state), then
- * the stage measured from it. A move worked out in between used the old stage
- * with the new sheet. `measured` is the area's height on the page now and
- * `stage` the height the stage was measured at, null when either is not
- * known (no layout, as in tests), which counts as settled.
+ * worked out now will still be right once the screen settles. Opening a box
+ * changes three things one after another: where the sheet rests, then the
+ * photo area's bottom (the sheet's resting edge, held in state), then the
+ * stage measured from it. A move worked out in between used the old stage with
+ * the new sheet. `measured` is the area's height on the page now and `stage`
+ * the height the stage was measured at, null when either is not known (no
+ * layout, as in tests), which counts as settled.
  */
 export function photoAreaSettled(
   { measured, stage, edge, restingEdge }: { measured: number | null; stage: number | null; edge: number; restingEdge: number },
@@ -175,14 +174,14 @@ export function photoAreaSettled(
   return Math.abs(measured - stage) <= 1;
 }
 
-/** One click of Zoom in or Zoom out on a laptop multiplies or divides the zoom by this (S28) */
+/** One click of Zoom in or Zoom out on a laptop multiplies or divides the zoom by this */
 export const ZOOM_STEP = 1.5;
 
 /**
- * One click of Zoom in (direction 1) or Zoom out (-1) on a laptop (S28, 13 Nov
- * 2026): the zoom times or divided by ZOOM_STEP, clamped to 1 and MAX_ZOOM,
- * about `centre` (stage px), which stays where it is as far as the pan limits
- * allow. Reaching 1 is Fit: the identity view.
+ * One click of Zoom in (direction 1) or Zoom out (-1) on a laptop: the zoom
+ * times or divided by ZOOM_STEP, clamped to 1 and MAX_ZOOM, about `centre`
+ * (stage px), which stays where it is as far as the pan limits allow. Reaching
+ * 1 is Fit: the identity view.
  */
 export function zoomStep(fit: Fit, view: View, direction: 1 | -1, centre: { x: number; y: number }, area: Size, image: Size): View {
   const zoom = clampZoom(direction > 0 ? view.zoom * ZOOM_STEP : view.zoom / ZOOM_STEP);
@@ -191,9 +190,9 @@ export function zoomStep(fit: Fit, view: View, direction: 1 | -1, centre: { x: n
 }
 
 /**
- * A wheel or two-finger scroll over the zoomed photo on a laptop (S28): the
- * view moved by the scroll, in stage px, within the pan limits. `moved` is
- * false when the photo is already at its edge that way, so the page scrolls instead.
+ * A wheel or two-finger scroll over the zoomed photo on a laptop: the view moved by
+ * the scroll, in stage px, within the pan limits. `moved` is false when the photo is
+ * already at its edge that way, so the page scrolls instead.
  */
 export function panBy(fit: Fit, view: View, dx: number, dy: number, area: Size, image: Size): { view: View; moved: boolean } {
   const next = clampView({ zoom: view.zoom, panX: view.panX + dx, panY: view.panY + dy }, panLimits(fit, view.zoom, area, image));

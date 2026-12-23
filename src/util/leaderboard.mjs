@@ -1,22 +1,21 @@
 import { ObjectId } from "mongodb";
 
 /**
- * The contributors' leaderboard (S32, 17 Nov 2026): who has annotated the most
- * photos properly. Plain Node, the database handed in, so the count can be
- * tested on a fake one and run from a script.
+ * The contributors' leaderboard: who has annotated the most photos properly.
+ * Plain Node, the database handed in, so the count can be tested on a fake one
+ * and run from a script.
  *
  * A photo counts when it is a contributor's completed annotation and was not
- * last saved in a rushed session. "Rushed" is the thesis's Screen 2 session
- * rule (pipeline_methodology.md §7af, fixed 21 Oct 2026), computed for the
- * retraining data by the training repository's
- * `src/imprint_training/quality/screens.py`, `screen2`. The two must agree:
+ * last saved in a rushed session. "Rushed" is the thesis's quality rule for a
+ * session answered too fast, computed for the retraining data by the model
+ * repository's `quality/screens.py`, `screen2`. The two must agree:
  * `leaderboard.fixture.json` is run through both.
  *
  * Nothing here leaves the server but a name and a count. `userKey` (the
  * account's `_id` as text) is internal.
  */
 
-// Screen 2's session thresholds: §7af and screens.py (S2_MEDIAN_IMAGE_MS,
+// That rule's session thresholds, as in screens.py (S2_MEDIAN_IMAGE_MS,
 // S2_MEAN_ANSWER_MS). Change them there first, then here, never here alone.
 export const RUSHED_MEDIAN_IMAGE_MS = 5000;
 export const RUSHED_MEAN_ANSWER_MS = 1000;
@@ -79,9 +78,9 @@ export function sessionIndex(sessions) {
 }
 
 /**
- * The sessions Screen 2 excludes as rushed, as a Map of session id to its
- * reasons. Only IMAGE_SUBMITTED is read: a photo sent again is
- * IMAGE_RESUBMITTED (S20), so each photo is timed once.
+ * The sessions the quality rule excludes as rushed, as a Map of session id to
+ * its reasons. Only IMAGE_SUBMITTED is read: a photo sent again is
+ * IMAGE_RESUBMITTED, so each photo is timed once.
  */
 export function rushedSessions(sessions, telemetry, index = sessionIndex(sessions)) {
   const bySession = new Map();

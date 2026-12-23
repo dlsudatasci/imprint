@@ -1,9 +1,8 @@
 import crypto from "crypto";
 
 /**
- * The two locks on POST /api/internal/campaigns (S29, 16 Nov 2026). Both
- * must hold, and anything else is answered 404, as if the route did not
- * exist.
+ * The two locks on POST /api/internal/campaigns. Both must hold, and anything
+ * else is answered 404, as if the route did not exist.
  *
  * 1. The request comes from inside the container (fromInsideContainer
  *    below). Requests through the public site arrive from Coolify's proxy,

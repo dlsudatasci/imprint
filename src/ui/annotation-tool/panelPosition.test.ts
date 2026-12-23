@@ -17,8 +17,8 @@ describe("panelPosition", () => {
   });
 });
 
-// S18 (4 Nov 2026): the panel ran past the photo's edge, where the frame cut it off
-describe("panelPosition keeps the panel inside the photo (S18)", () => {
+// The panel ran past the photo's edge, where the frame cut it off
+describe("panelPosition keeps the panel inside the photo", () => {
   const inside = (left: number, p: { width: number; left?: number }) => left >= (p.left ?? 0) && left + PANEL_WIDTH <= (p.left ?? 0) + p.width;
 
   it("is as wide as the panel card, w-[280px] in both panels", () => {
@@ -72,7 +72,7 @@ describe("panelPosition keeps the panel inside the photo (S18)", () => {
   });
 });
 
-describe("fitPanelTop (16 Oct 2026)", () => {
+describe("fitPanelTop", () => {
   it("leaves a panel that ends on the photo where it is", () => {
     expect(fitPanelTop(380, 220, 600)).toBe(380);
     expect(fitPanelTop(100, 283, 600)).toBe(100);
@@ -90,7 +90,7 @@ describe("fitPanelTop (16 Oct 2026)", () => {
   });
 });
 
-// S28 (13 Nov 2026): clear of the zoom controls at the photo's top right on a laptop
+// Clear of the zoom controls at the photo's top right on a laptop
 describe("clearOfCorner", () => {
   const corner = { left: 844, bottom: 64 };
   it("moves a panel reaching under the controls to just below them", () => {

@@ -5,7 +5,7 @@ import {
 } from "./accountAdmin.js";
 
 const ADMIN_ID = "aaaaaaaaaaaaaaaaaaaaaaaa";
-const contributor = { _id: "bbbbbbbbbbbbbbbbbbbbbbbb", username: "rans_test", email: "t@example.com", role: "user" };
+const contributor = { _id: "bbbbbbbbbbbbbbbbbbbbbbbb", username: "ana_test", email: "t@example.com", role: "user" };
 
 describe("constants", () => {
   it("lets admins switch only between contributor and annotator", () => {
@@ -20,7 +20,7 @@ describe("constants", () => {
 
 describe("accountLabel and roleOf", () => {
   it("uses the username, falling back to the email", () => {
-    expect(accountLabel(contributor)).toBe("rans_test");
+    expect(accountLabel(contributor)).toBe("ana_test");
     expect(accountLabel({ email: "x@y.z" })).toBe("x@y.z");
     expect(accountLabel(null)).toBe("");
   });
@@ -45,7 +45,7 @@ describe("checkAccountAction", () => {
   it("refuses to act on your own account", () => {
     const self = { ...contributor, _id: ADMIN_ID, role: "user" };
     for (const action of ["preview", "delete", "role"]) {
-      expect(checkAccountAction({ actorId: ADMIN_ID, target: self, action, confirmName: "rans_test", role: "annotator" }))
+      expect(checkAccountAction({ actorId: ADMIN_ID, target: self, action, confirmName: "ana_test", role: "annotator" }))
         .toMatchObject({ ok: false, status: 400 });
     }
   });
@@ -53,7 +53,7 @@ describe("checkAccountAction", () => {
   it("refuses to act on any admin account", () => {
     const admin = { ...contributor, role: "admin" };
     for (const action of ["preview", "delete", "role"]) {
-      expect(checkAccountAction({ actorId: ADMIN_ID, target: admin, action, confirmName: "rans_test", role: "user" }))
+      expect(checkAccountAction({ actorId: ADMIN_ID, target: admin, action, confirmName: "ana_test", role: "user" }))
         .toMatchObject({ ok: false, status: 403 });
     }
   });
@@ -64,9 +64,9 @@ describe("checkAccountAction", () => {
 
   it("requires the exact username to delete", () => {
     expect(ok({ action: "delete" })).toMatchObject({ ok: false, status: 400 });
-    expect(ok({ action: "delete", confirmName: "RANS_TEST" })).toMatchObject({ ok: false, status: 400 });
-    expect(ok({ action: "delete", confirmName: "rans" })).toMatchObject({ ok: false, status: 400 });
-    expect(ok({ action: "delete", confirmName: " rans_test " })).toEqual({ ok: true });
+    expect(ok({ action: "delete", confirmName: "ANA_TEST" })).toMatchObject({ ok: false, status: 400 });
+    expect(ok({ action: "delete", confirmName: "ana" })).toMatchObject({ ok: false, status: 400 });
+    expect(ok({ action: "delete", confirmName: " ana_test " })).toEqual({ ok: true });
   });
 
   it("requires the email when the account has no username", () => {
@@ -84,7 +84,7 @@ describe("checkAccountAction", () => {
   it("waits for a session in progress before changing the role, but not before deleting", () => {
     expect(ok({ action: "role", role: "annotator", hasActiveSession: true })).toMatchObject({ ok: false, status: 409 });
     expect(ok({ action: "preview", hasActiveSession: true })).toEqual({ ok: true });
-    expect(ok({ action: "delete", confirmName: "rans_test", hasActiveSession: true })).toEqual({ ok: true });
+    expect(ok({ action: "delete", confirmName: "ana_test", hasActiveSession: true })).toEqual({ ok: true });
   });
 });
 
@@ -104,7 +104,7 @@ describe("roleUpdate", () => {
     });
   });
 
-  it("leaves a pilot account's isPilot alone in both directions (S11)", () => {
+  it("leaves a pilot account's isPilot alone in both directions", () => {
     for (const role of ["annotator", "user"]) {
       const update = roleUpdate(role, now);
       expect(update.$set).not.toHaveProperty("isPilot");
@@ -117,7 +117,7 @@ describe("summarizeAccount", () => {
   it("builds a table row", () => {
     const row = summarizeAccount({ ...contributor, createdAt: "2026-09-30", age: "20-24" }, 7, ADMIN_ID);
     expect(row).toEqual({
-      id: contributor._id, username: "rans_test", email: "t@example.com", role: "user", roleLabel: "Contributor",
+      id: contributor._id, username: "ana_test", email: "t@example.com", role: "user", roleLabel: "Contributor",
       createdAt: "2026-09-30", profileComplete: true, isPilot: false, emailVerified: false, annotations: 7,
       activeSession: false, isSelf: false, editable: true,
     });
@@ -135,7 +135,7 @@ describe("summarizeAccount", () => {
     });
   });
 
-  // Email verification (S9): Confirmed or Not confirmed on the tab
+  // Email verification: Confirmed or Not confirmed on the tab
   it("reports the email address confirmed only when emailVerifiedAt is set", () => {
     expect(summarizeAccount({ ...contributor, emailVerifiedAt: new Date("2026-10-25") }).emailVerified).toBe(true);
     for (const value of [undefined, null]) {
@@ -143,7 +143,7 @@ describe("summarizeAccount", () => {
     }
   });
 
-  // SIGNUP_PILOT (S11, 23 Oct 2026): the Pilot badge
+  // SIGNUP_PILOT: the Pilot badge
   it("marks a pilot account only when isPilot is exactly true", () => {
     expect(summarizeAccount({ ...contributor, isPilot: true }).isPilot).toBe(true);
     // A pilot account an admin later made an annotator keeps its badge

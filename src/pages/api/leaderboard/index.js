@@ -5,7 +5,7 @@ import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { buildLeaderboard, shouldLogView, toUserId } from "@/util/leaderboard.mjs";
 
 /**
- * GET /api/leaderboard — the contributors' leaderboard (S32, 17 Nov 2026).
+ * GET /api/leaderboard — the contributors' leaderboard.
  *
  * Signed-in contributors and admins. Annotators get 403: they are paid, are
  * never on the board and have no use for it.

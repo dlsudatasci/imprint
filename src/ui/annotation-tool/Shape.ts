@@ -1,9 +1,9 @@
 import { IAnnotation } from "./Annotation";
 
 /**
- * "obstructions" is the annotator's Obstructions step (4 Oct 2026): Not an
- * object boxes are hidden, marked objects are red and the rest grey.
- * "default" is every other view, contributors and the Objects step included.
+ * "obstructions" is the annotator's Obstructions step: Not an object boxes
+ * are hidden, marked objects are red and the rest grey. "default" is every
+ * other view, contributors and the Objects step included.
  */
 export type PaintVariant = "default" | "obstructions";
 
@@ -27,7 +27,7 @@ export const defaultShapeStyle: IShapeStyle = {
 /**
  * The style of a box drawn by the contributor or annotator. Shared by a box
  * dragged out with the mouse (DefaultAnnotationState) and one placed with Add
- * box on touch (9 Oct 2026), so the two look the same.
+ * box on touch, so the two look the same.
  */
 export const drawnBoxStyle: IShapeStyle = {
   ...defaultShapeStyle,
@@ -39,12 +39,11 @@ export const drawnBoxStyle: IShapeStyle = {
  * green drawn by the user, amber a suggestion, dashed until answered and solid
  * after (boxIsSolid). The touch corner handles are ringed in the same colour.
  *
- * Drawn boxes were the brand blue until S18 (4 Nov 2026), when pilot
- * participant 4 lost them against shadows, dark vehicles and the sky. They
- * took the green that confirmed obstructions had (Rans, 5 Nov 2026), and an
- * answered suggestion, Yes or No, stays amber, solid. Suggestions off the
- * path or marked Not an object leave the photo (S12, S17), and the lists say
- * each answer.
+ * Drawn boxes are green: the brand blue got lost against shadows, dark
+ * vehicles and the sky. They took the green that confirmed obstructions had,
+ * and an answered suggestion, Yes or No, stays amber, solid. Suggestions off
+ * the path or marked Not an object leave the photo, and the lists say each
+ * answer.
  */
 export function boxStrokeColor({ editable }: { selected?: boolean; isRejected?: boolean; editable?: boolean }) {
   if (editable) return "#16a34a"; // green — user-drawn box
@@ -111,8 +110,8 @@ export interface IShapeData extends IShapeBase {
 }
 
 /**
- * Where a box's name goes on the photo, given the names already placed (17 Oct
- * 2026, apple-design check). The first free spot of three:
+ * Where a box's name goes on the photo, given the names already placed. The
+ * first free spot of three:
  *   1. its box's top-left corner, where names have always been,
  *   2. just above its box, left edges aligned, when the corner is taken by an
  *      earlier name (boxes side by side, a row of parked motorcycles),
@@ -253,10 +252,8 @@ export class RectShape implements IShape {
    *
    *   yellow dashed  a suggestion nobody has ruled on yet — the only state the
    *                  form refuses to submit on
-   *   yellow solid   an answered suggestion, an obstruction or not (green for
-   *                  an obstruction until 5 Nov 2026)
-   *   green          drawn by the user (dashed until they pick a label; blue
-   *                  until S18)
+   *   yellow solid   an answered suggestion, an obstruction or not
+   *   green          drawn by the user (dashed until they pick a label)
    *
    * In the "obstructions" variant (the annotator's Obstructions step) the boxes
    * are locked and only the obstruction answer is shown:

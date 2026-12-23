@@ -13,8 +13,8 @@ import { useHideSiteChrome } from "./siteChrome";
 
 /**
  * The site's navbar and footer are not rendered while a page shows a
- * full-screen surface (12 Oct 2026): on a phone the navbar was painted over
- * the annotation screen's top bar.
+ * full-screen surface: on a phone the navbar was painted over the annotation
+ * screen's top bar.
  */
 let root;
 let host;

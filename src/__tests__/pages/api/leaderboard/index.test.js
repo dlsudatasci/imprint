@@ -15,9 +15,8 @@ import handler from "@/pages/api/leaderboard/index.js";
 import nameHandler from "@/pages/api/leaderboard/name.js";
 
 /**
- * S32 (17 Nov 2026): GET /api/leaderboard, on the in-memory database. Three
- * contributors with 3, 2 and 1 photos, a newcomer with none, an annotator
- * and an admin.
+ * GET /api/leaderboard, on the in-memory database. Three contributors with 3,
+ * 2 and 1 photos, a newcomer with none, an annotator and an admin.
  */
 const U = (n) => n.toString(16).padStart(24, "0");
 const [FIRST, SECOND, THIRD, NEWCOMER, ANNOTATOR, ADMIN] = [1, 2, 3, 4, 5, 6].map(U);

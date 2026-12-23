@@ -23,10 +23,10 @@ import {
 import { practiceLine } from "./practiceCopy";
 
 /**
- * S19 (7 Nov 2026): the practice on the first tutorial photo, steps that
- * each wait for the contributor to do one thing, decided from the tool's
- * state. The photo and boxes are the home page preview's. S15 (9 Nov 2026)
- * adds Step 1 first, so there are eleven, and Step 3's six questions.
+ * The practice on the first tutorial photo, steps that each wait for the
+ * contributor to do one thing, decided from the tool's state. The photo and
+ * boxes are the home page preview's. Step 1 comes first, so there are eleven,
+ * and Step 3's six questions.
  */
 
 const PHOTO = TUTORIAL_IMAGES[0];
@@ -36,7 +36,7 @@ const suggestion = (id, extra = {}) => {
 };
 const drawn = (mark, extra = {}) => ({ id: "drawn-1", comment: "---", editable: true, mark, selected: false, isRejected: false, severity: null, ...extra });
 const EMPTY_SCENE = { sidewalkWidth: null, overallAccessibility: null, surfaceEvenness: null, surfaceType: null, surfaceCondition: null, roadBarrier: null };
-// Step 1 answered Yes unless a test says otherwise (S15)
+// Step 1 answered Yes unless a test says otherwise
 const state = ({ boxes = {}, extra = [], openId = null, scene = EMPTY_SCENE, hasSidewalk = true } = {}) => ({
   boxes: [
     suggestion(ids.lamp, boxes.lamp),
@@ -86,7 +86,7 @@ describe("the practice's photo and boxes", () => {
     for (const box of PHOTO.annotationList) expect(drawTargetIoU(box.mark), box.id).toBe(0);
   });
 
-  it("has eleven steps, Step 1 first (S15), each with a lock", () => {
+  it("has eleven steps, Step 1 first, each with a lock", () => {
     expect(PRACTICE_STEP_COUNT).toBe(11);
     expect(PRACTICE_STEPS.map((s) => s.key)).toEqual([
       "presence", "openTree", "treeOnPath", "treeObstructs", "treeSeverity", "carOff",
@@ -97,7 +97,7 @@ describe("the practice's photo and boxes", () => {
 });
 
 describe("practiceStepDone", () => {
-  it("step 1 (S15): Step 1 answered Yes, the photo having a sidewalk", () => {
+  it("step 1: Step 1 answered Yes, the photo having a sidewalk", () => {
     expect(PRACTICE_STEPS[0].key).toBe("presence");
     expect(practiceStepDone(0, state({ hasSidewalk: null }))).toBe(false);
     expect(practiceStepDone(0, state({ hasSidewalk: false }))).toBe(false);
@@ -215,7 +215,7 @@ describe("practiceStepDone", () => {
     const path = { ...EMPTY_SCENE, overallAccessibility: 2, surfaceEvenness: 2 };
     expect(practiceStepDone("scene", state({ scene: path }))).toBe(false);
     expect(practiceStepDone("scene", state({ scene: path, hasSidewalk: false }))).toBe(true);
-    // S27 (13 Nov 2026): Evenness 1 (Uneven) is no longer an answer
+    // Evenness 1 (Uneven) is no longer an answer
     expect(practiceStepDone("scene", state({ scene: { ...path, surfaceEvenness: 1 }, hasSidewalk: false }))).toBe(false);
   });
 
@@ -268,7 +268,7 @@ describe("the locks", () => {
     expect(practiceLockFor("drawPost").openable).toEqual([]);
   });
 
-  it("opens no box and allows no drawing at Step 1, and allows only Yes there on every step (S15)", () => {
+  it("opens no box and allows no drawing at Step 1, and allows only Yes there on every step", () => {
     expect(practiceLockFor("presence")).toMatchObject({ openable: [], canDraw: false, canSubmit: false, allowPresence: true });
     for (const step of PRACTICE_STEPS) expect(step.lock.allowPresence, step.key).toBe(true);
   });
@@ -301,7 +301,7 @@ describe("practiceTargets", () => {
     expect(t.spotlight).toEqual([S.answerSheet, S.openBox]);
   });
 
-  it("rings Yes and No at step 4, alike, and never the model's line (Rans, 8 Nov 2026)", () => {
+  it("rings Yes and No at step 4, alike, and never the model's line", () => {
     const t = practiceTargets("treeObstructs", state({ openId: ids.tree, boxes: { tree: onPathYes } }));
     expect(t.rings).toEqual([S.obstructsYes, S.obstructsNo]);
     expect(t.rings).not.toContain(S.modelHint);
@@ -313,7 +313,7 @@ describe("practiceTargets", () => {
     expect(practiceTargets("treeSeverity", state({ openId: ids.tree, boxes: { tree: onPathYes } })).rings).toEqual([S.obstructsYes, S.obstructsNo]);
   });
 
-  // S23 B (Rans, 12 Nov 2026): on touch the screen dark but for the outlined thing, as on a laptop the photo
+  // On touch the screen dark but for the outlined thing, as on a laptop the photo
   it("lights only the outlined box or post on touch for a step on the photo, and the sheet for a panel", () => {
     for (const [key, st] of [["openTree", state()], ["carOff", state()], ["lastTwo", state()], ["answerDrawn", state({ extra: [drawn(POST)] })], ["answerDrawn", state()]]) {
       expect(practiceTargets(key, st, "touch").spotlight, key).toEqual([S.outlines]);
@@ -324,7 +324,7 @@ describe("practiceTargets", () => {
     expect(practiceTargets("openTree", state(), "touch").highlight).toEqual({ boxId: ids.tree });
     expect(practiceTargets("carOff", state(), "touch").highlight).toEqual({ boxId: ids.car });
     expect(practiceTargets("lastTwo", state(), "touch").highlight).toEqual({ boxIds: [ids.moto, ids.lamp] });
-    // A panel open: the answers sheet and the open box, as before
+    // A panel open: the answers sheet and the open box
     expect(practiceTargets("carOff", state({ openId: ids.car }), "touch").spotlight).toEqual([S.answerSheet, S.openBox]);
     expect(practiceTargets("treeOnPath", state({ openId: ids.tree }), "touch").spotlight).toEqual([S.answerSheet, S.openBox]);
   });
@@ -345,7 +345,7 @@ describe("practiceTargets", () => {
     expect(practiceTargets("drawPost", state())).toMatchObject({ highlight: { rect: DRAW_TARGET }, rings: [], spotlight: [S.photo], cardNear: null });
     expect(practiceTargets("drawPost", state(), "touch")).toMatchObject({ highlight: { rect: DRAW_TARGET }, rings: [S.addBox], spotlight: [S.addBox, S.drawTarget], cardNear: S.addBox });
     // Add box tapped: the new box open, the card above the post and clear of the box.
-    // S23 B: Add box no longer ringed once tapped.
+    // Add box no longer ringed once tapped.
     expect(practiceTargets("drawPost", state({ openId: "drawn-1" }), "touch")).toMatchObject({
       highlight: { rect: DRAW_TARGET, avoidBoxIds: ["drawn-1"] }, rings: [], spotlight: [S.drawTarget, S.openBox], cardNear: S.drawTarget,
     });
@@ -355,7 +355,7 @@ describe("practiceTargets", () => {
     }
   });
 
-  // S23 B (12 Nov 2026): after Add box, the card says to drag the new box's corners onto the outline
+  // After Add box, the card says to drag the new box's corners onto the outline
   it("at step 7 on touch picks the fitting line once the new box is open and does not yet cover the post", () => {
     // Where Add box puts a new box: away from the post
     const added = drawn({ x: 280, y: 150, width: 100, height: 80, type: "RECT" });
@@ -402,7 +402,7 @@ describe("practiceTargets", () => {
     expect(practiceTargets("lastTwo", state({ openId: ids.moto })).highlight).toEqual({ boxIds: [ids.lamp], avoidBoxIds: [ids.moto] });
   });
 
-  it("at step 1 lights Step 1 with the photo on a laptop, both kept in view, and rings its Yes (S15, S31)", () => {
+  it("at step 1 lights Step 1 with the photo on a laptop, both kept in view, and rings its Yes", () => {
     expect(practiceTargets("presence", state({ hasSidewalk: null }))).toMatchObject({
       highlight: null,
       spotlight: ["#sidewalk-presence-section", "[data-photo-area]"],
@@ -413,7 +413,7 @@ describe("practiceTargets", () => {
     });
   });
 
-  it("at step 1 on touch lights the picture (not the photo's buttons) with Step 1, the card off both (S31)", () => {
+  it("at step 1 on touch lights the picture (not the photo's buttons) with Step 1, the card off both", () => {
     const t = practiceTargets("presence", state({ hasSidewalk: null }), "touch");
     expect(t).toMatchObject({
       // The tool marks the picture alone, without its black margins
@@ -434,7 +434,7 @@ describe("practiceTargets", () => {
     const at = (scene, words, hasSidewalk = true) => practiceTargets("scene", state({ scene: { ...EMPTY_SCENE, ...scene }, hasSidewalk }), words);
     expect(sceneQuestionsFor(state())).toEqual(["sidewalkWidth", "overallAccessibility", "surfaceEvenness", "surfaceType", "surfaceCondition", "roadBarrier"]);
     expect(sceneQuestionsFor(state({ hasSidewalk: false }))).toEqual(["overallAccessibility", "surfaceEvenness"]);
-    // The question first, then the photo lit with it on a laptop (S31)
+    // The question first, then the photo lit with it on a laptop
     expect(at({}).spotlight[0]).toBe("[data-scene-question='sidewalkWidth']");
     expect(at({ sidewalkWidth: "two_people" }).spotlight[0]).toBe("[data-scene-question='overallAccessibility']");
     expect(at({ sidewalkWidth: "two_people", overallAccessibility: 5, surfaceEvenness: 3, surfaceType: "tiles", surfaceCondition: 3 }).spotlight[0]).toBe("[data-scene-question='roadBarrier']");
@@ -446,7 +446,7 @@ describe("practiceTargets", () => {
     expect(at({}, "touch").fallback).toEqual({ unless: S.sheetUp, rings: [S.sceneLine], spotlight: [S.sceneLine] });
   });
 
-  it("at step 10 on a laptop lights the photo with each question in turn, both kept in view (S31)", () => {
+  it("at step 10 on a laptop lights the photo with each question in turn, both kept in view", () => {
     const at = (scene, hasSidewalk = true) => practiceTargets("scene", state({ scene: { ...EMPTY_SCENE, ...scene }, hasSidewalk }));
     const q = (key) => `[data-scene-question='${key}']`;
     let scene = {};
@@ -461,7 +461,7 @@ describe("practiceTargets", () => {
     expect(at(answers).spotlight).toEqual([S.scene, S.photo]);
   });
 
-  it("at step 10 on touch is unchanged: the question alone, the Step 3 line until the sheet is up (S31)", () => {
+  it("at step 10 on touch is unchanged: the question alone, the Step 3 line until the sheet is up", () => {
     const at = (scene) => practiceTargets("scene", state({ scene: { ...EMPTY_SCENE, ...scene } }), "touch");
     expect(at({})).toMatchObject({
       highlight: null,
@@ -474,7 +474,7 @@ describe("practiceTargets", () => {
     expect(at({ sidewalkWidth: "two_people" }).spotlight).toEqual(["[data-scene-question='overallAccessibility']"]);
   });
 
-  it("keeps the photo in view with a question at steps 1 and 10 on a laptop only (S31)", () => {
+  it("keeps the photo in view with a question at steps 1 and 10 on a laptop only", () => {
     for (const step of PRACTICE_STEPS) {
       const expected = step.key === "presence" || step.key === "scene";
       expect(Boolean(practiceTargets(step, state()).keepInView), step.key).toBe(expected);

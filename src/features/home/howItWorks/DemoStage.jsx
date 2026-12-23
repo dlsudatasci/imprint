@@ -26,14 +26,13 @@ import { DEMO_IMAGES, DEMO_IMAGE_SIZE, TICKS, demoFrame, tickOf } from "./demoSc
  * the tool's canvas needs a contributor's session.
  *
  * Laid out at a fixed design width, without the session thumbnails and the
- * "Sidewalk #n" title (Rans, 15 Oct 2026), and filmed by a camera that fills
- * the preview's frame: close in on the photo while objects are answered and
- * drawn, back out to the whole page for Step 2 and Next Image. The step card
- * sits over the bottom-left corner, and fades while the action passes under
- * it (where the script says, and wherever else it happens): the camera never
- * moves for it. Nothing in
- * it can be focused or clicked: the parent marks it inert and aria-hidden, and
- * the captions carry the same content for screen readers.
+ * "Sidewalk #n" title, and filmed by a camera that fills the preview's frame:
+ * close in on the photo while objects are answered and drawn, back out to the
+ * whole page for Step 2 and Next Image. The step card sits over the
+ * bottom-left corner, and fades while the action passes under it (where the
+ * script says, and wherever else it happens): the camera never moves for it.
+ * Nothing in it can be focused or clicked: the parent marks it inert and
+ * aria-hidden, and the captions carry the same content for screen readers.
  *
  * The cursor and the camera are positioned straight on the DOM after each
  * render (useLayoutEffect), from the frame's targets, measured in the page as
@@ -90,7 +89,7 @@ export function findTarget(root, target, boxes) {
   if (control) return root.querySelector(`[data-demo-panel] [data-control="${control}"]`);
   if (target.name === "option") return root.querySelector(`[data-demo-option="${target.value}"]`);
   if (target.name === "scene") return root.querySelector(`[data-scene-option="${target.field}:${target.value}"]`);
-  // Step 1 (S15), the card above the photo's
+  // Step 1, the card above the photo's
   if (target.name === "presence") return root.querySelector(`[data-presence-option="${target.value}"]`);
   if (target.name === "next") return root.querySelector('[data-demo="next"] button');
   return null;
@@ -100,8 +99,8 @@ export function findTarget(root, target, boxes) {
  * The first photo's answer lists at their fullest in the run (every object
  * answered, Lamp Post #2 drawn). Laid out invisibly under the real lists, so
  * the close shot can be framed for their tallest from the start and the
- * camera never moves as they grow (28 Oct 2026). Its ids are dropped as it
- * mounts, so the page has one of each.
+ * camera never moves as they grow. Its ids are dropped as it mounts, so the
+ * page has one of each.
  */
 const FULLEST_BOXES = demoFrame(tickOf("drawn-confirm", "end") / TICKS).boxes;
 const FULLEST_TRAYS = buildTrays(FULLEST_BOXES, { labels: buildDisplayLabels(FULLEST_BOXES) });
@@ -169,7 +168,7 @@ function DemoBox({ box, label, scale, isOpen }) {
           [x + width, y + height / 2], [x + width, y + height],
           [x + width / 2, y + height], [x, y + height], [x, y + height / 2],
         ].map(([hx, hy], i) => (
-          // Transformer's mouse handles (5 Nov 2026): white dots ringed in the box's colour, a soft shadow
+          // Transformer's mouse handles: white dots ringed in the box's colour, a soft shadow
           <circle
             key={i}
             data-handle
@@ -248,7 +247,7 @@ function DemoPanel({ box, picker, dropdown, scale }) {
           obstructs={box.obstructs}
           severity={box.severity}
           onSidewalk={box.onSidewalk}
-          // The model's hint on Question 2 (S3), as in the tool
+          // The model's hint on Question 2, as in the tool
           proposedObstructs={box.proposedObstructs}
         />
       )}
@@ -269,7 +268,7 @@ const Screen = memo(function Screen({ view, photoWidth }) {
     <>
       <div className="flex flex-row gap-6">
         <div style={{ flex: "65 1 0%" }} className="min-w-0">
-          {/* Step 1 (S15), its own card above Step 2's, as in the tool */}
+          {/* Step 1, its own card above Step 2's, as in the tool */}
           <div data-demo-region="presence">
             <SidewalkPresence value={hasSidewalk} variant="desktop" onAnswer={noop} />
           </div>
@@ -283,8 +282,8 @@ const Screen = memo(function Screen({ view, photoWidth }) {
                 <img src={image.url} alt="" className="absolute inset-0 w-full h-full" draggable={false} />
                 <svg className="absolute inset-0 overflow-visible" width={photoWidth} height={DEMO_IMAGE_SIZE.height * scale}>
                   {/* As in the tool: while a box is open it is the only one on the
-                      photo (S17), and a box answered not on the path (S12) or
-                      marked Not an object (S17) is off the photo */}
+                      photo, and a box answered not on the path or marked Not an
+                      object is off the photo */}
                   {(open ? [open] : boxes.filter((b) => !isSetAside(b))).map((b) => (
                     <DemoBox key={b.id} box={b} label={labels.get(b.id)} scale={scale} isOpen={b.id === selectedId} />
                   ))}
@@ -367,8 +366,8 @@ export function cameraFor(region, view, stage) {
   };
 }
 
-// How faint the step card goes while something passes under it (Rans, 15 Oct
-// 2026: faded, not hidden)
+// How faint the step card goes while something passes under it (faded, not
+// hidden)
 const COVERED_OPACITY = 0.3;
 
 /**
@@ -390,8 +389,8 @@ export function cardCovers(card, { pointer = null, areas = [] }, { gap = 8, shar
 /**
  * The camera, panned down so nothing above design y `top` shows: the close
  * shot of the photo starts at the photo's grey well, without the Step 1
- * heading and a cut-off line of its instructions (Rans, 15 Oct 2026). Never
- * so far that the top of `region` itself goes off the screen.
+ * heading and a cut-off line of its instructions. Never so far that the top
+ * of `region` itself goes off the screen.
  */
 export function keepBelow(camera, top, region) {
   const highest = -top * camera.z;
@@ -400,14 +399,14 @@ export function keepBelow(camera, top, region) {
 }
 
 /**
- * The close shot of the work (28 Oct 2026): `region` is the Step 1 card from
- * the inside of the photo's grey well down to the foot of its answer lists
- * at their fullest, so the photo and the lists under it. The shot shows all
- * of its width, nothing cropped (Rans: cropping cut the lists' words), as
- * much of its height as fits, centred in the frame, so the room above and
- * below is the same (Rans). Above, that room shows the foot of Step 1's
- * instructions, which DemoStage blurs (showsAbove). Never past MAX_ZOOM. It
- * is the same all through the run, so the camera holds still.
+ * The close shot of the work: `region` is the Step 1 card from the inside of
+ * the photo's grey well down to the foot of its answer lists at their
+ * fullest, so the photo and the lists under it. The shot shows all of its
+ * width, nothing cropped (cropping cut the lists' words), as much of its
+ * height as fits, centred in the frame, so the room above and below is the
+ * same. Above, that room shows the foot of Step 1's instructions, which
+ * DemoStage blurs (showsAbove). Never past MAX_ZOOM. It is the same all
+ * through the run, so the camera holds still.
  */
 export function workShot(region, view) {
   const z = Math.min(MAX_ZOOM, view.w / region.w, view.h / region.h);
@@ -422,8 +421,8 @@ export function showsAbove(top, camera) {
 /**
  * Whether design y `top` (Next Image's) would show in the frame with this
  * camera. In the close shot Next Image is faded out while it would, so the
- * room under the lists is plain ground, not a cut-off button (Rans, 28 Oct
- * 2026), and back in as the camera goes out to the whole page.
+ * room under the lists is plain ground, not a cut-off button, and back in as
+ * the camera goes out to the whole page.
  */
 export function showsBelow(top, camera, view) {
   return top * camera.z + camera.y < view.h;
@@ -439,10 +438,10 @@ const CARD_INSET = 16;
 
 /**
  * Where the step card sits on a laptop: inside the photo's bottom-left
- * corner, CARD_INSET px in, as the close shot of the photo shows it (Rans,
- * 15 Oct 2026). From the layout and the frame's size only, not from the frame
- * being played, so the card stays put. Never off the frame's edges.
- * Returns the card's left and its bottom, in px from the frame's edges.
+ * corner, CARD_INSET px in, as the close shot of the photo shows it. From the
+ * layout and the frame's size only, not from the frame being played, so the
+ * card stays put. Never off the frame's edges. Returns the card's left and
+ * its bottom, in px from the frame's edges.
  */
 export function captionPlace(photo, wellTop, view, stage, card) {
   const shot = keepBelow(cameraFor(photo, view, stage), wellTop, photo);
@@ -525,7 +524,7 @@ export default function DemoStage({ frame, instant = false, captionRef = null })
       dropdown: frame.dropdown,
       scene: frame.scene,
       saving: frame.saving,
-      // Step 1 (S15)
+      // Step 1
       hasSidewalk: frame.hasSidewalk ?? null,
     }),
     // Compared by content: demoFrame makes a new object on every scroll step
@@ -634,8 +633,8 @@ export default function DemoStage({ frame, instant = false, captionRef = null })
     const centred = frame.camera !== "photo" ? fitted : work ? workShot(work, vp) : keepBelow(fitted, wellTop, region);
 
     // In the close shot the foot of Step 1's instructions shows above the photo: blurred and
-    // dimmed, like content under a frame's edge, and clear again as the camera goes out (Rans,
-    // 28 Oct 2026). On the instructions themselves, so it moves with the camera
+    // dimmed, like content under a frame's edge, and clear again as the camera goes out. On
+    // the instructions themselves, so it moves with the camera
     const header = step1CardEl?.firstElementChild;
     if (header) {
       const blur = Boolean(work) && frame.camera === "photo" && showsAbove(wellTop, centred);
@@ -674,10 +673,10 @@ export default function DemoStage({ frame, instant = false, captionRef = null })
     }
     const target = centred;
 
-    // The camera never moves for the card (Rans, 15 Oct 2026: panning around
-    // it made the view shake while scrolling). When the cursor, the open box,
-    // the box being drawn, its panel or the category list passes under the
-    // card, the card fades instead, and comes back once it has passed
+    // The camera never moves for the card (panning around it made the view
+    // shake while scrolling). When the cursor, the open box, the box being
+    // drawn, its panel or the category list passes under the card, the card
+    // fades instead, and comes back once it has passed
     if (caption) {
       const toScreen = (r) => r && { x: r.x * target.z + target.x, y: r.y * target.z + target.y, w: r.w * target.z, h: r.h * target.z };
       const open = frame.boxes.find((b) => b.id === frame.selectedId);

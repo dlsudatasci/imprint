@@ -3,10 +3,10 @@ import { normalizeCityDisplay, countObstructions, sessionPlaces, pageParams, REC
 import { STUDY_CITIES, normalizeCityName } from "@/util/cities";
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
 
-// 22 Oct 2026: "Several cities" said nothing; the cities are named, most photos first
+// The cities are named, most photos first
 describe("sessionPlaces", () => {
   it("names one, two or three cities, most photos first", () => {
-    // One city says so (22 Oct 2026), without doubling Quezon City's own
+    // One city says so, without doubling Quezon City's own
     expect(sessionPlaces(new Map([["makati", 4]]))).toEqual({ label: "Makati City", names: ["Makati"] });
     expect(sessionPlaces(new Map([["quezoncity", 2]])).label).toBe("Quezon City");
     expect(sessionPlaces(new Map([["laspinas", 2]])).label).toBe("Las Piñas City");
@@ -31,7 +31,7 @@ describe("sessionPlaces", () => {
   });
 });
 
-// 22 Oct 2026: five sessions at a time
+// Five sessions at a time
 describe("pageParams", () => {
   it("starts at the newest five", () => {
     expect(pageParams({})).toEqual({ offset: 0, limit: RECENT_SESSIONS_PAGE });
@@ -56,7 +56,7 @@ describe("normalizeCityDisplay", () => {
     expect(normalizeCityDisplay("laspinas")).toBe("Las Piñas");
   });
 
-  it("names every study city as people write it (17 Oct 2026)", () => {
+  it("names every study city as people write it", () => {
     expect(normalizeCityDisplay("makati")).toBe("Makati");
     expect(normalizeCityDisplay("quezoncity")).toBe("Quezon City");
     expect(normalizeCityDisplay("paranaque")).toBe("Parañaque");
@@ -74,7 +74,7 @@ describe("normalizeCityDisplay", () => {
   });
 });
 
-describe("countObstructions (17 Oct 2026)", () => {
+describe("countObstructions", () => {
   it("counts only boxes answered Yes, suggestions and drawn boxes alike", () => {
     const annotation = {
       selectedObjectsID: [

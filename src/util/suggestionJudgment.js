@@ -14,12 +14,11 @@ export function excludeNotAnObject(boxes) {
 }
 
 /**
- * Contributors (S12, 2 Nov 2026): whether the object is on the sidewalk or the
- * path people walk on is asked before whether it obstructs. A box answered No
- * leaves the photo, is listed under Not obstructions and is stored as a
- * real object that does not obstruct, a negative example for the classifier.
- * It is never Not an object and never removed. Not an object boxes carry no
- * onSidewalk.
+ * Contributors: whether the object is on the sidewalk or the path people walk
+ * on is asked before whether it obstructs. A box answered No leaves the photo,
+ * is listed under Not obstructions and is stored as a real object that does
+ * not obstruct, a negative example for the classifier. It is never Not an
+ * object and never removed. Not an object boxes carry no onSidewalk.
  */
 export function isOffSidewalk(box) {
   return box?.onSidewalk === false && !isNotAnObject(box);
@@ -27,9 +26,9 @@ export function isOffSidewalk(box) {
 
 /**
  * Contributors: a box that leaves the photo once its panel closes, listed in
- * the answers, where its name opens it again. A box off the sidewalk (S12),
- * and from S17 (4 Nov 2026) a suggestion marked Not an object, like an off
- * the path box. A drawn box is never Not an object.
+ * the answers, where its name opens it again. A box off the sidewalk, and a
+ * suggestion marked Not an object, like an off the path box. A drawn box is
+ * never Not an object.
  */
 export function isSetAside(box) {
   return isOffSidewalk(box) || (box?.editable !== true && isNotAnObject(box));
@@ -47,14 +46,13 @@ export function onSidewalkPatch({ editable }) {
   return editable ? patch : { ...patch, selected: false, isRejected: false };
 }
 
-// askSeverity is false for annotators, who record no severity (decided 3 Oct 2026).
-// From 7 Oct 2026 a drawn box answered Yes goes to the same severity picker as
-// a suggestion, instead of a slider inside its panel.
-// askOnSidewalk (S12, 2 Nov 2026): until a box is answered on the sidewalk, its
-// panel shows the sidewalk question ("sidewalk"), and only then the obstruction
-// question. Not an object boxes are never asked it.
-// pathOnly (S15, 9 Nov 2026): Step 1 says there is only a path, so there is
-// no sidewalk to be on and the panel goes straight to the obstruction question.
+// askSeverity is false for annotators, who record no severity. A drawn box answered
+// Yes goes to the same severity picker as a suggestion, instead of a slider inside
+// its panel. askOnSidewalk: until a box is answered on the sidewalk, its panel
+// shows the sidewalk question ("sidewalk"), and only then the obstruction question.
+// Not an object boxes are never asked it. pathOnly: Step 1 says there is only a
+// path, so there is no sidewalk to be on and the panel goes straight to the
+// obstruction question.
 export function getSuggestionPanelMode({ editable, selected, obstructs, severity, comment, onSidewalk, askSeverity = true, askOnSidewalk = true, pathOnly = false }) {
   if (askOnSidewalk && !pathOnly && comment !== NOT_AN_OBJECT && onSidewalk !== true) return "sidewalk";
   if (askSeverity && obstructs === true && severity == null && (editable || selected)) return "severity";
@@ -64,9 +62,9 @@ export function getSuggestionPanelMode({ editable, selected, obstructs, severity
   return "judge";
 }
 
-// Annotators, Step 1 Objects (4 Oct 2026): boxes and categories only. A kept
-// suggestion means "verified real object", not "obstructs". Obstruction answers
-// come in a later annotator step, so every box carries obstructs: null.
+// Annotators, Step 1 Objects: boxes and categories only. A kept suggestion
+// means "verified real object", not "obstructs". Obstruction answers come in a
+// later annotator step, so every box carries obstructs: null.
 export function keepObjectPatch() {
   return { selected: true, isRejected: false, obstructs: null, severity: null };
 }
@@ -92,9 +90,9 @@ export function isDecidedForObjects(box) {
 }
 
 /**
- * Contributors' Step 1 changed after boxes were answered (S15, 9 Nov 2026).
- * `from` and `to` are hasSidewalk before and after: true a sidewalk, false
- * only a path, null not answered.
+ * Contributors' Step 1 changed after boxes were answered. `from` and `to` are
+ * hasSidewalk before and after: true a sidewalk, false only a path, null not
+ * answered.
  *
  * Yes to No: a box answered not on the path (onSidewalk false) goes back to
  * Still to decide, its onSidewalk, obstructs and severity removed, and a

@@ -39,22 +39,21 @@ import {
 } from "./demoScript";
 
 /**
- * The landing page's preview on phones and tablets (22 Oct 2026): the same
- * task as demoScript.js, played on the annotation screen contributors get on
- * a phone or tablet (the sheet layout: the photo above, the answers in a
- * bottom sheet), with a finger instead of a cursor. Shown wherever the tool
- * itself would use that layout (layoutFor in useAnnotateLayout.js): under
- * 1024 px, and on every touch device.
+ * The landing page's preview on phones and tablets: the same task as
+ * demoScript.js, played on the annotation screen contributors get on a phone
+ * or tablet (the sheet layout: the photo above, the answers in a bottom
+ * sheet), with a finger instead of a cursor. Shown wherever the tool itself
+ * would use that layout (layoutFor in useAnnotateLayout.js): under 1024 px,
+ * and on every touch device.
  *
- * The same answers as on a laptop, given the way a phone gives them: Step 1
- * first (S15), Yes at the top of the sheet, then Tree #1
- * is tapped on the photo, Yes to the sidewalk question, Yes, severity 1. Every
- * object is answered Yes to the sidewalk question first (S12, 2 Nov 2026). Next at the top of the sheet opens
- * the rest in the tool's own order (Lamp Post #1 and Car #1 not on the path,
- * so their boxes leave the photo, then Motorcycle #1 on it but No). Add box puts a box in the middle of the photo, its corners are dragged
- * onto the white post on the sidewalk, Lamp Post, Yes, severity 4. The Step 3
- * line pulls the sheet up to Step 3, answered as on a laptop (STEP3_ANSWERS):
- * Limited, Unobstructed, Flat, Concrete or asphalt, Intact, Barrier. Then Next Image.
+ * The same answers as on a laptop, given the way a phone gives them: Step 1 first, Yes at the top
+ * of the sheet, then Tree #1 is tapped on the photo, Yes to the sidewalk question, Yes, severity 1.
+ * Every object is answered Yes to the sidewalk question first. Next at the top of the sheet opens
+ * the rest in the tool's own order (Lamp Post #1 and Car #1 not on the path, so their boxes leave
+ * the photo, then Motorcycle #1 on it but No). Add box puts a box in the middle of the photo, its
+ * corners are dragged onto the white post on the sidewalk, Lamp Post, Yes, severity 4. The Step 3
+ * line pulls the sheet up to Step 3, answered as on a laptop (STEP3_ANSWERS): Limited,
+ * Unobstructed, Flat, Concrete or asphalt, Intact, Barrier. Then Next Image.
  *
  * Every change mirrors the tool's handler for the same tap, as in
  * demoScript.js, whose mutations it shares. Pure: `touchFrame(progress)`
@@ -196,7 +195,7 @@ const TOUCH_TIMELINE = [
   // The screen slides in and pins, and holds still a moment
   wait(1),
   until(HOLD_END),
-  // Step 1 first (S15), at the top of the sheet
+  // Step 1 first, at the top of the sheet
   wait(1),
   ...answerStep1(),
   wait(1),

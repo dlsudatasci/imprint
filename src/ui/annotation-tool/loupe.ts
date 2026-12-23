@@ -1,11 +1,10 @@
 /**
- * The magnifier shown while a box's corner is dragged on touch (contributors,
- * 9 Oct 2026, IMPRINT_contributor_mobile.md section 3.2), like the iPhone's
- * document scanner: the finger covers the corner, so the loupe shows the photo
- * under it. From 10 Oct 2026 also while a resize handle is dragged with the
- * mouse, and from 12 Oct 2026 while a Sidewalk point is aimed, for both roles.
- * From 15 Oct 2026 it sits outside the box being fitted (loupePlacement).
- * Pure placement and source maths. The tool paints it.
+ * The magnifier shown while a box's corner is dragged on touch, like the
+ * iPhone's document scanner: the finger covers the corner, so the loupe shows
+ * the photo under it. Also while a resize handle is dragged with the mouse,
+ * and while a Sidewalk point is aimed, for both roles. It sits outside the box
+ * being fitted (loupePlacement). Pure placement and source maths. The tool
+ * paints it.
  */
 
 /** Across, CSS px */
@@ -20,9 +19,9 @@ export const LOUPE_MARGIN_PX = 8;
 export const LOUPE_BACKGROUND = "#0b0f14";
 
 /**
- * Kept this far outside the box being fitted, CSS px (15 Oct 2026): clears a
- * corner's touch handle (a 10 px radius dot with a 2.5 px ring) and the
- * mouse's 10 px square handles.
+ * Kept this far outside the box being fitted, CSS px: clears a corner's touch
+ * handle (a 10 px radius dot with a 2.5 px ring) and the mouse's 10 px square
+ * handles.
  */
 export const LOUPE_BOX_GAP_PX = 12;
 /** Kept clear around the finger on touch, and around the pointer with a mouse, CSS px */
@@ -110,22 +109,22 @@ function nearestFree(range: Edges, preferred: Point, blocked: Edges[]): Point | 
 /**
  * Where the loupe goes, its top-left corner in the photo area, CSS px.
  *
- * Without a box (the Sidewalk step) it is as it was from 9 Oct 2026: centred
- * 96 px above the finger, or 96 px below it when that would go above the
- * area's top, and kept 8 px inside the area's sides.
+ * Without a box (the Sidewalk step) it is centred 96 px above the finger, or
+ * 96 px below it when that would go above the area's top, and kept 8 px
+ * inside the area's sides.
  *
- * With the box being fitted (15 Oct 2026, both roles, every device; an
- * annotator found it often covered the box on a phone) it goes outside the
- * box, LOUPE_BOX_GAP_PX clear of it and its handles, so the whole box stays in
- * view. It is placed in one of the four bands around the box, above, left,
- * right or below, at the spot nearest the corner or handle being dragged that
- * also keeps it 8 px inside the photo area and clear of the finger (or
- * pointer). On touch below comes last, since the hand is below the finger.
- * The floating panel is kept clear too when there is room elsewhere. The side
- * used last is kept while it is still clear. When no spot keeps clear of the
- * box and the finger (a box filling the photo, or zoomed right in) the loupe
- * goes where it covers the least of the box, never on the finger if it can
- * help it, and `clear` is false.
+ * With the box being fitted (both roles, every device; an annotator found it
+ * often covered the box on a phone) it goes outside the box, LOUPE_BOX_GAP_PX
+ * clear of it and its handles, so the whole box stays in view. It is placed in
+ * one of the four bands around the box, above, left, right or below, at the
+ * spot nearest the corner or handle being dragged that also keeps it 8 px
+ * inside the photo area and clear of the finger (or pointer). On touch below
+ * comes last, since the hand is below the finger. The floating panel is kept
+ * clear too when there is room elsewhere. The side used last is kept while it
+ * is still clear. When no spot keeps clear of the box and the finger (a box
+ * filling the photo, or zoomed right in) the loupe goes where it covers the
+ * least of the box, never on the finger if it can help it, and `clear` is
+ * false.
  */
 export function loupePlacement(
   finger: Point,

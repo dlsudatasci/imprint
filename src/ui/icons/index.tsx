@@ -143,7 +143,7 @@ export function StopIcon(props: IconProps) {
   );
 }
 
-/* Phones and tablets (12 Oct 2026) */
+/* Phones and tablets */
 
 export function HelpIcon(props: IconProps) {
   return (

@@ -5,7 +5,7 @@ import { validateDemographics, validateOccupation, validateCities } from "@/util
 import { newAccountFields } from "@/util/validators/newAccountRole";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
-/** The activity-feed line written when a profile is completed (16 Oct 2026). */
+/** The activity-feed line written when a profile is completed. */
 const PROFILE_ACTIVITY = "Completed your profile";
 
 /**
@@ -72,7 +72,7 @@ export default function handler(req, res) {
             const cities = Array.isArray(frequentlyWalkedCities) ? frequentlyWalkedCities : [];
 
             const { db } = await connectToDatabase();
-            // Trimmed and lowercased, as register stores it (S9)
+            // Trimmed and lowercased, as register stores it
             const email = normalizeEmail(session.user.email);
 
             // Upsert rather than update: a Google user can reach this page
@@ -100,7 +100,7 @@ export default function handler(req, res) {
                 $setOnInsert: {
                     createdAt: new Date(),
                     // Only a Google account is created here, and Google has
-                    // verified the address (S9)
+                    // verified the address
                     emailVerifiedAt: new Date(),
                     // role "user" (contributor), or with SIGNUP_ROLE=annotator
                     // on the server, role "annotator" and the annotator fields.
@@ -126,11 +126,11 @@ export default function handler(req, res) {
                 { upsert: true }
             );
 
-            // The activity feed's entry for it (16 Oct 2026), which the
-            // navbar's notifications show under Earlier. A second write: the
-            // upsert above may create `activities` with $setOnInsert, and one
-            // update cannot also $push to the same field. Capped at the
-            // newest 100 like every other entry (userActivity.js).
+            // The activity feed's entry for it, which the navbar's
+            // notifications show under Earlier. A second write: the upsert
+            // above may create `activities` with $setOnInsert, and one update
+            // cannot also $push to the same field. Capped at the newest 100
+            // like every other entry (userActivity.js).
             await db.collection("users").updateOne(
                 { email },
                 {

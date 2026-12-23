@@ -1,8 +1,7 @@
 /**
- * Device and input telemetry for each submitted image (9 Oct 2026,
- * IMPRINT_contributor_mobile.md section 8). The manuscript lists device type
- * as a covariate (chapter_4.tex lines 260 and 388), and contributors can now
- * annotate on phones and tablets.
+ * Device and input telemetry for each submitted image. The manuscript lists
+ * device type as a covariate, and contributors can now annotate on phones and
+ * tablets.
  *
  * The client adds the fields below to its telemetry. The server keeps each one
  * only with an allowed value (sanitizeDeviceTelemetry) and adds the browser
@@ -35,8 +34,8 @@ export function classifyDevice({ coarsePointer, screenMinSide } = {}) {
 
 /**
  * A phone, as telemetry calls one: a coarse primary pointer on a screen whose
- * shorter side is under 600 CSS px. In the full-screen photo (12 Oct 2026) a
- * phone is asked to turn sideways, and a tablet is not.
+ * shorter side is under 600 CSS px. In the full-screen photo a phone is asked
+ * to turn sideways, and a tablet is not.
  */
 export function isPhone({ coarsePointer, screenMinSide } = {}) {
   return classifyDevice({ coarsePointer, screenMinSide }) === "phone";
@@ -75,7 +74,7 @@ export const DEVICE_FIELD_RULES = Object.freeze({
   maxZoom: isNumberIn(1, 5),
   loupeShownCount: isIntIn(0, 10000),
   boxesAddedWithButton: isIntIn(0, 10000),
-  // The full-screen photo on phones (12 Oct 2026): times entered and time spent, per image
+  // The full-screen photo on phones: times entered and time spent, per image
   focusModeCount: isIntIn(0, 10000),
   focusModeMs: isIntIn(0, 86400000),
 });
@@ -103,9 +102,9 @@ const isMs = isIntIn(0, QC_MAX_MS);
 const isMsOrNull = (v) => v === null || isMs(v);
 
 /**
- * The timing two quality checks need (S10, 28 Oct 2026): the longest idle gap
- * on the image, the time from the end of that gap to submit when it was over
- * 10 minutes, and each suggestion's time to answer.
+ * The timing two quality checks need: the longest idle gap on the image, the
+ * time from the end of that gap to submit when it was over 10 minutes, and
+ * each suggestion's time to answer.
  */
 export const QC_FIELD_RULES = Object.freeze({
   msLongestIdle: isMs,
@@ -138,10 +137,10 @@ export function sanitizeQcTelemetry(telemetry, { isAnnotator = false } = {}) {
 }
 
 /**
- * The tour in a contributor's real session (S30, 14 Nov 2026), opened from
- * the ? button: how many times it was opened on the photo (0 when never) and
- * how long it was open in all. The step timings are not changed, so time with
- * the tour open stays in them and msTourOpen lets the analysis take it out.
+ * The tour in a contributor's real session, opened from the ? button: how
+ * many times it was opened on the photo (0 when never) and how long it was
+ * open in all. The step timings are not changed, so time with the tour open
+ * stays in them and msTourOpen lets the analysis take it out.
  */
 export const TOUR_FIELD_RULES = Object.freeze({
   tourOpens: isIntIn(0, 1000),

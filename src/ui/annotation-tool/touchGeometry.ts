@@ -2,9 +2,8 @@ import { normalizeMark, clampPointToImage } from "@/util/boxGeometry";
 import type { Corner, Point } from "./touchGesture";
 
 /**
- * Geometry for touch and pen on the photo (contributors, 9 Oct 2026,
- * IMPRINT_contributor_mobile.md sections 2.3 and 3). Pure: the tool passes
- * every size in and converts between CSS px, stage px and image px.
+ * Geometry for touch and pen on the photo. Pure: the tool passes every size
+ * in and converts between CSS px, stage px and image px.
  */
 
 /** A corner handle's touch target radius, CSS px: a 44 px target (Apple HIG, Material). */

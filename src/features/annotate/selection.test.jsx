@@ -14,9 +14,9 @@ vi.mock("./imagePrefetch", () => ({ prefetchImages: prefetch }));
 import AnnotationSessionSelection from "./selection";
 
 /**
- * Starting a session (8 Oct 2026): the length recorded is the images the
- * server served, which can be fewer than chosen when the pool runs short.
- * Recording the size chosen pointed the last position past the end.
+ * Starting a session: the length recorded is the images the server served,
+ * which can be fewer than chosen when the pool runs short. Recording the size
+ * chosen pointed the last position past the end.
  */
 let root;
 let host;
@@ -86,7 +86,7 @@ describe("starting a session", () => {
   });
 });
 
-// S16 (3 Nov 2026): a session starts without a page reload
+// A session starts without a page reload
 describe("starting a session with onStarted", () => {
   it("writes the cache as before, then hands the batch over once, with no reload and no flag", async () => {
     serve(10);
@@ -125,7 +125,7 @@ describe("starting a session with onStarted", () => {
   });
 });
 
-// Email verification before annotation (S9, decided 21 Oct 2026)
+// Email verification before annotation
 describe("a contributor whose email address is not confirmed", () => {
   const refuse = () => ({
     ok: false,

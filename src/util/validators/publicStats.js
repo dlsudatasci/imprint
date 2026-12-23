@@ -1,7 +1,7 @@
 import { NOT_AN_OBJECT } from "@/util/suggestionJudgment";
 
 /**
- * What the landing page's figures count as an obstruction (15 Oct 2026).
+ * What the landing page's figures count as an obstruction.
  *
  * Every box a contributor submits carries their answer to "does it obstruct
  * the sidewalk?" as `obstructs: true | false`, the model's suggestions in

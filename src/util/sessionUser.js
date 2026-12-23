@@ -1,15 +1,15 @@
 /**
- * What the login cookie holds about the signed-in person (S13, 26 Oct 2026).
+ * What the login cookie holds about the signed-in person.
  *
  * The session is a JWT kept in an encrypted cookie that the browser sends on
- * every request. It used to carry the whole users document, the activity feed
- * (up to 100 entries) and the demographics included, so an account used a lot
- * got a cookie that NextAuth split into several Set-Cookie headers, and nginx
- * answered 502 ("upstream sent too big header") at sign-in. It now carries only
- * the fields the app reads from session.user or token.user, so it stays small
- * and holds no password hash, demographics or token hashes.
+ * every request. It carries only the fields the app reads from session.user or
+ * token.user, so it stays small and holds no password hash, demographics or
+ * token hashes. With the whole users document in it, the activity feed (up to
+ * 100 entries) included, NextAuth would split it into several Set-Cookie
+ * headers, and nginx would answer 502 ("upstream sent too big header") at
+ * sign-in.
  *
- * Checked with a grep over src/ on 26 Oct 2026. Each field and where it is read:
+ * Each field and where it is read:
  *
  *   _id                     every API route and getServerSideProps that finds
  *                           the account (as a string), and the admin pages
@@ -25,9 +25,9 @@
  *   isNewGoogleUser         /choose-username and the dashboard's redirect
  *   isProfileIncomplete     the navbar, /complete-profile, the finished screen
  *                           and the dashboard
- *   needsEmailVerification  the navbar, /check-email and the dashboard (S9)
+ *   needsEmailVerification  the navbar, /check-email and the dashboard
  *   emailVerifiedAt         set with needsEmailVerification when a page reports
- *                           the address confirmed (the jwt update branch, S9)
+ *                           the address confirmed (the jwt update branch)
  *
  * Not kept: totalAnnotations (the dashboard reads it from the database),
  * isPilot (nothing reads it from the session), age (only used to work out

@@ -18,7 +18,7 @@ const cutout = (id, points) => ({ id, kind: "cutout", points });
 
 const SHAPE_MESSAGE = "A sidewalk shape is not a valid outline. Each shape needs at least three points and its edges must not cross.";
 
-describe("requiresSidewalkMask (6 Oct 2026)", () => {
+describe("requiresSidewalkMask", () => {
   it("is true for a model-development image", () => {
     expect(requiresSidewalkMask({ poolStatus: "model_dev", isReference: false })).toBe(true);
     expect(requiresSidewalkMask({ poolStatus: "model_dev" })).toBe(true);
@@ -35,7 +35,7 @@ describe("requiresSidewalkMask (6 Oct 2026)", () => {
     expect(requiresSidewalkMask(undefined)).toBe(false);
   });
 
-  it("is true for a reference image flagged sidewalkAgreement: true (6 Oct 2026)", () => {
+  it("is true for a reference image flagged sidewalkAgreement: true", () => {
     expect(requiresSidewalkMask({ poolStatus: "served", isReference: true, sidewalkAgreement: true })).toBe(true);
   });
 
@@ -120,7 +120,7 @@ describe("validateSidewalkMask", () => {
     expect(validateSidewalkMask({ noSidewalk: true, polygons: [] }, 640, 360)).toEqual({ valid: true });
   });
 
-  it("refuses a cut out, removed on 6 Oct 2026", () => {
+  it("refuses a cut out, removed", () => {
     const withCutout = { noSidewalk: false, polygons: [walk("w1", square(10, 10, 100)), cutout("c1", square(40, 40, 20))] };
     expect(validateSidewalkMask(withCutout, 640, 360)).toEqual({ valid: false, message: SHAPE_MESSAGE });
   });

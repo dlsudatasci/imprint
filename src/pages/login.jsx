@@ -26,19 +26,17 @@ const COPY = AUTH_COPY.login;
  * obstructions, so a visitor can see what contributing involves before signing
  * up.
  *
- * 16 Oct 2026 (IMPRINT_public_redesign.md): wording from authCopy.js ("Log
- * in", "Continue with Google", a specific error), the inline Google mark in
- * place of an image from svgrepo.com, autocomplete on both fields so password
- * managers fill them, the card without a shadow (AuthCard), and the row under
- * the fields wraps instead of breaking "Forgot password?" over two lines on a
- * phone.
+ * Wording from authCopy.js, the Google mark drawn inline rather than loaded
+ * from another site, autocomplete on both fields so password managers fill
+ * them, and a row under the fields that wraps instead of breaking "Forgot
+ * password?" over two lines on a phone.
  */
 export default function Login() {
   const [loadingForm, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState(false);
-  // A refusal that is not about the password: the request limit (S8) or a
-  // sign-in that could not finish
+  // A refusal that is not about the password: the request limit or a sign-in
+  // that could not finish
   const [formNotice, setFormNotice] = useState(null);
 
   /*
@@ -63,17 +61,16 @@ export default function Login() {
       ? COPY.usePassword
       : null;
 
-  // The request limit (S8), a sign-in that could not finish, or the Google
-  // refusal above, shown as one wrapping alert (a Badge stays on one line, so
-  // the Google sentence ran past the card on a phone before S23).
-  // TooManyAttempts in the address is where NextAuth sends a sign-in the limit
-  // refused while redirecting (the url in deploy/coolify/nginx.conf's 429), as after
-  // creating an account.
+  // The request limit, a sign-in that could not finish, or the Google refusal above,
+  // shown as one wrapping alert (a Badge stays on one line, so the Google sentence
+  // would run past the card on a phone). TooManyAttempts in the address is where
+  // NextAuth sends a sign-in the limit refused while redirecting (the url in
+  // deploy/coolify/nginx.conf's 429), as after creating an account.
   const tooMany = router.query.error === TOO_MANY_ATTEMPTS_ERROR ? AUTH_COPY.tooManyAttempts : null;
   const notice = formNotice || tooMany || providerNotice;
 
   useEffect(() => {
-    // Once the address is read, so `next` (S33, loginReturn.mjs) is known
+    // Once the address is read, so `next` (loginReturn.mjs) is known
     if (!loading && session && router.isReady !== false) {
       router.push(afterLoginPath(router.query.next));
     }
@@ -104,7 +101,7 @@ export default function Login() {
       return;
     }
 
-    // The request limit (S8): not a wrong password, so no shake
+    // The request limit: not a wrong password, so no shake
     if (signInRateLimited(result)) {
       setFormNotice(AUTH_COPY.tooManyAttempts);
       setLoading(false);

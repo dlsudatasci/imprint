@@ -16,10 +16,10 @@ export function formatLabel(comment) {
  * objects can be distinguished: "Tree #1", "Tree #2".
  *
  * Every object is numbered from #1, even when it is the only one of its
- * category ("Bollard #1", the adviser's request, 10 Oct 2026), so a number
- * never appears on a box only once a second one is added. Boxes marked Not an
- * object are not objects: they are numbered only when there are two or more.
- * Unlabeled annotations (no comment, empty, or "---") get null.
+ * category ("Bollard #1"), so a number never appears on a box only once a
+ * second one is added. Boxes marked Not an object are not objects: they are
+ * numbered only when there are two or more. Unlabeled annotations (no
+ * comment, empty, or "---") get null.
  *
  * The numbering follows the order of the input array — callers
  * should pass annotations sorted by id (the same order the UI
@@ -61,10 +61,10 @@ export function buildDisplayLabels(annotations) {
 }
 
 /**
- * Order of appearance (8 Oct 2026): the model's suggestions first, in the
- * model's own order, then the boxes the person drew, in the order they were
- * drawn. Same-category objects are numbered in this order ("Lamp Post #1",
- * "#2"), and the lists under the photo are shown in it, so #1 comes first.
+ * Order of appearance: the model's suggestions first, in the model's own
+ * order, then the boxes the person drew, in the order they were drawn.
+ * Same-category objects are numbered in this order ("Lamp Post #1", "#2"),
+ * and the lists under the photo are shown in it, so #1 comes first.
  *
  * Suggestion ids are "pred-0", "pred-1"... so they are compared as numbers
  * ("pred-2" before "pred-10"). A drawn box carries drawnOrder, the time it was
@@ -73,9 +73,9 @@ export function buildDisplayLabels(annotations) {
  * restored from the server on another device) comes after those with it, by
  * id.
  *
- * Before this the numbers followed the ids alphabetically: suggestions fell
- * out of the model's order past ten, and a drawn box's random id put it at a
- * random place, renumbering the others.
+ * Numbering by id alphabetically goes wrong: suggestions fell out of the
+ * model's order past ten, and a drawn box's random id put it at a random
+ * place, renumbering the others.
  */
 export function compareAppearance(a, b) {
   const aDrawn = a?.editable === true;

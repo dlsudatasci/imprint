@@ -20,8 +20,8 @@ import { buildPeekChips } from "@/features/annotate/objectTrays";
 import { buildDisplayLabelsInOrder, orderOfAppearance } from "@/util/buildDisplayLabels";
 
 /**
- * The phone and tablet preview's script (22 Oct 2026): the laptop preview's
- * task, played the way the tool takes it from a finger.
+ * The phone and tablet preview's script: the laptop preview's task, played
+ * the way the tool takes it from a finger.
  */
 const at = (tick) => touchFrame(tick / TICKS);
 const answers = (frame) =>
@@ -30,7 +30,7 @@ const answers = (frame) =>
 const PHOTO_WIDTHS = [320, 348, 390, 430, 770, 1180, 1400];
 
 describe("touchScript", () => {
-  it("gives exactly the laptop preview's answers, to Step 1, every object and Step 3 (S15)", () => {
+  it("gives exactly the laptop preview's answers, to Step 1, every object and Step 3", () => {
     const phone = at(touchTickOf("next"));
     const laptop = demoFrame(tickOf("next") / TICKS);
     expect(answers(phone)).toEqual(answers(laptop));
@@ -40,7 +40,7 @@ describe("touchScript", () => {
     expect(laptop.hasSidewalk).toBe(true);
   });
 
-  it("answers Step 1 Yes at the top of the sheet before the first box (S15)", () => {
+  it("answers Step 1 Yes at the top of the sheet before the first box", () => {
     expect(at(0).hasSidewalk).toBeNull();
     expect(TOUCH_STEPS.find((s) => s.name === "to-presence").to).toEqual({ kind: "ui", name: "presence", value: true });
     expect(touchTickOf("to-presence")).toBeGreaterThanOrEqual(HOLD_END);
@@ -64,7 +64,6 @@ describe("touchScript", () => {
     for (const key of ["lamp", "car", "moto"]) expect(TOUCH_STEPS.find((s) => s.name === `${key}-to-next`).to).toEqual({ kind: "ui", name: "peek-next" });
   });
 
-  // S12 (Rans, 2 Nov 2026)
   it("answers Lamp Post #1 and Car #1 No to the path question, each closing its panel, and Motorcycle #1 Yes then No", () => {
     for (const [key, id] of [["lamp", "tut1-box1"], ["car", "tut1-box3"]]) {
       expect(TOUCH_STEPS.find((s) => s.name === `${key}-to-sidewalk`).to).toEqual({ kind: "ui", name: "sidewalk-no" });

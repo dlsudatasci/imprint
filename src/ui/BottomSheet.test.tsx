@@ -4,7 +4,7 @@ import React, { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import BottomSheet, { type SheetSnap } from "./BottomSheet";
 
-/** The answers sheet on phones and tablets (9 Oct 2026). */
+/** The answers sheet on phones and tablets. */
 let root: Root | null = null;
 let host: HTMLDivElement;
 const changes: SheetSnap[] = [];
@@ -77,7 +77,7 @@ describe("BottomSheet", () => {
     expect(header.style.touchAction).toBe("pan-x");
   });
 
-  // The sheet under the full-screen photo (12 Oct 2026)
+  // The sheet under the full-screen photo
   it("compact: the footer cannot be reached while the sheet is down, and can once it is up, in the same elements", () => {
     mount(true);
     const footer = host.querySelector("[data-part=footer]")!.parentElement as HTMLElement;

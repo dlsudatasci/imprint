@@ -12,7 +12,7 @@ import { LINK_EXPIRED, LINK_USED } from "@/util/validators/emailVerification.mjs
 const COPY = AUTH_COPY.verify;
 
 /**
- * Opened by the link in "Confirm your email for IMPRINT" (S9):
+ * Opened by the link in "Confirm your email for IMPRINT":
  * /verify-email?token=...&email=...
  *
  * Opening the page changes nothing on its own. It posts the token to
@@ -70,7 +70,7 @@ export default function VerifyEmail() {
     try {
       const r = await fetch("/api/auth/resend-verification", { method: "POST" });
       const data = await readJson(r);
-      // A 429 is the five-minute wait (the app's message) or the request limit (S8)
+      // A 429 is the five-minute wait (the app's message) or the request limit
       const message = isRateLimited(r) ? rateLimitMessage(data) : data.message || COPY.offline;
       setResend({ busy: false, message, ok: r.ok });
     } catch {

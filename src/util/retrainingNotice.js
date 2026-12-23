@@ -3,7 +3,7 @@ import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { readRetrainingProgress } from "@/util/retrainingProgress";
 
 /**
- * The email sent when a retraining cycle is ready (S26, 12 Nov 2026).
+ * The email sent when a retraining cycle is ready.
  *
  * Called when a contributor's session ends (`annotationComplete` and
  * `annotationAbandon`), after the session and its answers are saved. It reads

@@ -12,19 +12,15 @@ import {
 /**
  * The site footer, on every page that shows the navbar.
  *
- * Redesigned 16 Oct 2026 (apple-design, IMPRINT_public_redesign.md), and
- * realigned the same evening on one centre line like the old footer (Rans:
- * the first version looked uneven). Centred: the old footer's thank-you and
- * invitation (Rans: they made it feel human) with Email and GitHub. Imprint's
- * name and tagline and the photo credit line were taken out on 17 Oct 2026
- * (Rans). Each photo is credited where it is annotated (PhotoCredit). Below a
- * hairline, the old footer's bottom row: the lab's logo on the left, the
- * copyright in the middle, the site's pages on the right. On a phone the row
- * stacks, centred.
+ * Laid out on one centre line. Centred: a thank-you and an invitation (they
+ * make it feel human) with Email and GitHub. Imprint's name and tagline and
+ * the photo credit line were taken out. Each photo is credited where it is
+ * annotated (PhotoCredit). Below a hairline, the old footer's bottom row: the
+ * lab's logo on the left, the copyright in the middle, the site's pages on
+ * the right. On a phone the row stacks, centred.
  *
- * Back on the old footer's dark `accent` ground with white text and the old
- * white outlined Email and GitHub buttons on 17 Oct 2026 (Rans: the light
- * footer looked bad). The lab's logo is drawn in cream for this ground.
+ * A dark `accent` ground with white text and white outlined Email and GitHub
+ * buttons. The lab's logo is drawn in cream for this ground.
  *
  * The year is fixed at build time rather than read from the clock, so the
  * server's HTML and the browser's first render always agree.
@@ -34,8 +30,8 @@ const YEAR = 2026;
 const linkClass =
   "text-white hover:underline rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 
-// Email and GitHub keep the old footer's two outlined buttons and their icons,
-// in its white outline that fills on hover. Links, not <Button>s: they go somewhere.
+// Email and GitHub are two outlined buttons with their icons, in a white outline
+// that fills on hover. Links, not <Button>s: they go somewhere.
 const pillClass =
   "inline-flex items-center gap-2 rounded-control border border-white bg-transparent px-3 py-1.5 text-sm font-semibold text-white hover:border-transparent hover:bg-white hover:text-ink transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 

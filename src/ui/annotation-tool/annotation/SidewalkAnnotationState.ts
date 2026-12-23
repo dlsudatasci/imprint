@@ -7,8 +7,8 @@ import {
 } from "@/features/annotate/sidewalkEditor";
 
 /**
- * Active during the annotator's Sidewalk step (6 Oct 2026). Clicks outline the
- * walking space. It never touches the object boxes.
+ * Active during the annotator's Sidewalk step. Clicks outline the walking
+ * space. It never touches the object boxes.
  *
  * A press, in order of priority:
  *   1. while drawing, closes the shape on its first point, else adds a point

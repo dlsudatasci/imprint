@@ -12,11 +12,11 @@ import { applyView, fitImage, type Fit, type View } from "./viewTransform";
 import { TOUCH_HANDLE_HIT_PX } from "./touchGeometry";
 
 /**
- * The tutorial's practice on its first photo (S19, 7 Nov 2026): the tool says
- * what changed, with its state (onPracticeEvent), locks what is not yet the
- * practice's step (practiceLock) and outlines what is (practiceHighlight).
- * Without those props it behaves exactly as before, for contributors and
- * annotators. Same stand-in canvas as ReactPictureAnnotation.panel.test.tsx.
+ * The tutorial's practice on its first photo: the tool says what changed,
+ * with its state (onPracticeEvent), locks what is not yet the practice's step
+ * (practiceLock) and outlines what is (practiceHighlight). Without those
+ * props it behaves exactly as before, for contributors and annotators. Same
+ * stand-in canvas as ReactPictureAnnotation.panel.test.tsx.
  */
 type Box = { id: string; comment?: string; editable?: boolean; onSidewalk?: boolean; obstructs?: boolean; severity?: number | null; mark: { x: number; y: number; width: number; height: number } };
 type Tool = {
@@ -67,12 +67,12 @@ let ref: React.RefObject<ReactPictureAnnotation | null>;
 
 type Props = {
   isAnnotator?: boolean;
-  /** A contributor's Step 1 (S15) is answered Yes on mounting, as the practice's first step does, unless this is false */
+  /** A contributor's Step 1 is answered Yes on mounting, as the practice's first step does, unless this is false */
   answerStep1?: boolean;
   onPracticeEvent?: (event: PracticeEvent) => void;
   practiceLock?: PracticeLock | null;
   practiceHighlight?: PracticeHighlight | null;
-  /** S23 B: the phone and tablet layout */
+  /** The phone and tablet layout */
   layout?: "desktop" | "sheet";
 };
 let lastProps: Props = {};
@@ -114,7 +114,7 @@ function mount(props: Props = {}): Tool {
   render(props);
   const tool = ref.current as unknown as Tool;
   tool.currentImageElement = { width: 640, height: 360 };
-  // Step 2 waits for Step 1 (S15): the tutorial photo has a sidewalk
+  // Step 2 waits for Step 1: the tutorial photo has a sidewalk
   if (!props.isAnnotator && props.answerStep1 !== false) {
     act(() => (host.querySelector("[data-presence-option='true']") as HTMLButtonElement).click());
   }
@@ -203,7 +203,7 @@ describe("onPracticeEvent", () => {
     expect(last()).toMatchObject({ type: "scene", value: { sidewalkWidth: "two_people" } });
     expect(last().state.scene.sidewalkWidth).toBe("two_people");
 
-    // presence (S15): Step 1, answered Yes on mounting, with its state
+    // presence: Step 1, answered Yes on mounting, with its state
     expect(events[0]).toMatchObject({ type: "presence", id: null, value: true });
     expect(events[0].state.hasSidewalk).toBe(true);
 
@@ -231,7 +231,7 @@ describe("onPracticeEvent", () => {
   });
 });
 
-// S15 (9 Nov 2026): no box opens and none is drawn or added until Step 1 is answered
+// No box opens and none is drawn or added until Step 1 is answered
 describe("Step 2 waits for Step 1", () => {
   const FIRST = "First, answer Step 1: is there a sidewalk?";
 
@@ -369,13 +369,13 @@ describe("practiceLock", () => {
 });
 
 /**
- * Hiding a box in the practice (13 Nov 2026, a bug Rans found): the practice
- * darkens all but the photo, and the dark layer takes the clicks. A box hidden
- * from its panel's eye lost its outline and could not be pressed, and Show
- * all and the list's eyes were under the dark layer, so the step waiting on
- * that box could never be done. In the practice no box can be hidden: the
- * eyes and Hide all are not offered, the tool refuses a hide, and a box hidden
- * before the practice began comes back when it does.
+ * Hiding a box in the practice: the practice darkens all but the photo, and
+ * the dark layer takes the clicks. A box hidden from its panel's eye lost its
+ * outline and could not be pressed, and Show all and the list's eyes were
+ * under the dark layer, so the step waiting on that box could never be done.
+ * In the practice no box can be hidden: the eyes and Hide all are not offered,
+ * the tool refuses a hide, and a box hidden before the practice began comes
+ * back when it does.
  */
 describe("hiding boxes in the practice", () => {
   const TREE_ONLY: PracticeLock = { openable: [ids.tree], canDraw: false, canSubmit: false, allowAnswers: { onSidewalk: true } };
@@ -440,10 +440,10 @@ describe("hiding boxes in the practice", () => {
 });
 
 describe("without the practice's props, nothing changes", () => {
-  // The one difference a lock makes in a panel: no eye to hide the box (13 Nov 2026)
+  // The one difference a lock makes in a panel: no eye to hide the box
   const EYE = /<button[^>]*title="Hide this box on the photo"[^>]*>[\s\S]*?<\/button>/;
   const withoutEye = (html: string | undefined) => html?.replace(EYE, "");
-  /** The same answers as the S12 panel tests: the tree Yes, Yes, severity; the car No */
+  /** The same answers as the panel tests: the tree Yes, Yes, severity; the car No */
   function run(props: Props) {
     const tool = mount(props);
     const panels: string[] = [];
@@ -498,7 +498,7 @@ describe("without the practice's props, nothing changes", () => {
 });
 
 describe("practiceHighlight", () => {
-  it("marks no picture unless asked (S31)", () => {
+  it("marks no picture unless asked", () => {
     mount({ practiceHighlight: { boxId: ids.tree } });
     expect(host.querySelector("[data-practice-picture]")).toBeNull();
     render({ ...lastProps, practiceHighlight: { picture: true } });
@@ -534,7 +534,7 @@ describe("practiceHighlight", () => {
       expect(outline.className).toMatch(/motion-safe:animate-practice-pulse\b/);
       expect(outline.className).not.toMatch(/(^|\s)animate-/);
     }
-    // A press elsewhere: the pulse from the start again, a new element, still pulsing (8 Nov 2026: for as long as it shows)
+    // A press elsewhere: the pulse from the start again, a new element, still pulsing (for as long as it shows)
     const before = host.querySelector("[data-practice-highlight]");
     render({ practiceHighlight: { boxIds: [ids.moto, ids.lamp], pulse: 1 } });
     const after = host.querySelector("[data-practice-highlight]")!;
@@ -565,8 +565,8 @@ describe("practiceHighlight", () => {
     expect(tool.selectedId).toBe(ids.tree);
   });
 
-  // S22 (9 Nov 2026): while the new box is dragged out only it is on the
-  // photo, and the white post's outline, which is not a box, stays
+  // While the new box is dragged out only it is on the photo, and the white
+  // post's outline, which is not a box, stays
   it("keeps the white post's outline while a box is dragged out over it, with every other box hidden", () => {
     const tool = mount({ practiceLock: { openable: [], canDraw: true, allowAnswers: {} }, practiceHighlight: { rect: DRAW_TARGET } });
     const hidden = (id: string) => (tool as unknown as { isBoxHidden(id: string): boolean }).isBoxHidden(id);
@@ -598,16 +598,16 @@ describe("practiceHighlight", () => {
 });
 
 /**
- * S23 B (12 Nov 2026): on a phone the practice's outlines read as nothing
- * (Rans, testing production). In headless Chrome at five phone sizes they
- * were in the DOM, shown, on top and on their boxes, but 3 px of the brand
- * blue on a small dark photo, with nothing around them dimmed. The practice
- * now darkens the rest of the screen and lights only the outlined thing
- * (practiceSteps.js), which needs the outlines where the boxes are. These
- * check the sheet layout measures them there, zoomed or not, and that the
- * white post's outline stays after Add box.
+ * On a phone the practice's outlines read as nothing (testing production). In
+ * headless Chrome at five phone sizes they were in the DOM, shown, on top and
+ * on their boxes, but 3 px of the brand blue on a small dark photo, with
+ * nothing around them dimmed. The practice now darkens the rest of the screen
+ * and lights only the outlined thing (practiceSteps.js), which needs the
+ * outlines where the boxes are. These check the sheet layout measures them
+ * there, zoomed or not, and that the white post's outline stays after Add
+ * box.
  */
-describe("practiceHighlight on the sheet layout (S23 B)", () => {
+describe("practiceHighlight on the sheet layout", () => {
   type SheetTool = Tool & { fit: Fit | null; view: View; scaleState: Fit; isBoxHidden(id: string): boolean };
   const STAGE = { width: 390, height: 420 };
   const GAP = 4;
@@ -682,11 +682,11 @@ describe("practiceHighlight on the sheet layout (S23 B)", () => {
     const box = onPhotoArea(tool, drawn[0].mark);
     expect(placed(mark).left).toBeCloseTo(box.left - TOUCH_HANDLE_HIT_PX, 5);
     expect(placed(mark).width).toBeCloseTo(box.width + 2 * TOUCH_HANDLE_HIT_PX, 5);
-    // The focus on the open box (S17 B) hides the other boxes, never the outline
+    // The focus on the open box hides the other boxes, never the outline
     for (const id of [ids.tree, ids.car, ids.moto, ids.lamp]) expect(tool.isBoxHidden(id), id).toBe(true);
   });
 
-  it("marks the picture alone at Step 1, without its black margins, and nothing drawn (S31)", () => {
+  it("marks the picture alone at Step 1, without its black margins, and nothing drawn", () => {
     const tool = mountSheet({ answerStep1: false, practiceLock: { openable: [], canDraw: false, allowAnswers: {}, allowPresence: true }, practiceHighlight: { picture: true } });
     const picture = host.querySelector("[data-practice-picture]") as HTMLElement;
     expect(picture).toBeTruthy();
@@ -704,7 +704,7 @@ describe("practiceHighlight on the sheet layout (S23 B)", () => {
     expect(host.querySelectorAll("[data-practice-highlight]")).toHaveLength(0);
   });
 
-  it("keeps the picture's mark inside the photo area when zoomed in (S31)", () => {
+  it("keeps the picture's mark inside the photo area when zoomed in", () => {
     mountSheet({ answerStep1: false, practiceHighlight: { picture: true } }, { zoom: 2.5, panX: -300, panY: -120 });
     const picture = placed(host.querySelector("[data-practice-picture]") as HTMLElement);
     expect(picture.left).toBeGreaterThanOrEqual(0);

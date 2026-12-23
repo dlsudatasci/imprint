@@ -45,10 +45,10 @@ export class DefaultAnnotationState implements IAnnotationState {
     // Boxes overlap constantly on a busy sidewalk — a tree inside a planter
     // inside a wide "cracked pavement" region. Collect everything under the
     // cursor rather than taking the first hit.
-    // A box hidden on the photo (Step 1, 8 Oct 2026) cannot be clicked, so a
-    // box can be drawn or fitted underneath it. Nor can a contributor's box
-    // answered not on the sidewalk (S12), unless its panel is open. Nor, in
-    // the tutorial's practice (S19), a box not yet at its step.
+    // A box hidden on the photo (Step 1) cannot be clicked, so a box can be
+    // drawn or fitted underneath it. Nor can a contributor's box answered not
+    // on the sidewalk, unless its panel is open. Nor, in the tutorial's
+    // practice, a box not yet at its step.
     const hidden = (i: number) => {
       const id = shapes[i].getAnnotationData().id;
       return this.context.isOffPhoto(id) || !this.context.canOpenBox(id);
@@ -68,7 +68,7 @@ export class DefaultAnnotationState implements IAnnotationState {
 
     // A click that hit no box may have just missed a small one, whose inside is
     // only a few pixels wide. Select the nearest small box within a few screen
-    // pixels rather than starting a new box (6 Oct 2026).
+    // pixels rather than starting a new box.
     if (intersectingShapes.length === 0) {
       const near = pickNearSmallBox(
         shapes.map((shape, i) => (hidden(i) ? null : shape.getAnnotationData().mark)),
@@ -100,8 +100,8 @@ export class DefaultAnnotationState implements IAnnotationState {
       return;
     }
 
-    // The practice before its drawing step (S19): a press on empty photo
-    // only closes an open panel, as a click there does, and draws nothing
+    // The practice before its drawing step: a press on empty photo only
+    // closes an open panel, as a click there does, and draws nothing
     if (!this.context.canDrawBox) {
       if (this.context.selectedId !== null) {
         this.context.selectedId = null;
@@ -110,9 +110,9 @@ export class DefaultAnnotationState implements IAnnotationState {
       return;
     }
 
-    // Empty canvas — start drawing. The box has zero size until the drag
-    // moves; CreatingAnnotationState throws it away if the user just clicked.
-    // A press in the band beside the photo starts on the photo's edge (8 Oct 2026).
+    // Empty canvas — start drawing. The box has zero size until the drag moves;
+    // CreatingAnnotationState throws it away if the user just clicked. A press in
+    // the band beside the photo starts on the photo's edge.
     const start = this.context.clampToPhoto(positionX, positionY);
     this.context.shapes.push(
       new RectShape(
@@ -128,8 +128,8 @@ export class DefaultAnnotationState implements IAnnotationState {
           editable: true,
           selected: false,
           // When it was drawn, so same-category boxes are numbered in the
-          // order drawn (8 Oct 2026). Kept on screen and in the session copy,
-          // never submitted.
+          // order drawn. Kept on screen and in the session copy, never
+          // submitted.
           drawnOrder: Date.now(),
         },
         onShapeChange,

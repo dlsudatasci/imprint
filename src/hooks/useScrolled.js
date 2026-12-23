@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * Whether the page has scrolled past `threshold` px (16 Oct 2026).
+ * Whether the page has scrolled past `threshold` px.
  *
  * The navbar uses it for its scroll-edge line: a bar floating over the page
  * needs an edge only once content is actually under it. `false` on the server

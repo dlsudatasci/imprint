@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { ObjectId } from "mongodb";
 import { SESSION_EVENTS, ownedFilter, annotationCountReversal, decrementCount } from "./sessionCleanup.mjs";
 
-// scripts/remove-admin-sessions.mjs (22 Oct 2026)
+// scripts/remove-admin-sessions.mjs
 describe("annotationCountReversal", () => {
   it("takes back what each kind of session added: every photo of a finished one, the finished photos of a stopped one, nothing for an active one", () => {
     const a = new ObjectId();
@@ -44,9 +44,9 @@ describe("what is removed", () => {
 
   it("removes session telemetry only, keeping the admin's own actions", () => {
     expect(SESSION_EVENTS).toContain("IMAGE_SUBMITTED");
-    // A photo sent again in the same session (S20, 7 Nov 2026)
+    // A photo sent again in the same session
     expect(SESSION_EVENTS).toContain("IMAGE_RESUBMITTED");
-    // An answer refused because the photo's suggestions were updated (S34)
+    // An answer refused because the photo's suggestions were updated
     expect(SESSION_EVENTS).toContain("SUBMIT_REFUSED_MODEL_UPDATED");
     for (const kept of ["ROLE_CHANGED", "ACCOUNT_DELETED", "MODEL_PREDICTIONS_UPDATED"]) expect(SESSION_EVENTS).not.toContain(kept);
   });

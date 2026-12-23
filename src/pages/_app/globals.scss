@@ -51,16 +51,15 @@
 /**
  * Navbar height, for the pages that need to fill the space below it.
  *
- * navbarMain's bar is `h-16` at every width (16 Oct 2026, was `py-5 md:py-10`
- * around a 30px logo, 70px and 110px). It lives here rather than as a literal
+ * navbarMain's bar is `h-16` at every width. It lives here rather than as a literal
  * inside a page because a literal rots silently. The login page's scene and
  * the landing page's preview frame both measure from it.
  */
 :root { --nav-h: 64px; }
 
 /**
- * The navbar's material (16 Oct 2026, apple-design: a translucent layer that
- * floats over the page rather than an opaque strip). The page ground at 72%
+ * The navbar's material: a translucent layer that floats over the page rather
+ * than an opaque strip. The page ground at 72%
  * with the content behind it blurred, so the bar reads as part of the page
  * while text scrolls under it. `data-scrolled` adds the scroll-edge line only
  * once something is under the bar, instead of a divider that is always there.
@@ -127,10 +126,8 @@ h1, h2, h3 {
 /* =========================================
    ANNOTATION TOOL STYLES
    The canvas layers only. Text inside the tool is sized by its Tailwind
-   classes: the old `.annotation-container p { font-size: 1rem }` rule forced
-   every paragraph there to 16px over its class, and was removed on 8 Oct 2026
-   with the rules for the old popup, slider form and step labels, which nothing
-   renders any more.
+   classes, so there is no font-size rule for its paragraphs here: it would
+   win over the class.
    ========================================= */
 
 .rp-stage {
@@ -140,9 +137,9 @@ h1, h2, h3 {
 /* The photo is painted on .rp-image and the boxes and sidewalk points on
    .rp-shapes, stacked on top. Both canvases must cover exactly the same box,
    so never give either a border, padding or outline. A 5px border here
-   (removed 9 Oct 2026) sat inside .rp-image under border-box sizing, so the
-   photo was painted 5px in from where the boxes were drawn and read, and boxes
-   near the photo's edges were stored up to 5 stage px off. The photo well
+   would sit inside .rp-image under border-box sizing, so the photo would be
+   painted 5px in from where the boxes are drawn and read, and boxes
+   near the photo's edges would be stored up to 5 stage px off. The photo well
    around the canvas is the frame. */
 .rp-image {
   position: absolute;
@@ -232,7 +229,7 @@ h1, h2, h3 {
 // outline keyboard focus, and Chrome then draws its focus ring as a rectangle
 // around the city's whole bounding box. The outlines are not reachable by
 // keyboard anyway, and the selected city is already highlighted, so the ring
-// is hidden (2 Oct 2026).
+// is hidden.
 .leaflet-container path.leaflet-interactive:focus {
   outline: none;
 }

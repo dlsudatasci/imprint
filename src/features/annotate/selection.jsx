@@ -21,15 +21,14 @@ import { Button, Card, Container } from "@/ui";
  * and the end-of-session screen something to count toward.
  *
  * Starting a session writes the batch to the session cache, then hands it to
- * `onStarted` (S16, 3 Nov 2026), which the annotate page uses to show the
- * first image without reloading: the reload, the second sign-in check and the
- * skeleton made a session slow to start in the first pilot sessions. The
- * first photo starts downloading as soon as the batch arrives. Without
- * `onStarted` the page reloads as before, and the annotate page picks the
- * batch up from the cache.
+ * `onStarted`, which the annotate page uses to show the first image without
+ * reloading: the reload, the second sign-in check and the skeleton made a
+ * session slow to start in the first pilot sessions. The first photo starts
+ * downloading as soon as the batch arrives. Without `onStarted` the page
+ * reloads as before, and the annotate page picks the batch up from the cache.
  *
  * A contributor whose email address is not confirmed is refused by
- * /api/annotationGet (403, EMAIL_NOT_VERIFIED, S9) and sent to /check-email,
+ * /api/annotationGet (403, EMAIL_NOT_VERIFIED) and sent to /check-email,
  * whether that comes from the first check or from Start.
  */
 export default function AnnotationSessionSelection({ onStarted } = {}) {
@@ -100,7 +99,7 @@ export default function AnnotationSessionSelection({ onStarted } = {}) {
       // than chosen when the pool runs short, as a resume already counts it.
       // Recording the size chosen made the last position point past the end.
       writeSession({ total: annotationJson.imgRecords.length, current: 1, data: annotationJson });
-      // A real session, over the tutorial's practice photos if they were there (23 Oct 2026)
+      // A real session, over the tutorial's practice photos if they were there
       writeTutorialFlag(false);
 
       if (onStarted) {
@@ -157,9 +156,9 @@ export default function AnnotationSessionSelection({ onStarted } = {}) {
                 <SessionSizeOptions options={options} selected={selected} onSelect={setSelected} disabled={loading} />
 
                 {/* Action Buttons */}
-                {/* Start Session above Cancel on a phone, Cancel first from 640 px (28 Oct 2026) */}
+                {/* Start Session above Cancel on a phone, Cancel first from 640 px */}
                 <div className="flex flex-col-reverse sm:flex-row justify-center gap-4 mt-10">
-                  {/* tabIndex -1: Tab stops on the Button, not the link and the Button (17 Oct 2026) */}
+                  {/* tabIndex -1: Tab stops on the Button, not the link and the Button */}
                   <Link
                     href={loading ? "" : "/contribute"}
                     tabIndex={-1}

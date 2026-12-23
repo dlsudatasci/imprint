@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { sidewalkHandleRadii } from "./paintSidewalk";
 
-/** The sidewalk outline's handle sizes, for the mouse and for a finger (12 Oct 2026). */
+/** The sidewalk outline's handle sizes, for the mouse and for a finger. */
 describe("sidewalkHandleRadii", () => {
   it("keeps the mouse's sizes without touch, whatever the display scale", () => {
     const mouse = { touch: false, pointSquare: 6, pointRadius: 3, edgeRadius: 3, draftRadius: 3, firstRadius: 7 };

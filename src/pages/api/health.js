@@ -1,7 +1,7 @@
 import { connectToDatabase } from "@/util/mongodb";
 
 /**
- * GET /api/health — liveness and readiness for the VM.
+ * GET /api/health — liveness and readiness for the host.
  *
  * systemd and nginx can tell whether the process is listening, but not whether
  * it can reach Mongo — and an app that boots fine and then 500s every request

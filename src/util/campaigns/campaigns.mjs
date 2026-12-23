@@ -2,8 +2,8 @@ import { FIRST_SESSION } from "../../features/annotate/firstSession.mjs";
 import { publicPhotoCount } from "../publicPhotoCount.mjs";
 
 /**
- * Participant email campaigns (S29, 16 Nov 2026). Plain Node with no `@/`
- * imports, so the sender, the route and tests share one definition.
+ * Participant email campaigns. Plain Node with no `@/` imports, so the
+ * sender, the route and tests share one definition.
  *
  * Each campaign is a record:
  * - `id`, also the `campaign` field of every send in `email_sends`
@@ -12,21 +12,17 @@ import { publicPhotoCount } from "../publicPhotoCount.mjs";
  * - `message(user, variant, links)`: `{ subject, text, html }` for the email
  *   and `{ title, activity }` for the bell
  *
- * The words are final as Rans approved them on 16 Nov 2026 (S29 spec, "The
- * first campaign's words"), changed the same day (fix/s29-email-wording-and-
- * look): "friendly reminder", the devices line, the confirm steps named by
- * their buttons, a third sign-off line, all text black and a logo header.
- * No em dashes and no semicolons, checked by campaigns.test.js.
+ * The words are the approved ones, so change them only with approval. No em
+ * dashes and no semicolons, checked by campaigns.test.js.
  *
- * S33 (17 Nov 2026) adds three kinds, each also a bell message that opens a
- * page: the community milestones (`milestone-1000` to `milestone-2500`), the
- * inactivity reminder (`inactivity-1` to `inactivity-3`) and the exit
- * questionnaire invitation (`exit-questionnaire`, by hand only). A kind sent
- * more than once is several campaigns, one per round, so the unique index on
- * `{ campaign, userId }` still means one email per person per round. Each
- * campaign also has `sort(db, now)`, which the sender calls: `{ eligible,
- * excluded, failed, info? }`. Their words are in the S33 spec, read by Rans
- * on 17 Nov 2026, and checked by eventCampaigns.test.js.
+ * Three more kinds are each also a bell message that opens a page: the
+ * community milestones (`milestone-1000` to `milestone-2500`), the inactivity
+ * reminder (`inactivity-1` to `inactivity-3`) and the exit questionnaire
+ * invitation (`exit-questionnaire`, by hand only). A kind sent more than once
+ * is several campaigns, one per round, so the unique index on `{ campaign,
+ * userId }` still means one email per person per round. Each campaign also
+ * has `sort(db, now)`, which the sender calls: `{ eligible, excluded, failed,
+ * info? }`. Their words are checked by eventCampaigns.test.js.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -57,7 +53,7 @@ export const CONFIRM_BUTTON_LABEL = "Confirm Your Email to Start";
 export const RESEND_BUTTON_LABEL = "Send a new link";
 
 // The empty line puts a blank line between the thanks and the name, in the
-// text email and (as two <br>) in the html (Rans, 16 Nov 2026)
+// text email and (as two <br>) in the html
 const SIGN_OFF = ["Thank you for joining us in knowing our streets better.", "", "Francis Bawa, Imprint", "BSMS Computer Science, DLSU"];
 const FOOTER = "You're getting this because you signed up for Imprint. Don't want emails like this?";
 const STOP = "Stop these emails";
@@ -124,16 +120,16 @@ export function signedUpAt(user) {
   return NaN;
 }
 
-// All text black (Rans, 16 Nov 2026). The button stays white on blue, and links blue.
+// All text black. The button stays white on blue, and links blue.
 const BLACK = "#000000";
 const BLUE = "#004aad";
 const p = (text) => `<p style="color:${BLACK};font-size:16px;line-height:1.6;margin:0 0 16px">${escapeHtml(text)}</p>`;
 
 /**
- * The logo and the word Imprint side by side, centered at the top (Rans,
- * 16 Nov 2026), both linked to the site. A one-row table, which Gmail and
- * Outlook both keep on one line, centered by `align="center"` for Outlook
- * and `margin:0 auto` for the rest.
+ * The logo and the word Imprint side by side, centered at the top, both
+ * linked to the site. A one-row table, which Gmail and Outlook both keep on
+ * one line, centered by `align="center"` for Outlook and `margin:0 auto` for
+ * the rest.
  */
 function header(origin) {
   return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 auto 24px"><tr>
@@ -144,20 +140,20 @@ function header(origin) {
 
 /**
  * The email and the bell entry for one person, from a campaign's words `c`:
- * `{ subject, paragraphs, after?, animation?, button, bell }`. `links` is
- * `{ origin, action, unsubscribe, oneClick }`: the site without a trailing
+ * `{ subject, paragraphs, after?, animation?, button, bell }`. `links` is `{
+ * origin, action, unsubscribe, oneClick }`: the site without a trailing
  * slash, the button's address, the stop page and the one-click address for
  * the List-Unsubscribe header. Every campaign has the same look: the logo
  * header, black text, one blue button with its link written under it, the
  * sign-off and the stop line. `welcome-nudge` and the inactivity reminder
- * have the animation (the reminder from 18 Nov 2026, Rans), in the html
- * only. The milestones and the exit questionnaire invitation do not.
+ * have the animation (the reminder), in the html only. The milestones and the
+ * exit questionnaire invitation do not.
  *
- * `secondary: { button, path }` (the leaderboard announcement, 18 Nov 2026)
- * adds a second button under the main one, white with a blue border and blue
- * text. With it, both buttons are built as tables (`buttonTable`), the same
- * size, each with its link written under it, and the plain text lists both
- * links. Without it the single button is unchanged.
+ * `secondary: { button, path }` (the leaderboard announcement) adds a second
+ * button under the main one, white with a blue border and blue text. With it,
+ * both buttons are built as tables (`buttonTable`), the same size, each with
+ * its link written under it, and the plain text lists both links. Without it
+ * the single button is unchanged.
  */
 function renderMessage(user, links, c) {
   const hello = greeting(user?.username);
@@ -210,7 +206,7 @@ ${parts.join("\n")}
 
   return {
     email: { subject: c.subject, text, html },
-    // `href` (S33) is the page the bell message opens, a path on this site
+    // `href` is the page the bell message opens, a path on this site
     bell: { title: c.bell.title, activity: c.bell.activity, ...(c.bell.href ? { href: c.bell.href } : {}) },
   };
 }
@@ -305,7 +301,7 @@ export async function sortAudience(db, campaignId, now = new Date()) {
 export const welcomeNudge = Object.freeze({
   id: "welcome-nudge",
   variants: Object.freeze(["start", "confirm"]),
-  /** The daily task sends it only after Rans has sent it once by hand (S29). */
+  /** The daily task sends it only after it has been sent once by hand. */
   manualFirst: true,
   sort(db, now = new Date()) {
     return sortAudience(db, this.id, now);
@@ -325,10 +321,10 @@ export const welcomeNudge = Object.freeze({
 });
 
 // ---------------------------------------------------------------------------
-// S33: community milestones, the inactivity reminder, the exit questionnaire
+// Community milestones, the inactivity reminder, the exit questionnaire
 // ---------------------------------------------------------------------------
 
-/** The community milestones, in photos finished by contributors. Rans can add to the list. */
+/** The community milestones, in photos finished by contributors. More can be added to the list. */
 export const MILESTONES = Object.freeze([1000, 1500, 2000, 2500]);
 /** A contributor is reminded once their latest finished photo is this old. */
 export const INACTIVE_AFTER_MS = 5 * DAY_MS;
@@ -395,7 +391,7 @@ export const EXIT_QUESTIONNAIRE_COPY = Object.freeze({
   }),
 });
 
-/** The words of the leaderboard announcement (Rans, 18 Nov 2026). */
+/** The words of the leaderboard announcement. */
 export const LEADERBOARD_ANNOUNCEMENT_COPY = Object.freeze({
   subject: "See where you stand on the Imprint leaderboard",
   paragraphs: Object.freeze([
@@ -464,7 +460,7 @@ const BASE_REASONS = ["noEmail", "pilot", "optedOut"];
 const SEND_REASONS = ["alreadySent", "failedBefore"];
 
 /**
- * Sorts contributors for one of the S33 campaigns: the reasons every campaign
+ * Sorts contributors for one of these campaigns: the reasons every campaign
  * shares (no address, a pilot, opted out, already sent), then the campaign's
  * own `reasonFor(user, id)`, then a failed earlier send last, so `failed`
  * holds only people who would be in the audience now.
@@ -562,7 +558,7 @@ function inactivityCampaign(round) {
     family: "inactivity",
     round,
     // The animation, as welcome-nudge has it, after the "A session of 5
-    // photos..." paragraph and before the button (Rans, 18 Nov 2026)
+    // photos..." paragraph and before the button
     copy: { ...INACTIVITY_COPY, animation: true },
     actionPath: "/contribute",
     async sort(db, now = new Date()) {
@@ -586,8 +582,8 @@ function inactivityCampaign(round) {
 
 /**
  * The exit questionnaire invitation: to every contributor account, with or
- * without a photo and whatever its age. Sent by Rans by hand at the close of
- * the study, never by the daily task (`manualOnly`, which the sender obeys
+ * without a photo and whatever its age. Sent by hand at the close of the
+ * study, never by the daily task (`manualOnly`, which the sender obeys
  * whatever CAMPAIGN_AUTOSEND says).
  */
 export const exitQuestionnaire = eventCampaign({
@@ -602,13 +598,11 @@ export const exitQuestionnaire = eventCampaign({
 });
 
 /**
- * The leaderboard announcement (18 Nov 2026), sent once by Rans by hand: to
- * contributors with at least one finished photo of their own, never by the
- * daily task (`manualOnly`). It held back anyone emailed in the last 20 hours
- * (`holdSameDay`) for the first send on 19 Nov 2026 (36 sent, 2 held back).
- * Rans then turned the hold off the same day, so the 2 have it at once: a
- * one-off email (19 Nov 2026). `holdSameDay` stays in the sender for any
- * later manual campaign.
+ * The leaderboard announcement, sent once by hand: to contributors with at
+ * least one finished photo of their own, never by the daily task
+ * (`manualOnly`). `holdSameDay` would hold back anyone emailed in the last 20
+ * hours. It is off here, since this is a one-off email. `holdSameDay` stays
+ * in the sender for any later manual campaign.
  */
 export const leaderboardAnnouncement = eventCampaign({
   id: LEADERBOARD_ANNOUNCEMENT_ID,

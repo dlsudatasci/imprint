@@ -40,7 +40,7 @@ export function createMockCollection(overrides = {}) {
       toArray: vi.fn().mockResolvedValue([]),
     }),
     updateOne: vi.fn().mockResolvedValue({ modifiedCount: 1 }),
-    // Driver 7 returns the document itself, or null when nothing matched (S20)
+    // Driver 7 returns the document itself, or null when nothing matched
     findOneAndUpdate: vi.fn().mockResolvedValue(null),
     updateMany: vi.fn().mockResolvedValue({ modifiedCount: 0 }),
     countDocuments: vi.fn().mockResolvedValue(0),

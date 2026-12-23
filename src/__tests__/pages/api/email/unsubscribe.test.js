@@ -8,7 +8,7 @@ import { connectToDatabase } from "@/util/mongodb";
 import { unsubscribeToken } from "@/util/emailLinks.mjs";
 import handler from "@/pages/api/email/unsubscribe.js";
 
-/** POST /api/email/unsubscribe (S29, 16 Nov 2026), from the signed link, with no sign-in. */
+/** POST /api/email/unsubscribe, from the signed link, with no sign-in. */
 const SECRET = "test-secret";
 const USER = "aaaaaaaaaaaaaaaaaaaaaaaa";
 let users;

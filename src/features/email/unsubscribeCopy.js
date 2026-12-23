@@ -1,6 +1,6 @@
 /**
- * Every word of the /unsubscribe page (S29, 16 Nov 2026), so tests can check
- * them: no em dashes and no semicolons in user-facing copy.
+ * Every word of the /unsubscribe page, so tests can check them: no em dashes
+ * and no semicolons in user-facing copy.
  */
 export const UNSUBSCRIBE_COPY = Object.freeze({
   pageTitle: "Emails from Imprint",

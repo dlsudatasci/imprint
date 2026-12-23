@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { toggleHiddenId, withoutHiddenId, BOX_VISIBILITY_COPY, isDoubleTap, DOUBLE_TAP_MS } from "./boxVisibility";
 
-// Hiding boxes on the photo in Step 1 (8 Oct 2026)
+// Hiding boxes on the photo in Step 1
 describe("toggleHiddenId", () => {
   it("adds an id that is not hidden and removes one that is", () => {
     expect(toggleHiddenId([], "a")).toEqual(["a"]);
@@ -39,7 +39,7 @@ describe("BOX_VISIBILITY_COPY", () => {
   });
 });
 
-// 10 Oct 2026: Hide all, and hiding the open box from its panel
+// Hide all, and hiding the open box from its panel
 describe("BOX_VISIBILITY_COPY for Hide all and the panel's eye", () => {
   it("has the two new strings, with no em dash or semicolon", () => {
     expect(BOX_VISIBILITY_COPY.hideAll).toBe("Hide all");

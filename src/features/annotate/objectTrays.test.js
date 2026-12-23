@@ -2,10 +2,10 @@ import { describe, it, expect } from "vitest";
 import * as objectTrays from "./objectTrays";
 import { TRAYS, TRAY_COPY, PEEK_STATUS, PEEK_TAG, trayOf, buildTrays, buildPeekChips, peekStatus, ghostSlotCount, sceneProgressLine } from "./objectTrays";
 
-// Contributor Step 1: lists of answers under the photo (7 Oct 2026)
+// Contributor Step 1: lists of answers under the photo
 const mark = { x: 0, y: 0, width: 50, height: 50, type: "RECT" };
-// Answered on the sidewalk (S12) unless a test says otherwise, so the
-// obstruction answer decides the list
+// Answered on the sidewalk unless a test says otherwise, so the obstruction
+// answer decides the list
 const suggestion = (id, extra = {}) => ({ id, mark, comment: "tree", editable: false, selected: false, onSidewalk: true, initialState: { comment: "tree", mark }, ...extra });
 const drawn = (id, extra = {}) => ({ id, mark, comment: "bollard", editable: true, selected: false, onSidewalk: true, ...extra });
 
@@ -93,9 +93,8 @@ describe("buildTrays", () => {
   });
 });
 
-// S12 (2 Nov 2026, changed the same day by Rans): a box not on the sidewalk or
-// the path people walk on is not an obstruction, so it is listed under Not
-// obstructions with the other No answers
+// A box not on the sidewalk or the path people walk on is not an obstruction,
+// so it is listed under Not obstructions with the other No answers
 describe("a box off the walking path", () => {
   const off = (box) => ({ ...box, onSidewalk: false, obstructs: false, severity: null });
 
@@ -168,7 +167,7 @@ describe("ghostSlotCount", () => {
     expect(ghostSlotCount(items, toDecide, objects)).toBe(expected);
   });
 
-  it("gives three to each list on an image with no objects at all, where boxes the contributor draws will go (17 Oct 2026)", () => {
+  it("gives three to each list on an image with no objects at all, where boxes the contributor draws will go", () => {
     expect(ghostSlotCount(0, 0, 0)).toBe(3);
   });
 });
@@ -187,7 +186,7 @@ describe("TRAY_COPY", () => {
   });
 });
 
-// The Step 3 line at the top of the answers sheet on a phone (9 Oct 2026, S15)
+// The Step 3 line at the top of the answers sheet on a phone
 describe("sceneProgressLine", () => {
   const six = { sidewalkWidth: "two_people", overallAccessibility: 5, surfaceEvenness: 3, surfaceType: "tiles", surfaceCondition: 3, roadBarrier: true };
 
@@ -204,7 +203,7 @@ describe("sceneProgressLine", () => {
     expect(sceneProgressLine({ roadBarrier: false }, true)).toBe("Step 3: Rate the Sidewalk, 1 of 6 answered");
   });
 
-  // S27 (13 Nov 2026): a stored Evenness 1 (Uneven, no longer offered) is not counted, so the phone's line says what is left
+  // A stored Evenness 1 (Uneven, no longer offered) is not counted, so the phone's line says what is left
   it("does not count a stored Evenness 1: 5 of 6 for a sidewalk, 1 of 2 for a path", () => {
     expect(sceneProgressLine({ ...six, surfaceEvenness: 1 }, true)).toBe("Step 3: Rate the Sidewalk, 5 of 6 answered");
     expect(sceneProgressLine({ ...six, surfaceEvenness: 2 }, true)).toBe("Step 3: Rate the Sidewalk, 6 of 6 answered");
@@ -227,15 +226,15 @@ describe("sceneProgressLine", () => {
     expect(TRAY_COPY.noObjectsTouch.toLowerCase()).not.toContain("click");
   });
 
-  it("says path, not sidewalk, with only a path (S15)", () => {
+  it("says path, not sidewalk, with only a path", () => {
     expect(TRAY_COPY.noObjectsTouchPath).toBe("No suggestions in this image. Tap Add box for any object on the path we missed.");
     expect(TRAY_COPY.noObjectsPath).toBe("No suggestions in this image. Draw a box around any object on the path we missed.");
     expect(TRAY_COPY.stepHeading).toBe("Step 2: Identify Objects and Obstructions");
   });
 });
 
-// Only a path (S15, 9 Nov 2026): no box has a sidewalk answer, so a box goes
-// by its obstruction answer
+// Only a path: no box has a sidewalk answer, so a box goes by its obstruction
+// answer
 describe("trayOf, buildTrays and the chips with only a path", () => {
   const pathSuggestion = (id, extra = {}) => ({ id, mark, comment: "tree", editable: false, selected: false, initialState: { comment: "tree", mark }, ...extra });
   const pathDrawn = (id, extra = {}) => ({ id, mark, comment: "bollard", editable: true, selected: false, ...extra });

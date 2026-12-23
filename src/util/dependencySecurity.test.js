@@ -2,11 +2,11 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 
 /**
- * The dependency upgrades for known vulnerabilities (S7, 26 Oct 2026), kept in
- * place: package.json asks for the patched versions, and yarn.lock resolves
- * every package the running app reaches to a version at or above its fix.
+ * The dependency upgrades for known vulnerabilities, kept in place:
+ * package.json asks for the patched versions, and yarn.lock resolves every
+ * package the running app reaches to a version at or above its fix.
  *
- * Next.js 16.4.5 (18 Nov 2026), the November 2026 security release
+ * Next.js 16.4.5, the November 2026 security release
  * (nextjs.org/blog/november-2026-security-release), pinned exactly, with its
  * lint package: a caret range would resolve to a later 16.4 release.
  *
@@ -74,9 +74,9 @@ function runtimeCopies() {
 }
 
 /**
- * The lowest safe version for each package the audit of 21 and 26 Oct 2026
- * named, per release line where a package has more than one. A copy on a line
- * not listed here has no known advisory.
+ * The lowest safe version for each package the security audits named, per
+ * release line where a package has more than one. A copy on a line not listed
+ * here has no known advisory.
  */
 const FIXED = {
   next: [{ line: "16.", min: "16.4.5" }],
@@ -97,7 +97,7 @@ const FIXED = {
   "baseline-browser-mapping": [{ line: "2.", min: "2.11.0" }],
 };
 
-describe("package.json (S7)", () => {
+describe("package.json", () => {
   it("asks for the patched Next.js, next-auth and nodemailer", () => {
     expect(pkg.dependencies.next).toBe("16.4.5");
     expect(pkg.dependencies["next-auth"]).toBe("^4.24.15");
@@ -108,7 +108,7 @@ describe("package.json (S7)", () => {
     expect(pkg.devDependencies["@next/eslint-plugin-next"]).toBe(pkg.dependencies.next);
   });
 
-  it("has yarn.lock as its only lockfile (26 Oct 2026)", async () => {
+  it("has yarn.lock as its only lockfile", async () => {
     const { existsSync } = await import("node:fs");
     expect(existsSync(`${root}/package-lock.json`)).toBe(false);
     const ignored = readFileSync(`${root}/.gitignore`, "utf8").split("\n").map((l) => l.trim());
@@ -121,7 +121,7 @@ describe("package.json (S7)", () => {
   });
 });
 
-describe("yarn.lock (S7)", () => {
+describe("yarn.lock", () => {
   const copies = runtimeCopies();
 
   it("resolves exactly one Next.js, next-auth and nodemailer for the app, at the versions asked for", () => {

@@ -9,7 +9,7 @@ import {
 } from "./authResponse";
 import { AUTH_COPY } from "./authCopy";
 
-/** Reading the auth routes' answers behind the request limit (S8, 26 Oct 2026). */
+/** Reading the auth routes' answers behind the request limit. */
 const answer = (status, body, type = "application/json") =>
   new Response(body, { status, headers: { "Content-Type": type } });
 

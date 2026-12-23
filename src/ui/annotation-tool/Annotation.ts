@@ -14,8 +14,8 @@ import { IShapeData } from "./Shape";
  * three meaningful states: both false means untouched (drawn as a yellow dashed
  * box, and the form won't submit while any remain), `selected` means it does
  * block the path, `isRejected` means it doesn't. For annotators (Step 1
- * Objects, from 4 Oct 2026) `selected` means "kept as a real object" instead,
- * and every box carries `obstructs: null` until the obstruction step exists.
+ * Objects) `selected` means "kept as a real object" instead, and every box
+ * carries `obstructs: null` until the obstruction step exists.
  *
  * `comment` holds the obstruction label, such as "tree" or "parked_car". It is
  * underscored because it doubles as a machine-readable class; the interface
@@ -35,11 +35,11 @@ export interface IAnnotation<T = IShapeData> {
   isRejected?: boolean;
   obstructs?: boolean | null;
   severity?: 1 | 2 | 3 | 4 | 5 | null;
-  /** Contributors (S12): on the sidewalk, asked only when Step 1 says there is one ("or the path people walk on" until 13 Nov 2026). None on Not an object boxes, annotators' boxes or a path-only photo's boxes (S15). */
+  /** Contributors: on the sidewalk, asked only when Step 1 says there is one. None on Not an object boxes, annotators' boxes or a path-only photo's boxes. */
   onSidewalk?: boolean;
   confidence?: number | null;
   /**
-   * The obstruction classifier's proposal (S3), from the image record, once a
+   * The obstruction classifier's proposal, from the image record, once a
    * trained classifier's proposals are loaded. Shown as a hint on Question 2,
    * never as an answer. Absent before then and on drawn boxes.
    */

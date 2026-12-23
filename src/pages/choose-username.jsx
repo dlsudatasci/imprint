@@ -17,9 +17,8 @@ const COPY = AUTH_COPY.username;
  * name is far more identifying than most people expect when the work involves
  * labelling photos of streets near where they live.
  *
- * 16 Oct 2026 (IMPRINT_public_redesign.md): AuthScreen, the same welcome as
- * before (authCopy.js), the username rule as a hint, and a description for
- * the page. The consent and age lines are unchanged (appendix_C.tex).
+ * The welcome is in authCopy.js, and the username rule is shown as a hint.
+ * The consent and age lines are the consent form's.
  */
 export default function ChooseUsername() {
     const [loadingForm, setLoading] = useState(false);

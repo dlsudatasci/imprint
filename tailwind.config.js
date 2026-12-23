@@ -30,7 +30,7 @@ module.exports = {
 
         // ---- Text ---------------------------------------------------------
         // `accent` is retained as an alias of `ink` so existing utilities keep
-        // working; both resolve to the value 54 headings already ship (D5).
+        // working; both resolve to the value 54 headings already ship.
         ink: "#111827",
         accent: "#111827",
         body: "#4b5563",
@@ -88,24 +88,22 @@ module.exports = {
         modal: "1.5rem",    // 24px — modals, auth cards, hero panels
       },
 
-      // No custom boxShadow. The blue `shadow-primary` glow was removed with the
-      // button hover-lift — elevation is border-led now, and the only shadow
-      // still in use is Tailwind's own shadow-2xl on true overlays. See
-      // docs/design-system/DECISIONS.md D6.
+      // No custom boxShadow. Surfaces are separated by borders, and the only
+      // shadow in use is Tailwind's own shadow-2xl on true overlays.
 
-      // The one motion in the contributor answer trays (7 Oct 2026): a tile
-      // lands in its tray. Used as motion-safe:animate-tray-land, so it is off
-      // for people who ask for reduced motion.
+      // The one motion in the contributor answer trays: a tile lands in its
+      // tray. Used as motion-safe:animate-tray-land, so it is off for people
+      // who ask for reduced motion.
       keyframes: {
         "tray-land": {
           from: { transform: "scale(.92)", opacity: ".4" },
           to: { transform: "none", opacity: "1" },
         },
-        // The tutorial practice's outline on what to do next (S19, 7 Nov
-        // 2026): it pulses for as long as it shows (Rans, 8 Nov 2026), by
-        // its opacity only, so its size, which the card is placed by, never
-        // changes. Used as motion-safe:animate-practice-pulse, so reduced
-        // motion keeps the outline still.
+        // The tutorial practice's outline on what to do next: it pulses for
+        // as long as it shows, by its opacity only, so its size, which the
+        // card is placed by, never changes. Used as
+        // motion-safe:animate-practice-pulse, so reduced motion keeps the
+        // outline still.
         "practice-pulse": {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: ".3" },

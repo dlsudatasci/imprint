@@ -3,7 +3,7 @@ import { H2, P } from "../Typography";
 import { SidewalkWidthIcon, EvennessIcon, EaseOfNavigationIcon, RoadBarrierIcon, SurfaceTypeIcon, SurfaceConditionIcon } from "./sceneIcons";
 import { useTouchTap } from "./touchTap";
 
-/** Step 3's answers, question set 2 (S15, util/validators/sceneQuestions.mjs) */
+/** Step 3's answers, question set 2 (util/validators/sceneQuestions.mjs) */
 export interface SceneLevel {
   sidewalkWidth: string | null;
   overallAccessibility: number | null;
@@ -23,38 +23,38 @@ export interface SceneQuestionsProps {
 }
 
 /**
- * Contributors' Step 3 (question set 2, S15). One copy for both layouts and
- * for the landing page's preview of the task. Presentational: the tool keeps
- * the answers and passes each change to onAnswer. In the sheet every option is
- * at least 44 px tall and no label is under 12 px. Every question runs worst
- * to best, stored higher is better (validators/sceneScale.mjs).
+ * Contributors' Step 3 (question set 2). One copy for both layouts and for the
+ * landing page's preview of the task. Presentational: the tool keeps the
+ * answers and passes each change to onAnswer. In the sheet every option is at
+ * least 44 px tall and no label is under 12 px. Every question runs worst to
+ * best, stored higher is better (validators/sceneScale.mjs).
  *
  * Sidewalk Width asks how wide the sidewalk is as built, in three answers named
  * by how people can move along it: Narrow (one direction at a time), Limited
  * (two people can just pass) and Wide (both ways with room to spare). Ease of
  * Navigation (stored as overallAccessibility) follows it and is where the
  * objects on it count, answered by how obstructed the way is. Evenness is the
- * whole sidewalk's tilt from side to side: Sloped or Flat (S27). Surface
- * Type is what most of it is made of, a category with no order. Surface
- * Condition: Cracked is lines only, every piece in place, Broken is something
- * missing or out of level. Road Barrier asks whether anything stands between
- * the sidewalk and the road: a curb alone is an ordinary sidewalk. Whether the
- * photo has a sidewalk is Step 1 (SidewalkPresence). For Only a path, Width,
- * Surface Type, Surface Condition and Road Barrier are off (pathOnly).
+ * whole sidewalk's tilt from side to side: Sloped or Flat. Surface Type is what
+ * most of it is made of, a category with no order. Surface Condition: Cracked
+ * is lines only, every piece in place, Broken is something missing or out of
+ * level. Road Barrier asks whether anything stands between the sidewalk and the
+ * road: a curb alone is an ordinary sidewalk. Whether the photo has a sidewalk
+ * is Step 1 (SidewalkPresence). For Only a path, Width, Surface Type, Surface
+ * Condition and Road Barrier are off (pathOnly).
  */
 export default function SceneQuestions({ sceneLevel, variant, pathOnly = false, onAnswer }: SceneQuestionsProps) {
   const sheet = variant === "sheet";
   const prompt = sheet ? "text-xs text-muted mb-1.5" : "text-[11px] text-muted mb-1.5";
-  // Answer labels on a laptop are 11 px at the least (apple-design check, 17 Oct 2026)
+  // Answer labels on a laptop are 11 px at the least
   const optionLabel = sheet ? "text-xs font-semibold leading-tight text-center" : "text-[11px] font-semibold leading-tight text-center";
   const selectedClass = "border-primary bg-primary/10 text-primary ring-2 ring-primary/20";
-  // The hover tint only where something hovers (12 Nov 2026). A phone keeps a
-  // touched button in :hover, so a tap that did not answer looked half chosen.
+  // The hover tint only where something hovers. A phone keeps a touched button
+  // in :hover, so a tap that did not answer looked half chosen.
   const idleClass = "border-line bg-surface text-body [@media(hover:hover)]:hover:bg-primary/5 [@media(hover:hover)]:hover:border-primary/30";
   // A finger's tap answers when it is let go (touchTap)
   const tap = useTouchTap();
   const card = "bg-surface-subtle p-3 rounded-card border border-line";
-  // Each question is marked for the practice image, which lights them in turn (S19)
+  // Each question is marked for the practice image, which lights them in turn
 
   const widthOptions = [
     { value: "one_person", label: "Narrow" },
@@ -70,7 +70,7 @@ export default function SceneQuestions({ sceneLevel, variant, pathOnly = false, 
     { value: 4, label: "Slightly obstructed" },
     { value: 5, label: "Un­obstructed" },
   ];
-  // Sloped or Flat from S27 (13 Nov 2026). A stored 1 (Uneven) matches neither, so none is chosen.
+  // Sloped or Flat. A stored 1 (Uneven) matches neither, so none is chosen.
   const evennessOptions = [
     { value: 2, label: "Sloped" },
     { value: 3, label: "Flat" },
@@ -143,7 +143,7 @@ export default function SceneQuestions({ sceneLevel, variant, pathOnly = false, 
   }
 
   return (
-    // On a laptop, scrolled into view below the message pill, as the photo is (S20)
+    // On a laptop, scrolled into view below the message pill, as the photo is
     <div id="scene-level-section" className={sheet ? "px-4 pt-4 pb-6" : "mb-6 scroll-mt-[calc(var(--nav-h,64px)+60px)]"}>
       <H2 className="text-lg font-bold text-ink mb-1">Step 3: Rate the Sidewalk</H2>
       <P className="text-body text-sm mb-4">

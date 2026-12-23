@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 
 import TauCard from "./TauCard";
 
-/** The suggestion threshold τ on the admin Retraining tab (S2, 29 Oct 2026). */
+/** The suggestion threshold τ on the admin Retraining tab. */
 let host;
 let root;
 

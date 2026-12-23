@@ -57,8 +57,7 @@ function InvalidateOnResize({ isFullscreen }) {
 }
 
 /**
- * Mouse-wheel zoom, and dragging and pinching with fingers (2 Oct 2026, the
- * fingers 21 Oct 2026).
+ * Mouse-wheel zoom, and dragging and pinching with fingers.
  *
  * MapContainer reads its options only once, when the map is created, so the
  * earlier `scrollWheelZoom={isFullscreen}` never turned zoom on in fullscreen.
@@ -110,9 +109,9 @@ const HINT_MS = 1200;
 
 /**
  * Inline on a phone or tablet: a one-finger swipe on the map scrolls the page,
- * and a short note on the map says how to move it instead (21 Oct 2026). Gone
- * once two fingers are down, and soon after the finger lifts. Passive
- * listeners, so the page's scrolling is never held up.
+ * and a short note on the map says how to move it instead. Gone once two
+ * fingers are down, and soon after the finger lifts. Passive listeners, so the
+ * page's scrolling is never held up.
  */
 function TwoFingerHint({ active, onChange }) {
   const map = useMap();
@@ -195,7 +194,7 @@ function CityPolygons({ selectedCity, onCitySelect }) {
       const color = getCityColor(feature, boundaries.features.indexOf(feature));
 
       // With twelve cities the outline alone doesn't say which one it is, so the
-      // name follows the pointer on hover (added 2 Oct 2026).
+      // name follows the pointer on hover.
       layer.bindTooltip(name, { sticky: true, direction: "top", opacity: 0.95 });
 
       layer.on({
@@ -221,11 +220,9 @@ function CityPolygons({ selectedCity, onCitySelect }) {
 }
 
 /**
- * The map's credits (16 Oct 2026). OpenStreetMap's license and CARTO's
- * basemap terms both ask for them on the map itself, and until then they were
- * switched off (`attributionControl={false}`) while the TileLayer still carried
- * them. Added here without Leaflet's own "Leaflet" prefix, small, in the
- * corner the zoom buttons do not use.
+ * The map's credits. OpenStreetMap's license and CARTO's basemap terms both ask
+ * for them on the map itself. Added here without Leaflet's own "Leaflet"
+ * prefix, small, in the corner the zoom buttons do not use.
  */
 function MapAttribution() {
   const map = useMap();
@@ -241,7 +238,7 @@ export const MAP_COPY = Object.freeze({
   twoFingers: "Use two fingers to move the map",
 });
 
-/** The inline map's height on a phone, a tablet and a desktop (21 Oct 2026, see CityMap) */
+/** The inline map's height on a phone, a tablet and a desktop (see CityMap) */
 export const MAP_HEIGHT_CLASS = "h-[280px] sm:h-[320px] lg:h-[380px]";
 
 /**
@@ -257,11 +254,11 @@ export const MAP_HEIGHT_CLASS = "h-[280px] sm:h-[320px] lg:h-[380px]";
  * down the page, and one that captures scrolling traps anyone trying to scroll
  * or swipe past it. Fullscreen enables everything (ZoomControlByMode).
  *
- * Smaller from 21 Oct 2026 (apple-design): 280 px tall on a phone, 320 on a
- * tablet and 380 beside the welcome on a desktop, about the height of the text
- * it sits beside, so it supports the page instead of taking it over. At 400
- * and 480 it filled a phone's screen below the buttons and stood taller than
- * the welcome on a desktop. The skeleton in hero.jsx keeps the same heights.
+ * Smaller: 280 px tall on a phone, 320 on a tablet and 380 beside the welcome
+ * on a desktop, about the height of the text it sits beside, so it supports
+ * the page instead of taking it over. At 400 and 480 it filled a phone's
+ * screen below the buttons and stood taller than the welcome on a desktop. The
+ * skeleton in hero.jsx keeps the same heights.
  */
 export default function CityMap({ selectedCity, onCitySelect }) {
   const [isFullscreen, setIsFullscreen] = useState(false);

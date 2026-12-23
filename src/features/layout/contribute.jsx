@@ -19,9 +19,9 @@ import { loginPathFor } from "@/util/loginReturn.mjs";
  * browser and can be bypassed. Real enforcement is server-side: every endpoint
  * these pages call checks the session itself.
  *
- * A page can take the navbar and footer away (useHideSiteChrome, 12 Oct 2026):
- * the annotation screen on phones and tablets covers the page, and the navbar
- * used to paint over its top bar.
+ * A page can take the navbar and footer away (useHideSiteChrome): the
+ * annotation screen on phones and tablets covers the page, and the navbar used
+ * to paint over its top bar.
  */
 export default function Layout({ children }) {
   const { data: session, status } = useSession();
@@ -32,7 +32,7 @@ export default function Layout({ children }) {
 
   useEffect(() => {
     if (!loading && !session) {
-      // The exit questionnaire comes back here after signing in (S33)
+      // The exit questionnaire comes back here after signing in
       router.push(loginPathFor(router.pathname));
     }
   }, [session, loading, router]);

@@ -10,7 +10,7 @@ import {
 import { SCENE_KEYS, SIDEWALK_ONLY_KEYS } from "./sceneQuestions.mjs";
 import { SIDEWALK_QUESTION_COPY } from "@/features/annotate/sidewalkQuestionCopy";
 
-// Step 3 for a sidewalk (S15): the six answers
+// Step 3 for a sidewalk: the six answers
 const validSceneLevel = {
   sidewalkWidth: "two_people",
   overallAccessibility: 1,
@@ -153,8 +153,8 @@ describe("validateAnnotationForSubmit", () => {
     expect(result.error).toContain("unlabeled");
   });
 
-  // Phones and tablets (9 Oct 2026): the failure says which part of the
-  // screen to show, and the message reads right on touch
+  // Phones and tablets: the failure says which part of the screen to show,
+  // and the message reads right on touch
   it("asks for a Yes or No on every object without saying click", () => {
     const result = validateAnnotationForSubmit(
       makeInput({ existingAnnotations: [{ onSidewalk: true, editable: false, selected: false, isRejected: false, comment: "car" }] })
@@ -180,8 +180,8 @@ describe("validateAnnotationForSubmit", () => {
   });
 });
 
-// Annotators' Objects step (4 Oct 2026): every suggestion kept or marked Not an
-// object, every kept or drawn box one of the 18 categories. The Obstructions
+// Annotators' Objects step: every suggestion kept or marked Not an object,
+// every kept or drawn box one of the 18 categories. The Obstructions
 // confirmation is given here so these cases test the Objects rules only.
 describe("validateAnnotationForSubmit for annotators (Objects step)", () => {
   const KEEP_MESSAGE = "Please click Keep or Not an object on every suggested box.";
@@ -236,7 +236,7 @@ describe("validateAnnotationForSubmit for annotators (Objects step)", () => {
   });
 });
 
-describe("validateObjectStep (exported, 4 Oct 2026)", () => {
+describe("validateObjectStep (exported)", () => {
   const kept = { id: "s1", editable: false, selected: true, comment: "tree" };
 
   it("passes kept, Not an object and drawn boxes", () => {
@@ -251,7 +251,7 @@ describe("validateObjectStep (exported, 4 Oct 2026)", () => {
       .toBe("Please choose a category from the list for every box.");
   });
 
-  // 12 Oct 2026: annotators on a phone or tablet were told to click
+  // Annotators on a phone or tablet are told to tap, not click
   it("says tap on a phone or tablet, in the step and at submit, and click otherwise", () => {
     const undecided = [{ id: "s3", editable: false, selected: false, comment: "tree" }];
     const TAP = "Please tap Keep or Not an object on every suggested box.";
@@ -264,8 +264,8 @@ describe("validateObjectStep (exported, 4 Oct 2026)", () => {
   });
 });
 
-// Annotators' Obstructions step (4 Oct 2026): unmarked objects count as "does
-// not obstruct" only after the annotator confirms it
+// Annotators' Obstructions step: unmarked objects count as "does not
+// obstruct" only after the annotator confirms it
 describe("validateObstructionStep", () => {
   const CONFIRM_MESSAGE = "Please tick the box to confirm that the objects you did not mark do not obstruct the sidewalk.";
   const kept = { id: "s1", editable: false, selected: true, comment: "tree", obstructs: true };
@@ -329,8 +329,8 @@ describe("validateAnnotationForSubmit for drawn boxes (both roles)", () => {
   });
 });
 
-// S12 (2 Nov 2026): contributors say whether each object is on the sidewalk
-// or the path people walk on, then, when it is, whether it obstructs
+// Contributors say whether each object is on the sidewalk or the path people
+// walk on, then, when it is, whether it obstructs
 describe("validateAnnotationForSubmit, the sidewalk question", () => {
   const box = (id, extra) => ({ id, comment: "tree", mark: { x: 0, y: 0, width: 10, height: 10 }, ...extra });
   const contributor = (existing) => ({
@@ -386,7 +386,7 @@ describe("validateAnnotationForSubmit, the sidewalk question", () => {
   });
 });
 
-// Annotators' Sidewalk step on model-development images (6 Oct 2026)
+// Annotators' Sidewalk step on model-development images
 describe("validateSidewalkStep", () => {
   const walkSquare = { id: "w1", kind: "walk", points: [{ x: 10, y: 10 }, { x: 110, y: 10 }, { x: 110, y: 110 }, { x: 10, y: 110 }] };
   const goodMask = { noSidewalk: false, polygons: [walkSquare] };
@@ -433,7 +433,7 @@ describe("validateSidewalkStep", () => {
   });
 });
 
-// 21 Oct 2026: a failure about boxes lists them, so the tool opens one to finish
+// A failure about boxes lists them, so the tool opens one to finish
 describe("the boxes a failed check is about", () => {
   const box = (id, extra) => ({ id, mark: { x: 0, y: 0, width: 10, height: 10 }, ...extra });
   const scene = { ...validSceneLevel };
@@ -477,9 +477,9 @@ describe("the boxes a failed check is about", () => {
   });
 });
 
-// S15 (9 Nov 2026): Step 1 first, then the boxes, then Step 3's six questions,
-// or two with only a path, whose boxes have no sidewalk answer
-describe("validateAnnotationForSubmit, Step 1 and Step 3 (S15)", () => {
+// Step 1 first, then the boxes, then Step 3's six questions, or two with only
+// a path, whose boxes have no sidewalk answer
+describe("validateAnnotationForSubmit, Step 1 and Step 3", () => {
   const box = (id, extra) => ({ id, comment: "tree", mark: { x: 0, y: 0, width: 10, height: 10 }, ...extra });
   const contributor = (existing, more = {}) => ({
     existingAnnotations: existing,
@@ -527,7 +527,7 @@ describe("validateAnnotationForSubmit, Step 1 and Step 3 (S15)", () => {
     expect(validateAnnotationForSubmit(contributor([], { sceneLevel: { ...validSceneLevel, roadBarrier: false } }))).toEqual({ valid: true });
   });
 
-  // S27 (13 Nov 2026): a stored Evenness 1 (Uneven, no longer offered) on a resumed photo is asked again
+  // A stored Evenness 1 (Uneven, no longer offered) on a resumed photo is asked again
   it("takes Evenness 1 as not answered, for a sidewalk and for a path, with the new message", () => {
     expect(SCENE_MISSING.surfaceEvenness).toBe("Please say whether the walking surface tilts sideways.");
     expect(validateAnnotationForSubmit(contributor([], { sceneLevel: { ...validSceneLevel, surfaceEvenness: 1 } })))

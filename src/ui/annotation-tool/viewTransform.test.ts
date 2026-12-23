@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fitImage, applyView, zoomAt, panLimits, clampView, ensureVisible, keepPhotoInPlace, photoAreaSettled, IDENTITY_VIEW, zoomStep, panBy, wheelPixels, ZOOM_STEP, MAX_ZOOM } from "./viewTransform";
 
-/** How the photo sits on the stage, and touch zoom and pan (9 Oct 2026). */
+/** How the photo sits on the stage, and touch zoom and pan. */
 describe("fitImage", () => {
   it("gives the numbers the image load handler always gave, for a wide photo", () => {
     // 1280 by 960 in the 960 by 600 desktop stage: binds on height
@@ -102,7 +102,7 @@ describe("ensureVisible", () => {
   });
 });
 
-describe("keepPhotoInPlace (22 Oct 2026)", () => {
+describe("keepPhotoInPlace", () => {
   // A 640 by 360 photo on a 348 px wide phone: the area 350 px tall at rest, 470 px with a box open
   const image = { width: 640, height: 360 };
   const rest = fitImage(640, 360, 348, 350)!;
@@ -124,7 +124,7 @@ describe("keepPhotoInPlace (22 Oct 2026)", () => {
   });
 });
 
-describe("photoAreaSettled (22 Oct 2026)", () => {
+describe("photoAreaSettled", () => {
   it("is settled once the area's bottom, its height on the page and the measured stage all agree", () => {
     expect(photoAreaSettled({ measured: 470, stage: 470, edge: 163, restingEdge: 163 })).toBe(true);
     expect(photoAreaSettled({ measured: 470.6, stage: 470, edge: 163, restingEdge: 163 })).toBe(true);
@@ -142,11 +142,11 @@ describe("photoAreaSettled (22 Oct 2026)", () => {
 });
 
 /**
- * S28 (13 Nov 2026): zoom on a laptop. One click of Zoom in or Zoom out, the
- * wheel moving a zoomed photo, and the wheel's units. The desktop stage is
- * 960 by 600 and a 640 by 360 photo fills its width (fit scale 1.5, 30 px down).
+ * Zoom on a laptop. One click of Zoom in or Zoom out, the wheel moving a zoomed
+ * photo, and the wheel's units. The desktop stage is 960 by 600 and a 640 by 360
+ * photo fills its width (fit scale 1.5, 30 px down).
  */
-describe("zoomStep, panBy and wheelPixels (S28)", () => {
+describe("zoomStep, panBy and wheelPixels", () => {
   const stage = { width: 960, height: 600 };
   const image = { width: 640, height: 360 };
   const fit = fitImage(640, 360, 960, 600)!;

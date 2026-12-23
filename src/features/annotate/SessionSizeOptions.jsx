@@ -1,11 +1,9 @@
 /**
  * The session picker's words and its size cards, shared by the picker itself
- * (selection.jsx) and the annotation guide's picture of it (16 Oct 2026), so
- * the guide shows the picker as it is and changes with it.
+ * (selection.jsx) and the annotation guide's picture of it, so the guide
+ * shows the picker as it is and changes with it.
  *
- * The lead used to promise that you would "identify the surface type", a step
- * the tool dropped (pipeline_methodology.md §7n). It now names the two steps
- * the tool has.
+ * It now names the two steps the tool has.
  */
 export const SESSION_PICKER_COPY = Object.freeze({
   title: "How many images would you like to annotate?",

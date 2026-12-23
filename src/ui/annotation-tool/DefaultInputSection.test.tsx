@@ -5,10 +5,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import DefaultInputSection, { type IDefaultInputSection } from "./DefaultInputSection";
 
-// Contributor box panel (7 Oct 2026): one question for every box, No closes,
-// Yes goes to the severity picker, Not an object and Delete are buttons. From
-// 2 Nov 2026 (S12) the sidewalk question comes first: render() gives a box
-// already answered on the sidewalk, so the obstruction question shows.
+// Contributor box panel: one question for every box, No closes, Yes goes to
+// the severity picker, Not an object and Delete are buttons. The sidewalk
+// question comes first: render() gives a box already answered on the
+// sidewalk, so the obstruction question shows.
 const noop = () => undefined;
 function render(props: Partial<IDefaultInputSection>) {
   return renderToStaticMarkup(
@@ -49,7 +49,7 @@ describe("DefaultInputSection", () => {
     expect(disabledButton(html, "Yes")).toBe(true);
     expect(disabledButton(html, "No")).toBe(true);
     expect(html).toContain("Delete box");
-    // Back to Question 1 takes the left of the footer (S17)
+    // Back to Question 1 takes the left of the footer
     expect(html).toContain(">Back to Question 1</button>");
     expect(html).not.toContain("Drawn by you");
     expect(html).not.toContain('aria-label="Close"');
@@ -76,13 +76,13 @@ describe("DefaultInputSection", () => {
     }
   });
 
-  // No close button from S17 (Rans, 4 Nov 2026): a click on the photo closes the panel
+  // No close button: a click on the photo closes the panel
   it("shows an answered drawn box with its answer and no close button", () => {
     const no = render({ editable: true, value: "bollard", obstructs: false });
     expect(pressed(no, "No")).toBe(true);
     expect(pressed(no, "Yes")).toBe(false);
     expect(no).not.toContain('aria-label="Close"');
-    // A Yes with a severity opens on its severity scale (S17)
+    // A Yes with a severity opens on its severity scale
     const yes = render({ editable: true, value: "bollard", obstructs: true, severity: 4 });
     expect(yes).toContain("data-severity-panel");
     expect(yes).not.toContain('aria-label="Close"');
@@ -113,13 +113,13 @@ describe("DefaultInputSection", () => {
     expect(yes).not.toContain(">Change<");
   });
 
-  it("shows a box marked Not an object with its suggested name and a way to restore it (8 Oct 2026)", () => {
+  it("shows a box marked Not an object with its suggested name and a way to restore it", () => {
     const html = render({ value: "not_an_object", isRejected: true, obstructs: false, originalComment: "car" });
     expect(html).toMatch(/>Not an object<\/span>/);
     expect(html).toContain("Suggested as Car. This box won&#x27;t be counted.");
     expect(html).toContain("A real object after all?");
     expect(html).toMatch(/<button[^>]*>Restore<\/button>/);
-    // No close button from S17 (Rans, 4 Nov 2026)
+    // No close button
     expect(html).not.toContain('aria-label="Close"');
     expect(html).not.toContain("Undo");
     expect(html).not.toContain("left out of the data");
@@ -130,7 +130,7 @@ describe("DefaultInputSection", () => {
     expect(bare).not.toContain("Suggested as");
   });
 
-  // Phones and tablets (9 Oct 2026): the panel in the answers sheet
+  // Phones and tablets: the panel in the answers sheet
   it("fills the sheet's width with 16 px category fields and 44 px buttons in the sheet variant", () => {
     const sheet = render({ variant: "sheet", editable: true, value: "bollard", obstructs: false });
     expect(sheet).not.toContain("w-[280px]");
@@ -151,11 +151,11 @@ describe("DefaultInputSection", () => {
     expect(floating).toContain("w-[280px]");
     expect(floating).toMatch(/<select[^>]*class="[^"]*text-sm/);
     expect(floating).not.toContain("min-h-[44px]");
-    // 16 px only on the question (S18), not the fields
+    // 16 px only on the question, not the fields
     expect(floating).not.toMatch(/<(select|input)[^>]*text-base/);
   });
 
-  // S12 (2 Nov 2026): whether the object is on the sidewalk, before whether it obstructs
+  // Whether the object is on the sidewalk, before whether it obstructs
   describe("the sidewalk question", () => {
     const sidewalkButton = (html: string, answer: "yes" | "no") =>
       new RegExp(`<button data-control="on-sidewalk-${answer}"[^>]*>${answer === "yes" ? "Yes" : "No"}<`).test(html);
@@ -201,7 +201,7 @@ describe("DefaultInputSection", () => {
       expect(render({ onSidewalk: undefined, selected: true, obstructs: true, severity: 3 })).toContain("Is it on the sidewalk");
     });
 
-    // S17 (4 Nov 2026): Back to Question 1 in the footer replaced Go back
+    // Back to Question 1 in the footer replaced Go back
     it("gives the obstruction question Back to Question 1 in its footer, with no Go back and no Not an object", () => {
       for (const html of [render({}), render({ isRejected: true, obstructs: false }), render({ editable: true, value: "bollard" }), render({ editable: true, value: "bollard", obstructs: false })]) {
         expect(html).toContain("obstruct the sidewalk?");
@@ -230,8 +230,8 @@ describe("DefaultInputSection", () => {
     });
   });
 
-  // S16 (3 Nov 2026): the first pilot participants took the first Yes or No
-  // for the obstruction question
+  // The first pilot participants took the first Yes or No for the obstruction
+  // question
   describe("which of the two questions is on screen", () => {
     const label = (html: string) => html.match(/<p data-question-step="(\d)" class="([^"]*)">([^<]*)<\/p>/);
 
@@ -271,8 +271,8 @@ describe("DefaultInputSection", () => {
     });
   });
 
-  // Rans (4 Nov 2026): no contributor panel has a close button, a click or a
-  // tap on the photo closes it. Without the path question, as before.
+  // No contributor panel has a close button, a click or a tap on the photo
+  // closes it. Without the path question.
   it("gives no contributor panel a close button, on the laptop card or the phone sheet", () => {
     for (const variant of ["floating", "sheet"] as const) {
       const states = [
@@ -294,8 +294,7 @@ describe("DefaultInputSection", () => {
     }
   });
 
-  // S18 (4 Nov 2026), from pilot participant 4
-  describe("red remove buttons and larger questions (S18)", () => {
+  describe("red remove buttons and larger questions", () => {
     const DANGER = "px-2.5 py-1.5 rounded-control text-xs font-semibold border border-danger/50 bg-surface text-danger hover:bg-danger/10 transition-colors";
     const buttonClass = (html: string, label: string) => html.match(new RegExp(`<button class="([^"]*)">${label}</button>`))?.[1];
 
@@ -339,7 +338,7 @@ describe("DefaultInputSection", () => {
     });
   });
 
-  // 10 Oct 2026: the open box can be hidden from its panel
+  // The open box can be hidden from its panel
   it("offers a Hide button when the box can be hidden, and none otherwise", () => {
     const hideButton = /<button[^>]*aria-label="Hide this box on the photo"/;
     expect(render({ onHide: noop })).toMatch(hideButton);
@@ -377,11 +376,10 @@ describe("DefaultInputSection", () => {
   });
 });
 
-// S17 (4 Nov 2026), from pilot participant 3: going back a question changes
-// nothing until a new answer is picked, and a confirmed obstruction opens on
-// its severity scale, saved when the slider is let go. Mounted in jsdom so
-// the buttons can be pressed.
-describe("changing an answer (S17)", () => {
+// Going back a question changes nothing until a new answer is picked, and a
+// confirmed obstruction opens on its severity scale, saved when the slider is
+// let go. Mounted in jsdom so the buttons can be pressed.
+describe("changing an answer", () => {
   let root: Root | null = null;
   let host: HTMLDivElement;
 
@@ -501,7 +499,7 @@ describe("changing an answer (S17)", () => {
       expect(called(drawn.handlers)).toEqual(["onDelete"]);
     });
 
-    // Rans (4 Nov 2026): no close button there, a click or tap outside closes the panel
+    // No close button there, a click or tap outside closes the panel
     it("has no close button, whether or not the box is fully answered, on the laptop card and the phone sheet", () => {
       for (const variant of ["floating", "sheet"] as const) {
         for (const props of [{}, { isRejected: true, obstructs: false }, SUGGESTION_YES, DRAWN_YES]) {
@@ -532,7 +530,7 @@ describe("changing an answer (S17)", () => {
           expect(step()).toBeNull();
           expect(text()).not.toContain("Not an object");
           expect(buttonText("Change")).toBeUndefined();
-          // Confirm again (27 Nov 2026): without it the box looked unfinished
+          // Confirm again: without it the box looked unfinished
           expect(control("confirm")!.textContent).toBe("Confirm");
           if (variant === "sheet") expect(control("confirm")!.className).toContain("min-h-[44px]");
           expect(buttonText("Go back")).toBeUndefined();
@@ -656,7 +654,7 @@ describe("changing an answer (S17)", () => {
       expect(handlers.onClose).not.toHaveBeenCalled();
     });
 
-    // A contributor's report (27 Nov 2026): reopened with no Confirm, the box looked unfinished
+    // A contributor's report: reopened with no Confirm, the box looked unfinished
     it("Confirm closes the panel and saves nothing when the value is already saved", () => {
       for (const props of [SUGGESTION_YES, DRAWN_YES]) {
         const { handlers } = mount(props);

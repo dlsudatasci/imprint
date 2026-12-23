@@ -17,9 +17,9 @@ const TOTAL_KEY = "annotationTotalCount";
 const CURRENT_KEY = "annotationCurrentCount";
 const DATA_KEY = "annotationSetData";
 const TUTORIAL_KEY = "annotationIsTutorial";
-// The furthest image reached (6 Nov 2026, the tutorial, then every session
-// the same day): going back keeps the later images done, and the progress
-// strip can open any image up to it, forward as well as back
+// The furthest image reached (the tutorial and every session): going back
+// keeps the later images done, and the progress strip can open any image up
+// to it, forward as well as back
 const REACHED_KEY = "annotationReachedCount";
 
 const hasStorage = () => typeof window !== "undefined" && !!window.localStorage;
@@ -47,7 +47,7 @@ export const readTotalCount = () => readCount(TOTAL_KEY);
 export const readCurrentCount = () => readCount(CURRENT_KEY);
 export const readReachedCount = () => readCount(REACHED_KEY);
 
-/** The furthest image reached (6 Nov 2026). */
+/** The furthest image reached. */
 export function writeReachedCount(reached) {
   if (!hasStorage()) return;
   window.localStorage.setItem(REACHED_KEY, String(reached));
@@ -55,8 +55,8 @@ export function writeReachedCount(reached) {
 
 /**
  * The furthest image reached for an image on screen: the saved one, never
- * behind the image on screen and never past the last. A copy saved before
- * 6 Nov 2026 has none, so it is the image on screen, as the strip was.
+ * behind the image on screen and never past the last. An older copy has none,
+ * so it is the image on screen, as the strip was.
  */
 export function reachedFor(current, total) {
   const saved = readReachedCount();
@@ -71,7 +71,7 @@ export function reachedFor(current, total) {
  * A whole session (one written with its `total`) always gets its furthest
  * image reached: `reached` when given (annotationGet's `reachedCount` on a
  * resume), else the image it starts on. So a new or replaced session never
- * keeps an earlier one's (6 Nov 2026).
+ * keeps an earlier one's.
  *
  * @param {{ total?: number, current?: number, data?: unknown, reached?: number }} fields
  */

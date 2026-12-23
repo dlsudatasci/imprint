@@ -29,7 +29,7 @@ describe("summarizeObjectStep", () => {
     expect(summarizeObjectStep(boxes).toDecideIds).toEqual(["s3", "s4"]);
   });
 
-  it("lists the real boxes with no category from the list: kept suggestions, then drawn boxes (17 Oct 2026)", () => {
+  it("lists the real boxes with no category from the list: kept suggestions, then drawn boxes", () => {
     expect(summarizeObjectStep(boxes).unlabeledIds).toEqual(["s0", "d1"]);
     // A box just added has no comment at all
     expect(summarizeObjectStep([{ id: "d9", editable: true, selected: false, mark: mark(0, 0, 10, 10) }]).unlabeledIds).toEqual(["d9"]);
@@ -43,7 +43,7 @@ describe("summarizeObjectStep", () => {
 });
 
 describe("unfinishedObjectIds", () => {
-  it("is the suggestions still to decide, then the real boxes with no category (17 Oct 2026)", () => {
+  it("is the suggestions still to decide, then the real boxes with no category", () => {
     const boxes = [
       { id: "s2", editable: false, selected: true, comment: "car", mark: mark(0, 0, 10, 10) },
       { id: "s1", editable: false, selected: false, comment: "tree", mark: mark(0, 0, 10, 10) },

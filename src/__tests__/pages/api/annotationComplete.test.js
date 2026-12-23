@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 
 describe("POST /api/annotationComplete", () => {
-  it("copies only annotators' answers onto reference images (1 Oct 2026)", async () => {
+  it("copies only annotators' answers onto reference images", async () => {
     const m = setupMocks();
     m.sessionsCol.findOne.mockResolvedValue({
       _id: new ObjectId("cccccccccccccccccccccccc"),
@@ -86,7 +86,7 @@ describe("POST /api/annotationComplete", () => {
   });
 
   // Guard: the outline on a flagged reference image stays in the annotations
-  // collection and never enters the contributors' answer key (6 Oct 2026)
+  // collection and never enters the contributors' answer key
   it("leaves the sidewalk outline out of the referenceGroundTruth entry", async () => {
     const m = setupMocks();
     m.sessionsCol.findOne.mockResolvedValue({
@@ -107,8 +107,8 @@ describe("POST /api/annotationComplete", () => {
     expect(op.updateOne.update.$push.referenceGroundTruth).not.toHaveProperty("sidewalkMask");
   });
 
-  // Photo frame fix (9 Oct 2026): reference answers carry the canvas marker
-  // so the analysis corrects only the ones drawn on the old, offset canvas
+  // Photo frame fix: reference answers carry the canvas marker so the
+  // analysis corrects only the ones drawn on the old, offset canvas
   it("carries canvasVersion into the referenceGroundTruth entry only when the annotation has it", async () => {
     const pushed = async (extra) => {
       vi.clearAllMocks();
@@ -129,11 +129,11 @@ describe("POST /api/annotationComplete", () => {
     };
     expect((await pushed({ canvasVersion: 2 })).canvasVersion).toBe(2);
     expect(await pushed({})).not.toHaveProperty("canvasVersion");
-    // The scale its scene answers are on (22 Oct 2026), the same way
+    // The scale its scene answers are on, the same way
     const scene = { sidewalkWidth: "two_people", overallAccessibility: 5, surfaceEvenness: 3, surfaceType: "concrete", surfaceCondition: 3, roadBarrier: false };
     expect(await pushed({ sceneLevel: scene, sceneScale: 2 })).toMatchObject({ sceneLevel: scene, sceneScale: 2 });
     expect(await pushed({ sceneLevel: scene })).not.toHaveProperty("sceneScale");
-    // Step 1 (S15) beside sceneLevel, null for a row without one (an annotator's)
+    // Step 1 beside sceneLevel, null for a row without one (an annotator's)
     expect(await pushed({ sceneLevel: scene, hasSidewalk: false })).toMatchObject({ sceneLevel: scene, hasSidewalk: false });
     expect(await pushed({ sceneLevel: scene, hasSidewalk: true })).toMatchObject({ hasSidewalk: true });
     expect((await pushed({})).hasSidewalk).toBeNull();
@@ -294,7 +294,7 @@ describe("POST /api/annotationComplete", () => {
     expect(res._json).toHaveProperty("sessionId", "cccccccccccccccccccccccc");
   });
 
-  // Annotators are not prompted for the NASA-TLX (3 Oct 2026)
+  // Annotators are not prompted for the NASA-TLX
   describe("NASA-TLX prompt by role", () => {
     it("does not prompt an annotator after session 1, and still reports the session number", async () => {
       const mocks = setupMocks();
@@ -333,8 +333,8 @@ describe("POST /api/annotationComplete", () => {
     it("keeps the committed session and skips the prompt when the role lookup throws", async () => {
       const mocks = setupMocks();
       mocks.sessionsCol.countDocuments.mockResolvedValue(1);
-      // The email check before the commit reads a confirmed contributor (S9),
-      // then the role lookup after the commit throws
+      // The email check before the commit reads a confirmed contributor, then
+      // the role lookup after the commit throws
       mocks.usersCol.findOne
         .mockResolvedValueOnce({ role: "user", emailVerifiedAt: new Date("2026-10-01T00:00:00Z") })
         .mockRejectedValueOnce(new Error("db down"));
@@ -359,7 +359,7 @@ describe("POST /api/annotationComplete", () => {
   });
 });
 
-// Email verification before annotation (S9, decided 21 Oct 2026)
+// Email verification before annotation
 describe("POST /api/annotationComplete email verification", () => {
   it("refuses a contributor whose address is not confirmed, before anything is changed", async () => {
     const mocks = setupMocks();
@@ -394,7 +394,7 @@ describe("POST /api/annotationComplete email verification", () => {
   });
 });
 
-describe("POST /api/annotationComplete, the retraining-ready email (S26)", () => {
+describe("POST /api/annotationComplete, the retraining-ready email", () => {
   async function finish() {
     const res = createMockRes();
     await handler(createMockReq({ body: { total: 10 } }), res);

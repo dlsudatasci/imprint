@@ -1,7 +1,7 @@
 import { AUTH_COPY } from "./authCopy";
 
 /**
- * Reading the answers of the auth routes in the browser (S8, 26 Oct 2026).
+ * Reading the answers of the auth routes in the browser.
  *
  * Sign-in, sign-up and the password reset routes sit behind a request limit in
  * nginx (deploy/coolify/nginx.conf), which answers 429 itself, before the app. So a

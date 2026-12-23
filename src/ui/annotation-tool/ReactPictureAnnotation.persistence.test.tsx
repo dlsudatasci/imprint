@@ -9,7 +9,7 @@ import { LOUPE_SIZE_PX, LOUPE_BOX_GAP_PX, LOUPE_MARGIN_PX, LOUPE_FINGER_CLEAR_PX
 import { PANEL_WIDTH, PANEL_ROOM_BELOW } from "./panelPosition";
 import { messageVisibleMs } from "@/features/annotate/stepMessage";
 
-// The magnifier against the box being fitted (15 Oct 2026), CSS px in the photo area
+// The magnifier against the box being fitted, CSS px in the photo area
 type LoupeTool = {
   state: { loupe: { left: number; top: number } | null; inputPosition: { left: number; top: number }; showInput: boolean };
   scaleState: { scale: number; originX: number; originY: number };
@@ -56,11 +56,11 @@ function expectLoupeInPhoto(tool: unknown) {
 vi.mock("next/router", () => ({ default: { reload: vi.fn() } }));
 
 /**
- * The real annotation tool, mounted in jsdom (8 Oct 2026): unsubmitted edits
- * are saved to the session cache as they happen and come back on a remount,
- * which is what a refresh or a resume does, and a box hidden on the photo
- * cannot be clicked. jsdom has no canvas, so nothing is painted; the tool
- * guards every paint on the canvas context.
+ * The real annotation tool, mounted in jsdom: unsubmitted edits are saved to
+ * the session cache as they happen and come back on a remount, which is what
+ * a refresh or a resume does, and a box hidden on the photo cannot be
+ * clicked. jsdom has no canvas, so nothing is painted; the tool guards every
+ * paint on the canvas context.
  */
 // The parts of the tool these tests drive, several of them private to it
 type Shape = { getAnnotationData(): { id: string; editable?: boolean } };
@@ -100,13 +100,13 @@ type Tool = {
 };
 
 const mark = (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h, type: "RECT" });
-// A complete Step 3 for a sidewalk (S15)
+// A complete Step 3 for a sidewalk
 const COMPLETE_SCENE = { sidewalkWidth: "two_people", overallAccessibility: 5, surfaceEvenness: 3, surfaceType: "concrete", surfaceCondition: 3, roadBarrier: false };
 const record = () => ({
   imageID: "IMG-1",
   url: "/photo.jpg",
   city: "manila",
-  // Step 1 answered Yes (S15), so the boxes open
+  // Step 1 answered Yes, so the boxes open
   userHasSidewalk: true,
   annotationList: [
     { id: "a-car", comment: "car", mark: mark(100, 100, 200, 120), editable: false, selected: false, isRejected: false },
@@ -203,7 +203,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("saving unsubmitted edits (8 Oct 2026)", () => {
+describe("saving unsubmitted edits", () => {
   it("saves a Yes and its severity shortly after the edit, and a remount restores them", () => {
     const tool = mount();
     act(() => {
@@ -233,8 +233,8 @@ describe("saving unsubmitted edits (8 Oct 2026)", () => {
     expect(mount().state.sceneLevel.sidewalkWidth).toBe("two_people");
   });
 
-  // 22 Oct 2026: answers run worst to best. A page cached before the change has
-  // no userSceneScale and its answers ran the other way
+  // Answers run worst to best. A page cached before the change has no
+  // userSceneScale and its answers ran the other way
   it("marks the answers it saves, and turns a cached answer from before the change round", () => {
     const tool = mount();
     act(() => tool.setState({ sceneLevel: COMPLETE_SCENE }));
@@ -244,8 +244,9 @@ describe("saving unsubmitted edits (8 Oct 2026)", () => {
     expect(mount().state.sceneLevel).toEqual(COMPLETE_SCENE);
     unmount();
 
-    // Old-scale numbers are turned round, surfaceEvenness (born higher is better, S15) never. A stored
-    // Evenness 1 (Uneven, before S27) is kept as it is: the row shows no answer and Next Image asks again.
+    // Old-scale numbers are turned round, surfaceEvenness (born higher is better) never. A stored
+    // Evenness 1 (Uneven, no longer offered) is kept as it is: the row shows no answer and Next
+    // Image asks again.
     const old = { ...record(), userSceneLevel: { ...COMPLETE_SCENE, overallAccessibility: 1, surfaceCondition: 1, surfaceEvenness: 1 } };
     writeSession({ total: 1, current: 1, data: { imgRecords: [old], isAnnotator: false } });
     expect(mount().state.sceneLevel).toEqual({ ...COMPLETE_SCENE, overallAccessibility: 5, surfaceCondition: 3, surfaceEvenness: 1 });
@@ -286,7 +287,7 @@ describe("saving unsubmitted edits (8 Oct 2026)", () => {
   });
 });
 
-describe("hiding boxes on the photo (8 Oct 2026)", () => {
+describe("hiding boxes on the photo", () => {
   // Inside the car, away from the pole: (250, 150)
   const pressAt = (tool: Tool, x: number, y: number) =>
     act(() => {
@@ -356,10 +357,10 @@ describe("hiding boxes on the photo (8 Oct 2026)", () => {
   });
 });
 
-// S12 (2 Nov 2026): a contributor first says whether each object is on the
-// sidewalk or the path people walk on. No takes the box off the photo and
-// lists it under Not obstructions, as a real object that does not obstruct.
-describe("the sidewalk question (S12, 2 Nov 2026)", () => {
+// A contributor first says whether each object is on the sidewalk or the path
+// people walk on. No takes the box off the photo and lists it under Not
+// obstructions, as a real object that does not obstruct.
+describe("the sidewalk question", () => {
   type Data = Record<string, unknown>;
   const data = (tool: Tool, id: string) => tool.shapes.find((sh) => sh.getAnnotationData().id === id)!.getAnnotationData() as unknown as Data;
   const sidewalkNo = (tool: Tool, id: string) => act(() => {
@@ -421,7 +422,7 @@ describe("the sidewalk question (S12, 2 Nov 2026)", () => {
     expect(noList().textContent).not.toContain("Car #1");
   });
 
-  // S17 (4 Nov 2026): Back to Question 1 replaced Go back, which cleared both answers
+  // Back to Question 1 replaced Go back, which cleared both answers
   it("Back to Question 1 on the obstruction question shows the sidewalk question and changes no answer", () => {
     const tool = mount();
     act(() => {
@@ -532,9 +533,9 @@ describe("the sidewalk question (S12, 2 Nov 2026)", () => {
   });
 });
 
-// 10 Oct 2026: hiding the open box from its panel, Hide all, and the open
-// object's chip highlighted, for both roles
-describe("hiding from the panel and Hide all (10 Oct 2026)", () => {
+// Hiding the open box from its panel, Hide all, and the open object's chip
+// highlighted, for both roles
+describe("hiding from the panel and Hide all", () => {
   const button = (root: Element | null, text: string) =>
     Array.from(root?.querySelectorAll("button") ?? []).find((b) => b.textContent?.trim() === text) as HTMLButtonElement | undefined;
 
@@ -584,7 +585,7 @@ describe("hiding from the panel and Hide all (10 Oct 2026)", () => {
   });
 });
 
-describe("deleting a drawn box (8 Oct 2026)", () => {
+describe("deleting a drawn box", () => {
   it("clears its resize handles, so the next press where it was starts a new box", () => {
     const tool = mount();
     // Draw a box in empty space and delete it
@@ -610,7 +611,7 @@ describe("deleting a drawn box (8 Oct 2026)", () => {
   });
 });
 
-describe("moving on from an image (8 Oct 2026)", () => {
+describe("moving on from an image", () => {
   // A contributor's image ready to send: every suggestion answered No, no sidewalk
   function ready(tool: Tool) {
     act(() => {
@@ -674,7 +675,7 @@ describe("moving on from an image (8 Oct 2026)", () => {
     expect(readCurrentCount()).toBe(2);
   });
 
-  it("keeps a drawn box's drawn time on this device but never submits it (8 Oct 2026)", async () => {
+  it("keeps a drawn box's drawn time on this device but never submits it", async () => {
     const tool = mount();
     ready(tool);
     act(() => {
@@ -709,7 +710,7 @@ describe("moving on from an image (8 Oct 2026)", () => {
     expect(typeof box(drawnId).drawnOrder).toBe("number");
   });
 
-  it("marks the image as drawn on the fixed canvas (photo frame fix, 9 Oct 2026) and its answers on the new scale", async () => {
+  it("marks the image as drawn on the fixed canvas (photo frame fix) and its answers on the new scale", async () => {
     const tool = mount();
     ready(tool);
     const { fetchMock, respond } = slowServer();
@@ -723,7 +724,7 @@ describe("moving on from an image (8 Oct 2026)", () => {
     });
     const call = fetchMock.mock.calls.find(([url]) => url === "/api/annotationSubmit") as unknown as [string, { body: string }];
     expect(JSON.parse(call[1].body).canvasVersion).toBe(2);
-    // Step 2's answers on the scale where higher is better (22 Oct 2026)
+    // Step 2's answers on the scale where higher is better
     expect(JSON.parse(call[1].body).sceneScale).toBe(2);
   });
 
@@ -747,7 +748,7 @@ describe("moving on from an image (8 Oct 2026)", () => {
     expect(submits(fetchMock)).toBe(2);
   });
 
-  // 23 Oct 2026: a phone left overnight held a session that was no longer the account's current one
+  // A phone left overnight holds a session that is no longer the account's current one
   it("when Next is refused because the session changed, says so and loads the current session", async () => {
     const tool = mount();
     ready(tool);
@@ -773,7 +774,7 @@ describe("moving on from an image (8 Oct 2026)", () => {
     expect(sessionStorage.getItem("isNavigatingImages")).toBeNull();
   });
 
-  // S34 (19 Nov 2026): the photo's suggestions were updated while the page held it
+  // The photo's suggestions were updated while the page held it
   it("sends the model of the suggestions on screen, from the batch the page holds", async () => {
     const sent = async () => {
       const fetchMock = vi.fn(async () => ({ status: 200, ok: true, json: async () => ({}) }));
@@ -853,7 +854,7 @@ describe("moving on from an image (8 Oct 2026)", () => {
   });
 });
 
-describe("the timing two quality checks need (S10, 28 Oct 2026)", () => {
+describe("the timing two quality checks need", () => {
   const MINUTE = 60 * 1000;
 
   function fastServer() {
@@ -989,7 +990,7 @@ describe("the timing two quality checks need (S10, 28 Oct 2026)", () => {
   });
 });
 
-describe("what was done to each suggestion, in the manuscript's names (S6, 29 Oct 2026)", () => {
+describe("what was done to each suggestion, in the manuscript's names", () => {
   type Entry = { id: string; disposition: string; obstructs: boolean | null };
   async function sentEntries(tool: Tool) {
     const fetchMock = vi.fn(async () => ({ status: 200, ok: true, json: async () => ({}) }));
@@ -1060,7 +1061,7 @@ describe("what was done to each suggestion, in the manuscript's names (S6, 29 Oc
   });
 });
 
-describe("the batch's suggestion threshold (S2, 29 Oct 2026)", () => {
+describe("the batch's suggestion threshold", () => {
   // Confidences 0.9, 0.4 and 0.2: the pole shows under τ 0.3, not under 0.5
   function writeConfidences() {
     const rec = record();
@@ -1113,7 +1114,7 @@ describe("the batch's suggestion threshold (S2, 29 Oct 2026)", () => {
   });
 });
 
-describe("selecting and closing by id, not by a simulated click (8 Oct 2026)", () => {
+describe("selecting and closing by id, not by a simulated click", () => {
   it("opens a newly drawn box even when its corner lands on a smaller box", () => {
     const tool = mount();
     // Drawn from empty space up and to the left, ending with the new box's
@@ -1144,7 +1145,7 @@ describe("selecting and closing by id, not by a simulated click (8 Oct 2026)", (
   });
 });
 
-describe("keeping boxes on the photo (8 Oct 2026)", () => {
+describe("keeping boxes on the photo", () => {
   // The photo, 640 by 360, sits in a larger canvas with empty bands beside it.
   // In jsdom the canvas maps one to one, so a negative or too-large position
   // is a press in a band.
@@ -1198,8 +1199,8 @@ describe("keeping boxes on the photo (8 Oct 2026)", () => {
     expect(markOf(tool, "a-car")).toMatchObject({ x: 100, y: 100, width: 540, height: 260 });
   });
 
-  // The same magnifier as on touch, while a handle is dragged with the mouse
-  // (10 Oct 2026), for contributors and annotators
+  // The same magnifier as on touch, while a handle is dragged with the mouse,
+  // for contributors and annotators
   it("shows the magnifier while a corner or edge handle is dragged with the mouse, for both roles", () => {
     for (const isAnnotator of [false, true]) {
       window.localStorage.clear();
@@ -1231,7 +1232,7 @@ describe("keeping boxes on the photo (8 Oct 2026)", () => {
     }
   });
 
-  it("keeps the magnifier outside the box, inside the photo and off the box's panel while a handle is dragged with the mouse, for both roles (15 Oct 2026)", () => {
+  it("keeps the magnifier outside the box, inside the photo and off the box's panel while a handle is dragged with the mouse, for both roles", () => {
     for (const isAnnotator of [false, true]) {
       window.localStorage.clear();
       writeSession({ total: 1, current: 1, data: { imgRecords: [record()], isAnnotator } });
@@ -1305,10 +1306,10 @@ describe("keeping boxes on the photo (8 Oct 2026)", () => {
   });
 });
 
-// Contributors on phones and tablets (9 Oct 2026): real pointer events from a
-// finger on the photo, in the sheet layout. The canvas is the 960 by 600 stage
-// shown at its own size, so a CSS px on it is an image px here.
-describe("touch on the photo (9 Oct 2026)", () => {
+// Contributors on phones and tablets: real pointer events from a finger on the
+// photo, in the sheet layout. The canvas is the 960 by 600 stage shown at its
+// own size, so a CSS px on it is an image px here.
+describe("touch on the photo", () => {
   const realMatchMedia = window.matchMedia;
   const realRect = HTMLCanvasElement.prototype.getBoundingClientRect;
 
@@ -1369,7 +1370,7 @@ describe("touch on the photo (9 Oct 2026)", () => {
     expect(box("a-car").mark).toMatchObject({ x: 130, y: 110 });
   });
 
-  it("keeps the magnifier outside the box and off the finger while a corner is dragged, and above the sheet when it is pulled up (15 Oct 2026)", () => {
+  it("keeps the magnifier outside the box and off the finger while a corner is dragged, and above the sheet when it is pulled up", () => {
     const tool = onPhone();
     act(() => tool.selectBoxById("a-car"));
     const clear = (x: number, y: number) => ({ x1: x - LOUPE_FINGER_CLEAR_PX, y1: y - LOUPE_FINGER_CLEAR_PX, x2: x + LOUPE_FINGER_CLEAR_PX, y2: y + LOUPE_FINGER_CLEAR_PX });
@@ -1430,7 +1431,7 @@ describe("touch on the photo (9 Oct 2026)", () => {
     expect(markOf(tool, "a-car")).toMatchObject(CAR);
   });
 
-  it("on a phone the open box is the only box on the photo until it closes (14 Oct 2026), and on the desktop layout too for contributors only (S17)", () => {
+  it("on a phone the open box is the only box on the photo until it closes, and on the desktop layout too for contributors only", () => {
     const tool = onPhone();
     act(() => tool.selectBoxById("c-tree"));
     expect(tool.isBoxHidden("c-tree")).toBe(false);
@@ -1452,7 +1453,7 @@ describe("touch on the photo (9 Oct 2026)", () => {
     expect(annotator.isBoxHidden("a-car")).toBe(false);
   });
 
-  it("puts Show all and Hide all beside the step's name at the top of the sheet, and the list pulled up no longer repeats them (14 Oct 2026)", () => {
+  it("puts Show all and Hide all beside the step's name at the top of the sheet, and the list pulled up no longer repeats them", () => {
     const tool = onPhone();
     const peek = () => host.querySelector("#box-review-section-peek")!;
     const peekButton = (text: string) => Array.from(peek().querySelectorAll("button")).find((b) => b.textContent?.trim() === text);
@@ -1489,7 +1490,7 @@ describe("touch on the photo (9 Oct 2026)", () => {
     const tool = onPhone();
     act(() => tool.selectBoxById("a-car"));
     expect(host.querySelector(".rp-selected-input")).toBeNull();
-    // The sidewalk question first (S12)
+    // The sidewalk question first
     expect(host.querySelector("#answer-sheet")!.textContent).toContain("Is it on the sidewalk?");
   });
 
@@ -1506,9 +1507,9 @@ describe("touch on the photo (9 Oct 2026)", () => {
   });
 });
 
-// Annotators on phones and tablets, and the full-screen photo (12 Oct 2026).
-// Real pointer events from a finger, as in "touch on the photo" above.
-describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () => {
+// Annotators on phones and tablets, and the full-screen photo. Real pointer
+// events from a finger, as in "touch on the photo" above.
+describe("annotators on a phone, and the full-screen photo", () => {
   const realMatchMedia = window.matchMedia;
   const realRect = HTMLCanvasElement.prototype.getBoundingClientRect;
   let coarse = true;
@@ -1601,7 +1602,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(sheet()!.textContent).toContain("Select a category");
   });
 
-  it("Objects: an open box is the only box on the photo until it closes, and boxes hidden before stay hidden (14 Oct 2026)", () => {
+  it("Objects: an open box is the only box on the photo until it closes, and boxes hidden before stay hidden", () => {
     const tool = annotator();
     act(() => tool.toggleBoxHidden("b-pole"));
     tap(440, 150);
@@ -1627,7 +1628,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(tool.isBoxHidden(added.id)).toBe(false);
   });
 
-  it("Objects: the chips put the suggestions still to decide first, and Show all and Hide all sit beside the step's name (14 Oct 2026)", () => {
+  it("Objects: the chips put the suggestions still to decide first, and Show all and Hide all sit beside the step's name", () => {
     const tool = annotator();
     const peek = () => host.querySelector("#box-review-section-peek")!;
     const chips = () => Array.from(peek().querySelectorAll('ul[aria-label="Objects in this image"] li')).map((li) => li.textContent);
@@ -1650,7 +1651,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(button(host.querySelector("#box-review-section"), "Hide all")).toBeUndefined();
   });
 
-  it("Objects: a new box with no category goes with the suggestions still to decide, at the front of the chips and the list (17 Oct 2026)", () => {
+  it("Objects: a new box with no category goes with the suggestions still to decide, at the front of the chips and the list", () => {
     const tool = annotator();
     const peekChips = () =>
       Array.from(host.querySelector("#box-review-section-peek")!.querySelectorAll('ul[aria-label="Objects in this image"] li')).map((li) => li.textContent);
@@ -1675,7 +1676,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(listChips()).toEqual(["Utility Post #1To decide", "Tree #1To decide", "Car #1Kept", "Bench #1, drawn by you"]);
   });
 
-  it("Objects: the count and Next take in a box with no category, and the row says so once every box is decided (17 Oct 2026)", () => {
+  it("Objects: the count and Next take in a box with no category, and the row says so once every box is decided", () => {
     const tool = annotator();
     const peek = () => host.querySelector("#box-review-section-peek")!;
     keepAll(tool);
@@ -1706,7 +1707,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(peek().textContent).toContain("Every box is decided.");
   });
 
-  it("Objects: a double tap where a hidden box is shows it again, and two slow taps do not (14 Oct 2026)", () => {
+  it("Objects: a double tap where a hidden box is shows it again, and two slow taps do not", () => {
     const tool = annotator();
     act(() => tool.toggleBoxHidden("c-tree"));
     const now = vi.spyOn(Date, "now");
@@ -1729,7 +1730,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     }
   });
 
-  it("Objects: the magnifier stays outside the box while a corner is dragged (15 Oct 2026)", () => {
+  it("Objects: the magnifier stays outside the box while a corner is dragged", () => {
     const tool = annotator();
     act(() => tool.selectBoxById("c-tree"));
     // The tree's bottom-left corner, (400, 250)
@@ -1753,7 +1754,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(submit().getAttribute("type")).toBe("submit");
     expect(button(host, "Back")!.getAttribute("aria-label")).toBe("Back to Objects");
     // The step's heading and tools are at the top of the sheet, with the touch hint.
-    // Before a shape is started the only tool is Photo only (13 Oct 2026).
+    // Before a shape is started the only tool is Photo only.
     expect(sheet()!.textContent).toContain("Step 2 of 3: Sidewalk");
     expect(sheet()!.querySelector("#sidewalk-tools")!.textContent).toBe("Photo only");
     expect(sheet()!.textContent).toContain("Tap the photo to start a shape around the walking space.");
@@ -1895,7 +1896,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(sheet()!.textContent).toContain("Keep");
     expect(tool.state.sheetSnap).toBe("panel");
     expect(tool.selectedId).toBe("a-car");
-    // Next is not there while the box is open (28 Oct 2026)
+    // Next is not there while the box is open
     expect(Array.from(host.querySelectorAll("button")).some((b) => /^(Next|Finish)/.test(b.textContent?.trim() ?? ""))).toBe(false);
     // And going in with it open puts the sheet down again
     act(() => root!.render(element({ isAnnotator: true, layout: "sheet", askSidewalk: true, focus: true, onExitFocus })));
@@ -1903,7 +1904,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(tool.selectedId).toBe("a-car");
   });
 
-  it("full screen: the chip on the photo counts a box added without a category with the suggestions left (17 Oct 2026)", () => {
+  it("full screen: the chip on the photo counts a box added without a category with the suggestions left", () => {
     const tool = annotator({ focus: true });
     const chip = () => host.querySelector("[data-focus-chip] span")!.textContent;
     expect(chip()).toBe("3 to decide");
@@ -1912,9 +1913,9 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(chip()).toBe("4 to decide");
   });
 
-  // Later on 12 Oct 2026: before, Details left full screen and nothing could be
-  // answered in it. Then a panel beside the photo, too narrow for Step 2. Now
-  // the sheet itself, pulled up from the bottom across the whole width.
+  // The box can be answered in full screen. The sheet itself is pulled up from
+  // the bottom across the whole width, since a panel beside the photo is too
+  // narrow for Step 2.
   it("full screen: Details pulls the sheet up to the box's panel, stays in full screen, and answering puts it down again", () => {
     const onExitFocus = vi.fn();
     const tool = annotator({ focus: true, onExitFocus });
@@ -1932,7 +1933,7 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(canvas()).toBe(canvasBefore);
     expect(sheet()).toBe(sheetBefore);
     expect(host.querySelector("[data-open-sheet]")).toBeNull();
-    // Next is not there while the box is open (28 Oct 2026)
+    // Next is not there while the box is open
     expect(Array.from(host.querySelectorAll("button")).some((b) => /^(Next|Finish)/.test(b.textContent?.trim() ?? ""))).toBe(false);
     act(() => button(scroller, "Keep")!.click());
     expect(data(tool, "a-car").selected).toBe(true);
@@ -2012,11 +2013,11 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(globalThis.fetch).not.toHaveBeenCalled();
   });
 
-  // 12 Oct 2026: on a 360 px phone the fifth accessibility option stuck out of
-  // its card. From S15 (9 Nov 2026) each question is one grid of picture
-  // buttons, and Ease of Navigation's five go three and two in the sheet (five
-  // "obstructed" labels do not fit at 12 px) and five across on a laptop.
-  // jsdom lays nothing out, so this checks the grids' columns.
+  // On a 360 px phone the fifth accessibility option must stay inside its
+  // card. Each question is one grid of picture buttons, and Ease of
+  // Navigation's five go three and two in the sheet (five "obstructed" labels
+  // do not fit at 12 px) and five across on a laptop. jsdom lays nothing out,
+  // so this checks the grids' columns.
   it("puts Step 3's answers in rows, Ease of Navigation three and two in the sheet and five across on the desktop layout", () => {
     window.localStorage.clear();
     writeSession({ total: 1, current: 1, data: { imgRecords: [record()], isAnnotator: false } });
@@ -2032,9 +2033,9 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
     expect(easeGrid().className).toContain("grid-cols-5");
   });
 
-  // 12 Oct 2026: bringing Step 2 into view scrolled the phone screen itself
+  // Bringing Step 2 into view must not scroll the phone screen itself
   // (scrollIntoView scrolls every container, also the ones that hide their
-  // overflow), which left the photo shifted and a dark gap under it
+  // overflow), which would leave the photo shifted and a dark gap under it
   it("a missing Step 2 answer pulls the sheet up and scrolls only inside the sheet, for the tour's request too", async () => {
     window.localStorage.clear();
     writeSession({ total: 1, current: 1, data: { imgRecords: [record()], isAnnotator: false } });
@@ -2190,12 +2191,12 @@ describe("annotators on a phone, and the full-screen photo (12 Oct 2026)", () =>
 });
 
 /**
- * The Sidewalk step's drawing tools (13 Oct 2026): a bar that shows only the
- * tools for what the annotator is doing, in place of six buttons above the
- * photo that were mostly greyed out. One rule (sidewalkTools.js) for the
- * desktop bar, the answers sheet and the full-screen photo.
+ * The Sidewalk step's drawing tools: a bar that shows only the tools for what
+ * the annotator is doing, in place of six buttons above the photo that were
+ * mostly greyed out. One rule (sidewalkTools.js) for the desktop bar, the
+ * answers sheet and the full-screen photo.
  */
-describe("the Sidewalk step's drawing tools (13 Oct 2026)", () => {
+describe("the Sidewalk step's drawing tools", () => {
   const realMatchMedia = window.matchMedia;
   const realRect = HTMLCanvasElement.prototype.getBoundingClientRect;
 
@@ -2290,7 +2291,7 @@ describe("the Sidewalk step's drawing tools (13 Oct 2026)", () => {
     expect(toolButtons(bar()).map((b) => b.getAttribute("aria-label"))).toEqual(["Finish shape", "Undo point", "Cancel shape", "Show photo only"]);
     expect(toolButtons(bar()).every((b) => !b.disabled && b.getAttribute("type") === "button")).toBe(true);
     expect(status()).toBe("Drawing a shape: 1 point");
-    // Finish on one point: the editor says why not, under the photo as before
+    // Finish on one point: the editor says why not, under the photo
     act(() => toolButton(bar(), "finish").click());
     expect(tool.getSidewalkState().message).toBe("A shape needs at least three points.");
     expect(host.textContent).toContain("A shape needs at least three points.");
@@ -2440,8 +2441,8 @@ describe("the Sidewalk step's drawing tools (13 Oct 2026)", () => {
 });
 
 
-// 17 Oct 2026: annotators' chips mark a drawn box with the contributors' pencil, and say No category until it has one
-describe("annotators' object chips on the desktop (17 Oct 2026)", () => {
+// Annotators' chips mark a drawn box with the contributors' pencil, and say No category until it has one
+describe("annotators' object chips on the desktop", () => {
   it("puts the pencil before a drawn box's name, No category on a box without one, and no tag on a drawn box with one", () => {
     window.localStorage.clear();
     const rec = record();
@@ -2477,10 +2478,10 @@ describe("annotators' object chips on the desktop (17 Oct 2026)", () => {
   });
 });
 
-// 21 Oct 2026: a failed Next or Next Image opens the box left to finish; on a
-// phone the eye sits on the line with the open box's name; contributors see
-// every object in one row at the top of the sheet
-describe("what a failed Next opens, the sheet's eye, and the contributors' chip row (21 Oct 2026)", () => {
+// A failed Next or Next Image opens the box left to finish; on a phone the
+// eye sits on the line with the open box's name; contributors see every
+// object in one row at the top of the sheet
+describe("what a failed Next opens, the sheet's eye, and the contributors' chip row", () => {
   const realMatchMedia = window.matchMedia;
   const realRect = HTMLCanvasElement.prototype.getBoundingClientRect;
   let coarse = false;
@@ -2565,7 +2566,7 @@ describe("what a failed Next opens, the sheet's eye, and the contributors' chip 
     set(tool, { "a-car": { onSidewalk: true, selected: true, obstructs: true, severity: 3 } });
     act(() => tool.setState({ sceneLevel: SCENE }));
     await submitNow(tool);
-    // The sidewalk question comes first (S12)
+    // The sidewalk question comes first
     expect(tool.state.error).toBe("Please say whether each object is on the sidewalk.");
     expect(tool.selectedId).toBe("b-pole");
     expect(globalThis.fetch).not.toHaveBeenCalled();
@@ -2661,7 +2662,7 @@ describe("what a failed Next opens, the sheet's eye, and the contributors' chip 
     expect(host.querySelector("[role='alert']")!.closest("[aria-hidden]")!.getAttribute("aria-hidden")).toBe("true");
   });
 
-  // 6 Nov 2026 (Rans): a pill at the top of the screen, as the tutorial's "Click Tour at the top of the page", with the red warning sign
+  // A pill at the top of the screen, as the tutorial's "Click Tour at the top of the page", with the red warning sign
   it("desktop: the message is a dark pill fixed under the top bar with the red warning sign, moving nothing, its words kept while it leaves", () => {
     const tool = open("annotator");
     const pill = () => host.querySelector("[data-desktop-message]") as HTMLElement;
@@ -2678,7 +2679,7 @@ describe("what a failed Next opens, the sheet's eye, and the contributors' chip 
     expect(pill().className.split(" ")).toEqual(expect.arrayContaining(["fixed", "pointer-events-none", "z-[60]"]));
     expect(pill().style.top).toBe("calc(var(--nav-h, 64px) + 12px)");
     expect(card().className.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-ink/85", "text-white", "text-xs", "font-semibold"]));
-    // A red warning sign, red-400 on the dark pill so it reads against it (S20)
+    // A red warning sign, red-400 on the dark pill so it reads against it
     expect(card().querySelector("svg")!.getAttribute("class")).toContain("text-red-400");
     expect(card().querySelector("svg")!.getAttribute("class")).not.toContain("text-danger");
     // Not in the page's flow above the buttons any more
@@ -2691,7 +2692,6 @@ describe("what a failed Next opens, the sheet's eye, and the contributors' chip 
     expect(pill().textContent).toContain(message);
   });
 
-  // S20 (7 Nov 2026)
   it("phone: the card keeps text-danger for its warning sign", () => {
     coarse = true;
     open("contributor", { layout: "sheet" });
@@ -2785,7 +2785,7 @@ describe("what a failed Next opens, the sheet's eye, and the contributors' chip 
   });
 });
 
-// 27 Oct 2026: fewer buttons while a box is open on a phone; 28 Oct 2026: both roles, and its space goes too
+// Fewer buttons while a box is open on a phone, for both roles, and their space goes too
 describe("an open box on a phone or tablet", () => {
   const nextButton = () => Array.from(host!.querySelectorAll("button")).find((b) => /^(Next Image|Finish Session|Next: .+)$/.test(b.textContent?.trim() ?? ""));
 
@@ -2845,11 +2845,11 @@ describe("an open box on a phone or tablet", () => {
   });
 });
 
-// S17 (4 Nov 2026), from pilot participant 3, in the real tool on the
-// desktop layout: a confirmed obstruction opens on its severity scale, Back
-// to Question 2 and Back to Question 1 change nothing until a new answer, the
-// open box is the only one on the photo, and a Not an object box leaves it.
-describe("changing an answer, one box at a time, and Not an object off the photo (S17)", () => {
+// In the real tool on the desktop layout: a confirmed obstruction opens on
+// its severity scale, Back to Question 2 and Back to Question 1 change
+// nothing until a new answer, the open box is the only one on the photo, and
+// a Not an object box leaves it.
+describe("changing an answer, one box at a time, and Not an object off the photo", () => {
   type Data = Record<string, unknown>;
   const data = (tool: Tool, id: string) => tool.shapes.find((sh) => sh.getAnnotationData().id === id)!.getAnnotationData() as unknown as Data;
   const panel = () => host.querySelector(".rp-selected-input");
@@ -2913,7 +2913,7 @@ describe("changing an answer, one box at a time, and Not an object off the photo
     expect(slider().value).toBe("4");
   });
 
-  // A contributor's report (27 Nov 2026): reopened with no Confirm, the box looked unfinished
+  // A contributor's report: reopened with no Confirm, the box looked unfinished
   it("reopens a confirmed obstruction with Confirm, which saves a value not yet let go of and closes the panel", () => {
     const tool = mount();
     confirmTree(tool);
@@ -2973,9 +2973,8 @@ describe("changing an answer, one box at a time, and Not an object off the photo
     expect(tool.isOffPhoto("c-tree")).toBe(true);
   });
 
-  // Rans (4 Nov 2026): the severity panel, Question 2 and Question 1 reached
-  // with Back have no close button, so the way out is a click on the photo
-  // away from the box
+  // The severity panel, Question 2 and Question 1 reached with Back have no
+  // close button, so the way out is a click on the photo away from the box
   it("closes the severity panel, Question 2 and Question 1 with a click on the photo, changing nothing", () => {
     const tool = mount();
     confirmTree(tool);
@@ -3070,7 +3069,7 @@ describe("changing an answer, one box at a time, and Not an object off the photo
       });
       const drawing = tool.shapes[tool.shapes.length - 1].getAnnotationData().id;
       expect(tool.isOffPhoto(drawing)).toBe(false);
-      // The tree's panel stays open during the drag, as before
+      // The tree's panel stays open during the drag
       expect(tool.selectedId).toBe("c-tree");
       act(() => tool.currentAnnotationState.onMouseUp());
       expect(tool.shapes).toHaveLength(4);
@@ -3160,11 +3159,11 @@ describe("changing an answer, one box at a time, and Not an object off the photo
   });
 });
 
-// S18 (4 Nov 2026), from pilot participant 4: on a laptop, resizing a box
-// towards its panel dropped the drag, since the panel sits over the canvas and
-// the canvas's mouseleave ended it. During a press the window follows the mouse,
-// and the panel fades and lets the pointer through.
-describe("dragging a box with its panel open on the desktop layout (S18)", () => {
+// On a laptop, resizing a box towards its panel must not drop the drag: the
+// panel sits over the canvas, and the canvas's mouseleave would end it. During
+// a press the window follows the mouse, and the panel fades and lets the
+// pointer through.
+describe("dragging a box with its panel open on the desktop layout", () => {
   type DragTool = Tool & { state: Tool["state"] & { boxDragging: boolean; inputPosition: { left: number; top: number } } };
   const realRect = HTMLCanvasElement.prototype.getBoundingClientRect;
   beforeEach(() => {
@@ -3273,9 +3272,9 @@ describe("dragging a box with its panel open on the desktop layout (S18)", () =>
   });
 });
 
-// S15 (9 Nov 2026): Step 1, whether there is a sidewalk or only a path, in the real tool
-describe("Step 1, whether there is a sidewalk (S15)", () => {
-  type S15Tool = Tool & {
+// Step 1, whether there is a sidewalk or only a path, in the real tool
+describe("Step 1, whether there is a sidewalk", () => {
+  type StepOneTool = Tool & {
     state: Tool["state"] & { hasSidewalk: boolean | null; sceneLevel: Record<string, unknown>; showInput: boolean };
     currentImageElement: { width: number; height: number };
   };
@@ -3287,7 +3286,7 @@ describe("Step 1, whether there is a sidewalk (S15)", () => {
     writeSession({ total: 1, current: 1, data: { imgRecords: [rec], isAnnotator: false } });
   };
   const start = (options: MountOptions = {}) => {
-    const tool = mount(options) as S15Tool;
+    const tool = mount(options) as StepOneTool;
     tool.currentImageElement = { width: 640, height: 360 };
     return tool;
   };
@@ -3439,7 +3438,7 @@ describe("Step 1, whether there is a sidewalk (S15)", () => {
   });
 
   it("counts changing Step 1 as a change to a sent image", () => {
-    const tool = start() as S15Tool & { hasUnsentChanges(): boolean; sentSignature: string | null };
+    const tool = start() as StepOneTool & { hasUnsentChanges(): boolean; sentSignature: string | null };
     act(() => tool.setState({}));
     expect(tool.hasUnsentChanges()).toBe(false);
     answer(false);
@@ -3447,10 +3446,10 @@ describe("Step 1, whether there is a sidewalk (S15)", () => {
   });
 });
 
-// S22 (9 Nov 2026): a contributor's new box, dragged out with the mouse on the
-// desktop layout, is the only box on the photo from the moment it is big
-// enough to keep (5 screen px each way), as an open box is
-describe("drawing a new box on the desktop layout (S22)", () => {
+// A contributor's new box, dragged out with the mouse on the desktop layout,
+// is the only box on the photo from the moment it is big enough to keep (5
+// screen px each way), as an open box is
+describe("drawing a new box on the desktop layout", () => {
   const realRect = HTMLCanvasElement.prototype.getBoundingClientRect;
   beforeEach(() => {
     // The stage at 1:1 from the window's top-left, so client px are stage px
@@ -3469,7 +3468,7 @@ describe("drawing a new box on the desktop layout (S22)", () => {
     tool.currentImageElement = { width: 960, height: 600 };
     return tool;
   };
-  // A press on empty photo, clear of every box, then the window follows the mouse (S18)
+  // A press on empty photo, clear of every box, then the window follows the mouse
   const press = (tool: Tool, x = 600, y = 400) =>
     act(() => (tool.onMouseDown as unknown as (e: object) => void)({ nativeEvent: { offsetX: x, offsetY: y }, currentTarget: canvas(), clientX: x, clientY: y, detail: 1 }));
   const moveTo = (x: number, y: number) =>
@@ -3572,9 +3571,9 @@ describe("drawing a new box on the desktop layout (S22)", () => {
     expect(hiddenOf(tool, OTHERS)).toEqual([false, false, false]);
   });
 
-  // The tour's Step 3 card (S22 A): react-joyride takes any ancestor with
-  // overflow auto or scroll for the target's scrolling box, and scrolled the
-  // page to the top for a column that never scrolls
+  // The tour's Step 3 card: react-joyride takes any ancestor with overflow
+  // auto or scroll for the target's scrolling box, and scrolled the page to
+  // the top for a column that never scrolls
   it("keeps the contributors' Step 3 column from being a scrolling box, so the tour scrolls the page to Step 3", () => {
     mount();
     let el = host.querySelector("#scene-level-section")!.parentElement;

@@ -5,10 +5,10 @@ import { sendCampaign, SEND_BY_HAND_FIRST, BY_HAND_ONLY, ONE_CAMPAIGN_ONLY, PREV
 import { trayEntries } from "@/features/navbarMain/navCopy";
 
 /**
- * The sender with the S33 campaigns (17 Nov 2026): several campaigns in one
- * daily run, one email per person per day, previews of each kind, and the
- * exit questionnaire by hand only. An in-memory database and a fake
- * transport: no test sends a real email.
+ * The sender with the event campaigns: several campaigns in one daily run,
+ * one email per person per day, previews of each kind, and the exit
+ * questionnaire by hand only. An in-memory database and a fake transport: no
+ * test sends a real email.
  */
 const NOW = new Date("2026-11-20T01:30:00Z");
 const HOUR = 60 * 60 * 1000;
@@ -28,10 +28,10 @@ const contributor = (n, extra = {}) => ({
   activities: [],
   ...extra,
 });
-const admin = { _id: oid(900), role: "admin", username: "rans-admin", email: "rans@example.org", emailVerifiedAt: ago(500), createdAt: ago(900) };
+const admin = { _id: oid(900), role: "admin", username: "ana-admin", email: "ana@example.org", emailVerifiedAt: ago(500), createdAt: ago(900) };
 const photo = (n, hours, extra = {}) => ({ userId: id(n), imageID: `img-${n}-${hours}`, status: "completed", source: "contributor", date: ago(hours), ...extra });
 const crowd = (count) => Array.from({ length: count }, (_, i) => ({ userId: id(5000 + (i % 7)), imageID: `crowd-${i}`, status: "completed", source: "contributor", date: ago(300) }));
-/** Rans's manual send of welcome-nudge, long ago, which lets the daily task send it */
+/** A manual send of welcome-nudge, long ago, which lets the daily task send it */
 const manualNudge = { campaign: "welcome-nudge", userId: id(4000), status: "sent", trigger: "manual", sentAt: ago(2000) };
 
 let transport;
@@ -59,7 +59,7 @@ function expectNoPerson(result, users) {
   expect(json).not.toContain("@");
 }
 
-describe("sendCampaign, one of the S33 campaigns by hand", () => {
+describe("sendCampaign, one of the event campaigns by hand", () => {
   it("sends a milestone with its record, the bell message that opens the dashboard, and the event", async () => {
     const users = [contributor(1), contributor(2)];
     const { db, collections } = setup(users, { annotations: [photo(1, 30), ...crowd(999)] });
@@ -138,7 +138,7 @@ describe("sendCampaign, one of the S33 campaigns by hand", () => {
   });
 });
 
-describe("sendCampaign, auto with one S33 campaign", () => {
+describe("sendCampaign, auto with one event campaign", () => {
   it("needs only its name in CAMPAIGN_AUTOSEND, by id or by family, and no manual send first", async () => {
     const users = [contributor(1)];
     const seed = () => ({ annotations: [photo(1, 200)] });
@@ -355,17 +355,17 @@ describe('sendCampaign, campaign "all"', () => {
   });
 });
 
-describe("sendCampaign, previews of the S33 kinds", () => {
+describe("sendCampaign, previews of the event campaigns", () => {
   const titles = (collections) => collections.users.rows.find((u) => u.role === "admin").activities.map((a) => a.title);
 
   it("previews the milestones as two emails, the 1,000 one and the last, whatever the photo count", async () => {
     const { db, collections } = setup([contributor(1), admin]);
-    const result = await run(db, { campaign: "milestone", mode: "preview", previewTo: "rans-admin" });
+    const result = await run(db, { campaign: "milestone", mode: "preview", previewTo: "ana-admin" });
     expect(result).toEqual({ ok: true, campaign: "milestone", mode: "preview", previewSent: 2, previewBell: 2 });
     const mails = transport.sendMail.mock.calls.map(([m]) => m);
     expect(mails.map((m) => [m.to, m.subject])).toEqual([
-      ["rans@example.org", "[Preview] We've reached 1,000 photos on Imprint!"],
-      ["rans@example.org", "[Preview] We've reached 2,500 photos on Imprint!"],
+      ["ana@example.org", "[Preview] We've reached 1,000 photos on Imprint!"],
+      ["ana@example.org", "[Preview] We've reached 2,500 photos on Imprint!"],
     ]);
     expect(mails[0].text).toContain("Our next goal is 1,500 photos.");
     expect(mails[1].text).not.toContain("next goal");
@@ -377,21 +377,21 @@ describe("sendCampaign, previews of the S33 kinds", () => {
 
   it("previews a single milestone by its id", async () => {
     const { db } = setup([admin]);
-    expect(await run(db, { campaign: "milestone-1500", mode: "preview", previewTo: "rans-admin" })).toMatchObject({ previewSent: 1, previewBell: 1 });
-    expect(mailed()).toEqual([["rans@example.org", "[Preview] We've reached 1,500 photos on Imprint!"]]);
+    expect(await run(db, { campaign: "milestone-1500", mode: "preview", previewTo: "ana-admin" })).toMatchObject({ previewSent: 1, previewBell: 1 });
+    expect(mailed()).toEqual([["ana@example.org", "[Preview] We've reached 1,500 photos on Imprint!"]]);
   });
 
   it("previews the inactivity reminder as one email", async () => {
     const { db, collections } = setup([admin]);
-    expect(await run(db, { campaign: "inactivity", mode: "preview", previewTo: "rans-admin" })).toEqual({ ok: true, campaign: "inactivity", mode: "preview", previewSent: 1, previewBell: 1 });
-    expect(mailed()).toEqual([["rans@example.org", "[Preview] Your sidewalks are waiting on Imprint"]]);
+    expect(await run(db, { campaign: "inactivity", mode: "preview", previewTo: "ana-admin" })).toEqual({ ok: true, campaign: "inactivity", mode: "preview", previewSent: 1, previewBell: 1 });
+    expect(mailed()).toEqual([["ana@example.org", "[Preview] Your sidewalks are waiting on Imprint"]]);
     expect(titles(collections)).toEqual(["[Preview] Ready for another session?"]);
   });
 
   it("previews the exit questionnaire as one email whose bell message links to the questionnaire, with no send record", async () => {
     const { db, collections } = setup([admin]);
-    expect(await run(db, { campaign: "exit-questionnaire", mode: "preview", previewTo: "rans-admin" })).toMatchObject({ previewSent: 1, previewBell: 1 });
-    expect(mailed()).toEqual([["rans@example.org", "[Preview] One last thing from Imprint"]]);
+    expect(await run(db, { campaign: "exit-questionnaire", mode: "preview", previewTo: "ana-admin" })).toMatchObject({ previewSent: 1, previewBell: 1 });
+    expect(mailed()).toEqual([["ana@example.org", "[Preview] One last thing from Imprint"]]);
     const feed = collections.users.rows[0].activities;
     expect(feed).toEqual([{
       tag: "message", title: "[Preview] Tell us about your experience", activity: "The optional exit questionnaire takes a few minutes.",
@@ -408,7 +408,7 @@ describe("sendCampaign, previews of the S33 kinds", () => {
     for (const campaign of ["milestone", "inactivity", "exit-questionnaire", "milestone-2000"]) {
       expect((await run(db, { campaign, mode: "preview", previewTo: "user1" })).ok).toBe(false);
     }
-    expect(await run(db, { campaign: "all", mode: "preview", previewTo: "rans-admin" })).toEqual({ ok: false, error: PREVIEW_NOT_ALL });
+    expect(await run(db, { campaign: "all", mode: "preview", previewTo: "ana-admin" })).toEqual({ ok: false, error: PREVIEW_NOT_ALL });
     expect(transport.sendMail).not.toHaveBeenCalled();
     expect(collections.users.rows.find((u) => u.username === "user1").activities).toEqual([]);
   });

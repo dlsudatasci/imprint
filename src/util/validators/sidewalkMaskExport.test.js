@@ -21,7 +21,7 @@ const imageMap = new Map([
   [5, { imageID: 5, imageName: "agree2.jpg", city: "pasig", width: 640, height: 360, isReference: true, sidewalkAgreement: true }],
 ]);
 
-describe("buildSidewalkMaskRows (6 Oct 2026)", () => {
+describe("buildSidewalkMaskRows", () => {
   it("writes one row per completed annotator outline on a model-development image", () => {
     const { rows, summary } = buildSidewalkMaskRows({ annotations: [ann(1)], imageMap });
     expect(rows).toEqual([{
@@ -66,7 +66,7 @@ describe("buildSidewalkMaskRows (6 Oct 2026)", () => {
     expect(rows).toEqual([]);
   });
 
-  it("puts outlines on flagged reference images in agreementRows, not rows (6 Oct 2026)", () => {
+  it("puts outlines on flagged reference images in agreementRows, not rows", () => {
     const { rows, agreementRows, summary } = buildSidewalkMaskRows({
       annotations: [ann(1), ann(4), ann(5, { sidewalkMask: { noSidewalk: true, polygons: [] } })],
       imageMap,

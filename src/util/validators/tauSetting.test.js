@@ -18,9 +18,9 @@ import {
 import { TAU_THRESHOLD } from "./telemetryPayload";
 
 /**
- * The suggestion threshold τ as a setting (S2, 29 Oct 2026): one settings
- * document, 0.5 when it is missing, kept on each session from its start, and
- * written only by scripts/set-tau.mjs, which logs TAU_CHANGED.
+ * The suggestion threshold τ as a setting: one settings document, 0.5 when it
+ * is missing, kept on each session from its start, and written only by
+ * scripts/set-tau.mjs, which logs TAU_CHANGED.
  */
 const STORED = {
   _id: "tau",
@@ -85,7 +85,7 @@ describe("sessionTau", () => {
     expect(settings.findOne).not.toHaveBeenCalled();
   });
 
-  it("uses the stored τ for a session from before S2, or one with an unusable τ", async () => {
+  it("uses the stored τ for a session that has none, or one with an unusable τ", async () => {
     const { db } = dbWith(STORED);
     expect(await sessionTau(db, { status: "active" })).toBe(0.43);
     expect(await sessionTau(db, { status: "active", tau: "0.3" })).toBe(0.43);
@@ -179,12 +179,12 @@ describe("runSetTau (scripts/set-tau.mjs)", () => {
 
   it("with --apply replaces the document and logs TAU_CHANGED with who, the old and the new", async () => {
     const { db, settings, logs } = dbWith(STORED);
-    const result = await runSetTau(db, args, { apply: true, changedBy: "rans", now });
+    const result = await runSetTau(db, args, { apply: true, changedBy: "ana", now });
     expect(result.written).toBe(true);
     expect(settings.replaceOne).toHaveBeenCalledWith({ _id: "tau" }, buildTauSetting(args, now), { upsert: true });
     expect(logs.insertOne).toHaveBeenCalledWith({
       event: TAU_CHANGED_EVENT,
-      changedBy: "rans",
+      changedBy: "ana",
       oldValue: 0.43,
       newValue: 0.38,
       oldModelVersion: "det-v1-rfdetr-small",
@@ -198,7 +198,7 @@ describe("runSetTau (scripts/set-tau.mjs)", () => {
 
   it("creates the document the first time, logging the old value as null", async () => {
     const { db, settings, logs } = dbWith(null);
-    await runSetTau(db, args, { apply: true, changedBy: "rans", now });
+    await runSetTau(db, args, { apply: true, changedBy: "ana", now });
     expect(settings.replaceOne.mock.calls[0][2]).toEqual({ upsert: true });
     expect(logs.insertOne.mock.calls[0][0]).toMatchObject({ oldValue: null, oldModelVersion: null, newValue: 0.38 });
   });

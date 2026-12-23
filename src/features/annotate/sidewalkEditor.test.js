@@ -38,7 +38,7 @@ function drawShape(state, points) {
 const square = (x, y, s) => [pt(x, y), pt(x + s, y), pt(x + s, y + s), pt(x, y + s)];
 
 describe("initialSidewalkState", () => {
-  it("starts empty, with no tool to choose (cut outs removed 6 Oct 2026)", () => {
+  it("starts empty, with no tool to choose", () => {
     const s = initialSidewalkState(null);
     expect(s).toMatchObject({ mask: { noSidewalk: false, polygons: [] }, draft: null, selectedId: null, drag: null, message: null });
     expect(s).not.toHaveProperty("tool");

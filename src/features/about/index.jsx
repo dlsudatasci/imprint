@@ -10,14 +10,13 @@ import { ABOUT_COPY as COPY } from "./aboutCopy";
  * The About page: what Imprint is, why a person's own view of a sidewalk
  * matters, how the task goes, what a volunteer records, and who runs it.
  *
- * Rewritten 16 Oct 2026 (IMPRINT_public_redesign.md) in general terms, like
- * the page before it. aboutCopy.js names what was wrong on the old page and
- * where each replacement comes from.
+ * Written in general terms. aboutCopy.js says where each statement comes
+ * from.
  *
- * Laid out as long-form reading (apple-design): a display heading, one idea
- * per section, generous space, border-led surfaces (design system D6), and
- * the landing page's join card at the end. Entirely static, no data and no
- * session, apart from the join card's button.
+ * Laid out as long-form reading: a display heading, one idea per section,
+ * generous space, border-led surfaces, and the landing page's join card at
+ * the end. Entirely static, no data and no session, apart from the join
+ * card's button.
  */
 
 const sectionY = "py-16 lg:py-24";
@@ -123,7 +122,7 @@ export default function AboutSection() {
               <div key={q.name} className="rounded-card border border-line bg-surface p-5">
                 <dt className="text-sm font-semibold text-ink">{q.name}</dt>
                 <dd className="mt-1 text-sm text-muted">{q.prompt}</dd>
-                {/* What each answer means (S15) */}
+                {/* What each answer means */}
                 <dd>
                   <ul data-scene-meanings className="mt-3 space-y-1 text-sm text-body">
                     {q.meanings.map((m) => <li key={m}>{m}</li>)}

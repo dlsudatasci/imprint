@@ -1,7 +1,6 @@
 /**
- * Email verification (S9, decided 21 Oct 2026): an account confirms its address
- * before it can annotate, and there is one account per verified address
- * (chapter_5.tex line 53, chapter_4.tex line 302).
+ * Email verification: an account confirms its address before it can annotate,
+ * and there is one account per verified address.
  *
  * The rules, kept free of Node and database imports so the API routes and the
  * pages share them and tests can check them:

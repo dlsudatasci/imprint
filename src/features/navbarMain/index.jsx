@@ -24,7 +24,7 @@ import { NAV_COPY as COPY, PUBLIC_LINKS, annotateShortcut, trayEntries, historyD
  * Volunteer is hidden on /login and /register, where a prompt to sign up is
  * noise.
  *
- * Redesigned 16 Oct 2026 (apple-design, IMPRINT_public_redesign.md):
+ * How it behaves:
  * - A 64 px bar (`h-16`, was 70 px on a phone and 110 px from 768 px). On the
  *   public pages it is `sticky` and made of `.nav-material` (globals.scss):
  *   the page ground at 72% over a blur, with a scroll-edge line only once the
@@ -42,15 +42,15 @@ import { NAV_COPY as COPY, PUBLIC_LINKS, annotateShortcut, trayEntries, historyD
  *   /api/extractUser the first time the tray opens. The greyed "Welcome to
  *   Imprint!" and "Profile Completed" entries it replaced were the same
  *   static text for everyone.
- * - Messages (S29, 16 Nov 2026): a campaign email is also a `message` entry
- *   in the feed. On load the bar asks /api/extractUser only whether one is
- *   unread (`{ unread: true }`), and shows the dot for it as for the
- *   unfinished profile. Opening the tray clears the dot at once, lists the
- *   unread messages under New, and then posts /api/notifications/seen (after
- *   the feed is read, so the tray still knows which were new). The phone
- *   menu has the same: the dot on its button, and a Notifications part with
- *   New and Earlier (NotificationLists, shared with the tray). Opening the
- *   menu reads the feed and marks the messages seen as the bell does.
+ * - Messages: a campaign email is also a `message` entry in the feed. On load
+ *   the bar asks /api/extractUser only whether one is unread (`{ unread: true
+ *   }`), and shows the dot for it as for the unfinished profile. Opening the
+ *   tray clears the dot at once, lists the unread messages under New, and
+ *   then posts /api/notifications/seen (after the feed is read, so the tray
+ *   still knows which were new). The phone menu has the same: the dot on its
+ *   button, and a Notifications part with New and Earlier (NotificationLists,
+ *   shared with the tray). Opening the menu reads the feed and marks the
+ *   messages seen as the bell does.
  * - On a phone the menu is a panel under the bar, full width, with rows at
  *   least 48 px tall.
  */
@@ -61,7 +61,7 @@ export default function Nav({ sticky = false }) {
   const [menuState, setMenuState] = useState(false);               // Phone menu
   const [profileMenuState, setProfileMenuState] = useState(false); // Account dropdown
   const [notificationMenuState, setNotificationMenuState] = useState(false); // Notifications dropdown
-  // The phone menu's Notifications row (Rans, 17 Nov 2026): shut until tapped
+  // The phone menu's Notifications row: shut until tapped
   const [phoneNotificationsOpen, setPhoneNotificationsOpen] = useState(false);
   const [hasActiveSession, setHasActiveSession] = useState(false);
   const [isTutorialSession, setIsTutorialSession] = useState(false);
@@ -72,7 +72,7 @@ export default function Nav({ sticky = false }) {
 
   const hasCompletedDemo = session?.user?.hasCompletedTutorial === true;
   const profileIncomplete = session?.user?.isProfileIncomplete === true;
-  // Email verification (S9), from the sign-in token
+  // Email verification, from the sign-in token
   const needsEmailVerification = session?.user?.needsEmailVerification === true;
 
   useEffect(() => {
@@ -86,7 +86,7 @@ export default function Nav({ sticky = false }) {
         setHasActiveSession(true);
         setIsTutorialSession(false);
         // Then ask the server: the session may have been finished or stopped
-        // on another device since (27 Oct 2026)
+        // on another device since
         let stale = false;
         syncCachedSession().then((synced) => {
           if (!stale && synced) setHasActiveSession(synced.active);
@@ -116,7 +116,7 @@ export default function Nav({ sticky = false }) {
     };
   }, [status]);
 
-  // Whether a message is unread, for the dot (S29): only the boolean, not the feed
+  // Whether a message is unread, for the dot: only the boolean, not the feed
   useEffect(() => {
     if (status !== "authenticated") return undefined;
     let cancelled = false;
@@ -202,7 +202,7 @@ export default function Nav({ sticky = false }) {
     signOut();
   };
 
-  // The leaderboard's link (S32): signed-in contributors only
+  // The leaderboard's link: signed-in contributors only
   const leaderboardLink = status === "authenticated" && showsLeaderboardLink(session?.user);
 
   const shortcut = status === "authenticated"
@@ -373,7 +373,7 @@ export default function Nav({ sticky = false }) {
                   </NavLink>
                 </li>
               ))}
-              {/* With the pages above, in their look, and before the way into annotating (Rans, 17 Nov 2026) */}
+              {/* With the pages above, in their look, and before the way into annotating */}
               {leaderboardLink && (
                 <li>
                   <NavLink href={LEADERBOARD_LINK.href} onClick={closeMenu} variant="menu" className="flex min-h-[48px] items-center text-base border-b border-line-card">
@@ -412,11 +412,11 @@ export default function Nav({ sticky = false }) {
                       </Link>
                     </li>
                   )}
-                  {/* Notifications open and shut from their own row (Rans, 17
-                      Nov 2026): they used to be listed in full whenever the
-                      menu opened. Shut, the row carries the unread dot, and
-                      the feed is read, and a message marked seen, only once
-                      the row is opened. */}
+                  {/* Notifications open and shut from their own row: they
+                      used to be listed in full whenever the menu opened.
+                      Shut, the row carries the unread dot, and the feed is
+                      read, and a message marked seen, only once the row is
+                      opened. */}
                   <li data-menu-notifications className="border-b border-line-card">
                     {/* eslint-disable-next-line react/forbid-elements -- menu row, not a standalone button */}
                     <button
@@ -462,16 +462,16 @@ export default function Nav({ sticky = false }) {
 }
 
 /**
- * The tray's New and Earlier lists (S29), shared by the laptop bell and the
- * phone menu. New holds the messages that were unread when the feed was read,
- * in the profile reminder's row look without its warning colour. Earlier is
- * the last entries of the feed, as before. On a phone the rows lose their side
- * padding to line up with the menu's other rows. A message that carries a
- * page to open (S33, `href`) is a link to it, and following it closes the menu.
+ * The tray's New and Earlier lists, shared by the laptop bell and the phone
+ * menu. New holds the messages that were unread when the feed was read, in the
+ * profile reminder's row look without its warning colour. Earlier is the last
+ * entries of the feed. On a phone the rows lose their side padding to line up
+ * with the menu's other rows. A message that carries a page to open (`href`)
+ * is a link to it, and following it closes the menu.
  */
 function NotificationLists({ unread, earlier, nothingNew, onNavigate, phone = false }) {
   const pad = phone ? "px-0" : "px-3";
-  // A message with a page to open (S33) is a link to it, the whole row
+  // A message with a page to open is a link to it, the whole row
   const row = (entry, className, children) => (
     <li key={`${entry.time}-${entry.title}`} className={entry.href ? undefined : className}>
       {entry.href ? (

@@ -18,10 +18,9 @@ const COPY = AUTH_COPY.forgot;
  *
  * Only applies to password accounts. Someone who signed up with Google has no
  * password to reset and receives nothing, which the page now says under the
- * form (16 Oct 2026), so they are not left waiting for an email.
+ * form, so they are not left waiting for an email.
  *
- * 16 Oct 2026 (IMPRINT_public_redesign.md): the same AuthScreen as the other
- * auth pages (it had its own full-height wrapper), wording from authCopy.js,
+ * The same AuthScreen as the other auth pages, wording from authCopy.js,
  * autocomplete, and the result announced to screen readers.
  */
 export default function ForgotPassword() {
@@ -45,8 +44,8 @@ export default function ForgotPassword() {
                 body: JSON.stringify({ email }),
             });
 
-            // The request limit (S8) answers before the app, so the status
-            // comes first and the body may not be the app's JSON
+            // The request limit answers before the app, so the status comes
+            // first and the body may not be the app's JSON
             const data = await readJson(res);
 
             if (isRateLimited(res)) {

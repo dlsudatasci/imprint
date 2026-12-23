@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { OBSTRUCTION_GUIDE } from "./obstructionGuide.js";
 
-describe("OBSTRUCTION_GUIDE (4 Oct 2026)", () => {
+describe("OBSTRUCTION_GUIDE", () => {
   it("has five points", () => {
     expect(OBSTRUCTION_GUIDE).toHaveLength(5);
   });

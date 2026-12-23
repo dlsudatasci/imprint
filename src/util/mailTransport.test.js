@@ -3,13 +3,13 @@ import crypto from "crypto";
 import { createMockReq, createMockRes, createMockCollection, createMockDb } from "@/test-utils/api-helpers";
 
 /**
- * The two mails IMPRINT sends, built by the installed nodemailer (10.x from S7,
- * 26 Oct 2026) rather than a stand-in. Only the network is replaced: each
- * transporter the code creates is swapped for nodemailer's own stream
- * transport, which writes the finished message to a buffer. So this checks
- * that the options forgot-password.js and verificationEmail.js pass are still
- * understood after the 9.0 and 10.0 breaking changes, and that the messages
- * come out with the right headers and a working link.
+ * The two mails IMPRINT sends, built by the installed nodemailer (10.x) rather
+ * than a stand-in. Only the network is replaced: each transporter the code
+ * creates is swapped for nodemailer's own stream transport, which writes the
+ * finished message to a buffer. So this checks that the options
+ * forgot-password.js and verificationEmail.js pass are still understood after
+ * the 9.0 and 10.0 breaking changes, and that the messages come out with the
+ * right headers and a working link.
  */
 const { created, sent } = vi.hoisted(() => ({ created: [], sent: [] }));
 
@@ -57,7 +57,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-describe("nodemailer 10 (S7)", () => {
+describe("nodemailer 10", () => {
   it("still resolves the gmail service to Gmail's SMTP server over TLS", async () => {
     const actual = await vi.importActual("nodemailer");
     const nodemailer = actual.default ?? actual;
@@ -67,7 +67,7 @@ describe("nodemailer 10 (S7)", () => {
   });
 
   it("builds the password reset mail with a link whose token matches the stored hash", async () => {
-    const users = createMockCollection({ findOne: vi.fn().mockResolvedValue({ email: "user@example.com", username: "rans_test", hashedPassword: "hash" }) });
+    const users = createMockCollection({ findOne: vi.fn().mockResolvedValue({ email: "user@example.com", username: "ana_test", hashedPassword: "hash" }) });
     connectToDatabase.mockResolvedValue({ db: createMockDb({ users }) });
     const res = createMockRes();
     await forgotPassword(createMockReq({ body: { email: " User@Example.com " } }), res);

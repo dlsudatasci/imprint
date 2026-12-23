@@ -2,18 +2,14 @@ import { SCENE_QUESTIONS } from "@/features/contribute/help/taskFacts";
 import { formatDistance } from "@/util/milestones";
 
 /**
- * Every string the contributor dashboard shows (17 Oct 2026,
- * IMPRINT_dashboard_audit.md), so tests can check them: no em dashes and no
- * semicolons in user-facing copy.
+ * Every string the contributor dashboard shows, so tests can check them: no
+ * em dashes and no semicolons in user-facing copy.
  *
- * What it shows is chapter_5.tex, Motivational Features: total contributions,
+ * What it shows are the thesis's motivational features: total contributions,
  * mean time per image, an active-day streak, the distance ladder with its
  * progress bar, recent sessions with thumbnails, an obstruction chart and the
- * color-coded mean accessibility answer. The audit kept every one of them
- * (the features are held constant across the field study, chapter_4.tex)
- * and fixed what each says. chapter_5 also lists rotating facts about
- * pedestrian accessibility. Those were removed (Rans, 17 Oct 2026), and the
- * sentence is to come out of chapter_5 (IMPRINT_dashboard_audit.md §7.2).
+ * color-coded mean accessibility answer. The features are held constant
+ * across the field study.
  */
 export const DASHBOARD_COPY = Object.freeze({
   pageTitle: "Dashboard - Imprint",
@@ -26,11 +22,11 @@ export const DASHBOARD_COPY = Object.freeze({
   stopTutorial: "Stop Tutorial",
   replayTutorial: "Replay Tutorial",
   // Beside Replay Tutorial, for someone sent the exit questionnaire invitation
-  // who has not answered it yet (S33)
+  // who has not answered it yet
   exitQuestionnaire: "Exit Questionnaire",
   completeProfile: "Complete Profile to Start",
-  // Email verification (S9): the main button, and the notice while the
-  // address is not confirmed
+  // Email verification: the main button, and the notice while the address is
+  // not confirmed
   confirmEmail: "Confirm Your Email to Start",
   emailNotice: "Confirm your email address to start annotating. Open the link we sent you.",
   emailNoticeLink: "Check your inbox",
@@ -45,25 +41,25 @@ export const DASHBOARD_COPY = Object.freeze({
   }),
   recentTitle: "Recent sessions",
   noSessions: "Your finished sessions will show here.",
-  // Shown in place of a figure or the session list when its request fails (17 Oct 2026)
+  // Shown in place of a figure or the session list when its request fails
   loadFailed: "This could not be loaded. Refresh the page to try again.",
   inProgress: "In progress",
   progress: (done, total) => `${done} of ${total} ${total === 1 ? "photo" : "photos"} done`,
-  // The session's chart (22 Oct 2026, sessionChart.js): a column per photo up
-  // to ten, then ten groups of neighbouring photos
+  // The session's chart (sessionChart.js): a column per photo up to ten, then
+  // ten groups of neighbouring photos
   chartLabel: "Obstructions found",
   chartSummary: (total, photos) => `${total} in ${photos} ${photos === 1 ? "photo" : "photos"}`,
   chartNone: (photos) => `None in ${photos} ${photos === 1 ? "photo" : "photos"}`,
   chartCount: (n) => `${n} ${n === 1 ? "obstruction" : "obstructions"}`,
   chartPhoto: (from, to) => (to === undefined || to === from ? `Photo ${from}` : `Photos ${from} to ${to}`),
   chartTableCaption: "Obstructions found in each photo",
-  // Ease of Navigation (S15), stored as overallAccessibility, as Accessible to Me was
+  // Ease of Navigation, stored as overallAccessibility, as Accessible to Me was
   accessLabel: "Ease of navigation",
-  // A session with no answers to it, beside sessions that have them. From
-  // S15 it is asked for a sidewalk and a path alike, so only a session saved
-  // before then, when a photo with no sidewalk skipped it, has none.
+  // A session with no answers to it, beside sessions that have them. It is
+  // asked for a sidewalk and a path alike, so only a session saved before
+  // then, when a photo with no sidewalk skipped it, has none.
   accessNone: "No sidewalk rated",
-  // Five sessions at a time (22 Oct 2026)
+  // Five sessions at a time
   showMore: "Show more",
   showFewer: "Show fewer",
   loadingMore: "Loading...",
@@ -85,11 +81,11 @@ const ACCESS_ANSWERS = SCENE_QUESTIONS.find((q) => q.name === "Ease of Navigatio
 
 /**
  * The answer word nearest a session's average Ease of Navigation
- * (overallAccessibility, S15), so "3.6" reads as "Slightly obstructed". The
- * old label "Avg Score" did not say which question it averaged. The scale runs
- * 1 Fully obstructed to 5 Unobstructed, higher is better, as a score reads
- * (validators/sceneScale.mjs). Before S15 the same field and scale were
- * Accessible to Me.
+ * (overallAccessibility), so "3.6" reads as "Slightly obstructed". The old
+ * label "Avg Score" did not say which question it averaged. The scale runs 1
+ * Fully obstructed to 5 Unobstructed, higher is better, as a score reads
+ * (validators/sceneScale.mjs). Rows stored before the rename have the same
+ * field and scale, then called Accessible to Me.
  */
 export function accessWord(average) {
   const n = Number(average);
@@ -105,7 +101,7 @@ export function sessionDate(date) {
 }
 
 /** Seconds per photo, whole, or null before any photo is done */
-/** A landmark's name at the start of a label: "The Pasig River" (17 Oct 2026) */
+/** A landmark's name at the start of a label: "The Pasig River" */
 export function labelStart(place) {
   return typeof place === "string" && place ? place[0].toUpperCase() + place.slice(1) : "";
 }

@@ -14,8 +14,8 @@ import {
 import { SIDEWALK_QUESTION_COPY } from "@/features/annotate/sidewalkQuestionCopy";
 import { PROPOSAL_HINT_COPY } from "@/util/modelProposal";
 
-// A contributor step's words: intro, points, after (S16b) and note (S16)
-// and the laptop's zoom line (S28)
+// A contributor step's words: intro, points, after and note and the laptop's
+// zoom line
 const wordsOf = (step) => [step.intro, ...step.points, step.after, step.note, step.zoomNote].filter(Boolean);
 const countWords = (text) => text.split(/\s+/).filter(Boolean).length;
 // Every contributor tour as it can be shown: pointer, pointer said for a finger, touch on a phone and on a tablet
@@ -28,9 +28,8 @@ const CONTRIBUTOR_TOURS = [
 ];
 
 describe("tour steps", () => {
-  // S16 (3 Nov 2026): the path step is new. Its target was Step 1's
-  // instructions until 5 Nov 2026 (Rans): it points at the photo, as Check Each Box does
-  it("gives contributors seven steps at the seven targets, Step 1 first (S15)", () => {
+  // The path step is new. It points at the photo, as Check Each Box does
+  it("gives contributors seven steps at the seven targets, Step 1 first", () => {
     expect(tourStepCount(false)).toBe(7);
     expect([...tourTargets(false)]).toEqual([
       "#sidewalk-presence-section",
@@ -49,19 +48,19 @@ describe("tour steps", () => {
       "Your Answers",
       "Severity",
       "Scene-Level Assessment",
-      // The button reads Next Image, not Submit (12 Oct 2026)
+      // The button reads Next Image, not Submit
       "Next Image",
     ]);
-    // Check Each Box right of the photo (S16b): below it, it could not be read
-    // without scrolling. The path step beside it too (5 Nov 2026). Step 3
-    // left of its section (S22)
+    // Check Each Box right of the photo: below it, it could not be read
+    // without scrolling. The path step beside it too. Step 3 left of its
+    // section
     expect(steps.map((s) => s.placement)).toEqual(["bottom", "right", "right", "top", "bottom", "left-start", "top"]);
   });
 
-  // S22 (9 Nov 2026): above Step 3, the card ran off the top of a laptop's
-  // screen. Left of it, its top level with the section's top. No floating
-  // options: headless Chrome at 1280x720, 1366x768, 1440x900 and 1920x1080
-  // found it never flips there
+  // Above Step 3, the card ran off the top of a laptop's screen. Left of it,
+  // its top level with the section's top. No floating options: headless
+  // Chrome at 1280x720, 1366x768, 1440x900 and 1920x1080 found it never flips
+  // there
   it("puts the laptop tour's Step 3 card left of Step 3, and changes no other step or tour", () => {
     for (const words of ["pointer", "touch"]) {
       const steps = buildTourSteps(false, "objects", "pointer", { words });
@@ -73,7 +72,7 @@ describe("tour steps", () => {
       expect(scene).not.toHaveProperty("skipScroll");
       expect(steps.filter((_, i) => i !== 5).map((s) => s.placement)).toEqual(["bottom", "right", "right", "top", "bottom", "top"]);
     }
-    // The touch tours, contributors' and annotators', as before
+    // The touch tours, contributors' and annotators'
     expect(buildTourSteps(false, "objects", "touch").map((s) => s.placement)).toEqual(["bottom", "center", "center", "top", "top", "top", "center", "top"]);
     expect(buildTourSteps(true, "objects", "touch").map((s) => s.placement)).toEqual(["center", "top", "top", "center", "top"]);
     expect(buildTourSteps(true, "sidewalk", "touch").map((s) => s.placement)).toEqual(["center", "top", "center", "center", "top"]);
@@ -84,7 +83,7 @@ describe("tour steps", () => {
     expect(buildTourSteps(true, "obstructions").map((s) => s.placement)).toEqual(["bottom", "left", "top", "top"]);
   });
 
-  // S16b (3 Nov 2026): never below the photo, and over its right side where there is no room on the right
+  // Never below the photo, and over its right side where there is no room on the right
   it("keeps Check Each Box and the path step beside the photo: no flip below it, and a slide over it or up and down into the screen", () => {
     for (const words of ["pointer", "touch"]) {
       const [presence, check, path, ...others] = buildTourSteps(false, "objects", "pointer", { words });
@@ -93,7 +92,7 @@ describe("tour steps", () => {
     }
   });
 
-  it("gives annotators four steps in Objects, the last pointing to Sidewalk (6 Oct 2026)", () => {
+  it("gives annotators four steps in Objects, the last pointing to Sidewalk", () => {
     expect(tourStepCount(true)).toBe(4);
     expect([...tourTargets(true)]).toEqual([".rp-stage", "#taxonomy-guide", "#box-review-section", "button[type='submit']"]);
     const steps = buildTourSteps(true);
@@ -138,9 +137,9 @@ describe("tour steps", () => {
     expect(guide.content).toMatch(/18 categories and the rules/);
     expect(objects.content).toMatch(/which suggestions you still need to decide/);
     expect(objects.content).toMatch(/Click a box in the list to select it/);
-    // Hiding boxes on the photo (8 Oct 2026)
+    // Hiding boxes on the photo
     expect(objects.content).toContain("Click the eye beside an object to hide its box on the photo");
-    // The "Next suggestion to decide" button was removed (6 Oct 2026)
+    // The "Next suggestion to decide" button was removed
     expect(objects.content).not.toMatch(/Next suggestion to decide/);
   });
 
@@ -154,8 +153,8 @@ describe("tour steps", () => {
     for (const s of buildTourSteps(true)) expect(s.content).not.toMatch(/[Rr]eference/);
   });
 
-  // S16b (3 Nov 2026): Rans's wording. S18 (4 Nov 2026): without the question numbers
-  it("lists the two questions by what they ask, with no line on the dashed boxes (Rans, 3 Nov 2026)", () => {
+  // The wording. Without the question numbers
+  it("lists the two questions by what they ask, with no line on the dashed boxes", () => {
     const [, check] = buildTourSteps(false);
     expect(check).not.toHaveProperty("intro");
     expect(check.points).toEqual([
@@ -164,7 +163,7 @@ describe("tour steps", () => {
       "Then, answer whether it obstructs the sidewalk or the path for you.",
       "If it's not a real object, click Not an object.",
     ]);
-    // The proposal sentence (S3) under the third point, not a point of its own
+    // The proposal sentence under the third point, not a point of its own
     expect(check.pointNote).toEqual({ after: 3, text: PROPOSAL_HINT_COPY.tutorial });
     expect(check).not.toHaveProperty("after");
     expect(check.note).toBe("Did we miss an object on the sidewalk or path? Click and drag to box it, even if it doesn't obstruct.");
@@ -187,13 +186,13 @@ describe("tour steps", () => {
     expect(answers.title).toBe("Your Answers");
     expect(answers.intro).toBe("Every answer goes into a list under the photo.");
     expect(answers.points).toEqual([]);
-    // Its first sentence only (Rans, 5 Nov 2026): the lines on the names, the eye, Hide all and Show all went
+    // Its first sentence only: the lines on the names, the eye, Hide all and Show all went
     expect(answers).not.toHaveProperty("after");
     expect(answers.content).toBe("Every answer goes into a list under the photo.");
     expect(answers).not.toHaveProperty("note");
   });
 
-  // One paragraph, no numbered list (Rans, 5 Nov 2026)
+  // One paragraph, no numbered list
   it("points the contributor severity step at the photo, as one paragraph with no list", () => {
     const severity = buildTourSteps(false)[4];
     expect(severity.title).toBe("Severity");
@@ -211,7 +210,7 @@ describe("tour steps", () => {
         expect(s.content).toBe([s.intro, ...sentences, s.after, s.note, s.zoomNote].filter(Boolean).join(" "));
       }
     }
-    // The sentence on the model's proposal right after the third point (S3, 6 Nov 2026)
+    // The sentence on the model's proposal right after the third point
     expect(buildTourSteps(false)[1].content).toBe("Click a box and check its label. Answer whether it's on the sidewalk. Then, answer whether it obstructs the sidewalk or the path for you. Sometimes, you will see what the model thinks. It can be wrong, so answer for you and from what you can see in the photo. If it's not a real object, click Not an object. Did we miss an object on the sidewalk or path? Click and drag to box it, even if it doesn't obstruct. Use + and − at the top right of the photo to zoom in. Scroll to move around.");
     expect(buildTourSteps(false)[3].content).toBe("Every answer goes into a list under the photo.");
   });
@@ -228,7 +227,7 @@ describe("tour steps", () => {
     }
   });
 
-  it("drops the wording Rans cut (S16b), on every contributor tour", () => {
+  it("has none of the wording that was cut, on every contributor tour", () => {
     for (const [input, options] of CONTRIBUTOR_TOURS) {
       const text = buildTourSteps(false, "objects", input, options).map((s) => s.content).join(" ");
       expect(text).not.toContain("A No is just as useful");
@@ -249,7 +248,7 @@ describe("tour steps", () => {
     }
   });
 
-  it("tells contributors that Not an object is a button, not a category (7 Oct 2026)", () => {
+  it("tells contributors that Not an object is a button, not a category", () => {
     const [, check] = buildTourSteps(false);
     expect(check.points).toContain("If it's not a real object, click Not an object.");
     expect(check.content).not.toContain("from the list. You can");
@@ -275,10 +274,10 @@ describe("tour steps", () => {
     }
     expect(annotatorNext.content).toMatch(/a message tells you what to finish/);
     expect(contributorSubmit.title).toBe("Next Image");
-    // No list and no intro (S16b)
+    // No list and no intro
     expect(contributorSubmit.points).toEqual([]);
     for (const key of ["intro", "note"]) expect(contributorSubmit).not.toHaveProperty(key);
-    // Rans's two sentences (3 Nov 2026), without Finish Session
+    // Two sentences, without Finish Session
     expect(contributorSubmit.after).toBe("Click Next Image once every box has an answer. If something is missing, a warning will appear to point it out.");
     expect(contributorSubmit.content).not.toMatch(/Finish Session/);
   });
@@ -294,7 +293,7 @@ describe("tour steps", () => {
     expect(annotatorNext.content).not.toMatch(/scene-level|Yes or No/);
   });
 
-  it("names Step 3's questions, rated on the sidewalk nearest you, and the two asked for a path (S15)", () => {
+  it("names Step 3's questions, rated on the sidewalk nearest you, and the two asked for a path", () => {
     for (const input of ["pointer", "touch"]) {
       const sceneStep = buildTourSteps(false, "objects", input).find((s) => s.title === "Scene-Level Assessment");
       expect(sceneStep.target).toBe("#scene-level-section");
@@ -322,7 +321,7 @@ describe("tour steps", () => {
   });
 });
 
-// Annotators' Sidewalk and Obstructions steps have their own tours (6 Oct 2026)
+// Annotators' Sidewalk and Obstructions steps have their own tours
 describe("annotator tours for Sidewalk and Obstructions", () => {
   it("gives Sidewalk five steps: canvas, tools, guide, shapes card, Next: Obstructions", () => {
     expect(tourStepCount(true, "sidewalk")).toBe(5);
@@ -336,8 +335,8 @@ describe("annotator tours for Sidewalk and Obstructions", () => {
     const [canvas, tools, , shapes, next] = buildTourSteps(true, "sidewalk");
     expect(canvas.content).toMatch(/click the first point again to close the shape/);
     expect(canvas.content).toMatch(/Draw under any object standing on the sidewalk/);
-    // 13 Oct 2026: the tools change with what the annotator is doing, and are
-    // named by the labels on their buttons
+    // The tools change with what the annotator is doing, and are named by the
+    // labels on their buttons
     expect(tools.content).toBe("These tools change with what you are doing. While you draw a shape, Finish closes it, and Undo and Cancel fix mistakes. Click a finished shape to select it, then drag its points, drag the handle in the middle of an edge to add a point, or use Delete point and Delete shape. Photo only hides the outline's fill so you can check the edges. The object boxes are hidden here and come back in the next step.");
     for (const old of ["Finish shape", "Undo point", "Cancel shape", "Show photo only"]) expect(tools.content).not.toContain(old);
     expect(shapes.content).toMatch(/tick No sidewalk/);
@@ -364,7 +363,7 @@ describe("annotator tours for Sidewalk and Obstructions", () => {
     expect(submit.content).toMatch(/the box is ticked/);
   });
 
-  // No tour has beacons (S16b, 3 Nov 2026): a ? button runs it again on both layouts
+  // No tour has beacons: a ? button runs it again on both layouts
   it("has one target per tour step for every tour, and no beacons anywhere", () => {
     for (const [isAnnotator, step] of [[false, "objects"], [true, "objects"], [true, "sidewalk"], [true, "obstructions"]]) {
       for (const input of ["pointer", "touch"]) {
@@ -391,16 +390,16 @@ describe("annotator tours for Sidewalk and Obstructions", () => {
   });
 });
 
-// Contributors on a phone or tablet (9 Oct 2026)
+// Contributors on a phone or tablet
 describe("the touch tour", () => {
-  it("gives contributors eight steps at eight targets, Step 1 first (S15), and leaves the other tours as they were", () => {
+  it("gives contributors eight steps at eight targets, Step 1 first, and leaves the other tours as they were", () => {
     expect(tourStepCount(false, "objects", "touch")).toBe(8);
     expect([...tourTargets(false, "objects", "touch")]).toEqual([
       "#sidewalk-presence-section",
       ".rp-stage",
       ".rp-stage",
       "#add-box-button",
-      // The lists in the sheet pulled up, Still to decide to the Obstructions card, with no padding (S16b)
+      // The lists in the sheet pulled up, Still to decide to the Obstructions card, with no padding
       "#box-review-lists",
       "#box-review-chips-peek",
       "#scene-level-section",
@@ -417,9 +416,9 @@ describe("the touch tour", () => {
       "Scene-Level Assessment",
       "Next Image",
     ]);
-    // Add a Box and Your Answers point at their targets (S16b): a centred card has no highlight
+    // Add a Box and Your Answers point at their targets: a centred card has no highlight
     expect(steps.map((s) => s.placement)).toEqual(["bottom", "center", "center", "top", "top", "top", "center", "top"]);
-    // And Step 1 (S30), pulled up into view once it is answered
+    // And Step 1, pulled up into view once it is answered
     expect(steps.map((s) => s.fitBesideTarget)).toEqual([true, undefined, undefined, true, true, undefined, undefined, undefined]);
     expect(steps.at(-1).after).toBe("Tap Next Image once every box has an answer. If something is missing, a warning will appear to point it out.");
     expect(steps.map((s) => s.target)).toEqual([...tourTargets(false, "objects", "touch")]);
@@ -435,7 +434,7 @@ describe("the touch tour", () => {
     const desktop = buildTourSteps(false);
     expect(presence.content).toBe(desktop[0].content);
     expect(check.points).toEqual(desktop[1].points.map((p) => p.replace("Click", "Tap").replace("click", "tap")));
-    // The proposal sentence under the third point as on the laptop (S3), and no note
+    // The proposal sentence under the third point as on the laptop, and no note
     expect(check.pointNote).toEqual({ after: 3, text: PROPOSAL_HINT_COPY.tutorial });
     for (const key of ["after", "note"]) expect(check).not.toHaveProperty(key);
     expect(path.points).toEqual(desktop[2].points);
@@ -456,7 +455,7 @@ describe("the touch tour", () => {
     expect(next.after).toBe(desktop.at(-1).after.replace("Click", "Tap"));
   });
 
-  it("says how to show a hidden box again in the annotator tour, unchanged (14 Oct 2026)", () => {
+  it("says how to show a hidden box again in the annotator tour, unchanged", () => {
     const steps = buildTourSteps(true, "objects", "touch");
     expect(steps[0].content).toContain("While a box is open it is the only box on the photo, and the others come back when you close it.");
     expect(steps[1].content).toContain("Until you close it, it is the only box on the photo.");
@@ -476,7 +475,7 @@ describe("the touch tour", () => {
   });
 });
 
-// 12 Oct 2026: which tour and which wording
+// Which tour and which wording
 describe("choosing the tour and its wording", () => {
   it("gives the sheet layout the touch tour and the desktop layout the pointer tour", () => {
     expect(tourInputFor("sheet")).toBe("touch");
@@ -499,8 +498,8 @@ describe("the pointer tours with touch wording", () => {
     [true, "obstructions"],
   ];
   const touch = (isAnnotator, step) => buildTourSteps(isAnnotator, step, "pointer", { words: "touch" });
-  // Every field of each step but its words
-  // zoomNote (S28) is on the mouse-worded tour only, so it is left out of the comparison and checked on its own
+  // Every field of each step but its words zoomNote is on the mouse-worded tour only, so it is left
+  // out of the comparison and checked on its own
   const WORDS = ["content", "intro", "points", "after", "note", "zoomNote"];
   const strip = (steps) => steps.map((step) => Object.fromEntries(Object.entries(step).filter(([key]) => !WORDS.includes(key))));
 
@@ -559,7 +558,7 @@ describe("the pointer tours with touch wording", () => {
 
 });
 
-// Annotators on a phone or tablet (12 Oct 2026)
+// Annotators on a phone or tablet
 describe("the annotator touch tours", () => {
   const tour = (step, options) => buildTourSteps(true, step, "touch", options);
 
@@ -607,10 +606,10 @@ describe("the annotator touch tours", () => {
       }
     }
     // Contributors: the photo and Step 2 centred, every other step at its
-    // target, Your Answers too though its lists are pulled up (S16b)
+    // target, Your Answers too though its lists are pulled up
     for (const s of buildTourSteps(false, "objects", "touch")) {
       const centred = s.target === ".rp-stage" || s.target === "#scene-level-section";
-      // Step 1 (S15) under the top of the sheet, where it is
+      // Step 1 under the top of the sheet, where it is
       const placement = s.target === "#sidewalk-presence-section" ? "bottom" : centred ? "center" : "top";
       expect(s.placement, s.title).toBe(placement);
     }
@@ -618,29 +617,29 @@ describe("the annotator touch tours", () => {
     expect(buildTourSteps(false)[1].placement).toBe("right");
   });
 
-  // 12 Oct 2026: the tour's own scrolling moved the phone screen, which is fixed
-  // in place, and left it shifted. The sheet does the scrolling there.
+  // The tour's own scrolling must not move the phone screen, which is fixed in
+  // place. The sheet does the scrolling there.
   it("leaves scrolling to the sheet on touch, and to the tour on the desktop layout", () => {
     for (const [isAnnotator, step] of [[false, "objects"], [true, "objects"], [true, "sidewalk"], [true, "obstructions"]]) {
       for (const s of buildTourSteps(isAnnotator, step, "touch")) expect(s.skipScroll).toBe(true);
       for (const s of buildTourSteps(isAnnotator, step, "pointer")) expect(s).not.toHaveProperty("skipScroll");
-      // Only Check Each Box (S16b) and the path step (5 Nov 2026) position themselves on the desktop layout
+      // Only Check Each Box and the path step position themselves on the desktop layout
       for (const s of buildTourSteps(isAnnotator, step, "pointer").filter((x) => x.title !== "Check Each Box" && x.title !== "What Counts as the Path")) expect(s).not.toHaveProperty("floatingOptions");
       for (const s of buildTourSteps(isAnnotator, step, "pointer", { words: "touch" })) expect(s).not.toHaveProperty("skipScroll");
     }
   });
 
-  // S16 (3 Nov 2026): Your Answers ran off the top of a phone in the first
-  // pilot session, its × with it. The tour library flips a card with no room
-  // above its target, but only slides it sideways.
+  // Your Answers ran off the top of a phone in the first pilot session, its ×
+  // with it. The tour library flips a card with no room above its target, but
+  // only slides it sideways.
   it("lets every touch card slide up or down into the screen, for both roles", () => {
     for (const [isAnnotator, step] of [[false, "objects"], [true, "objects"], [true, "sidewalk"], [true, "obstructions"]]) {
       for (const s of buildTourSteps(isAnnotator, step, "touch")) {
         // Your Answers may use the whole screen, not only the sheet's scrolling
-        // part, and follows its lists as the sheet settles (S16b)
+        // part, and follows its lists as the sheet settles
         const answers = !isAnnotator && s.title === "Your Answers";
-        // And Step 1 (S30, 14 Nov 2026): once answered it is in the sheet's
-        // scrolling part, and the card was kept inside it, over Step 1
+        // And Step 1: once answered it is in the sheet's scrolling part, and
+        // the card was kept inside it, over Step 1
         const presence = !isAnnotator && s.title === "Is There a Sidewalk?";
         expect(s.floatingOptions, s.title).toEqual(answers
           ? { shiftOptions: { crossAxis: true, boundary: "clippingAncestors" }, autoUpdate: { animationFrame: true } }
@@ -651,7 +650,7 @@ describe("the annotator touch tours", () => {
     }
   });
 
-  // 12 Oct 2026: tablets get the full-screen photo too, on either layout
+  // Tablets get the full-screen photo too, on either layout
   it("adds the tablet's full-screen sentence to the first step of a tablet's touch tour", () => {
     expect(TABLET_FULL_SCREEN_SENTENCE).toBe("The button at the bottom right of the photo shows the photo full screen.");
     for (const [isAnnotator, step] of [[true, "objects"], [true, "sidewalk"], [true, "obstructions"]]) {
@@ -679,7 +678,7 @@ describe("the annotator touch tours", () => {
     }
   });
 
-  // S16: the contributors' two sentences, shortened into one tip for both
+  // The contributors' two sentences, shortened into one tip for both
   it("gives the contributor tour's first step the full-screen tip as its note, on a phone and a tablet alike", () => {
     expect(FULL_SCREEN_TIP).toBe("Tip: the photo's bottom-right button goes full screen.");
     const plain = buildTourSteps(false, "objects", "touch");
@@ -698,8 +697,8 @@ describe("the annotator touch tours", () => {
 });
 
 
-// S17 (4 Nov 2026): a confirmed obstruction opens on its severity scale, and
-// the panel has no Change any more. One paragraph from 5 Nov 2026 (Rans)
+// A confirmed obstruction opens on its severity scale, and the panel has no
+// Change any more. One paragraph
 describe("changing a severity later", () => {
   it("says to adjust the scale on every contributor tour, with no list, and never to click or tap Change", () => {
     for (const [input, options] of CONTRIBUTOR_TOURS) {
@@ -712,9 +711,9 @@ describe("changing a severity later", () => {
   });
 });
 
-// S18 (4 Nov 2026), from pilot participant 4: the first step names the two
-// questions by what they ask. The box panel numbers them.
-// S3 (6 Nov 2026): the sentence on the model's proposal, under the obstruction question
+// The first step names the two questions by what they ask. The box panel
+// numbers them.
+// The sentence on the model's proposal, under the obstruction question
 describe("the sentence on the model's proposal", () => {
   it("sits under the third point of Check Each Box on every contributor tour, and nowhere else", () => {
     for (const [input, options] of CONTRIBUTOR_TOURS) {
@@ -745,8 +744,8 @@ describe("the sentence on the model's proposal", () => {
 });
 
 describe("Check Each Box without question numbers", () => {
-  // Rans's wording (5 Nov 2026): the path question as an instruction, Not an
-  // object spelled out, and the model, not the contributor, missing an object
+  // The path question as an instruction, Not an object spelled out, and the
+  // model, not the contributor, missing an object
   it("says to answer whether it's on the path, then whether it obstructs, on every contributor tour, within the budget", () => {
     for (const [input, options] of CONTRIBUTOR_TOURS) {
       const [, check] = buildTourSteps(false, "objects", input, options);
@@ -756,8 +755,8 @@ describe("Check Each Box without question numbers", () => {
       expect(points.join(" ")).not.toMatch(/[“”"]Not an object/);
       // The laptop tours end on it. The phone and tablet tour has Add a Box as its own step
       if (input === "pointer") expect(check.note).toMatch(/^Did we miss an object on the sidewalk or path\? (Click and drag|Tap Add box) to box it, even if it doesn't obstruct\.$/);
-      // No "model" in the contributor tour (Rans, 5 Nov 2026), but for the
-      // sentence on the model's proposal (S3, 6 Nov 2026), on Check Each Box only
+      // No "model" in the contributor tour, but for the sentence on the model's
+      // proposal, on Check Each Box only
       expect(check.pointNote).toEqual({ after: 3, text: PROPOSAL_HINT_COPY.tutorial });
       for (const step of buildTourSteps(false, "objects", input, options)) {
         expect(step.content.replace(PROPOSAL_HINT_COPY.tutorial, "")).not.toMatch(/\bmodel/i);
@@ -765,14 +764,14 @@ describe("Check Each Box without question numbers", () => {
       expect(check.content).not.toMatch(/Missed one|Nothing real in it/);
       expect(points).toContain("Then, answer whether it obstructs the sidewalk or the path for you.");
       expect(check.content).not.toMatch(/Question [12]/);
-      // Within the budget, the proposal sentence apart (decided 6 Nov 2026)
+      // Within the budget, the proposal sentence apart
       expect(check.content.replace(PROPOSAL_HINT_COPY.tutorial, "").split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(CONTRIBUTOR_BUDGET.words);
     }
   });
 });
 
-// Rans (5 Nov 2026): the phone and tablet tour says it too, in Add a Box,
-// since its Check Each Box has no note about missed objects
+// The phone and tablet tour says it too, in Add a Box, since its Check Each
+// Box has no note about missed objects
 describe("boxing objects that do not obstruct, on phones and tablets", () => {
   it("says even if it doesn't obstruct in Add a Box, within 18 words", () => {
     for (const options of [{}, { phone: true }, { tablet: true }]) {
@@ -783,7 +782,7 @@ describe("boxing objects that do not obstruct, on phones and tablets", () => {
   });
 });
 
-// S15 (9 Nov 2026): Step 1, whether there is a sidewalk, opens both contributor tours
+// Step 1, whether there is a sidewalk, opens both contributor tours
 describe("the Step 1 step", () => {
   it("opens the laptop and the touch tour at Step 1, with the path rule in words, within the budget", () => {
     for (const [input, options] of CONTRIBUTOR_TOURS) {
@@ -808,12 +807,11 @@ describe("the Step 1 step", () => {
 });
 
 /**
- * S28 (13 Nov 2026): the photo zooms on a laptop too. The laptop tour's Check
- * Each Box gets one line after its note. It fits the word budget, so it is
- * counted, not an exception like the proposal sentence. A finger keeps "Pinch to zoom in on
- * small objects." on the touch tour.
+ * The photo zooms on a laptop too. The laptop tour's Check Each Box gets one line after its
+ * note. It fits the word budget, so it is counted, not an exception like the proposal
+ * sentence. A finger keeps "Pinch to zoom in on small objects." on the touch tour.
  */
-describe("the laptop zoom line (S28)", () => {
+describe("the laptop zoom line", () => {
   const LINE = "Use + and \u2212 at the top right of the photo to zoom in. Scroll to move around.";
 
   it("is Check Each Box's second note on the laptop tour, after its note, and on no other step", () => {

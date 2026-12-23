@@ -6,10 +6,10 @@ import NasaTlx, { NASA_TLX_COPY, NASA_TLX_SYNC_MS } from "./NasaTlx";
 import { NASA_TLX_SCALES, validateNasaTlxPayload } from "@/util/validators/nasaTlx";
 
 /**
- * NASA-TLX after pilot participant 3 (S17, 4 Nov 2026), in jsdom: a tap on a
- * scale where its thumb sits answers it, so the middle can be chosen; Submit
- * says Saving… while the save is under way; a failed save keeps the answers;
- * and a click on the backdrop no longer throws them away.
+ * NASA-TLX, in jsdom: a tap on a scale where its thumb sits answers it, so
+ * the middle can be chosen; Submit says Saving… while the save is under way;
+ * a failed save keeps the answers; and a click on the backdrop no longer
+ * throws them away.
  */
 const SESSION_ID = "0123456789abcdef01234567";
 
@@ -71,7 +71,7 @@ function pendingFetch() {
   return { fetchMock, settle: (res) => settle(res) };
 }
 
-describe("NasaTlx (S17)", () => {
+describe("NasaTlx", () => {
   it("says how to keep the middle, with no em dash or semicolon", () => {
     expect(NASA_TLX_COPY.hint).toBe("Tap or drag each scale, even to keep the middle.");
     expect(document.body.textContent).toContain(NASA_TLX_COPY.hint);
@@ -194,10 +194,10 @@ describe("NasaTlx (S17)", () => {
 });
 
 /**
- * Moves that never counted in DuckDuckGo and Brave on phones (23 Nov 2026):
- * Submit stayed off until a scale was dragged again.
+ * Moves that never counted in DuckDuckGo and Brave on phones: Submit stayed
+ * off until a scale was dragged again.
  */
-describe("NasaTlx, moves the page does not hear about (23 Nov 2026)", () => {
+describe("NasaTlx, moves the page does not hear about", () => {
   // A script that stops a scale's events on their way up, so React's shared
   // listener never receives them
   function stopBeforeReact(input) {

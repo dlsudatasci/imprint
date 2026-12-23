@@ -12,10 +12,10 @@ import AdminDashboard from "@/pages/admin/index";
 import { RETRAINING_INCREMENT, retrainingProgress } from "@/util/retrainingProgress";
 
 /**
- * S24 (12 Nov 2026): the Retraining tab shows contributor judgments, the
- * cycles run without the starting model, and the next cycle from those.
- * The progress fields come from retrainingProgress, as the route sends them,
- * so the increment (1,750 from 18 Nov 2026, D24) is never written here.
+ * The Retraining tab shows contributor judgments, the cycles run without the
+ * starting model, and the next cycle from those. The progress fields come
+ * from retrainingProgress, as the route sends them, so the increment (1,750)
+ * is never written here.
  */
 const retraining = (extra = {}) => ({
   retrainingCycles: [
@@ -64,7 +64,7 @@ function cards() {
   });
 }
 
-describe("Retraining tab (S24)", () => {
+describe("Retraining tab", () => {
   it("shows the cycles run, the contributor judgments with their annotations, and the judgments to go", async () => {
     await openRetrainingTab(retraining());
     expect(cards()).toEqual([

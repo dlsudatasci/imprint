@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { snapPoints, clampSheet, nearestSnap, projectRelease, springStep, BODY_EDGE_PX } from "./sheetSnap";
 
-/** Where the answers sheet rests on phones and tablets (9 Oct 2026). */
+/** Where the answers sheet rests on phones and tablets. */
 // Content taller than the screen, so half and full are where the screen puts them
 const points = snapPoints({ container: 700, header: 180, footer: 80, panel: 2000 });
 
@@ -26,7 +26,7 @@ describe("snapPoints", () => {
     expect(snapPoints({ container: 0, header: 0, footer: 0 })).toEqual({ collapsed: 0, half: 0, full: 0, panel: 0 });
   });
 
-  // 21 Oct 2026: pulling a short panel or list up left empty space under it
+  // Pulling a short panel or list up must not leave empty space under it
   it("never rests higher than the content needs", () => {
     const short = snapPoints({ container: 700, header: 180, footer: 80, panel: 120 });
     expect(short.full).toBe(260 + 120 + BODY_EDGE_PX);
@@ -67,7 +67,7 @@ describe("nearestSnap", () => {
     expect(nearestSnap(260, -0.8, points, "collapsed")).toBe("collapsed");
   });
 
-  // 21 Oct 2026: where the release would come to rest, not where it was
+  // Where the release would come to rest, not where it was
   it("lands where a throw carries it, past half on a hard one", () => {
     expect(nearestSnap(270, 4, points, "collapsed")).toBe("full");
     expect(nearestSnap(690, -5, points, "full")).toBe("collapsed");
@@ -127,7 +127,7 @@ describe("springStep", () => {
   });
 });
 
-// The sheet under the full-screen photo (12 Oct 2026)
+// The sheet under the full-screen photo
 describe("snapPoints, compact", () => {
   it("rests on the handle alone, above the home indicator, with the footer left out", () => {
     const p = snapPoints({ container: 844, header: 44, footer: 76, panel: 2000, compact: true, inset: 34 });
@@ -154,7 +154,7 @@ describe("snapPoints, compact", () => {
     expect(snapPoints({ container: 700, header: 180, footer: 80, panel: 200, inset: 34 })).toEqual(snapPoints({ container: 700, header: 180, footer: 80, panel: 200 }));
   });
 
-  it("never rests higher than the content needs either (21 Oct 2026)", () => {
+  it("never rests higher than the content needs either", () => {
     const p = snapPoints({ container: 844, header: 44, footer: 76, panel: 260, compact: true, inset: 34 });
     expect(p.full).toBe(380 + BODY_EDGE_PX);
     expect(p.half).toBe(p.full);

@@ -18,7 +18,7 @@ describe("CATEGORY_OPTIONS", () => {
     for (const o of CATEGORY_OPTIONS) expect(o.label).toBeTruthy();
   });
 
-  it("labels Car as just \"Car\" (6 Oct 2026), the vehicle rule living in the What to Box list", () => {
+  it("labels Car as just \"Car\", the vehicle rule living in the What to Box list", () => {
     const car = CATEGORY_OPTIONS.find((o) => o.value === "car");
     expect(car.label).toBe("Car");
   });
@@ -28,7 +28,7 @@ describe("CATEGORY_OPTIONS", () => {
   });
 });
 
-// S20 (7 Nov 2026): one rule for a category written two ways
+// One rule for a category written two ways
 describe("matchCategory and categoryKey", () => {
   it("read a value, its label in any case, and the value with spaces as the same option", () => {
     for (const written of ["utility_post", "Utility Post", "utility post", "UTILITY POST"]) {

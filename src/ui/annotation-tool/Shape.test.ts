@@ -22,7 +22,7 @@ describe("box status style", () => {
     expect(boxIsSolid(drawn)).toBe(true);
   });
 
-  it("colours the label like the outline: green drawn (5 Nov 2026), amber for every suggestion, answered or not", () => {
+  it("colours the label like the outline: green drawn, amber for every suggestion, answered or not", () => {
     expect(boxLabelColors(drawn)).toEqual({ background: "#16a34a", text: "white" });
     expect(boxLabelColors(yes)).toEqual({ background: "#d97706", text: "#111827" });
     expect(boxLabelColors(no)).toEqual({ background: "#d97706", text: "#111827" });
@@ -69,11 +69,11 @@ const paint = (data: Record<string, unknown>) => {
   return strokes;
 };
 
-// S18 (4 Nov 2026): pilot participant 4 lost the dark blue of a drawn box
-// against shadows, dark vehicles and the sky. Rans (5 Nov 2026): drawn boxes
-// take the green confirmed obstructions had, and an answered suggestion stays
-// amber, solid. Suggestions off the path or marked Not an object leave the photo.
-describe("box colours from 5 Nov 2026", () => {
+// A dark blue box got lost against shadows, dark vehicles and the sky. Drawn
+// boxes take the green confirmed obstructions had, and an answered suggestion
+// stays amber, solid. Suggestions off the path or marked Not an object leave
+// the photo.
+describe("box colours", () => {
   it("draws a box the person drew green, dashed until it has a category, in one stroke", () => {
     expect(boxStrokeColor(drawn)).toBe("#16a34a");
     expect(boxStrokeColor(drawnBlank)).toBe(tokens.color.success);

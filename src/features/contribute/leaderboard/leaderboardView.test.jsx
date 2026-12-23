@@ -9,9 +9,9 @@ import LeaderboardView from "./LeaderboardView";
 import { LEADERBOARD_COPY as COPY } from "./leaderboardCopy";
 
 /**
- * S32 (17 Nov 2026): the leaderboard page's content, on a stand-in for
- * GET /api/leaderboard and POST /api/leaderboard/name that keeps the
- * viewer's choice, as the server does.
+ * The leaderboard page's content, on a stand-in for GET /api/leaderboard and
+ * POST /api/leaderboard/name that keeps the viewer's choice, as the server
+ * does.
  */
 let root;
 let host;
@@ -42,7 +42,7 @@ function server({ viewer = { rank: 2, photos: 40, nameChoice: null }, rows = 3, 
     const top = others(rows);
     let you = null;
     if (state) {
-      const name = state.nameChoice === "shown" ? "rans" : "Imprint Contributor #77";
+      const name = state.nameChoice === "shown" ? "ana" : "Imprint Contributor #77";
       if (state.rank == null) you = { rank: null, photos: 0, nameChoice: state.nameChoice };
       else {
         you = { rank: state.rank, photos: state.photos, name, nameChoice: state.nameChoice };
@@ -108,7 +108,7 @@ describe("the one-time question", () => {
     expect(posts).toEqual([{ show: true }]);
     expect(dialog()).toBeNull();
     expect(rows()).toHaveLength(3);
-    expect(yourRow().textContent).toContain("rans");
+    expect(yourRow().textContent).toContain("ana");
     expect(nameSwitch().checked).toBe(true);
   });
 
@@ -119,7 +119,7 @@ describe("the one-time question", () => {
     expect(posts).toEqual([{ show: false }]);
     expect(dialog()).toBeNull();
     expect(yourRow().textContent).toContain("Imprint Contributor #77");
-    expect(yourRow().textContent).not.toContain("rans");
+    expect(yourRow().textContent).not.toContain("ana");
     expect(nameSwitch().checked).toBe(false);
   });
 
@@ -161,7 +161,7 @@ describe("the board", () => {
     await mount();
     expect(rows().map((r) => r.textContent)).toEqual([
       "#1Imprint Contributor #1100 photos",
-      `#2rans${COPY.you}40 photos`,
+      `#2ana${COPY.you}40 photos`,
       "#3Imprint Contributor #398 photos",
     ]);
     expect(document.querySelectorAll('[data-leaderboard-row="you"]')).toHaveLength(1);
@@ -193,7 +193,7 @@ describe("the board", () => {
     expect(yourRow().textContent).toContain("Imprint Contributor #77");
     await click(nameSwitch());
     expect(posts).toEqual([{ show: true }]);
-    expect(yourRow().textContent).toContain("rans");
+    expect(yourRow().textContent).toContain("ana");
     expect(nameSwitch().checked).toBe(true);
     await click(nameSwitch());
     expect(posts).toEqual([{ show: true }, { show: false }]);
@@ -243,7 +243,7 @@ describe("the board", () => {
   });
 });
 
-// Rans, 17 Nov 2026: a small card under the switch, as the landing page ends
+// A small card under the switch, as the landing page ends
 describe("the card under the board", () => {
   const card = () => document.querySelector("[data-leaderboard-nudge]");
   const link = () => card().querySelector("a");

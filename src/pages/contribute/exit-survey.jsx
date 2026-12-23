@@ -182,9 +182,9 @@ export default function ExitSurveyPage() {
   );
 }
 
-// Annotators cannot take the exit survey (decided 3 Oct 2026), so they are
-// sent back to /contribute. The role is read from the database, since an
-// admin can change it after sign-in. /api/exit-survey refuses them as well.
+// Annotators cannot take the exit survey, so they are sent back to
+// /contribute. The role is read from the database, since an admin can change
+// it after sign-in. /api/exit-survey refuses them as well.
 export async function getServerSideProps(context) {
   const session = await getServerSession(context.req, context.res, authOptions);
   if (session?.user?._id) {
@@ -197,7 +197,7 @@ export async function getServerSideProps(context) {
         return { redirect: { destination: "/contribute", permanent: false } };
       }
     } catch (error) {
-      // Render the page as before. The API still refuses an annotator.
+      // Render the page. The API still refuses an annotator.
       console.error("exit-survey getServerSideProps: role lookup failed:", error);
     }
   }

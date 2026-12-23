@@ -28,7 +28,7 @@ import { notifyRetrainingReady } from "@/util/retrainingNotice";
  * kept because the dashboard reads it on every page load.
  *
  * A contributor whose email address is not confirmed gets 403 { code:
- * "EMAIL_NOT_VERIFIED" } before anything is changed (S9).
+ * "EMAIL_NOT_VERIFIED" } before anything is changed.
  */
 const handler = async (req, res) => {
     if (req.method === "POST") {
@@ -44,8 +44,8 @@ const handler = async (req, res) => {
         const date = new Date();
 
         try {
-            // Email verification before annotation (S9), checked before
-            // anything is written. A failed lookup is a 500 with nothing changed.
+            // Email verification before annotation, checked before anything is
+            // written. A failed lookup is a 500 with nothing changed.
             const gateRecord = await db.collection("users").findOne(
                 { _id: new ObjectId(userId) },
                 { projection: { role: 1, emailVerifiedAt: 1 } }
@@ -107,11 +107,11 @@ const handler = async (req, res) => {
 
             const finishedCount = completedCount(activeSession);
 
-            // For reference images: append an annotator's judgments to the
-            // Image record (referenceGroundTruth), the annotation team's answers
-            // that contributors are later scored against (Chapter 5). Only
-            // annotators' answers are copied (1 Oct 2026). A contributor's
-            // answers stay in the annotations collection like any other.
+            // For reference images: append an annotator's judgments to the Image
+            // record (referenceGroundTruth), the annotation team's answers that
+            // contributors are later scored against. Only annotators' answers
+            // are copied. A contributor's answers stay in the annotations
+            // collection like any other.
             const sessionImageIDs = activeSession.imageIDs || [];
             if (sessionImageIDs.length > 0) {
                 const refImages = await db
@@ -132,7 +132,7 @@ const handler = async (req, res) => {
                     // The sidewalk outline is deliberately not copied: contributors
                     // are never scored on outlines, and the agreement outlines on
                     // flagged reference images are read from the annotations
-                    // collection (6 Oct 2026).
+                    // collection.
                     const ops = refAnnotations.map((ann) => ({
                         updateOne: {
                             filter: { imageID: ann.imageID },
@@ -142,13 +142,13 @@ const handler = async (req, res) => {
                                         userId,
                                         source: ann.source,
                                         sceneLevel: ann.sceneLevel,
-                                        // Contributors' Step 1 (S15), null for an annotator's row
+                                        // Contributors' Step 1, null for an annotator's row
                                         hasSidewalk: ann.hasSidewalk ?? null,
-                                        // The scale the answers are on (22 Oct 2026, validators/sceneScale.mjs)
+                                        // The scale the answers are on (validators/sceneScale.mjs)
                                         ...(ann.sceneScale === SCENE_SCALE ? { sceneScale: SCENE_SCALE } : {}),
                                         selectedObjectsID: ann.selectedObjectsID,
                                         newObjects: ann.newObjects,
-                                        // Made on the fixed canvas (9 Oct 2026)
+                                        // Made on the fixed canvas
                                         ...(ann.canvasVersion === 2 ? { canvasVersion: 2 } : {}),
                                         submittedAt: date,
                                     },
@@ -195,12 +195,12 @@ const handler = async (req, res) => {
                 imagesCompleted: finishedCount,
             });
 
-            // Annotators are not prompted for the NASA-TLX (decided 3 Oct
-            // 2026). The session is already committed at this point, so a
-            // failed role lookup must not turn it into a 500. It skips the
-            // prompt instead: a missed questionnaire costs one response, while
-            // a prompt shown to an annotator would mix their answers into the
-            // contributor workload data.
+            // Annotators are not prompted for the NASA-TLX. The session is
+            // already committed at this point, so a failed role lookup must
+            // not turn it into a 500. It skips the prompt instead: a missed
+            // questionnaire costs one response, while a prompt shown to an
+            // annotator would mix their answers into the contributor workload
+            // data.
             let takesInstruments = false;
             try {
                 const userRecord = await db.collection("users").findOne(
@@ -213,8 +213,8 @@ const handler = async (req, res) => {
             }
 
             // A contributor's answers just became completed, so the next
-            // retraining cycle may now be ready (S26). Everything is saved by
-            // now, and nothing in the check can change what this route answers.
+            // retraining cycle may now be ready. Everything is saved by now,
+            // and nothing in the check can change what this route answers.
             if (gateRecord?.role !== "annotator") {
                 try {
                     await notifyRetrainingReady(db);

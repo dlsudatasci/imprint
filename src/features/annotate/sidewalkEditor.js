@@ -6,14 +6,14 @@ import {
 } from "@/util/validators/sidewalkMask";
 
 /**
- * The sidewalk outline editor (annotator Step 2, 6 Oct 2026) as a reducer, so
- * its logic can be tested without a canvas. sidewalkReducer returns a new state
- * and never mutates the one it is given.
+ * The sidewalk outline editor (annotator Step 2) as a reducer, so its logic can
+ * be tested without a canvas. sidewalkReducer returns a new state and never
+ * mutates the one it is given.
  *
  * Annotators click points around a stretch of walking space and close the
  * shape. Every shape is walking space, and the outline is their union (cut outs
- * were removed on 6 Oct 2026). A finished shape can be selected, and its points
- * dragged, added (from the handle in the middle of an edge) or deleted.
+ * were removed). A finished shape can be selected, and its points dragged,
+ * added (from the handle in the middle of an edge) or deleted.
  *
  * Actions that carry a point also carry imageWidth, imageHeight and tolerance
  * (image pixels). Points are clamped to the image and snapped to an image edge
@@ -43,9 +43,9 @@ export function initialSidewalkState(mask) {
       ? {
           noSidewalk: saved.noSidewalk === true,
           // Walking-space shapes only. A saved mask can hold cut outs only in
-          // the development database, from testing before they were removed
-          // on 6 Oct 2026. Dropping them lets that outline load and be
-          // submitted again, since the server now refuses cut outs.
+          // the development database, from early testing. Dropping them lets
+          // that outline load and be submitted again, since the server now
+          // refuses cut outs.
           polygons: saved.polygons
             .filter((p) => p?.kind === "walk")
             .map((p) => ({ ...p, points: (p.points || []).map((pt) => ({ ...pt })) })),
@@ -140,11 +140,11 @@ export function isNearFirstPoint(draft, point, tolerance) {
 }
 
 /**
- * True when a press at `point` closes the draft instead of adding a point
- * (14 Oct 2026). The point is placed first, clamped to the photo and snapped
- * to its edge as ADD_POINT and the hover preview place it, so a press just
- * off the photo beside a first point on its edge closes the shape, as the
- * enlarged first point promised. `reach` is the hit distance in image px.
+ * True when a press at `point` closes the draft instead of adding a point.
+ * The point is placed first, clamped to the photo and snapped to its edge as
+ * ADD_POINT and the hover preview place it, so a press just off the photo
+ * beside a first point on its edge closes the shape, as the enlarged first
+ * point promised. `reach` is the hit distance in image px.
  */
 export function closesDraft(draft, point, { imageWidth, imageHeight, tolerance = 0, reach }) {
   if (!draft || (draft.points?.length ?? 0) < 3) return false;

@@ -9,19 +9,18 @@ import { RETRAINING_INCREMENT } from "./retrainingProgress.js";
 
 /**
  * The increment is read from retrainingProgress.js, never written here, so
- * the tests follow a change to it (2,000 to 1,750 on 18 Nov 2026, D24).
- * CYCLE_1 and CYCLE_2 are the first two targets, `fmt` writes a count as the
- * email does ("1,750").
+ * the tests follow a change to it (2,000 to 1,750). CYCLE_1 and CYCLE_2 are
+ * the first two targets, `fmt` writes a count as the email does ("1,750").
  */
 const CYCLE_1 = RETRAINING_INCREMENT;
 const CYCLE_2 = 2 * RETRAINING_INCREMENT;
 const fmt = (n) => n.toLocaleString("en-US");
 
 /**
- * S26 (12 Nov 2026). An in-memory database: annotations and Image apply the
- * query they are sent (status, source $ne, imageID $in), telemetry_logs the
- * event, and settings applies $addToSet, $pull and upsert in one step, as
- * MongoDB does, so two claims at once are decided by the claim.
+ * An in-memory database: annotations and Image apply the query they are sent
+ * (status, source $ne, imageID $in), telemetry_logs the event, and settings
+ * applies $addToSet, $pull and upsert in one step, as MongoDB does, so two
+ * claims at once are decided by the claim.
  */
 function matches(doc, query = {}) {
   return Object.entries(query).every(([key, want]) => {
@@ -110,7 +109,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("buildRetrainingReadyMail (S26)", () => {
+describe("buildRetrainingReadyMail", () => {
   const progress = {
     contributorJudgments: CYCLE_1 + 13,
     contributorAnnotations: 412,
@@ -159,7 +158,7 @@ describe("buildRetrainingReadyMail (S26)", () => {
   });
 });
 
-describe("notifyRetrainingReady (S26)", () => {
+describe("notifyRetrainingReady", () => {
   it("without RETRAINING_NOTIFY_EMAIL reads, claims and sends nothing", async () => {
     for (const value of [undefined, "", "   "]) {
       if (value === undefined) delete process.env.RETRAINING_NOTIFY_EMAIL;

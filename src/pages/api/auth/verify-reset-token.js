@@ -21,7 +21,7 @@ const handler = async (req, res) => {
     }
 
     const { token } = req.body;
-    // Trimmed and lowercased, as register stores it (S9)
+    // Trimmed and lowercased, as register stores it
     const email = normalizeEmail(req.body.email);
 
     if (typeof email !== "string" || typeof token !== "string") {

@@ -20,8 +20,8 @@ import {
 } from "./leaderboard.mjs";
 
 /**
- * S32 (17 Nov 2026): the contributors' leaderboard. The count on a fake
- * database, the ranking, and the names.
+ * The contributors' leaderboard. The count on a fake database, the ranking,
+ * and the names.
  */
 const U = (n) => n.toString(16).padStart(24, "0");
 const T0 = Date.parse("2026-11-10T01:00:00.000Z");
@@ -57,7 +57,7 @@ function oneSession({ events = [], photos = 2, user = { role: "user" } } = {}) {
 const photosOf = async (db, person = U(1)) => (await countProperPhotos(db)).find((r) => r.userKey === person)?.photos ?? 0;
 
 describe("the thresholds", () => {
-  it("are §7af's, as screens.py has them", () => {
+  it("are the model repository's, as screens.py has them", () => {
     expect(RUSHED_MEDIAN_IMAGE_MS).toBe(5000);
     expect(RUSHED_MEAN_ANSWER_MS).toBe(1000);
     expect(TOP_COUNT).toBe(20);

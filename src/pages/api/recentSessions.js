@@ -8,12 +8,12 @@ import { sceneAnswersOf } from "@/util/validators/sceneScale.mjs";
 /**
  * GET|POST /api/recentSessions — the session history shown on the dashboard.
  *
- * Returns finished sessions a page at a time (22 Oct 2026): `?offset=0&limit=5`
- * by default, the five most recent, and `hasMore` when there are older ones,
- * for the dashboard's Show more. Any active session comes first on the first
- * page only, flagged, so the dashboard can offer Resume within the same list,
- * and is not one of the five. Each session sends every photo's obstruction
- * count in order, the cities it was in by name, and five thumbnails.
+ * Returns finished sessions a page at a time: `?offset=0&limit=5` by default,
+ * the five most recent, and `hasMore` when there are older ones, for the
+ * dashboard's Show more. Any active session comes first on the first page only,
+ * flagged, so the dashboard can offer Resume within the same list, and is not
+ * one of the five. Each session sends every photo's obstruction count in order,
+ * the cities it was in by name, and five thumbnails.
  *
  * Sessions where nothing was completed are excluded, so opening a batch and
  * leaving immediately doesn't produce an empty row.
@@ -21,10 +21,8 @@ import { sceneAnswersOf } from "@/util/validators/sceneScale.mjs";
  * Note this runs a couple of queries per session in a loop. That is fine at a
  * limit of eight, but worth combining into a single query if the limit grows.
  *
- * Annotators get their sessions too (21 Oct 2026). From 4 Oct 2026 they got an
- * empty list, and from 6 Oct the dashboard showed them none of its lower half;
- * both are back for them now. Their rows have no accessibility average, since
- * annotators answer no scene-level questions (see below).
+ * Annotators get their sessions too. Their rows have no accessibility
+ * average, since annotators answer no scene-level questions (see below).
  */
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "POST") {
@@ -87,9 +85,9 @@ export default async function handler(req, res) {
       annotations.forEach((ann) => {
         annotationMap[ann.imageID] = ann;
         
-        // On the scale where higher is better, 5 Unobstructed (S15), rows
-        // answered before 22 Oct 2026 turned round (validators/sceneScale.mjs).
-        // The fields before sceneLevel (sceneRatings, the 1 to 10 slider's
+        // On the scale where higher is better, 5 Unobstructed, rows answered
+        // before 22 Oct 2026 turned round (validators/sceneScale.mjs). The
+        // fields before sceneLevel (sceneRatings, the 1 to 10 slider's
         // accessibilityRating) are no longer averaged in: no one knows which
         // way they ran, and the public figure never counted them.
         const rating = sceneAnswersOf(ann)?.overallAccessibility;
@@ -105,14 +103,13 @@ export default async function handler(req, res) {
 
       // A batch tops up from other cities when the user's own run dry, so a
       // session can legitimately span several. They are named, most photos
-      // first ("Makati, San Juan and 2 more"; "Several cities" until 22 Oct
-      // 2026). null when no annotation names a city, and the row then shows
-      // the date alone.
+      // first ("Makati, San Juan and 2 more"). null when no annotation names
+      // a city, and the row then shows the date alone.
       const places = sessionPlaces(photosByCity);
       
       // null when nothing in the session has an accessibility answer, as for
-      // annotators, who answer no scene-level questions (decided 3 Oct 2026).
-      // The dashboard hides the score then instead of showing "-".
+      // annotators, who answer no scene-level questions. The dashboard hides
+      // the score then instead of showing "-".
       const averageScore = validScores > 0 ? (totalScore / validScores).toFixed(1) : null;
 
       // Thumbnails. The three-way $or is legacy tolerance: completedImageIDs
@@ -147,8 +144,8 @@ export default async function handler(req, res) {
 
       // Obstructions per image, in the order they were annotated, so the
       // chart reads left to right as the session went. Only boxes answered
-      // Yes count (countObstructions, 17 Oct 2026). Every photo is sent (22
-      // Oct 2026): they used to be averaged into five buckets.
+      // Yes count (countObstructions). Every photo is sent: they used to be
+      // averaged into five buckets.
       for (const imgId of completedImageIDs) {
         chartData.push(countObstructions(annotationMap[imgId]));
       }

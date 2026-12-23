@@ -1,13 +1,13 @@
 /**
- * Admin dashboard: Accounts tab (added 1 Oct 2026).
+ * Admin dashboard: Accounts tab.
  *
  * Lists every account with its email, role, sign-up date, profile state and
- * annotation count, whether its email address is confirmed (S9), and a Pilot
- * badge on accounts created while the server's SIGNUP_PILOT setting was on
- * (S11). An admin can switch a person between
- * contributor and annotator, or delete an account with everything it recorded
- * after seeing what would be removed and typing the username. All checks are
- * repeated on the server in /api/admin/accounts.
+ * annotation count, whether its email address is confirmed, and a Pilot badge
+ * on accounts created while the server's SIGNUP_PILOT setting was on. An
+ * admin can switch a person between contributor and annotator, or delete an
+ * account with everything it recorded after seeing what would be removed and
+ * typing the username. All checks are repeated on the server in
+ * /api/admin/accounts.
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, Badge, Skeleton, Button, Input, ConfirmDialog, cn } from "@/ui";
@@ -28,10 +28,10 @@ const ROLE_TONE = { admin: "warning", annotator: "success", user: "info" };
 
 export default function AccountsTab() {
   const [accounts, setAccounts] = useState(null);
-  // The role new sign-ups get from the server's SIGNUP_ROLE setting (6 Oct 2026)
+  // The role new sign-ups get from the server's SIGNUP_ROLE setting
   const [signupRole, setSignupRole] = useState("user");
   // Whether new contributors are marked as pilot accounts, from the server's
-  // SIGNUP_PILOT setting (S11, 23 Oct 2026)
+  // SIGNUP_PILOT setting
   const [signupPilot, setSignupPilot] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const [notice, setNotice] = useState(null); // { tone: "success" | "danger", text }

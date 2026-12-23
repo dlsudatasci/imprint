@@ -15,7 +15,7 @@ import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
  *
  * Creates the account record if it doesn't exist yet — for a first-time Google
  * sign-in, this is the point at which the account is created. Such an account
- * starts with its address confirmed (emailVerifiedAt, S9): Google has already
+ * starts with its address confirmed (emailVerifiedAt): Google has already
  * verified it. The address is stored and matched trimmed and lowercased.
  */
 export default function handler(req, res) {
@@ -56,7 +56,7 @@ export default function handler(req, res) {
             }
 
             const { db } = await connectToDatabase();
-            // Trimmed and lowercased, as register stores it (S9)
+            // Trimmed and lowercased, as register stores it
             const email = normalizeEmail(session.user.email);
 
             // Excluding our own email matters on a re-submit: without it,
@@ -86,7 +86,7 @@ export default function handler(req, res) {
                 },
                 $setOnInsert: {
                     createdAt: new Date(),
-                    // Google has verified the address (S9)
+                    // Google has verified the address
                     emailVerifiedAt: new Date(),
                     // role "user" (contributor), or with SIGNUP_ROLE=annotator
                     // on the server, role "annotator" and the annotator fields.

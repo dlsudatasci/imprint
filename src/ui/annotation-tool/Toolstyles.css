@@ -1,7 +1,5 @@
 /* The annotation canvas. The image and shapes canvases are stacked over the
-   stage, and the box panel is positioned over them. Rules for the old input
-   section, delete button and read-only popup were removed on 8 Oct 2026, as
-   nothing renders them any more. */
+   stage, and the box panel is positioned over them. */
 
 .rp-stage {
   position: relative;
@@ -31,7 +29,7 @@
   position: absolute;
 }
 
-/* Contributors on phones and tablets (9 Oct 2026): the annotation screen covers
+/* Contributors on phones and tablets: the annotation screen covers
    the page. 100dvh follows the browser's toolbars as they show and hide, with
    100vh for browsers that do not know it. The dark background letterboxes the
    photo like a photo viewer. */

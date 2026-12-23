@@ -76,7 +76,7 @@ describe("POST /api/auth/forgot-password", () => {
   });
 });
 
-// Email verification (S9): addresses are compared trimmed and lowercased
+// Email verification: addresses are compared trimmed and lowercased
 describe("POST /api/auth/forgot-password address normalization", () => {
   it("finds the account and sends to the address trimmed and lowercased", async () => {
     const mocks = setupMocks();

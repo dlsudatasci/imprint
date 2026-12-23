@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { signupRole, signupPilot, newAccountFields } from "./newAccountRole";
 import { roleUpdate } from "./accountAdmin";
 
-// SIGNUP_ROLE server switch (6 Oct 2026)
+// SIGNUP_ROLE server switch
 describe("signupRole", () => {
   it("is annotator for SIGNUP_ROLE=annotator, on the live site and the study database too", () => {
     expect(signupRole({ SIGNUP_ROLE: "annotator" })).toBe("annotator");
@@ -36,7 +36,7 @@ describe("newAccountFields", () => {
   });
 });
 
-// SIGNUP_PILOT server switch (S11, 23 Oct 2026)
+// SIGNUP_PILOT server switch
 describe("signupPilot", () => {
   it("is on only for exactly SIGNUP_PILOT=true", () => {
     expect(signupPilot({ SIGNUP_PILOT: "true" })).toBe(true);

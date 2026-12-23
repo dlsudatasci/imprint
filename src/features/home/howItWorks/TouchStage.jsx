@@ -20,25 +20,23 @@ import { DEMO_IMAGES, DEMO_IMAGE_SIZE } from "./demoScript";
 
 /**
  * The annotation screen as a contributor sees it on a phone or tablet, drawn
- * for the landing page's preview there (HowItWorks, 22 Oct 2026, played by
+ * for the landing page's preview there (HowItWorks, played by
  * touchScript.js). The laptop preview is DemoStage.
  *
- * The tool's sheet layout without its top bar (the step card takes its place,
- * as the laptop preview leaves out the progress strip and the title): the
- * photo letterboxed on the dark screen, the answers in a bottom sheet over
- * it, and a finger. Built from the tool's own pieces wherever they stand
- * alone, so it matches what a contributor will meet: the panel in the sheet
- * (DefaultInputSection, SeverityPicker, variant "sheet"), the top of the sheet
- * at rest (ObjectTraysPeek, or Step 1 until it is answered, S15), the lists
- * and Step 3 under it (ObjectTrays stacked, SceneQuestions "sheet"). Where the tool's piece cannot stand alone
- * it is copied here, kept in step by tests where it can be: the photo with
- * its boxes (the canvas needs a session), Add box and the full-screen button,
- * the hint, the magnifier, the line above an open box's panel, the sheet's
- * frame and the open category list. The geometry is the tool's own, through
- * its pure helpers: where the sheet rests (snapPoints) and how it moves
- * (springStep), how the photo is fitted (fitImage) and moved clear of the
- * sheet (keepPhotoInPlace, panLimits, ensureVisible), where names go on the photo (placeLabel)
- * and where the magnifier goes (loupePlacement, loupeSource).
+ * The tool's sheet layout without its top bar (the step card takes its place, as the laptop preview
+ * leaves out the progress strip and the title): the photo letterboxed on the dark screen, the
+ * answers in a bottom sheet over it, and a finger. Built from the tool's own pieces wherever they
+ * stand alone, so it matches what a contributor will meet: the panel in the sheet
+ * (DefaultInputSection, SeverityPicker, variant "sheet"), the top of the sheet at rest
+ * (ObjectTraysPeek, or Step 1 until it is answered), the lists and Step 3 under it (ObjectTrays
+ * stacked, SceneQuestions "sheet"). Where the tool's piece cannot stand alone it is copied here,
+ * kept in step by tests where it can be: the photo with its boxes (the canvas needs a session), Add
+ * box and the full-screen button, the hint, the magnifier, the line above an open box's panel, the
+ * sheet's frame and the open category list. The geometry is the tool's own, through its pure
+ * helpers: where the sheet rests (snapPoints) and how it moves (springStep), how the photo is
+ * fitted (fitImage) and moved clear of the sheet (keepPhotoInPlace, panLimits, ensureVisible),
+ * where names go on the photo (placeLabel) and where the magnifier goes (loupePlacement,
+ * loupeSource).
  *
  * The screen is laid out at the size of the space it is shown in, so it is
  * the visitor's own screen, a little shorter. Below MIN_SCREEN_H (or
@@ -125,7 +123,7 @@ export function findTouchTarget(root, target, boxes) {
   if (control) return root.querySelector(`[data-demo-panel] [data-control="${control}"]`);
   if (target.name === "option") return root.querySelector(`[data-demo-option="${target.value}"]`);
   if (target.name === "scene") return root.querySelector(`[data-scene-option="${target.field}:${target.value}"]`);
-  // Step 1 (S15), at the top of the sheet until it is answered
+  // Step 1, at the top of the sheet until it is answered
   if (target.name === "presence") return root.querySelector(`[data-presence-option="${target.value}"]`);
   // The submit button is the last (Previous comes first from the second photo on)
   if (target.name === "next") return root.querySelector('[data-demo="next"] > button:last-child');
@@ -216,8 +214,8 @@ const Screen = memo(function Screen({ view, geo, coarse, refs }) {
   const open = boxes.find((b) => b.id === selectedId) || null;
   const photoW = DEMO_IMAGE_SIZE.width * scale;
   const photoH = DEMO_IMAGE_SIZE.height * scale;
-  // While a box is open it is the only one on the photo (focusedBoxId, 14 Oct 2026)
-  // A box answered not on the path (S12) or marked Not an object (S17) is off the photo, as in the tool
+  // While a box is open it is the only one on the photo (focusedBoxId) A box answered not on the
+  // path or marked Not an object is off the photo, as in the tool
   const drawn = open ? [open] : boxes.filter((b) => !isSetAside(b));
   const named = open ? [] : sorted.filter((b) => b.comment && !isSetAside(b));
 
@@ -251,7 +249,7 @@ const Screen = memo(function Screen({ view, geo, coarse, refs }) {
             obstructs={open.obstructs}
             severity={open.severity}
             onSidewalk={open.onSidewalk}
-            // The model's hint on Question 2 (S3), as in the tool
+            // The model's hint on Question 2, as in the tool
             proposedObstructs={open.proposedObstructs}
             variant="sheet"
           />
@@ -259,8 +257,8 @@ const Screen = memo(function Screen({ view, geo, coarse, refs }) {
       </div>
     );
   } else {
-    // Step 1 (S15) holds the top of the sheet until it is answered, then
-    // sits at the top of the list, as in the tool
+    // Step 1 holds the top of the sheet until it is answered, then sits at
+    // the top of the list, as in the tool
     const presence = <SidewalkPresence value={hasSidewalk} variant="sheet" onAnswer={noop} />;
     header = hasSidewalk === null ? presence : (
       <ObjectTraysPeek
@@ -399,11 +397,10 @@ const Screen = memo(function Screen({ view, geo, coarse, refs }) {
           </div>
         </section>
         {/* Not drawn while a box is open, as the tool's sheet drops its empty
-            footer then (renderActions, 28 Oct 2026): it measures 0, so the
-            sheet's points leave it out and the open panel has its room. Drawn
-            under the panel, it covered the panel's foot, and with the
-            "Question 1 of 2" line (S16) ran 24 px past the frame on a
-            375 x 667 phone. */}
+            footer then (renderActions): it measures 0, so the sheet's points
+            leave it out and the open panel has its room. Drawn under the
+            panel, it covered the panel's foot, and with the "Question 1 of 2"
+            line ran 24 px past the frame on a 375 x 667 phone. */}
         <div ref={refs.footer} className={`absolute inset-x-0 bottom-0 z-20 bg-surface border-t border-line px-4 pt-3 pb-3${open ? " hidden" : ""}`}>
           {/* renderActions("sheet") for a contributor: Previous from the second photo on */}
           <div className="flex gap-2" data-demo="next">
@@ -490,7 +487,7 @@ export default function TouchStage({ frame, instant = false, coarse = false }) {
       scene: frame.scene,
       saving: frame.saving,
       hint: frame.hint,
-      // Step 1 (S15)
+      // Step 1
       hasSidewalk: frame.hasSidewalk ?? null,
     }),
     // Compared by content: touchFrame makes a new object on every scroll step
@@ -682,12 +679,12 @@ export default function TouchStage({ frame, instant = false, coarse = false }) {
     const cover = Math.max(0, (points[snap] ?? points.collapsed) - points.collapsed);
 
     // Where the photo goes when a box opens, as the tool does it
-    // (onStageResize, keepSelectedInView, 22 Oct 2026): the photo area grows
-    // as the top of the sheet gets shorter, the photo stays where it was on
-    // the screen (keepPhotoInPlace), and then moves only as far as keeps the
-    // box clear of the sheet with the panel up (ensureVisible). Worked out once
-    // per box opened, so later changes to the panel (Yes, the severity) do not
-    // move it, as in the tool. Closed, it settles back (relaxView).
+    // (onStageResize, keepSelectedInView): the photo area grows as the top of
+    // the sheet gets shorter, the photo stays where it was on the screen
+    // (keepPhotoInPlace), and then moves only as far as keeps the box clear of
+    // the sheet with the panel up (ensureVisible). Worked out once per box
+    // opened, so later changes to the panel (Yes, the severity) do not move it,
+    // as in the tool. Closed, it settles back (relaxView).
     const open = frame.boxes.find((b) => b.id === frame.selectedId);
     let pan = { x: 0, y: 0 };
     if (open && snap === "panel" && fit) {

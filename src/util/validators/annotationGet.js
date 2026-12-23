@@ -3,8 +3,7 @@ export const ANNOTATOR_SESSION_SIZES = [10, 25, 50];
 
 /**
  * Reference images are placed at one in eight of the images a contributor is
- * served (Chapter 4, Research Design), held uniform across their whole
- * participation.
+ * served, held uniform across their whole participation.
  */
 export const REFERENCE_RATE = 8;
 
@@ -42,26 +41,25 @@ export function calculateReferenceCount(totalCount, priorServed = 0) {
 }
 
 /**
- * Pool membership rules (Step 5, decided 30 Sep 2026). Model-development images
- * (training, validation, test) go only to annotators, deployment images only to
- * contributors, reference images to both, and reserve images to nobody until a
- * block is promoted to "served".
+ * Pool membership rules. Model-development images (training, validation, test)
+ * go only to annotators, deployment images only to contributors, reference
+ * images to both, and reserve images to nobody until a block is promoted to
+ * "served".
  */
 export const REFERENCE_MATCH = { isReference: true, poolStatus: "served" };
 export const ANNOTATOR_MODEL_DEV_MATCH = { isReference: { $ne: true }, poolStatus: "model_dev" };
 export const CONTRIBUTOR_DEPLOYMENT_MATCH = { isReference: false, poolStatus: "served" };
 
 /**
- * The draw for every Image aggregate in annotationGet (S16, 3 Nov 2026): the
- * images `match` allows, least annotated first and at random among ties, at
- * most `limit` of them, each as its whole record with annotationCount
- * defaulted to 0.
+ * The draw for every Image aggregate in annotationGet: the images `match`
+ * allows, least annotated first and at random among ties, at most `limit` of
+ * them, each as its whole record with annotationCount defaulted to 0.
  *
- * The sort carries only each image's id, its count and its random number. It
- * used to carry the whole record, about 7 KB since S1 stored every suggestion
- * above the floor, and the contributor draws sort every served deployment
- * image. The chosen ones are looked up after $limit, and $lookup keeps the
- * sorted order. `rand` no longer reaches the client, and nothing read it.
+ * The sort carries only each image's id, its count and its random number. A
+ * whole record is about 7 KB, since it keeps every suggestion above the
+ * floor, and the contributor draws sort every served deployment image. The
+ * chosen ones are looked up after $limit, and $lookup keeps the sorted order.
+ * `rand` no longer reaches the client, and nothing read it.
  */
 export function leastAnnotatedPipeline(match, limit) {
   return [
@@ -89,15 +87,15 @@ export function canServeImage(img, isAnnotator) {
 }
 
 /**
- * A copy of an Image document safe to send to the browser (6 Oct 2026, both
- * roles). referenceGroundTruth holds every annotator's answers on a reference
- * image, with their user ids: an annotator must not see the others' work, and
- * a contributor must not see the answer key they are scored against. The admin
+ * A copy of an Image document safe to send to the browser (both roles).
+ * referenceGroundTruth holds every annotator's answers on a reference image,
+ * with their user ids: an annotator must not see the others' work, and a
+ * contributor must not see the answer key they are scored against. The admin
  * quality routes read it from the database, so nothing in the browser needs it.
  *
- * step3AnnotationList (S1, 30 Oct 2026) holds the Step 3 suggestions an image
- * had before write-detector-boxes.mjs replaced them with the detector's. It
- * is kept on record only, so it stays on the server too.
+ * step3AnnotationList holds the Step 3 suggestions an image had before
+ * write-detector-boxes.mjs replaced them with the detector's. It is kept on
+ * record only, so it stays on the server too.
  */
 export function toClientImage(image) {
   if (!image || typeof image !== "object") return image;
@@ -107,12 +105,12 @@ export function toClientImage(image) {
 }
 
 /**
- * The furthest image reached in a resumed session (6 Nov 2026), 1-based: one
- * past the last image of the session the person has submitted, at least the
- * image they are on and never past the last. The progress strip can open any
- * image up to it, so going back does not lose the way forward.
- * `imageIDs` are the session's images in order (Image.imageID),
- * `completedImageIDs` the session's submitted ones.
+ * The furthest image reached in a resumed session, 1-based: one past the last
+ * image of the session the person has submitted, at least the image they are
+ * on and never past the last. The progress strip can open any image up to it,
+ * so going back does not lose the way forward. `imageIDs` are the session's
+ * images in order (Image.imageID), `completedImageIDs` the session's
+ * submitted ones.
  */
 export function reachedCountOf(imageIDs, completedImageIDs, currentCount, totalCount) {
   const done = new Set((Array.isArray(completedImageIDs) ? completedImageIDs : []).map(String));
@@ -126,12 +124,11 @@ export function reachedCountOf(imageIDs, completedImageIDs, currentCount, totalC
 }
 
 /**
- * A saved suggestion resumed in place of the record's (S3, 6 Nov 2026), with
- * the classifier's proposal taken from the record's suggestion of the same
- * id, never from the saved box: the record's proposals change with each
- * retraining cycle, and the saved box keeps what was shown in its
- * initialState only. Without a proposal on the record, the copy has none
- * either. Neither box is changed.
+ * A saved suggestion resumed in place of the record's, with the classifier's
+ * proposal taken from the record's suggestion of the same id, never from the
+ * saved box: the record's proposals change with each retraining cycle, and
+ * the saved box keeps what was shown in its initialState only. Without a
+ * proposal on the record, the copy has none either. Neither box is changed.
  */
 export function withRecordProposal(saved, recordBox) {
   if (!saved || typeof saved !== "object") return saved;
@@ -146,12 +143,12 @@ export function withRecordProposal(saved, recordBox) {
 }
 
 /**
- * Local testing only (6 Oct 2026). With ANNOTATOR_MODEL_DEV_FIRST=true in .env,
- * annotator sessions draw model-development images and skip the reference
- * images, so all three annotator steps (Objects, Sidewalk, Obstructions) can be
- * tried without first working through the 150 reference images. Ignored in a
- * production build, so the study order (reference images first) can never
- * change on the live site, even if the setting were copied there.
+ * Local testing only. With ANNOTATOR_MODEL_DEV_FIRST=true in .env, annotator
+ * sessions draw model-development images and skip the reference images, so all
+ * three annotator steps (Objects, Sidewalk, Obstructions) can be tried without
+ * first working through the 150 reference images. Ignored in a production
+ * build, so the study order (reference images first) can never change on the
+ * live site, even if the setting were copied there.
  */
 export function annotatorModelDevFirst(env = process.env) {
   return env.NODE_ENV !== "production" && env.ANNOTATOR_MODEL_DEV_FIRST === "true";
@@ -168,7 +165,7 @@ function shuffled(items, random) {
 
 /**
  * The model-development images an annotator may be served, each marked with
- * what the draw needs (S14, 28 Oct 2026):
+ * what the draw needs:
  *
  *   doneCount      completed annotator annotations on the image, from the
  *                  `annotations` collection, not annotationCount, which is only
@@ -195,10 +192,10 @@ export function toModelDevCandidates({ images = [], doneCounts = new Map(), open
 }
 
 /**
- * Which model-development images go into an annotator's session (S14, 28 Oct
- * 2026). Each annotator was asked for 200 images, which covers all 1,002 only
- * if nobody gets an image someone else already did, so the session is filled
- * in this order:
+ * Which model-development images go into an annotator's session. Each
+ * annotator was asked for 200 images, which covers all 1,002 only if nobody
+ * gets an image someone else already did, so the session is filled in this
+ * order:
  *
  *   (a) images nobody has done and nobody else has open, in random order
  *   (b) images nobody has done but someone else has open, so a session is

@@ -7,11 +7,11 @@ import { writeSession } from "@/util/sessionCache";
 import { applyView, fitImage, panLimits, IDENTITY_VIEW, MAX_ZOOM, type Fit, type View } from "./viewTransform";
 
 /**
- * Zoom on a laptop (S28, 13 Nov 2026). Zoom in and Zoom out at the photo's
- * top right, Fit beside them once zoomed in, the wheel moving a zoomed photo
- * (and the page scrolling at its edges), and Ctrl with the wheel or a trackpad
- * pinch zooming at the pointer. Never in the practice. Phones and tablets
- * keep pinch, and no buttons.
+ * Zoom on a laptop. Zoom in and Zoom out at the photo's top right, Fit beside
+ * them once zoomed in, the wheel moving a zoomed photo (and the page scrolling
+ * at its edges), and Ctrl with the wheel or a trackpad pinch zooming at the
+ * pointer. Never in the practice. Phones and tablets keep pinch, and no
+ * buttons.
  *
  * jsdom lays nothing out: the desktop stage is 960 by 600 at a CSS scale of 1,
  * the canvas's rect is given, and a 640 by 360 photo fills the stage's width
@@ -129,7 +129,7 @@ function wheel(init: WheelEventInit) {
 /** The image point under a stage point now */
 const under = (tool: Tool, p: { x: number; y: number }) => ({ x: (p.x - tool.scaleState.originX) / tool.scaleState.scale, y: (p.y - tool.scaleState.originY) / tool.scaleState.scale });
 
-describe("Zoom in and Zoom out on a laptop (S28)", () => {
+describe("Zoom in and Zoom out on a laptop", () => {
   it("shows Zoom in and Zoom out at the photo's top right, with their names, and Fit only once zoomed in, beside them", () => {
     const tool = mount();
     const group = host.querySelector<HTMLElement>("[data-zoom-controls]")!;
@@ -249,7 +249,7 @@ describe("Zoom in and Zoom out on a laptop (S28)", () => {
   });
 });
 
-describe("the wheel over the laptop's photo (S28)", () => {
+describe("the wheel over the laptop's photo", () => {
   it("does nothing at Fit without Ctrl: the page scrolls", () => {
     const tool = mount();
     expect(wheel({ deltaY: 120 })).toBe(false);
@@ -331,8 +331,8 @@ describe("the wheel over the laptop's photo (S28)", () => {
   });
 });
 
-describe("drawing on a zoomed laptop photo (S28)", () => {
-  // A mouse press on the canvas, moved and released on the window, as the tool follows a press (S18)
+describe("drawing on a zoomed laptop photo", () => {
+  // A mouse press on the canvas, moved and released on the window, as the tool follows a press
   function draw(tool: Tool, from: { x: number; y: number }, to: { x: number; y: number }) {
     const canvas = host.querySelector<HTMLCanvasElement>("canvas.rp-shapes")!;
     const stage = (p: { x: number; y: number }) => ({ x: tool.scaleState.originX + p.x * tool.scaleState.scale, y: tool.scaleState.originY + p.y * tool.scaleState.scale });
@@ -368,7 +368,7 @@ describe("drawing on a zoomed laptop photo (S28)", () => {
   });
 });
 
-describe("the zoom keys on a laptop (S28)", () => {
+describe("the zoom keys on a laptop", () => {
   const key = (k: string, extra: KeyboardEventInit = {}, target: EventTarget = window) =>
     act(() => {
       target.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...extra }));
@@ -414,7 +414,7 @@ describe("the zoom keys on a laptop (S28)", () => {
   });
 });
 
-describe("phones and tablets (S28): unchanged", () => {
+describe("phones and tablets: unchanged", () => {
   it("has no Zoom in or Zoom out, and Fit at the top right edge as before", () => {
     const tool = mount({ layout: "sheet" });
     expect(host.querySelector("[data-zoom-controls]")).toBeNull();

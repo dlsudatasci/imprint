@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { upcomingImageUrls, prefetchImages, resetPrefetched } from "./imagePrefetch";
 
-/** The photos fetched ahead of when they are shown (S16, 3 Nov 2026) */
+/** The photos fetched ahead of when they are shown */
 const images = (...urls) => urls.map((url, i) => ({ imageID: i + 1, url }));
 
 describe("upcomingImageUrls", () => {

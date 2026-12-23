@@ -20,10 +20,8 @@ import { EyeIcon, EyeOffIcon } from "@/ui";
  * That check is for convenience only. The endpoint verifies the token again
  * before changing anything.
  *
- * 16 Oct 2026 (IMPRINT_public_redesign.md): the length rule comes from
- * MIN_PASSWORD_LENGTH and MAX_PASSWORD_LENGTH, the server's own (it was a 6
- * typed in here), plus AuthScreen, wording from authCopy.js, autocomplete
- * and announced results.
+ * The length rule comes from MIN_PASSWORD_LENGTH and MAX_PASSWORD_LENGTH, the
+ * server's own. Results are announced to screen readers.
  */
 export default function ResetPassword() {
     const router = useRouter();
@@ -41,7 +39,7 @@ export default function ResetPassword() {
     const [success, setSuccess] = useState(false);
 
     // Manage preemptive token validity checking: "loading", "valid",
-    // "invalid", or "limited" when the request limit refused the check (S8)
+    // "invalid", or "limited" when the request limit refused the check
     const [pageStatus, setPageStatus] = useState("loading");
     // Bumped by Try again to run the check once more
     const [checkRun, setCheckRun] = useState(0);
@@ -65,7 +63,7 @@ export default function ResetPassword() {
             body: JSON.stringify({ email, token })
         })
             .then(async (res) => {
-                // Not a bad link: the request limit (S8) answered first
+                // Not a bad link: the request limit answered first
                 if (isRateLimited(res)) return setPageStatus("limited");
                 const data = await readJson(res);
                 setPageStatus(data.valid ? "valid" : "invalid");
@@ -106,8 +104,8 @@ export default function ResetPassword() {
                 body: JSON.stringify({ email, token, newPassword }),
             });
 
-            // The request limit (S8) answers before the app, so the status
-            // comes first and the body may not be the app's JSON
+            // The request limit answers before the app, so the status comes
+            // first and the body may not be the app's JSON
             const data = await readJson(res);
 
             if (isRateLimited(res)) {

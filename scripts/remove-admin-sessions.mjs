@@ -1,7 +1,7 @@
 /**
  * Removes an admin account's own annotation sessions and everything they recorded, and
- * keeps the account. An admin who annotates is stored as a contributor, so their test
- * answers would count as real ones.
+ * keeps the account. Admins can no longer start a session, but one from before that, or
+ * from before the account became an admin, counts as a contributor's.
  *
  * It removes the account's annotations, sessions, session events and questionnaire
  * answers, and puts each photo's annotationCount and the account's own total back. The

@@ -1,6 +1,7 @@
 import { connectToDatabase } from "@/util/mongodb";
 import { hashToken } from "@/util/hashToken";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/auth/verify-reset-token — says whether a reset link still works, so the page
@@ -16,9 +17,9 @@ const handler = async (req, res) => {
         return res.status(405).json({ message: `Method ${req.method} Not Allowed` });
     }
 
-    const { token } = req.body;
+    const { token, email: sentEmail } = requestBody(req);
     // Trimmed and lowercased, as register stores it
-    const email = normalizeEmail(req.body.email);
+    const email = normalizeEmail(sentEmail);
 
     if (typeof email !== "string" || typeof token !== "string") {
         return res.status(400).json({ valid: false });

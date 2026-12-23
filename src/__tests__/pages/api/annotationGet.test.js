@@ -1387,3 +1387,26 @@ describe("POST /api/annotationGet reads only what it uses", () => {
     expect(mocks.usersCol.findOne.mock.calls[0][1]).toEqual({ projection: { role: 1, emailVerifiedAt: 1, tourHintSeenAt: 1, frequentlyWalkedCities: 1 } });
   });
 });
+
+describe("POST /api/annotationGet for an admin", () => {
+  it("starts no session, since the answers would count as a contributor's", async () => {
+    const mocks = setupMocks({ userRole: "admin" });
+    const res = createMockRes();
+    await handler(createMockReq({ body: { annotationTotalCount: 5 } }), res);
+    expect(res._status).toBe(403);
+    expect(res._json.message).toContain("Admin accounts can't annotate");
+    expect(mocks.sessionsCol.insertOne).not.toHaveBeenCalled();
+  });
+
+  it("still says no session is open, and gives back one already started", async () => {
+    setupMocks({ userRole: "admin" });
+    const none = createMockRes();
+    await handler(createMockReq({ body: null }), none);
+    expect(none._json).toMatchObject({ imgRecords: [], message: "No active session found and no count provided." });
+
+    setupMocks({ userRole: "admin", activeSession: { userId: MOCK_USER_ID, status: "active", imageIDs: [], totalCount: 5 } });
+    const open = createMockRes();
+    await handler(createMockReq({ body: { annotationTotalCount: 5 } }), open);
+    expect(open._json.isExistingSession).toBe(true);
+  });
+});

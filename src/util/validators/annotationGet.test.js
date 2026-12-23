@@ -212,18 +212,26 @@ describe("toClientImage", () => {
   };
 
   it("removes referenceGroundTruth and keeps every other field", () => {
-    const out = toClientImage(image);
+    const out = toClientImage(image, { isAnnotator: true });
     expect(out).not.toHaveProperty("referenceGroundTruth");
     expect(out).toEqual({ _id: "i1", imageID: 7, url: "/corpus-images/a.jpg", isReference: true, annotationList: [{ id: "p1" }] });
   });
 
   it("removes step3AnnotationList, the suggestions annotators were shown", () => {
     const step3 = { ...image, step3AnnotationList: [{ id: "mly-0", comment: "car" }], detectorVersion: "det-v1-rfdetr-medium" };
-    const out = toClientImage(step3);
+    const out = toClientImage(step3, { isAnnotator: true });
     expect(out).not.toHaveProperty("step3AnnotationList");
     expect(out).not.toHaveProperty("referenceGroundTruth");
     expect(out).toEqual({ _id: "i1", imageID: 7, url: "/corpus-images/a.jpg", isReference: true, annotationList: [{ id: "p1" }], detectorVersion: "det-v1-rfdetr-medium" });
     expect(step3).toHaveProperty("step3AnnotationList");
+  });
+
+  it("leaves out of a contributor's copy what would tell a reference photo from any other", () => {
+    const pool = { poolStatus: "served", annotationCount: 3 };
+    const reference = toClientImage({ ...image, ...pool, sidewalkAgreement: true });
+    const regular = toClientImage({ ...image, ...pool, referenceGroundTruth: [], isReference: false });
+    expect(reference).toEqual({ _id: "i1", imageID: 7, url: "/corpus-images/a.jpg", annotationList: [{ id: "p1" }] });
+    expect(regular).toEqual(reference);
   });
 
   it("does not mutate its input", () => {

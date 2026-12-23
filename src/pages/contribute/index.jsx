@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getServerSession } from "next-auth/next";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { connectToDatabase } from "@/util/mongodb";
 import { ObjectId } from "mongodb";
 import { readTotalCount, readCurrentCount, readTutorialFlag, clearSession } from "@/util/sessionCache";
@@ -29,7 +29,7 @@ import ContentSkeleton from "@/features/layout/contentSkeleton";
  * liveUser, read from the database, wins over the browser's session, which can be
  * out of date.
  */
-export default function ContributePage({ session, liveUser = null }) {
+export default function ContributePage({ session, liveUser = null, accountGone = false }) {
   const { data: clientSession, status, update } = useSession();
   const loading = status === "loading";
 
@@ -70,7 +70,13 @@ export default function ContributePage({ session, liveUser = null }) {
     }
   }, [liveUser, clientSession, update]);
 
+  // The account was deleted, but its login lasts up to 30 days
   useEffect(() => {
+    if (accountGone) signOut({ callbackUrl: "/login" });
+  }, [accountGone]);
+
+  useEffect(() => {
+    if (accountGone) return;
     if (status === "unauthenticated") {
       setSessionState({ status: "none", current: 0, total: 0 });
       return;
@@ -147,7 +153,7 @@ export default function ContributePage({ session, liveUser = null }) {
   // No `typeof window` branch here: rendering different trees on the server and
   // on the client is precisely what breaks hydration. `loading` is true on both
   // for the first render, so gating on it alone is consistent.
-  if (loading) {
+  if (loading || accountGone) {
     return (
       <Page title={COPY.pageTitle} contribute>
         <ContentSkeleton />
@@ -306,29 +312,29 @@ export async function getServerSideProps(context) {
     const { db } = await connectToDatabase();
     const dbUser = await db.collection("users").findOne({ _id: new ObjectId(session.user._id) });
 
+    if (!dbUser) return { props: { session, liveUser: null, accountGone: true } };
+
     // Read the live values: the token's can be days old, and all of these decide
     // what the page offers.
-    if (dbUser) {
-      liveUser = {
-        totalAnnotations: dbUser.totalAnnotations || 0,
-        hasCompletedTutorial: dbUser.hasCompletedTutorial || false,
-        role: dbUser.role || "contributor",
-        // The main button and the notice
-        needsEmailVerification: needsEmailVerification(dbUser),
-      };
-      if (dbUser.age) liveUser.isProfileIncomplete = false;
+    liveUser = {
+      totalAnnotations: dbUser.totalAnnotations || 0,
+      hasCompletedTutorial: dbUser.hasCompletedTutorial || false,
+      role: dbUser.role || "contributor",
+      // The main button and the notice
+      needsEmailVerification: needsEmailVerification(dbUser),
+    };
+    if (dbUser.age) liveUser.isProfileIncomplete = false;
 
-      // Still overlaid on the session too, so SessionProvider's first copy matches
-      Object.assign(session.user, liveUser);
+    // Still overlaid on the session too, so SessionProvider's first copy matches
+    Object.assign(session.user, liveUser);
 
-      // The Exit Questionnaire button: sent the invitation, no answer yet. Its
-      // own try, so the dashboard still loads if this cannot be read.
-      if (takesContributorInstruments(dbUser.role)) {
-        try {
-          if (await exitQuestionnaireOpen(db, session.user._id)) liveUser.exitQuestionnaire = true;
-        } catch (error) {
-          console.error("Failed to read the exit questionnaire invitation:", error?.name || "Error");
-        }
+    // The Exit Questionnaire button: sent the invitation, no answer yet. Its
+    // own try, so the dashboard still loads if this cannot be read.
+    if (takesContributorInstruments(dbUser.role)) {
+      try {
+        if (await exitQuestionnaireOpen(db, session.user._id)) liveUser.exitQuestionnaire = true;
+      } catch (error) {
+        console.error("Failed to read the exit questionnaire invitation:", error?.name || "Error");
       }
     }
   } catch (error) {

@@ -217,7 +217,7 @@ describe("POST /api/auth/choose-username email verification", () => {
     const usersCol = createMockCollection({ findOne: vi.fn().mockResolvedValue(null) });
     connectToDatabase.mockResolvedValue({ db: createMockDb({ users: usersCol }) });
     await handler(createMockReq({ body }), createMockRes());
-    expect(usersCol.findOne.mock.calls[0][0]).toEqual({ username: "newuser", email: { $ne: "test@example.com" } });
+    expect(usersCol.findOne.mock.calls.map(([query]) => query)).toEqual([{ email: "test@example.com" }, { username: "newuser" }]);
     const [filter, update] = usersCol.updateOne.mock.calls[0];
     expect(filter).toEqual({ email: "test@example.com" });
     expect(update.$set.email).toBe("test@example.com");
@@ -232,5 +232,27 @@ describe("POST /api/auth/choose-username, two people picking one name at once", 
     await handler(createMockReq({ body: { username: "newuser", consentAgreed: true, ageConfirmed: true } }), res);
     expect(res._status).toBe(409);
     expect(res._json.message).toBe("Username is already taken");
+  });
+});
+
+describe("POST /api/auth/choose-username for an account that has a username", () => {
+  const send = async (username) => {
+    const { usersCol } = setupMocks();
+    usersCol.findOne.mockImplementation(async (query) => (query.email ? { username: "ben" } : null));
+    const res = createMockRes();
+    await handler(createMockReq({ body: { username, consentAgreed: true, ageConfirmed: true } }), res);
+    return { usersCol, res };
+  };
+
+  it("refuses another one, and changes nothing", async () => {
+    const { usersCol, res } = await send("ben2");
+    expect(res._status).toBe(409);
+    expect(usersCol.updateOne).not.toHaveBeenCalled();
+  });
+
+  it("answers 200 to the same one, and changes nothing", async () => {
+    const { usersCol, res } = await send("ben");
+    expect(res._status).toBe(200);
+    expect(usersCol.updateOne).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ObjectId } from "mongodb";
+import { decode } from "next-auth/jwt";
 import { createMockCollection, createMockDb } from "@/test-utils/api-helpers";
 
 vi.mock("@/util/mongodb", () => ({ connectToDatabase: vi.fn() }));
@@ -147,5 +148,45 @@ describe("jwt callback: the username and account come from the database", () => 
     errorSpy.mockRestore();
     expect(token.user.isNewGoogleUser).toBe(true);
     expect(token.user.username).toBeUndefined();
+  });
+});
+
+describe("Remember me for 30 days", () => {
+  const secret = "a-test-secret-of-reasonable-length-1234567890";
+  const HOUR = 60 * 60 * 1000;
+  const user = { _id: new ObjectId(USER_ID), username: "newuser", role: "user", age: "20-24" };
+  beforeEach(() => vi.useFakeTimers({ now: new Date("2026-01-05T08:00:00Z") }));
+  afterEach(() => vi.useRealTimers());
+
+  // As NextAuth does on every page load: read the cookie, then write it again for 30 days
+  const encode = (token) => authOptions.jwt.encode({ token, secret, maxAge: 30 * 24 * 60 * 60 });
+  const renew = async (cookie) => encode(await jwt({ token: await decode({ token: cookie, secret }) }));
+  const logIn = async (account, rememberMe) => encode(await jwt({ token: {}, user: { ...user, rememberMe }, account }));
+
+  it("unticked, ends a day after the login however often the cookie is renewed", async () => {
+    let cookie = await logIn({ provider: "credentials" }, false);
+    for (let i = 0; i < 23; i++) {
+      vi.advanceTimersByTime(HOUR);
+      cookie = await renew(cookie);
+    }
+    expect((await decode({ token: cookie, secret })).user.username).toBe("newuser");
+    vi.advanceTimersByTime(HOUR + 60 * 1000);
+    await expect(decode({ token: cookie, secret })).rejects.toThrow();
+  });
+
+  it("ticked, or with Google, lasts 30 days from the last visit", async () => {
+    db(async () => user);
+    for (const provider of ["credentials", "google"]) {
+      const cookie = await logIn({ provider }, provider === "credentials");
+      vi.advanceTimersByTime(20 * 24 * HOUR);
+      const renewed = await renew(cookie);
+      vi.advanceTimersByTime(20 * 24 * HOUR);
+      expect((await decode({ token: renewed, secret })).user.username).toBe("newuser");
+    }
+  });
+
+  it("is not kept with the person's details", async () => {
+    const token = await jwt({ token: {}, user: { ...user, rememberMe: true }, account: { provider: "credentials" } });
+    expect(token.user).not.toHaveProperty("rememberMe");
   });
 });

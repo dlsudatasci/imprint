@@ -72,13 +72,17 @@ export function canServeImage(img, isAnnotator) {
 /**
  * An Image record that is safe to send to the browser. referenceGroundTruth is the
  * annotators' answers, which nobody being scored may see. step3AnnotationList is kept
- * on record only.
+ * on record only. A contributor's copy also leaves out what would tell a reference
+ * photo from any other.
  */
-export function toClientImage(image) {
+export function toClientImage(image, { isAnnotator = false } = {}) {
   if (!image || typeof image !== "object") return image;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped on purpose
   const { referenceGroundTruth, step3AnnotationList, ...rest } = image;
-  return rest;
+  if (isAnnotator) return rest;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped on purpose
+  const { isReference, poolStatus, annotationCount, sidewalkAgreement, ...shown } = rest;
+  return shown;
 }
 
 /**

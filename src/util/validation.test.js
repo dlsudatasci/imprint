@@ -51,8 +51,8 @@ describe("EMAIL_PATTERN", () => {
 });
 
 describe("password and email constants", () => {
-  it("MIN_PASSWORD_LENGTH is 6", () => {
-    expect(MIN_PASSWORD_LENGTH).toBe(6);
+  it("MIN_PASSWORD_LENGTH is 8", () => {
+    expect(MIN_PASSWORD_LENGTH).toBe(8);
   });
 
   it("MAX_PASSWORD_LENGTH is 200", () => {

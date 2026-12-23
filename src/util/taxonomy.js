@@ -23,6 +23,9 @@ export const TAXONOMY_CATEGORIES = [
   "utility_post",
 ];
 
+/** The longest label a contributor can type with "Other..." */
+export const MAX_LABEL_LENGTH = 60;
+
 export const TAXONOMY_SET = new Set(TAXONOMY_CATEGORIES);
 
 export function isTaxonomyCategory(category) {

@@ -66,6 +66,14 @@ describe("contributor dashboard (/contribute)", () => {
     expect(renderToStaticMarkup(<ContributePage {...pageProps} />)).toContain("dashboard-info");
   });
 
+  it("signs a deleted account out", async () => {
+    setupDb(null);
+    const { props } = await getServerSideProps({ req: {}, res: {} });
+    expect(props).toMatchObject({ liveUser: null, accountGone: true });
+    useSession.mockReturnValue({ data: staleToken(), status: "authenticated" });
+    expect(renderToStaticMarkup(<ContributePage {...props} />)).not.toContain("dashboard-info");
+  });
+
   it("falls back to the token when the database cannot be read", async () => {
     getServerSession.mockResolvedValue(staleToken());
     connectToDatabase.mockRejectedValue(new Error("down"));

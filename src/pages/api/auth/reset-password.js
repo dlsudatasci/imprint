@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from "@/util/validation";
 import { hashToken } from "@/util/hashToken";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/auth/reset-password — sets the new password. The token is hashed and
@@ -17,9 +18,9 @@ const handler = async (req, res) => {
         return res.status(405).json({ message: `Method ${req.method} Not Allowed` });
     }
 
-    const { token, newPassword } = req.body;
+    const { token, newPassword, email: sentEmail } = requestBody(req);
     // Trimmed and lowercased, as register stores it
-    const email = normalizeEmail(req.body.email);
+    const email = normalizeEmail(sentEmail);
 
     // email goes into a Mongo query and token into a hash, so both have to be
     // strings before we touch them

@@ -4,6 +4,7 @@ import { escapeHtml } from "@/util/escapeHtml.mjs";
 import { hashToken } from "@/util/hashToken";
 import { createMailTransport, linkMailHtml, mailFrom, siteOrigin } from "@/util/mailer";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/auth/forgot-password — emails a link to reset a password.
@@ -19,7 +20,7 @@ const handler = async (req, res) => {
     }
 
     // Trimmed and lowercased, as register stores it
-    const email = normalizeEmail(req.body.email);
+    const email = normalizeEmail(requestBody(req).email);
 
     // Guard the type before touching string methods — a JSON body can send an
     // object here, which would both crash .includes() and smuggle a Mongo

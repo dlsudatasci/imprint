@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/util/mongodb";
 import { validateDemographics, validateOccupation, validateCities } from "@/util/validators/completeProfile";
 import { newGoogleAccountFields } from "@/util/validators/newAccountRole";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
+import { requestBody } from "@/util/requestBody";
 
 /** The activity-feed line written when a profile is completed. */
 const PROFILE_ACTIVITY = "Completed your profile";
@@ -40,7 +41,7 @@ export default function handler(req, res) {
                 accessibilityFamiliarity,
                 priorAnnotationExperience,
                 temporaryMobility,
-            } = req.body;
+            } = requestBody(req);
 
             const demoResult = validateDemographics({
                 age, gender, disability, commuteFrequency,

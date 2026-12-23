@@ -9,6 +9,7 @@ import { SESSION_CHANGED_CODES } from "@/util/validators/sessionSync";
 import {
   validateSceneLevel,
   validateBoxes,
+  cleanSeverities,
   isPresenceAnswer,
   RELOAD_FOR_NEW_QUESTIONS,
   normalizeAnnotatorSubmission,
@@ -29,6 +30,7 @@ import {
   normalizeSidewalkMask,
   validateSidewalkMask,
 } from "@/util/validators/sidewalkMask";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/annotationSubmit — saves the work on one image. There is one row per image
@@ -51,6 +53,7 @@ const handler = async (req, res) => {
     const username = session.user.username;
     const date = new Date();
 
+    const body = requestBody(req);
     // The form validates these too, but the endpoint is reachable directly.
     // The model version, confidences and initialState come from the image
     // record, not the body.
@@ -63,8 +66,8 @@ const handler = async (req, res) => {
       hasSidewalk: sentHasSidewalk,
       // The photo's model as the page showed it, only compared, never stored
       modelVersion: shownModelVersion,
-    } = req.body;
-    let { sceneLevel, selectedObjectsID, newObjects, sidewalkMask } = req.body;
+    } = body;
+    let { sceneLevel, selectedObjectsID, newObjects, sidewalkMask } = body;
 
     if (imageID === undefined || imageID === null) {
       return res.status(400).json({ message: "Missing required field: imageID." });
@@ -122,6 +125,10 @@ const handler = async (req, res) => {
 
     if (!boxResult.valid) {
       return res.status(422).json({ message: boxResult.message });
+    }
+    if (!isAnnotator) {
+      selectedObjectsID = cleanSeverities(selectedObjectsID);
+      newObjects = cleanSeverities(newObjects);
     }
 
     try {
@@ -191,16 +198,19 @@ const handler = async (req, res) => {
       // client sends
       const tau = await sessionTau(db, activeSession);
 
-      // Annotators: every suggestion the tool shows must be decided.
-      // Suggestions hidden by the confidence threshold are never shown, so
-      // they may be missing.
-      if (isAnnotator) {
-        const submittedIds = new Set(selectedObjectsID.map((b) => String(b.id)));
-        const { visible } = filterAnnotationsByTau(suggestions, tau);
-        if (visible.some((a) => !submittedIds.has(String(a.id)))) {
-          return res.status(422).json({ message: "Every suggested box must be kept or marked not an object." });
-        }
+      // Both roles: every suggestion the tool shows must be answered. Those hidden by the
+      // confidence threshold are never shown, so they may be missing.
+      const submittedIds = new Set(selectedObjectsID.map((b) => String(b.id)));
+      const { visible } = filterAnnotationsByTau(suggestions, tau);
+      if (visible.some((a) => !submittedIds.has(String(a.id)))) {
+        return res.status(422).json({
+          message: isAnnotator
+            ? "Every suggested box must be kept or marked not an object."
+            : "Every suggested box must be answered.",
+        });
+      }
 
+      if (isAnnotator) {
         // Model-development images, and the reference images flagged sidewalkAgreement,
         // need an outline. Other reference images never get one, whatever was sent.
         if (requiresSidewalkMask(imageRecord)) {
@@ -311,6 +321,8 @@ const handler = async (req, res) => {
           browserFamily: classifyBrowser(req.headers?.["user-agent"]),
           // The threshold the server checked with, over the client's
           tauThreshold: tau,
+          // Never known to a contributor's browser (toClientImage)
+          isReferenceImage: imageRecord.isReference === true,
           cumulativeAnnotationsToDate,
         });
       }

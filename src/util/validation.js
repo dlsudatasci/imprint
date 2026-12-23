@@ -16,7 +16,7 @@ export const MAX_EMAIL_LENGTH = 254;
 
 // bcrypt silently truncates past 72 bytes, so anything longer is wasted work;
 // the ceiling also stops a huge string from tying up a hash round.
-export const MIN_PASSWORD_LENGTH = 6;
+export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 200;
 
 /** What is wrong with a sign-up's username and its two agreements, as the message to show, or null. */

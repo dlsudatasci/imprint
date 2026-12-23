@@ -27,6 +27,7 @@ import { needsEmailVerification, EMAIL_NOT_VERIFIED_RESPONSE } from "@/util/vali
 import { readTau, sessionTau } from "@/util/validators/tauSetting.mjs";
 import { serverTimer } from "@/util/serverTiming";
 import { capPosition, completedCount as sentCount } from "@/util/validators/sessionPosition";
+import { requestBody } from "@/util/requestBody";
 
 /**
  * POST /api/annotationGet — gives the annotate page a batch of images.
@@ -49,6 +50,8 @@ import { capPosition, completedCount as sentCount } from "@/util/validators/sess
  * A contributor whose email is not confirmed gets 403 { code: "EMAIL_NOT_VERIFIED" }. The
  * Server-Timing header says how long each part took.
  */
+
+export const ADMIN_CANNOT_ANNOTATE = "Admin accounts can't annotate. Log in with a contributor or annotator account.";
 
 function ensureModelVersion(imgRecords) {
   ensureModelVersionUtil(imgRecords);
@@ -175,7 +178,7 @@ const handler = async (req, res) => {
     const userId = session.user._id;
     const username = session.user.username;
 
-    const { annotationTotalCount } = req.body;
+    const { annotationTotalCount } = requestBody(req);
     const user = await db.collection("users").findOne(
       { _id: new ObjectId(userId) },
       { projection: { role: 1, emailVerifiedAt: 1, tourHintSeenAt: 1, frequentlyWalkedCities: 1 } }
@@ -237,7 +240,7 @@ const handler = async (req, res) => {
       // stored one if it has none.
       sendTiming();
       return res.json({
-        imgRecords: sortedImgRecords.map(toClientImage),
+        imgRecords: sortedImgRecords.map((img) => toClientImage(img, { isAnnotator })),
         isExistingSession: true,
         currentCount: currentCount,
         // The furthest image reached, for the progress strip
@@ -262,6 +265,11 @@ const handler = async (req, res) => {
     if (existingSession) return await sendExisting(existingSession);
 
     timer.mark("check");
+
+    // An admin's answers would be stored and counted as a contributor's
+    if (annotationTotalCount && user.role === "admin") {
+      return res.status(403).json({ message: ADMIN_CANNOT_ANNOTATE });
+    }
 
     // 2. No active session, create a new one
     if (!annotationTotalCount) {
@@ -493,7 +501,7 @@ const handler = async (req, res) => {
 
     sendTiming();
     res.json({
-      imgRecords: imgRecords.map(toClientImage),
+      imgRecords: imgRecords.map((img) => toClientImage(img, { isAnnotator })),
       isExistingSession: false,
       isAnnotator,
       tau,

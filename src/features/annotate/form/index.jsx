@@ -339,7 +339,6 @@ export default function AnnotateForm({
       city={data.city}
       servedModelVersion={data.modelVersion}
       tau={tau}
-      isReference={data.isReference ?? false}
       currentAnnotationCount={current}
       totalAnnotationCount={total}
       username={session?.user?.username ?? ""}

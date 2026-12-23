@@ -4,6 +4,7 @@ import {
   SIDEWALK_WIDTH_OPTIONS,
   validateSceneLevel,
   validateBoxes,
+  cleanSeverities,
   normalizeAnnotatorSubmission,
   validateAnnotatorBoxes,
   normalizeSubmittedMarks,
@@ -133,31 +134,36 @@ describe("isPresenceAnswer and the reload message", () => {
   });
 });
 
+// Boxes as the tool sends them: every one has a position and a label
+const filled = (boxes) =>
+  Array.isArray(boxes) ? boxes.map((box) => ({ comment: "tree", mark: { x: 1, y: 2, width: 30, height: 40 }, ...box })) : boxes;
+const checkBoxes = (selected, drawn, options) => validateBoxes(filled(selected), filled(drawn), options);
+
 // Only a path: no box is asked whether it is on the sidewalk
 describe("validateBoxes with only a path", () => {
   const path = { requireSeverity: true, hasSidewalk: false };
   it("accepts real boxes with no onSidewalk, answered Yes with a severity or No", () => {
-    expect(validateBoxes([{ obstructs: true, severity: 4 }, { obstructs: false, severity: null }], [{ obstructs: false }], path)).toEqual({ valid: true });
-    expect(validateBoxes([{ comment: "not_an_object", obstructs: false, severity: null }], [], path)).toEqual({ valid: true });
+    expect(checkBoxes([{ obstructs: true, severity: 4 }, { obstructs: false, severity: null }], [{ obstructs: false }], path)).toEqual({ valid: true });
+    expect(checkBoxes([{ comment: "not_an_object", obstructs: false, severity: null }], [], path)).toEqual({ valid: true });
   });
 
   it("refuses any sidewalk answer on a path box", () => {
     for (const onSidewalk of [true, false, null]) {
-      expect(validateBoxes([{ onSidewalk, obstructs: false }], [], path)).toEqual({ valid: false, message: PATH_HAS_NO_SIDEWALK_ANSWER });
-      expect(validateBoxes([], [{ onSidewalk, obstructs: false }], path)).toEqual({ valid: false, message: PATH_HAS_NO_SIDEWALK_ANSWER });
+      expect(checkBoxes([{ onSidewalk, obstructs: false }], [], path)).toEqual({ valid: false, message: PATH_HAS_NO_SIDEWALK_ANSWER });
+      expect(checkBoxes([], [{ onSidewalk, obstructs: false }], path)).toEqual({ valid: false, message: PATH_HAS_NO_SIDEWALK_ANSWER });
     }
     expect(PATH_HAS_NO_SIDEWALK_ANSWER).toBe("With only a path, objects have no sidewalk answer.");
   });
 
   it("keeps today's obstruction and severity rules", () => {
-    expect(validateBoxes([{ obstructs: true }], [], path).valid).toBe(false);
-    expect(validateBoxes([{ obstructs: true, severity: 6 }], [], path).valid).toBe(false);
-    expect(validateBoxes([], [{}], path).valid).toBe(false);
+    expect(checkBoxes([{ obstructs: true }], [], path).valid).toBe(false);
+    expect(checkBoxes([{ obstructs: true, severity: 6 }], [], path).valid).toBe(false);
+    expect(checkBoxes([], [{}], path).valid).toBe(false);
   });
 
   it("keeps the sidewalk's rules for hasSidewalk true", () => {
-    expect(validateBoxes([{ obstructs: false }], [], { hasSidewalk: true }).valid).toBe(false);
-    expect(validateBoxes([{ onSidewalk: true, obstructs: false }], [], { hasSidewalk: true })).toEqual({ valid: true });
+    expect(checkBoxes([{ obstructs: false }], [], { hasSidewalk: true }).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: false }], [], { hasSidewalk: true })).toEqual({ valid: true });
   });
 });
 
@@ -165,33 +171,33 @@ describe("validateBoxes", () => {
   it("accepts valid boxes", () => {
     const selected = [{ onSidewalk: true, obstructs: true, severity: 3 }];
     const newOnes = [{ onSidewalk: true, obstructs: false }];
-    expect(validateBoxes(selected, newOnes)).toEqual({ valid: true });
+    expect(checkBoxes(selected, newOnes)).toEqual({ valid: true });
   });
 
   it("accepts empty arrays", () => {
-    expect(validateBoxes([], [])).toEqual({ valid: true });
+    expect(checkBoxes([], [])).toEqual({ valid: true });
   });
 
   it("rejects non-array selectedObjectsID", () => {
-    expect(validateBoxes("not-array", []).valid).toBe(false);
+    expect(checkBoxes("not-array", []).valid).toBe(false);
   });
 
   it("rejects non-array newObjects", () => {
-    expect(validateBoxes([], "not-array").valid).toBe(false);
+    expect(checkBoxes([], "not-array").valid).toBe(false);
   });
 
   it("rejects when total boxes exceed MAX_BOXES_PER_IMAGE", () => {
     const many = Array.from({ length: 301 }, () => ({ onSidewalk: true, obstructs: false }));
-    expect(validateBoxes(many, []).valid).toBe(false);
+    expect(checkBoxes(many, []).valid).toBe(false);
   });
 
   it("accepts exactly MAX_BOXES_PER_IMAGE boxes", () => {
     const exact = Array.from({ length: MAX_BOXES_PER_IMAGE }, () => ({ onSidewalk: true, obstructs: false }));
-    expect(validateBoxes(exact, []).valid).toBe(true);
+    expect(checkBoxes(exact, []).valid).toBe(true);
   });
 
   it("rejects box missing obstructs field", () => {
-    expect(validateBoxes([{ onSidewalk: true, severity: 3 }], []).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, severity: 3 }], []).valid).toBe(false);
   });
 
   // Every real contributor box says whether it is on the sidewalk
@@ -201,31 +207,31 @@ describe("validateBoxes", () => {
 
     it("requires onSidewalk true or false on every real box, suggestion or drawn", () => {
       for (const onSidewalk of [undefined, null, "yes", 1]) {
-        expect(validateBoxes([{ obstructs: false, onSidewalk }], [])).toEqual({ valid: false, message: NO_ANSWER });
-        expect(validateBoxes([], [{ obstructs: false, onSidewalk }])).toEqual({ valid: false, message: NO_ANSWER });
+        expect(checkBoxes([{ obstructs: false, onSidewalk }], [])).toEqual({ valid: false, message: NO_ANSWER });
+        expect(checkBoxes([], [{ obstructs: false, onSidewalk }])).toEqual({ valid: false, message: NO_ANSWER });
       }
     });
 
     it("accepts a box off the walking path with obstructs false and no severity", () => {
       const off = { onSidewalk: false, obstructs: false, severity: null, selected: false, isRejected: true };
-      expect(validateBoxes([off], [{ onSidewalk: false, obstructs: false }])).toEqual({ valid: true });
+      expect(checkBoxes([off], [{ onSidewalk: false, obstructs: false }])).toEqual({ valid: true });
     });
 
     it("refuses a box off the walking path that obstructs, has no answer, or has a severity", () => {
-      expect(validateBoxes([{ onSidewalk: false, obstructs: true, severity: 3 }], [])).toEqual({ valid: false, message: OFF_SIDEWALK });
-      expect(validateBoxes([], [{ onSidewalk: false }])).toEqual({ valid: false, message: OFF_SIDEWALK });
-      expect(validateBoxes([], [{ onSidewalk: false, obstructs: false, severity: 2 }])).toEqual({ valid: false, message: OFF_SIDEWALK });
+      expect(checkBoxes([{ onSidewalk: false, obstructs: true, severity: 3 }], [])).toEqual({ valid: false, message: OFF_SIDEWALK });
+      expect(checkBoxes([], [{ onSidewalk: false }])).toEqual({ valid: false, message: OFF_SIDEWALK });
+      expect(checkBoxes([], [{ onSidewalk: false, obstructs: false, severity: 2 }])).toEqual({ valid: false, message: OFF_SIDEWALK });
     });
 
     it("lets only a box on the walking path obstruct", () => {
-      expect(validateBoxes([{ onSidewalk: true, obstructs: true, severity: 2 }], []).valid).toBe(true);
-      expect(validateBoxes([{ onSidewalk: true, obstructs: false }], []).valid).toBe(true);
+      expect(checkBoxes([{ onSidewalk: true, obstructs: true, severity: 2 }], []).valid).toBe(true);
+      expect(checkBoxes([{ onSidewalk: true, obstructs: false }], []).valid).toBe(true);
     });
 
     it("keeps Not an object boxes as they are, with no sidewalk answer", () => {
-      expect(validateBoxes([{ comment: "not_an_object", obstructs: false, severity: null }], [])).toEqual({ valid: true });
+      expect(checkBoxes([{ comment: "not_an_object", obstructs: false, severity: null }], [])).toEqual({ valid: true });
       for (const onSidewalk of [true, false, null]) {
-        expect(validateBoxes([{ comment: "not_an_object", obstructs: false, onSidewalk }], [])).toEqual({
+        expect(checkBoxes([{ comment: "not_an_object", obstructs: false, onSidewalk }], [])).toEqual({
           valid: false,
           message: "A box marked as not an object has no sidewalk answer.",
         });
@@ -234,37 +240,37 @@ describe("validateBoxes", () => {
   });
 
   it("rejects box with non-boolean obstructs", () => {
-    expect(validateBoxes([{ onSidewalk: true, obstructs: "yes" }], []).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: "yes" }], []).valid).toBe(false);
   });
 
   it("rejects obstructing box without severity", () => {
-    expect(validateBoxes([{ onSidewalk: true, obstructs: true }], []).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: true }], []).valid).toBe(false);
   });
 
   it("rejects obstructing box with severity out of range (0)", () => {
-    expect(validateBoxes([{ onSidewalk: true, obstructs: true, severity: 0 }], []).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: true, severity: 0 }], []).valid).toBe(false);
   });
 
   it("rejects obstructing box with severity out of range (6)", () => {
-    expect(validateBoxes([{ onSidewalk: true, obstructs: true, severity: 6 }], []).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: true, severity: 6 }], []).valid).toBe(false);
   });
 
   it("does not require severity when obstructs is false", () => {
-    expect(validateBoxes([{ onSidewalk: true, obstructs: false }], []).valid).toBe(true);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: false }], []).valid).toBe(true);
   });
 
   it("accepts a not-an-object suggestion with obstructs false", () => {
-    expect(validateBoxes([{ comment: "not_an_object", obstructs: false }], []).valid).toBe(true);
+    expect(checkBoxes([{ comment: "not_an_object", obstructs: false }], []).valid).toBe(true);
   });
 
   it("rejects a not-an-object suggestion with obstructs true", () => {
-    const result = validateBoxes([{ comment: "not_an_object", obstructs: true, severity: 3 }], []);
+    const result = checkBoxes([{ comment: "not_an_object", obstructs: true, severity: 3 }], []);
     expect(result.valid).toBe(false);
     expect(result.message).toContain("not an object cannot be an obstruction");
   });
 
   it("rejects a not-an-object box in newObjects", () => {
-    const result = validateBoxes([], [{ comment: "not_an_object", obstructs: false }]);
+    const result = checkBoxes([], [{ comment: "not_an_object", obstructs: false }]);
     expect(result.valid).toBe(false);
     expect(result.message).toContain("Only model suggestions");
   });
@@ -275,25 +281,57 @@ describe("validateBoxes with requireSeverity false", () => {
   const noSeverity = { requireSeverity: false };
 
   it("accepts an obstructing box without severity", () => {
-    expect(validateBoxes([{ onSidewalk: true, obstructs: true }], [{ onSidewalk: true, obstructs: true, severity: null }], noSeverity)).toEqual({ valid: true });
+    expect(checkBoxes([{ onSidewalk: true, obstructs: true }], [{ onSidewalk: true, obstructs: true, severity: null }], noSeverity)).toEqual({ valid: true });
   });
 
   it("still rejects a non-boolean obstructs", () => {
-    expect(validateBoxes([{ onSidewalk: true, obstructs: "yes" }], [], noSeverity).valid).toBe(false);
-    expect(validateBoxes([], [{ severity: null }], noSeverity).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: "yes" }], [], noSeverity).valid).toBe(false);
+    expect(checkBoxes([], [{ severity: null }], noSeverity).valid).toBe(false);
   });
 
   it("keeps the array, box limit and not-an-object rules", () => {
-    expect(validateBoxes("not-array", [], noSeverity).valid).toBe(false);
+    expect(checkBoxes("not-array", [], noSeverity).valid).toBe(false);
     const many = Array.from({ length: MAX_BOXES_PER_IMAGE + 1 }, () => ({ onSidewalk: true, obstructs: false }));
-    expect(validateBoxes(many, [], noSeverity).valid).toBe(false);
-    expect(validateBoxes([{ comment: "not_an_object", obstructs: true }], [], noSeverity).valid).toBe(false);
-    expect(validateBoxes([], [{ comment: "not_an_object", obstructs: false }], noSeverity).valid).toBe(false);
+    expect(checkBoxes(many, [], noSeverity).valid).toBe(false);
+    expect(checkBoxes([{ comment: "not_an_object", obstructs: true }], [], noSeverity).valid).toBe(false);
+    expect(checkBoxes([], [{ comment: "not_an_object", obstructs: false }], noSeverity).valid).toBe(false);
   });
 
   it("requires severity by default", () => {
-    expect(validateBoxes([{ onSidewalk: true, obstructs: true }], []).valid).toBe(false);
-    expect(validateBoxes([{ onSidewalk: true, obstructs: true }], [], {}).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: true }], []).valid).toBe(false);
+    expect(checkBoxes([{ onSidewalk: true, obstructs: true }], [], {}).valid).toBe(false);
+  });
+});
+
+describe("validateBoxes, positions and labels", () => {
+  const NO_POSITION = "Every box must have a position (x, y, width and height).";
+  const box = (extra) => ({ ...filled([{ onSidewalk: true, obstructs: false }])[0], ...extra });
+
+  it("refuses a missing box, and one with no position or one that is not numbers", () => {
+    for (const bad of [null, "box", box({ mark: undefined }), box({ mark: null }), box({ mark: { x: 1, y: 2, width: 3 } }), box({ mark: { x: "1", y: 2, width: 3, height: 4 } })]) {
+      expect(validateBoxes([bad], [])).toEqual({ valid: false, message: NO_POSITION });
+      expect(validateBoxes([], [bad])).toEqual({ valid: false, message: NO_POSITION });
+    }
+  });
+
+  it("accepts a category and a label typed with Other, up to 60 characters", () => {
+    for (const comment of ["tree", "sari-sari store", "x".repeat(60)]) {
+      expect(validateBoxes([], [box({ comment })])).toEqual({ valid: true });
+    }
+  });
+
+  it("refuses an empty label, the list's empty choice, one over 60 characters and one that is not text", () => {
+    for (const comment of [undefined, null, "", "  ", "---", "x".repeat(61), { a: 1 }, 5]) {
+      expect(validateBoxes([], [box({ comment })]).message).toBe("Every box must have a label of up to 60 characters.");
+    }
+  });
+});
+
+describe("cleanSeverities", () => {
+  it("stores a severity sent as text as a number, and none on a box that does not obstruct", () => {
+    const sent = [{ obstructs: true, severity: "4" }, { obstructs: true, severity: 2 }, { obstructs: false, severity: 5 }, { obstructs: false }];
+    expect(cleanSeverities(sent)).toEqual([{ obstructs: true, severity: 4 }, { obstructs: true, severity: 2 }, { obstructs: false, severity: null }, { obstructs: false }]);
+    expect(sent[0].severity).toBe("4");
   });
 });
 
@@ -488,6 +526,11 @@ describe("applyRecordSuggestions", () => {
     const { boxes } = applyRecordSuggestions([{ id: "a" }], list);
     boxes[0].initialState.mark.x = 999;
     expect(list[0].mark.x).toBe(1);
+  });
+
+  it("refuses the same suggestion sent twice", () => {
+    const record = [{ id: 1, comment: "tree" }];
+    expect(applyRecordSuggestions([{ id: 1 }, { id: "1" }], record)).toEqual({ valid: false, message: "A suggested box was sent twice." });
   });
 
   it("refuses a suggestion whose id the record does not have, or with no id", () => {

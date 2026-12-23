@@ -1,11 +1,16 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
+import { encode } from "next-auth/jwt";
 import bcrypt from "bcryptjs";
 import { ObjectId } from "mongodb";
 import { connectToDatabase } from "@/util/mongodb";
 import { normalizeEmail, needsEmailVerification } from "@/util/validators/emailVerification.mjs";
 import { toSessionUser, withoutPrivateFields } from "@/util/sessionUser";
+
+/** How long a password login lasts without "Remember me for 30 days", in seconds */
+export const SHORT_LOGIN_SECONDS = 24 * 60 * 60;
+const nowSeconds = () => Math.floor(Date.now() / 1000);
 
 export const authOptions = {
   providers: [
@@ -35,7 +40,8 @@ export const authOptions = {
         }
 
         if (await bcrypt.compare(password, user.hashedPassword)) {
-          return user;
+          // Arrives as text: signIn() sends the checkbox in a form
+          return { ...user, rememberMe: credentials.rememberMe === "true" };
         }
         return null;
       },
@@ -51,6 +57,14 @@ export const authOptions = {
   },
   session: {
     strategy: "jwt",
+  },
+  jwt: {
+    // Every page load renews the cookie for 30 days, so a short login keeps its own end
+    // in the token
+    encode: (params) => {
+      const endsAt = params.token?.loginEndsAt;
+      return encode(endsAt ? { ...params, maxAge: endsAt - nowSeconds() } : params);
+    },
   },
   secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
@@ -140,6 +154,9 @@ export const authOptions = {
       }
 
       if (user) {
+        if (account?.provider === "credentials" && !user.rememberMe) {
+          token.loginEndsAt = nowSeconds() + SHORT_LOGIN_SECONDS;
+        }
         token.user = user;
         // ObjectId doesn't survive JWT serialization; every downstream consumer
         // expects a string and wraps it back up with new ObjectId()
@@ -226,32 +243,4 @@ export const authOptions = {
   },
 };
 
-/**
- * Wraps NextAuth so "Remember me for 30 days" can change the cookie's lifetime, which
- * it fixes in its options. So they are rebuilt on the request that carries the
- * password, which is the one that issues the cookie.
- */
-export default async function auth(req, res) {
-  const isCredentialsCallback =
-    req.method === "POST" &&
-    req.query?.nextauth?.includes("callback") &&
-    req.query?.nextauth?.includes("credentials");
-
-  let customOptions = { ...authOptions };
-
-  if (isCredentialsCallback) {
-    // Arrives as a string — signIn() serializes the checkbox through the form body
-    const rememberMe = req.body?.rememberMe === "true";
-
-    // Unchecked means a day; checked falls through to NextAuth's 30-day
-    // default. Google sign-ins never reach here and always get the 30 days.
-    if (!rememberMe) {
-      customOptions.session = {
-        ...customOptions.session,
-        maxAge: 24 * 60 * 60,
-      };
-    }
-  }
-
-  return await NextAuth(req, res, customOptions);
-}
+export default NextAuth(authOptions);

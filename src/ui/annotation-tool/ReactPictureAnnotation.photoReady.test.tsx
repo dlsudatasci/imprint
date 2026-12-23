@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import ReactPictureAnnotation from "./ReactPictureAnnotation";
+import ReactPictureAnnotation, { PHOTO_COPY } from "./ReactPictureAnnotation";
 
 vi.mock("next/router", () => ({ default: { reload: vi.fn() } }));
 
@@ -79,7 +79,7 @@ function mount(onPhotoReady?: () => void) {
       />
     );
   });
-  return { photo: photo as HTMLImageElement | null, order };
+  return { photo: photo as HTMLImageElement | null, order, host };
 }
 
 describe("the tool's photo", () => {
@@ -106,5 +106,42 @@ describe("the tool's photo", () => {
     expect(() => act(() => {
       photo!.dispatchEvent(new Event("load"));
     })).not.toThrow();
+  });
+});
+
+describe("a photo that does not load", () => {
+  const button = (host: HTMLElement, name: string) =>
+    Array.from(host.querySelectorAll("button")).find((b) => b.textContent === name)!;
+
+  it("says so, and Try again loads it afresh", () => {
+    const onPhotoReady = vi.fn();
+    const { photo, host } = mount(onPhotoReady);
+    act(() => { photo!.dispatchEvent(new Event("error")); });
+    expect(host.textContent).toContain(PHOTO_COPY.failed);
+    expect(onPhotoReady).not.toHaveBeenCalled();
+
+    const made: HTMLImageElement[] = [];
+    vi.spyOn(document, "createElement").mockImplementation(((tag: string) => {
+      const el = realCreateElement(tag);
+      if (tag === "img") made.push(el as HTMLImageElement);
+      return el;
+    }) as typeof document.createElement);
+    act(() => { button(host, PHOTO_COPY.retry).click(); });
+    expect(made).toHaveLength(1);
+    expect(made[0].getAttribute("src")).toBe("/corpus-images/1.jpg");
+    expect(host.textContent).not.toContain(PHOTO_COPY.failed);
+    act(() => { made[0].dispatchEvent(new Event("load")); });
+    expect(onPhotoReady).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing while the photo is loading or has failed", async () => {
+    const send = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+    const { photo, host } = mount();
+    await act(async () => { button(host, "Next Image").click(); });
+    expect(host.textContent).toContain(PHOTO_COPY.stillLoading);
+    act(() => { photo!.dispatchEvent(new Event("error")); });
+    await act(async () => { button(host, "Next Image").click(); });
+    expect(host.textContent).toContain(PHOTO_COPY.failedFirst);
+    expect(send).not.toHaveBeenCalled();
   });
 });

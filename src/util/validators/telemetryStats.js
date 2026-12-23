@@ -3,6 +3,11 @@ export function getManilaDateString(dateObj) {
   return manilaDate.toISOString().split("T")[0];
 }
 
+/**
+ * Consecutive active days up to today, from Manila dates (YYYY-MM-DD) sorted newest
+ * first with no repeats. A streak that reached yesterday still counts, since today
+ * is not over.
+ */
 export function calculateStreak(sortedDatesDescending) {
   if (!sortedDatesDescending || sortedDatesDescending.length === 0) return 0;
 

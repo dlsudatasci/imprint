@@ -8,7 +8,7 @@ import {
   LINK_USED,
   VERIFY_LINK_MESSAGES,
 } from "@/util/validators/emailVerification.mjs";
-import { hashVerifyToken } from "@/util/verificationEmail";
+import { hashToken } from "@/util/hashToken";
 
 /**
  * POST /api/auth/verify-email { email, token } — confirms an address.
@@ -48,7 +48,7 @@ const handler = async (req, res) => {
       { projection: { emailVerifiedAt: 1, emailVerifyToken: 1, emailVerifyExpire: 1 } }
     );
 
-    const hashedToken = hashVerifyToken(token);
+    const hashedToken = hashToken(token);
     const now = new Date();
     const check = checkVerifyLink(user, hashedToken, now);
     if (!check.ok) {

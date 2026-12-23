@@ -1,8 +1,8 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "./[...nextauth]";
 import { connectToDatabase } from "@/util/mongodb";
-import { USERNAME_PATTERN } from "@/util/validation";
-import { newAccountFields } from "@/util/validators/newAccountRole";
+import { signupProblem } from "@/util/validation";
+import { newGoogleAccountFields } from "@/util/validators/newAccountRole";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
 /**
@@ -42,18 +42,8 @@ export default function handler(req, res) {
                 return res.status(400).json({ message: "Please choose a username." });
             }
 
-            if (!USERNAME_PATTERN.test(username)) {
-                return res.status(422).json({
-                    message: "Username must be 3-30 characters, using letters, numbers, dots, underscores, or hyphens.",
-                });
-            }
-
-            if (consentAgreed !== true) {
-                return res.status(422).json({ message: "You must agree to the Informed Consent Form." });
-            }
-            if (ageConfirmed !== true) {
-                return res.status(422).json({ message: "You must confirm that you are at least 18 years old." });
-            }
+            const problem = signupProblem({ username, consentAgreed, ageConfirmed });
+            if (problem) return res.status(422).json({ message: problem });
 
             const { db } = await connectToDatabase();
             // Trimmed and lowercased, as register stores it
@@ -84,26 +74,7 @@ export default function handler(req, res) {
                     ageConfirmedAt: new Date(),
                     updatedAt: new Date(),
                 },
-                $setOnInsert: {
-                    createdAt: new Date(),
-                    // Google has verified the address
-                    emailVerifiedAt: new Date(),
-                    // role "user" (contributor), or with SIGNUP_ROLE=annotator
-                    // on the server, role "annotator" and the annotator fields.
-                    // A contributor also gets isPilot true while
-                    // SIGNUP_PILOT=true (see newAccountRole). On insert only, so
-                    // an existing account keeps its role and fields.
-                    ...newAccountFields(),
-                    totalAnnotations: 0,
-                    hasCompletedTutorial: false,
-                    activities: [
-                        {
-                            activity: "Registered to Imprint",
-                            date: new Date(),
-                            tag: "register",
-                        },
-                    ],
-                }
+                $setOnInsert: newGoogleAccountFields(),
             };
 
             await db.collection("users").updateOne(

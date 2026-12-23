@@ -1,5 +1,5 @@
 import { connectToDatabase } from "@/util/mongodb";
-import crypto from "crypto";
+import { hashToken } from "@/util/hashToken";
 import { normalizeEmail } from "@/util/validators/emailVerification.mjs";
 
 /**
@@ -37,7 +37,7 @@ const handler = async (req, res) => {
             return res.status(200).json({ valid: false });
         }
 
-        const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+        const hashedToken = hashToken(token);
         const isValidToken = user.resetPasswordToken === hashedToken;
         const isTokenNotExpired = new Date(user.resetPasswordExpire) > new Date();
 

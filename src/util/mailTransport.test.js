@@ -37,7 +37,8 @@ vi.mock("@/util/mongodb", () => ({ connectToDatabase: vi.fn() }));
 
 import { connectToDatabase } from "@/util/mongodb";
 import forgotPassword from "@/pages/api/auth/forgot-password";
-import { sendVerificationEmail, hashVerifyToken } from "@/util/verificationEmail";
+import { hashToken } from "@/util/hashToken";
+import { sendVerificationEmail } from "@/util/verificationEmail";
 
 /** The message as a reader sees it: quoted-printable soft breaks and escapes undone. */
 function decoded(info) {
@@ -98,6 +99,6 @@ describe("nodemailer 10", () => {
     expect(raw).toContain("Content-Type: text/plain");
     expect(raw).toContain("Content-Type: text/html");
     expect(raw).toContain(`https://imprint.example.org/verify-email?token=${"a".repeat(64)}&email=new%40example.com`);
-    expect(hashVerifyToken("a".repeat(64))).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashToken("a".repeat(64))).toMatch(/^[0-9a-f]{64}$/);
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import { useSession } from "next-auth/react";
 import { getServerSession } from "next-auth/next";
@@ -8,7 +8,7 @@ import Link from "next/link";
 import Page from "@/ui/page";
 import { AuthCard, AuthScreen, Button } from "@/ui";
 import { AUTH_COPY } from "@/features/auth/authCopy";
-import { isRateLimited, readJson, rateLimitMessage } from "@/features/auth/authResponse";
+import { useResendVerification } from "@/features/auth/useResendVerification";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { connectToDatabase } from "@/util/mongodb";
 import { needsEmailVerification } from "@/util/validators/emailVerification.mjs";
@@ -31,7 +31,7 @@ const COPY = AUTH_COPY.checkEmail;
 export default function CheckEmail({ email = null, confirmed = false }) {
   const router = useRouter();
   const { data: session, update } = useSession();
-  const [resend, setResend] = useState({ busy: false, message: "", ok: false });
+  const { resend, sendNew } = useResendVerification(COPY.offline);
   const refreshed = useRef(false);
   const notSent = router.query.unsent === "1";
 
@@ -40,19 +40,6 @@ export default function CheckEmail({ email = null, confirmed = false }) {
     refreshed.current = true;
     update({ emailVerified: true });
   }, [confirmed, session, update]);
-
-  const sendNew = async () => {
-    setResend({ busy: true, message: "", ok: false });
-    try {
-      const r = await fetch("/api/auth/resend-verification", { method: "POST" });
-      const data = await readJson(r);
-      // A 429 is the five-minute wait (the app's message) or the request limit
-      const message = isRateLimited(r) ? rateLimitMessage(data) : data.message || COPY.offline;
-      setResend({ busy: false, message, ok: r.ok });
-    } catch {
-      setResend({ busy: false, message: COPY.offline, ok: false });
-    }
-  };
 
   return (
     <Page title="Check your inbox - Imprint" description="Confirm the email address of your Imprint account." contribute={false}>

@@ -45,13 +45,7 @@ export default function AnnotationDone({ data, total }) {
 
     async function completeSession() {
       try {
-        const res = await fetch("/api/annotationComplete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            total: total
-          }),
-        });
+        const res = await fetch("/api/annotationComplete", { method: "POST" });
 
         if (!res.ok) {
           setCommitFailed(true);
@@ -86,7 +80,7 @@ export default function AnnotationDone({ data, total }) {
       }
     }
     completeSession();
-  }, [session, total]);
+  }, []);
 
   // No `typeof window` branch here: rendering different trees on the server and
   // on the client is precisely what breaks hydration. `loading` is true on both

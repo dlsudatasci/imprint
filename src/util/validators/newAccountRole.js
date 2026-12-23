@@ -58,3 +58,20 @@ export function newAccountFields(env = process.env) {
   }
   return { role: DEFAULT_ROLE };
 }
+
+/**
+ * What a Google account starts with, for `$setOnInsert`. Either page a new
+ * Google sign-in reaches first, the username or the profile, can create the
+ * account. On insert only, so an existing account keeps its role and fields.
+ */
+export function newGoogleAccountFields(now = new Date()) {
+  return {
+    createdAt: now,
+    // Google has verified the address
+    emailVerifiedAt: now,
+    ...newAccountFields(),
+    totalAnnotations: 0,
+    hasCompletedTutorial: false,
+    activities: [{ activity: "Registered to Imprint", date: now, tag: "register" }],
+  };
+}

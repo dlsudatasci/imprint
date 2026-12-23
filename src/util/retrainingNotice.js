@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import { createMailTransport, mailFrom, siteOrigin } from "@/util/mailer";
 import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { readRetrainingProgress } from "@/util/retrainingProgress";
 
@@ -29,36 +29,25 @@ const formatCount = (n) => Number(n).toLocaleString("en-US");
 export function buildRetrainingReadyMail({
   to,
   progress,
-  baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000",
-  from = process.env.EMAIL_USER || "no-reply@imprint.com",
+  baseUrl,
+  from,
 }) {
   const cycle = progress.retrainingCyclesRun + 1;
   const target = formatCount(progress.nextRetrainingAt);
-  const origin = String(baseUrl).replace(/\/+$/, "");
   return {
-    from: `"Imprint Support" <${from}>`,
+    from: mailFrom(from),
     to,
     subject: `Imprint: retraining cycle ${cycle} is ready`,
     text: [
       `Contributors have reached ${formatCount(progress.contributorJudgments)} usable judgments, and cycle ${cycle} starts at ${target}.`,
       `They come from ${formatCount(progress.contributorAnnotations)} contributor annotations. Contributors flagged by quality control are removed later, at the cycle.`,
       `The cycle takes the first ${target} judgments by time, so it can run in the next few days without changing what goes in.`,
-      `Retraining tab: ${origin}/admin`,
+      `Retraining tab: ${siteOrigin(baseUrl)}/admin`,
     ].join("\n"),
   };
 }
 
-/** Sends with the same settings as the other emails (EMAIL_SERVICE, EMAIL_USER, EMAIL_PASS). */
-async function sendWithNodemailer(mail) {
-  const transporter = nodemailer.createTransport({
-    service: process.env.EMAIL_SERVICE || "gmail",
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
-  await transporter.sendMail(mail);
-}
+const sendMail = (mail) => createMailTransport().sendMail(mail);
 
 /**
  * Sends the email when the next cycle's target is reached and has not been
@@ -70,7 +59,7 @@ async function sendWithNodemailer(mail) {
  * @param {{ send?: (mail: object) => Promise<unknown> }} [options] `send` is
  *   passed in by tests, so no test ever sends a real email.
  */
-export async function notifyRetrainingReady(db, { send = sendWithNodemailer } = {}) {
+export async function notifyRetrainingReady(db, { send = sendMail } = {}) {
   const to = (process.env.RETRAINING_NOTIFY_EMAIL || "").trim();
   // Nothing counted or claimed, so setting it later still sends the email for
   // a target already reached

@@ -22,3 +22,13 @@ export const MAX_EMAIL_LENGTH = 254;
 // the ceiling also stops a huge string from tying up a hash round.
 export const MIN_PASSWORD_LENGTH = 6;
 export const MAX_PASSWORD_LENGTH = 200;
+
+/** What is wrong with a sign-up's username and its two agreements, as the message to show, or null. */
+export function signupProblem({ username, consentAgreed, ageConfirmed }) {
+  if (!USERNAME_PATTERN.test(username)) {
+    return "Username must be 3-30 characters, using letters, numbers, dots, underscores, or hyphens.";
+  }
+  if (consentAgreed !== true) return "You must agree to the Informed Consent Form.";
+  if (ageConfirmed !== true) return "You must confirm that you are at least 18 years old.";
+  return null;
+}

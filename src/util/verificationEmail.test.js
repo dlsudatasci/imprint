@@ -7,12 +7,12 @@ vi.mock("nodemailer", () => ({ default: { createTransport: (...args) => mockCrea
 
 import {
   VERIFY_EMAIL_COPY,
-  hashVerifyToken,
   createVerificationToken,
   verifyEmailUrl,
   buildVerificationMail,
   sendVerificationEmail,
 } from "./verificationEmail";
+import { hashToken } from "./hashToken";
 
 // The verification mail
 beforeEach(() => vi.clearAllMocks());
@@ -26,7 +26,7 @@ describe("the token", () => {
     expect(a.token).not.toBe(b.token);
     expect(a.hashedToken).toBe(crypto.createHash("sha256").update(a.token).digest("hex"));
     expect(a.hashedToken).not.toBe(a.token);
-    expect(hashVerifyToken(a.token)).toBe(a.hashedToken);
+    expect(hashToken(a.token)).toBe(a.hashedToken);
   });
 });
 

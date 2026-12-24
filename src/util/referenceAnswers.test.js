@@ -29,7 +29,8 @@ describe("saveReferenceAnswers", () => {
 
     expect(rows.find).toHaveBeenCalledWith({ userId: "u", imageID: { $in: [1] }, source: "annotator" });
     const [{ updateOne }] = Image.bulkWrite.mock.calls[0][0];
-    expect(updateOne.filter).toEqual({ imageID: 1 });
+    // Once per annotator, so a session's end can be tried again
+    expect(updateOne.filter).toEqual({ imageID: 1, "referenceGroundTruth.userId": { $ne: "u" } });
     expect(updateOne.update.$push.referenceGroundTruth).toEqual({
       userId: "u",
       source: "annotator",

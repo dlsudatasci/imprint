@@ -19,6 +19,14 @@ describe("syncCachedSession", () => {
     expect(globalThis.fetch).toHaveBeenCalledWith("/api/annotationGet", expect.objectContaining({ body: "{}" }));
   });
 
+  it("does not put back a copy cleared while the server was answering", async () => {
+    server({ isExistingSession: true, currentCount: 3, ...batch("a", "b") });
+    const asked = syncCachedSession();
+    window.localStorage.clear();
+    expect(await asked).toEqual({ active: false });
+    expect(readSessionData()).toBeNull();
+  });
+
   it("clears a saved copy of a session that ended elsewhere", async () => {
     server({ imgRecords: [] });
     expect(await syncCachedSession()).toEqual({ active: false });

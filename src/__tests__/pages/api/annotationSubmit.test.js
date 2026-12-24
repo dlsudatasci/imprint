@@ -76,7 +76,8 @@ function setupMocks({ hasSession = true, userRole = "user" } = {}) {
     findOne: vi.fn().mockResolvedValue({ role: userRole, emailVerifiedAt: new Date("2026-10-01T00:00:00Z") }),
   });
   const sessionsCol = createMockCollection({
-    findOne: vi.fn().mockResolvedValue({ userId: MOCK_USER_ID, status: "active", imageIDs: [] }),
+    findOne: vi.fn().mockResolvedValue({ _id: "session-1", userId: MOCK_USER_ID, status: "active", imageIDs: [] }),
+    findOneAndUpdate: vi.fn().mockResolvedValue({ _id: "session-1", imageIDs: [] }),
     updateOne: vi.fn().mockResolvedValue({ modifiedCount: 1 }),
   });
   const imageCol = createMockCollection({
@@ -1227,7 +1228,8 @@ describe("POST /api/annotationSubmit, a photo sent again", () => {
   it("adds the photo and reads the session as it was before, in one update", async () => {
     const { mocks } = await submit({ before: sessionBefore([7]) });
     expect(mocks.sessionsCol.findOneAndUpdate).toHaveBeenCalledWith(
-      { userId: MOCK_USER_ID, status: "active" },
+      // This session, never one started since
+      { _id: "session-1", status: "active" },
       { $addToSet: { completedImageIDs: 42 } },
       { returnDocument: "before", projection: { completedImageIDs: 1, imageIDs: 1, totalCount: 1 } }
     );
@@ -1254,9 +1256,35 @@ describe("POST /api/annotationSubmit, a photo sent again", () => {
     expect(logged).toMatchObject({ imageDurationMs: 1200, msObjectStep: 900, tourOpens: 1, msTourOpen: 6000, imageID: 42, tauThreshold: expect.any(Number), cumulativeAnnotationsToDate: 5 });
   });
 
-  it("logs IMAGE_SUBMITTED and sets no position when there is no active session by then", async () => {
-    const { mocks, logged } = await submit({ before: null });
-    expect(logged.event).toBe("IMAGE_SUBMITTED");
+  // The session was stopped or finished between the check and the save
+  async function submitAsItEnds(completedImageIDs) {
+    const mocks = setupMocks();
+    mocks.sessionsCol.findOneAndUpdate.mockResolvedValue(null);
+    mocks.sessionsCol.findOne
+      .mockResolvedValueOnce({ _id: "session-1", userId: MOCK_USER_ID, status: "active", imageIDs: [] })
+      .mockResolvedValueOnce({ _id: "session-1", completedImageIDs });
+    const res = createMockRes();
+    await handler(createMockReq({ body: { ...validBody, currentAnnotationCount: 3, telemetry } }), res);
+    return { mocks, res, logged: logTelemetryEvent.mock.calls[0]?.[0] };
+  }
+
+  it("refuses a new photo when its session ended meanwhile, and leaves no answer without a session", async () => {
+    const { mocks, res, logged } = await submitAsItEnds([7]);
+    expect(res._status).toBe(409);
+    expect(res._json.code).toBe("NO_ACTIVE_SESSION");
+    expect(mocks.annotationsCol.deleteOne).toHaveBeenCalledWith({ userId: MOCK_USER_ID, imageID: 42, status: "pending" });
+    expect(logged).toBeUndefined();
+  });
+
+  it("keeps a photo sent again as its session ended, finished like the rest", async () => {
+    const { mocks, res, logged } = await submitAsItEnds([7, 42]);
+    expect(res._status).toBe(200);
+    expect(mocks.annotationsCol.deleteOne).not.toHaveBeenCalled();
+    expect(mocks.annotationsCol.updateMany).toHaveBeenCalledWith(
+      { userId: MOCK_USER_ID, status: "pending", imageID: { $in: [42] } },
+      { $set: { status: "completed" } }
+    );
+    expect(logged.event).toBe("IMAGE_RESUBMITTED");
     expect(storedPosition(mocks)).toBeUndefined();
   });
 

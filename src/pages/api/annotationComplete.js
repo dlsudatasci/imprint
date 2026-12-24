@@ -7,6 +7,7 @@ import { completedCount, sessionTotal } from "@/util/validators/sessionPosition"
 import { shouldShowNasaTlx } from "@/util/validators/nasaTlx";
 import { takesContributorInstruments } from "@/util/validators/contributorInstruments";
 import { saveReferenceAnswers } from "@/util/referenceAnswers";
+import { countFinished, finishAnswers } from "@/util/finishAnswers";
 import { needsEmailVerification, EMAIL_NOT_VERIFIED_RESPONSE } from "@/util/validators/emailVerification.mjs";
 import { notifyRetrainingReady } from "@/util/retrainingNotice";
 
@@ -61,11 +62,11 @@ const handler = async (req, res) => {
 
             // The answers first and the session second: if the server stops in
             // between, the session is still active and finishing it again works.
+            const sentImageIDs = activeSession?.completedImageIDs || [];
+            const sessionImageIDs = activeSession?.imageIDs || [];
             if (activeSession) {
-                await db.collection("annotations").updateMany(
-                    { userId: userId, status: "pending" },
-                    { $set: { status: "completed" } }
-                );
+                await finishAnswers(db, { userId, imageIDs: sentImageIDs });
+                if (sessionImageIDs.length > 0) await saveReferenceAnswers(db, { userId, sessionImageIDs, submittedAt: date });
             }
 
             // Only the request that closes the session does the counting below
@@ -75,10 +76,10 @@ const handler = async (req, res) => {
                     { $set: { status: "completed", completedAt: date } }
                 )
                 : null;
+            // A photo sent again while the session was closing
+            if (closed?.modifiedCount) await finishAnswers(db, { userId, imageIDs: sentImageIDs });
 
-            const newTotal = await db
-                .collection("annotations")
-                .countDocuments({ userId: userId, status: "completed" });
+            const newTotal = await countFinished(db, { userId, imageIDs: sentImageIDs });
 
             const sessionNumber = await db
                 .collection("sessions")
@@ -97,9 +98,7 @@ const handler = async (req, res) => {
 
             const finishedCount = completedCount(activeSession);
 
-            const sessionImageIDs = activeSession.imageIDs || [];
             if (sessionImageIDs.length > 0) {
-                await saveReferenceAnswers(db, { userId, sessionImageIDs, submittedAt: date });
                 await db.collection("Image").updateMany(
                     { _id: { $in: sessionImageIDs } },
                     { $inc: { annotationCount: 1 } }

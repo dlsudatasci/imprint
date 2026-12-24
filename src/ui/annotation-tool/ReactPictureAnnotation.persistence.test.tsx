@@ -278,6 +278,24 @@ describe("saving unsubmitted edits", () => {
     expect(box("a-car")).toMatchObject({ isRejected: true, obstructs: false });
   });
 
+  it("never writes its answers into another session's photo, or one whose suggestions were updated", () => {
+    for (const other of [{ ...record(), imageID: "IMG-9" }, { ...record(), modelVersion: "v2" }]) {
+      const tool = mount();
+      act(() => {
+        tool.selectBoxById("a-car");
+        tool.onSetOnSidewalk(true);
+        tool.onUnselectObstruction();
+      });
+      // The page puts the account's current session in its place, then reloads
+      writeSession({ total: 1, current: 1, data: { imgRecords: [other], isAnnotator: false } });
+      const before = JSON.stringify(saved());
+      act(() => { window.dispatchEvent(new Event("pagehide")); });
+      expect(JSON.stringify(saved())).toBe(before);
+      unmount();
+      writeSession({ total: 1, current: 1, data: { imgRecords: [record()], isAnnotator: false } });
+    }
+  });
+
   it("does not save before the image's boxes are restored", () => {
     const before = JSON.stringify(saved());
     mount();

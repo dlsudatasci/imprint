@@ -11,6 +11,7 @@ import { cachedSessionCheck } from "@/util/validators/sessionSync";
  * server could not be asked, and then nothing changes.
  */
 export async function syncCachedSession() {
+  const hadCopy = readSessionData() !== null;
   let server = null;
   try {
     const { ok, data } = await askActiveSession();
@@ -19,6 +20,8 @@ export async function syncCachedSession() {
     server = null;
   }
   if (!server) return null;
+  // Finished or stopped on this page while the server was answering
+  if (hadCopy && readSessionData() === null) return { active: false };
 
   const decision = cachedSessionCheck(readSessionData(), server);
   if (decision === "clear") {

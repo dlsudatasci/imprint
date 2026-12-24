@@ -4,6 +4,7 @@ import { authOptions } from "./auth/[...nextauth]";
 import { logTelemetryEvent } from "@/util/telemetryLogger";
 import { ObjectId } from "mongodb";
 import { saveReferenceAnswers } from "@/util/referenceAnswers";
+import { countFinished, finishAnswers } from "@/util/finishAnswers";
 import { notifyRetrainingReady } from "@/util/retrainingNotice";
 
 /**
@@ -31,53 +32,40 @@ const handler = async (req, res) => {
             });
 
             if (activeSession) {
-                const completedImages = activeSession.completedImageIDs || [];
-                const completedCount = completedImages.length;
+                const sessionImageIDs = activeSession.imageIDs || [];
                 const annotations = db.collection("annotations");
 
-                // The answers first and the session last: if the server stops in between,
+                // The answers first and the session after: if the server stops in between,
                 // the session is still active and stopping it again works.
-                if (completedCount > 0) {
-                    await annotations.updateMany(
-                        { userId: userId, status: "pending", imageID: { $in: completedImages } },
-                        { $set: { status: "completed" } }
-                    );
-                }
+                const sentImageIDs = activeSession.completedImageIDs || [];
+                await finishAnswers(db, { userId, imageIDs: sentImageIDs });
+                if (sentImageIDs.length > 0) await saveReferenceAnswers(db, { userId, sessionImageIDs, sentImageIDs });
 
-                // What is still pending in this session was not counted as sent
-                const sessionImages = await db
-                    .collection("Image")
-                    .find({ _id: { $in: activeSession.imageIDs || [] } }, { projection: { _id: 0, imageID: 1 } })
-                    .toArray();
-                await annotations.deleteMany({
-                    userId: userId,
-                    status: "pending",
-                    imageID: { $in: sessionImages.map((image) => image.imageID) },
-                });
-
-                // Only the request that closes the session does the counting below
-                const closed = await db.collection("sessions").updateOne(
+                // Only the request that closes the session does the counting below. The
+                // closed session also lists a photo sent since it was read.
+                const closed = await db.collection("sessions").findOneAndUpdate(
                     { _id: activeSession._id, status: "active" },
-                    { $set: { status: "abandoned", abandonedAt: new Date() } }
+                    { $set: { status: "abandoned", abandonedAt: new Date() } },
+                    { returnDocument: "after" }
                 );
-                if (!closed.modifiedCount) {
+                if (!closed) {
                     return res.status(404).json({ message: "No active session found to abandon." });
                 }
+                const completedImages = closed.completedImageIDs || [];
+                const completedCount = completedImages.length;
+                await finishAnswers(db, { userId, imageIDs: completedImages });
+                if (completedCount > sentImageIDs.length) {
+                    await saveReferenceAnswers(db, { userId, sessionImageIDs, sentImageIDs: completedImages });
+                }
 
                 if (completedCount > 0) {
-                    await saveReferenceAnswers(db, {
-                        userId,
-                        sessionImageIDs: activeSession.imageIDs || [],
-                        sentImageIDs: completedImages,
-                    });
-
                     await db.collection("Image").updateMany(
                         { imageID: { $in: completedImages } },
                         { $inc: { annotationCount: 1 } }
                     );
 
                     // Recounted, so a second try cannot leave it wrong
-                    const newTotal = await annotations.countDocuments({ userId: userId, status: "completed" });
+                    const newTotal = await countFinished(db, { userId, imageIDs: completedImages });
                     await db.collection("users").updateOne(
                         { _id: new ObjectId(userId) },
                         {
@@ -94,6 +82,23 @@ const handler = async (req, res) => {
                             },
                         }
                     );
+                }
+
+                // Any other photo still pending in this session was not counted as sent. Only
+                // once it is closed, or a photo being sent could be deleted. If this
+                // fails, the row stays pending and is counted nowhere.
+                try {
+                    const sessionImages = await db
+                        .collection("Image")
+                        .find({ _id: { $in: sessionImageIDs } }, { projection: { _id: 0, imageID: 1 } })
+                        .toArray();
+                    await annotations.deleteMany({
+                        userId: userId,
+                        status: "pending",
+                        imageID: { $in: sessionImages.map((image) => image.imageID), $nin: completedImages },
+                    });
+                } catch (cleanupError) {
+                    console.error("Failed to delete a stopped session's leftovers:", cleanupError);
                 }
 
                 await logTelemetryEvent({

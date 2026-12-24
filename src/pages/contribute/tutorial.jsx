@@ -2,7 +2,9 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useSession } from "next-auth/react";
 import Router from "next/router";
 
+import { loginPathFor } from "@/util/loginReturn.mjs";
 import Page from "@/ui/page";
+import { Button, Container, H1 } from "@/ui";
 import AnnotateForm from "@/features/annotate/form";
 import TUTORIAL_IMAGES from "@/data/tutorialImages";
 import { clearSession, writeSession, writeTutorialFlag, readSessionData, readCurrentCount, hasCachedSession, readTutorialFlag, readReachedCount, writeReachedCount } from "@/util/sessionCache";
@@ -27,6 +29,13 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { isAnnotatorUser } from "@/util/userRole";
 import { tutorialImageCount, FINISH_TUTORIAL_LABEL } from "@/util/tutorialVersion";
+
+/** When the finished tutorial could not be saved. No em dashes and no semicolons (tested). */
+export const TUTORIAL_FINISH_COPY = Object.freeze({
+  title: "Almost done",
+  failed: "You finished the tutorial, but it could not be saved. Check your connection and try again.",
+  retry: "Try again",
+});
 
 // How long "Tap ? to see the tour again." stays up
 const TOUR_HINT_MS = 4000;
@@ -148,6 +157,8 @@ export default function TutorialPage({ isAnnotator = false }) {
   const [practicePulse, setPracticePulse] = useState(0);
   const practiceTimerRef = useRef(null);
   const practiceOn = practiceStep !== null;
+  // The practice's dark layer would cover the photo's Try again button
+  const [photoFailed, setPhotoFailed] = useState(false);
   useEffect(() => () => clearTimeout(practiceTimerRef.current), []);
 
   const onPracticeEvent = useCallback((event) => {
@@ -309,6 +320,34 @@ export default function TutorialPage({ isAnnotator = false }) {
     };
   }, []);
 
+  // Saves that the tutorial is done, then leaves for the dashboard. The practice copy
+  // is kept until then, so a failed save can be tried again.
+  const [finishFailed, setFinishFailed] = useState(false);
+  const finishTutorial = useCallback(async () => {
+    setFinishFailed(false);
+    try {
+      const res = await window.fetch("/api/user/completeTutorial", { method: "POST" });
+      if (res.status === 401) {
+        window.location.assign(loginPathFor("/contribute/tutorial"));
+        return;
+      }
+      if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    } catch (error) {
+      console.error("Failed to save the finished tutorial:", error);
+      setFinishFailed(true);
+      return;
+    }
+    try {
+      await update({ tutorialCompleted: true });
+    } catch (error) {
+      // Only the login's copy: the dashboard reads the database
+      console.error("Failed to refresh the login:", error);
+    }
+    clearSession();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose
+    window.location.href = "/contribute";
+  }, [update]);
+
   // Main data loading effect
   useEffect(() => {
     if (status !== "authenticated") return;
@@ -360,16 +399,7 @@ export default function TutorialPage({ isAnnotator = false }) {
     const handleState = async () => {
       if (currentCount > imageCount) {
         completingRef.current = true;
-        try {
-          await window.fetch("/api/user/completeTutorial", { method: "POST" });
-          await update({ tutorialCompleted: true });
-        } catch (error) {
-          console.error("Failed to update tutorial completion status:", error);
-        }
-
-        clearSession();
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose
-        window.location.href = "/contribute";
+        finishTutorial();
         return;
       }
 
@@ -385,12 +415,23 @@ export default function TutorialPage({ isAnnotator = false }) {
     };
 
     handleState();
-  }, [status, update, imageCount]);
+  }, [status, finishTutorial, imageCount]);
 
   // No `typeof window` branch here: rendering different trees on the server and
   // on the client is precisely what breaks hydration. `loading` is true on both
   // for the first render, so gating on it alone is consistent.
   if (loading || layout === null) return <Page title="Tutorial - Imprint Contribute" contribute><ContentSkeleton /></Page>;
+  if (finishFailed) {
+    return (
+      <Page title="Tutorial - Imprint Contribute" contribute>
+        <Container as="section" width="reading" className="py-24 text-center">
+          <H1 className="mb-4">{TUTORIAL_FINISH_COPY.title}</H1>
+          <p role="alert" className="mb-8 text-lg text-muted">{TUTORIAL_FINISH_COPY.failed}</p>
+          <Button onClick={finishTutorial}>{TUTORIAL_FINISH_COPY.retry}</Button>
+        </Container>
+      </Page>
+    );
+  }
   if (!current || !data) return <Page title="Loading Tutorial..." contribute><ContentSkeleton /></Page>;
 
   dataRef.current = data;
@@ -437,12 +478,13 @@ export default function TutorialPage({ isAnnotator = false }) {
         onShowTour={practice ? undefined : practiceButton ? redoPractice : showTour}
         tourButton={practiceButton ? { label: PRACTICE_COPY.redoButton, title: PRACTICE_COPY.redoTitle } : null}
         onFocusChange={setFullScreen}
+        onPhotoFailed={setPhotoFailed}
         onPracticeEvent={practice ? onPracticeEvent : undefined}
         practiceLock={practice ? practice.lock : null}
         practiceHighlight={practice?.targets.highlight ? { ...practice.targets.highlight, pulse: practicePulse } : null}
       />}
 
-      {practice && domReady && !redoing && (
+      {practice && domReady && !redoing && !photoFailed && (
         <PracticeGuide
           step={practiceStep + 1}
           total={PRACTICE_STEP_COUNT}

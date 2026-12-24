@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { Container } from "@/ui";
-import { cityStatsItems, obstructionLabel } from "./cityStatsItems";
+import { cityStatsItems, obstructionLabel, STATS_FAILED } from "./cityStatsItems";
 
 /**
  * The figures under the landing page's map. `selectedCity` is a display name, or
@@ -37,9 +37,15 @@ export default function CityStats({ selectedCity, onFirstLoad }) {
     let stale = false;
 
     fetch(url)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        return res.json();
+      })
       .then((data) => { if (!stale) setStats(data); })
-      .catch((err) => console.error("Failed to fetch public stats:", err))
+      .catch((err) => {
+        console.error("Failed to fetch public stats:", err);
+        if (!stale) setStats(null);
+      })
       .finally(() => {
         if (stale) return;
         setLoading(false);
@@ -100,6 +106,7 @@ export default function CityStats({ selectedCity, onFirstLoad }) {
               </div>
             ))}
       </div>
+      {!loading && !stats && <p role="status" className="-mt-10 mb-10 text-muted">{STATS_FAILED}</p>}
 
       {/* Common Obstructions */}
       {!loading && stats?.commonObstructions?.length > 0 && (

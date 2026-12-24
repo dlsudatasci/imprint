@@ -1,8 +1,9 @@
 /**
- * The pages an email can lead to, which sign-in then returns to. Anything else in
+ * The pages sign-in returns to: those an email can lead to, and the annotation page,
+ * where a login can end partway. Anything else in
  * `next` is ignored, so the address can never send someone to another site.
  */
-export const RETURN_PATHS = Object.freeze(["/contribute/exit-survey", "/contribute/leaderboard"]);
+export const RETURN_PATHS = Object.freeze(["/contribute/exit-survey", "/contribute/leaderboard", "/contribute/annotate"]);
 
 /** Where a signed-out visitor to `pathname` is sent to sign in. */
 export function loginPathFor(pathname) {

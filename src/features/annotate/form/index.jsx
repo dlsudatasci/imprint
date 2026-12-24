@@ -10,6 +10,7 @@ import { useAnnotateLayout, TOUCH_DEVICE_QUERY } from "@/hooks/useAnnotateLayout
 import { useIsPhone } from "@/hooks/useIsPhone";
 import { useHideSiteChrome } from "@/features/layout/siteChrome";
 import { requiresSidewalkMask } from "@/util/validators/sidewalkMask";
+import { stopSession, pauseSession } from "@/util/sessionRequests";
 import { prefetchImages, upcomingImageUrls } from "@/features/annotate/imagePrefetch";
 
 // A phone held sideways. Tablets are taller than 500 px and are not affected.
@@ -74,6 +75,8 @@ export default function AnnotateForm({
   onPracticeEvent,
   practiceLock,
   practiceHighlight,
+  // Told when the photo could not be loaded, and when that is over
+  onPhotoFailed,
   // The tutorial's last photo: "Finish Tutorial" on its button. Sessions keep "Finish Session".
   finishLabel,
   // A contributor's session: the tour's opens and time on this photo, for its telemetry
@@ -85,6 +88,9 @@ export default function AnnotateForm({
   const loading = status === "loading";
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const [showPauseModal, setShowPauseModal] = useState(false);
+  // Leaving through Pause or Stop: waiting for the server, and why it failed
+  const [leaving, setLeaving] = useState(false);
+  const [leaveError, setLeaveError] = useState(null);
   // The tool saving the photo: the ? button does nothing meanwhile, nor while
   // Pause or Stop asks
   const [saving, setSaving] = useState(false);
@@ -275,6 +281,29 @@ export default function AnnotateForm({
   if (loading) return null;
   if (layout === null) return <ContentSkeleton />;
 
+  const closeDialogs = () => {
+    // Too late to cancel once the request is sent
+    if (leaving) return;
+    setShowPauseModal(false);
+    setShowAbandonModal(false);
+    setLeaveError(null);
+  };
+  /** Runs a request, then leaves for the dashboard, or says why it failed. */
+  const leave = async (request, { clear = false } = {}) => {
+    setLeaving(true);
+    setLeaveError(null);
+    const problem = await request();
+    setLeaving(false);
+    if (problem) {
+      setLeaveError(problem);
+      return;
+    }
+    // Pause keeps the saved copy, so Resume restores this image's unsent answers
+    if (clear) clearSession();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose: the waiting edit is saved on pagehide
+    window.location.href = "/contribute";
+  };
+
   const dialogs = (
     <>
       <ConfirmDialog
@@ -282,22 +311,10 @@ export default function AnnotateForm({
         title="Pause Session?"
         description="Your submitted images are saved, and so is your work on this image on this device. Resume from the dashboard to pick up where you left off."
         confirmLabel="Pause & Exit"
-        onCancel={() => setShowPauseModal(false)}
-        onConfirm={async () => {
-          try {
-            await fetch("/api/updateSessionCount", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ currentAnnotationCount: current }),
-            });
-            // The session cache is kept, so Resume restores this image's unsent
-            // answers.
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose: the waiting edit is saved on pagehide
-            window.location.href = "/contribute";
-          } catch (e) {
-            console.error(e);
-          }
-        }}
+        error={leaveError}
+        confirmDisabled={leaving}
+        onCancel={closeDialogs}
+        onConfirm={() => leave(() => pauseSession(current))}
       />
 
       <ConfirmDialog
@@ -309,19 +326,10 @@ export default function AnnotateForm({
         }
         confirmLabel={isTutorial ? "Yes, Stop Tutorial" : "Yes, Stop Session"}
         destructive
-        onCancel={() => setShowAbandonModal(false)}
-        onConfirm={async () => {
-          try {
-            if (!isTutorial) {
-              await fetch("/api/annotationAbandon", { method: "POST" });
-            }
-            clearSession();
-            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load on purpose
-            window.location.href = "/contribute";
-          } catch (e) {
-            console.error(e);
-          }
-        }}
+        error={leaveError}
+        confirmDisabled={leaving}
+        onCancel={closeDialogs}
+        onConfirm={() => leave(() => (isTutorial ? null : stopSession()), { clear: true })}
       />
     </>
   );
@@ -353,6 +361,7 @@ export default function AnnotateForm({
       onEnterFocus={canFocus ? enterFocus : undefined}
       onExitFocus={exitFocus}
       onPhotoReady={onPhotoReady}
+      onPhotoFailed={onPhotoFailed}
       onPracticeEvent={onPracticeEvent}
       practiceLock={practiceLock}
       practiceHighlight={practiceHighlight}

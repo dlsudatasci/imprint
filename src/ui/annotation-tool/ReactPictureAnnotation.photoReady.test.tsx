@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 /** Mounts the tool and gives back the photo's <img> and the order its fields were set in */
-function mount(onPhotoReady?: () => void) {
+function mount(onPhotoReady?: () => void, onPhotoFailed?: (failed: boolean) => void) {
   const order: string[] = [];
   let photo: HTMLImageElement | null = null;
   vi.spyOn(document, "createElement").mockImplementation(((tag: string, options?: ElementCreationOptions) => {
@@ -76,6 +76,7 @@ function mount(onPhotoReady?: () => void) {
         totalAnnotationCount={3}
         username="test"
         onPhotoReady={onPhotoReady}
+        onPhotoFailed={onPhotoFailed}
       />
     );
   });
@@ -115,8 +116,10 @@ describe("a photo that does not load", () => {
 
   it("says so, and Try again loads it afresh", () => {
     const onPhotoReady = vi.fn();
-    const { photo, host } = mount(onPhotoReady);
+    const onPhotoFailed = vi.fn();
+    const { photo, host } = mount(onPhotoReady, onPhotoFailed);
     act(() => { photo!.dispatchEvent(new Event("error")); });
+    expect(onPhotoFailed).toHaveBeenLastCalledWith(true);
     expect(host.textContent).toContain(PHOTO_COPY.failed);
     expect(onPhotoReady).not.toHaveBeenCalled();
 
@@ -130,6 +133,7 @@ describe("a photo that does not load", () => {
     expect(made).toHaveLength(1);
     expect(made[0].getAttribute("src")).toBe("/corpus-images/1.jpg");
     expect(host.textContent).not.toContain(PHOTO_COPY.failed);
+    expect(onPhotoFailed).toHaveBeenLastCalledWith(false);
     act(() => { made[0].dispatchEvent(new Event("load")); });
     expect(onPhotoReady).toHaveBeenCalledTimes(1);
   });

@@ -3,6 +3,7 @@ import './_app/globals.scss';
 import "@/ui/annotation-tool/Toolstyles.css";
 import { SessionProvider } from 'next-auth/react';
 import Head from 'next/head';
+import ErrorBoundary from '@/features/error/ErrorBoundary';
 
 // Body and UI face. Variable weight 200-800.
 const jakarta = Plus_Jakarta_Sans({
@@ -25,7 +26,7 @@ const ysabeau = Ysabeau({
  * the server render signed in from the first paint. The <main> here is the only
  * one, and dialogs find it by query to render into.
  */
-export default function App({ Component, pageProps: { session, ...pageProps } }) {
+export default function App({ Component, router, pageProps: { session, ...pageProps } }) {
   return (
     <SessionProvider session={session}>
       {/* One viewport tag for every page. viewport-fit=cover lets the
@@ -35,7 +36,10 @@ export default function App({ Component, pageProps: { session, ...pageProps } })
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" key="viewport" />
       </Head>
       <main className={`${jakarta.variable} ${ysabeau.variable} font-sans min-h-screen flex flex-col`}>
-        <Component {...pageProps} />
+        {/* A new page starts afresh, so one that broke does not hide the next */}
+        <ErrorBoundary key={router.pathname}>
+          <Component {...pageProps} />
+        </ErrorBoundary>
       </main>
     </SessionProvider>
   );

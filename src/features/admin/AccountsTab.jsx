@@ -5,6 +5,7 @@
  */
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, Badge, Skeleton, Button, Input, ConfirmDialog, cn } from "@/ui";
+import { LoadError } from "./adminData";
 import { deletionSummary, roleChangeCopy, deleteCopy } from "./accountDialogs";
 
 async function postAccount(body) {
@@ -118,11 +119,7 @@ export default function AccountsTab() {
   };
 
   if (loadError) {
-    return (
-      <Card padding="md">
-        <p className="text-sm text-danger font-medium" role="alert">Could not load accounts: {loadError}</p>
-      </Card>
-    );
+    return <LoadError message={loadError} onRetry={load} />;
   }
 
   if (!accounts) {

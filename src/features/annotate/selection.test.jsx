@@ -6,12 +6,13 @@ import { readSessionData, readTotalCount, readCurrentCount } from "@/util/sessio
 
 const reload = vi.fn();
 const replace = vi.fn();
-vi.mock("next/router", () => ({ useRouter: () => ({ reload, replace }) }));
+const push = vi.fn();
+vi.mock("next/router", () => ({ useRouter: () => ({ reload, replace, push }) }));
 vi.mock("next/link", () => ({ default: ({ children }) => children }));
 const prefetch = vi.hoisted(() => vi.fn());
 vi.mock("./imagePrefetch", () => ({ prefetchImages: prefetch }));
 
-import AnnotationSessionSelection from "./selection";
+import AnnotationSessionSelection, { STORAGE_FAILED } from "./selection";
 
 /**
  * Starting a session: the length recorded is the images the server served,
@@ -122,6 +123,41 @@ describe("starting a session with onStarted", () => {
     await start(10, { onStarted });
     expect(onStarted).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain("All images annotated");
+  });
+});
+
+describe("starting a session that cannot go on", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("says when the browser cannot keep the photos, and keeps no half-saved copy", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const alert = vi.spyOn(window, "alert").mockImplementation(() => {});
+    const setItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (key, value) {
+      if (key === "annotationSetData") throw new DOMException("full", "QuotaExceededError");
+      setItem.call(this, key, value);
+    });
+    serve(10);
+    const onStarted = vi.fn();
+    await start(10, { onStarted });
+    expect(alert).toHaveBeenCalledWith(STORAGE_FAILED);
+    expect(STORAGE_FAILED).not.toMatch(/[—;]/);
+    expect(onStarted).not.toHaveBeenCalled();
+    expect(readTotalCount()).toBeNull();
+  });
+
+  it("goes to log in when the login ended", async () => {
+    globalThis.fetch = vi.fn(async (_url, init) => (JSON.parse(init.body).annotationTotalCount
+      ? { ok: false, status: 401, json: async () => ({}) }
+      : { ok: true, json: async () => ({ imgRecords: [], sessionSizes: [10, 25, 50], isAnnotator: true }) }));
+    const real = Object.getOwnPropertyDescriptor(window, "location");
+    const assign = vi.fn();
+    Object.defineProperty(window, "location", { configurable: true, value: { assign } });
+    await start(10);
+    Object.defineProperty(window, "location", real);
+    // Never a move within the app: the login page would send them straight back
+    expect(assign).toHaveBeenCalledWith("/login?next=%2Fcontribute%2Fannotate");
+    expect(push).not.toHaveBeenCalled();
   });
 });
 

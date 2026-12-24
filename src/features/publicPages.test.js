@@ -8,6 +8,9 @@ import { FOOTER_COPY, STUDY_LINKS } from "./footerMain/footerCopy";
 import { NAV_COPY, PUBLIC_LINKS } from "./navbarMain/navCopy";
 import { AUTH_COPY } from "./auth/authCopy";
 import { NOT_FOUND_COPY } from "./notFound/notFoundCopy";
+import { ERROR_COPY } from "./error/errorCopy";
+import { SESSION_REQUEST_COPY } from "@/util/sessionRequests";
+import { STATS_FAILED } from "./home/cityStatsItems";
 import { SESSION_PICKER_COPY } from "./annotate/SessionSizeOptions";
 import { PROFILE_QUESTIONS } from "./profile/profileFields";
 import { DEMOGRAPHIC_FIELDS } from "@/util/validators/completeProfile";
@@ -27,7 +30,7 @@ function strings(value) {
 }
 
 const ALL_COPY = {
-  HERO_COPY, ABOUT_COPY, PRIVACY_COPY, GUIDE_COPY, FOOTER_COPY, NAV_COPY, AUTH_COPY, NOT_FOUND_COPY, SESSION_PICKER_COPY,
+  HERO_COPY, ABOUT_COPY, PRIVACY_COPY, GUIDE_COPY, FOOTER_COPY, NAV_COPY, AUTH_COPY, NOT_FOUND_COPY, ERROR_COPY, SESSION_REQUEST_COPY, STATS_FAILED, SESSION_PICKER_COPY,
   SEVERITY_SCALE, SCENE_QUESTIONS, CATEGORY_GROUPS, STUDY_LINKS, PUBLIC_LINKS,
 };
 

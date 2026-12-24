@@ -39,7 +39,7 @@ export default function SessionSizeOptions({ options, selected, onSelect, disabl
               {option.label}
             </span>
             {option.time && (
-              <span className={`text-sm font-semibold mt-2 transition-colors duration-300 ${isSelected ? "text-primary/70" : "text-subtle"}`}>
+              <span className={`text-sm font-semibold mt-2 transition-colors duration-300 ${isSelected ? "text-primary" : "text-muted"}`}>
                 {option.time}
               </span>
             )}

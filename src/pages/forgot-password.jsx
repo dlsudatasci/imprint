@@ -96,7 +96,7 @@ export default function ForgotPassword() {
                         />
 
                         {message && (
-                            <p role="status" className="text-sm mb-4 text-success font-medium p-3 bg-success-soft rounded-control text-center border border-success-border">
+                            <p role="status" className="text-sm mb-4 text-success-strong font-medium p-3 bg-success-soft rounded-control text-center border border-success-border">
                                 {message}
                             </p>
                         )}

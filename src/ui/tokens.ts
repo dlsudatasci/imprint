@@ -21,9 +21,11 @@ export const tokens = {
     line: '#e5e7eb',
     lineCard: '#f3f4f6',
 
-    danger: '#dc2626',
+    danger: '#c81e1e',
     success: '#16a34a',
+    successStrong: '#15803d',
     warning: '#d97706',
+    warningStrong: '#b45309',
   },
   radius: {
     control: '0.75rem',

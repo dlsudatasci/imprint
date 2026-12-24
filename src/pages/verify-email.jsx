@@ -79,7 +79,7 @@ export default function VerifyEmail() {
 
           {done && (
             <div className="w-full text-center space-y-4 py-2">
-              <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success border border-success-border">
+              <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success-strong border border-success-border">
                 {result.phase === "confirmed" ? COPY.confirmed : result.message}
               </p>
               <Link href={status === "authenticated" ? "/contribute" : "/login"} tabIndex={-1} className="flex pt-2">
@@ -98,8 +98,8 @@ export default function VerifyEmail() {
                   role="status"
                   className={
                     resend.ok
-                      ? "text-sm font-medium p-3 bg-success-soft rounded-control text-success border border-success-border"
-                      : "text-sm font-medium p-3 bg-warning-soft rounded-control text-warning border border-warning-border"
+                      ? "text-sm font-medium p-3 bg-success-soft rounded-control text-success-strong border border-success-border"
+                      : "text-sm font-medium p-3 bg-warning-soft rounded-control text-warning-strong border border-warning-border"
                   }
                 >
                   {resend.message}

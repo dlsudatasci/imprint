@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Badge, Button, Checkbox, CloseIcon, Container, IconButton, Skeleton } from "@/ui";
+import { Badge, Button, Checkbox, CloseIcon, Container, Dialog, IconButton, Skeleton } from "@/ui";
 import { LEADERBOARD_COPY as COPY } from "./leaderboardCopy";
 
 /**
@@ -10,50 +9,24 @@ import { LEADERBOARD_COPY as COPY } from "./leaderboardCopy";
  * button is its close.
  */
 function NameQuestion({ busy, onChoose, onClose }) {
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
-    };
-  }, [onClose]);
-
-  if (typeof document === "undefined") return null;
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm font-sans antialiased"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="leaderboard-question-title"
-        onClick={(e) => e.stopPropagation()}
-        className="relative bg-surface rounded-modal p-6 sm:p-8 max-w-md w-full shadow-2xl border border-line-card text-left"
-      >
-        <IconButton aria-label={COPY.question.close} size="sm" className="absolute right-4 top-4" onClick={onClose}>
-          <CloseIcon />
-        </IconButton>
-        <h2 id="leaderboard-question-title" className="pr-10 font-display text-2xl font-bold text-ink mb-3">
-          {COPY.question.title}
-        </h2>
-        <p className="text-muted mb-8 leading-relaxed font-medium">{COPY.question.description}</p>
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button variant="neutral" size="sm" disabled={busy} onClick={() => onChoose(false)}>
-            {COPY.question.hide}
-          </Button>
-          <Button size="sm" disabled={busy} onClick={() => onChoose(true)}>
-            {COPY.question.show}
-          </Button>
-        </div>
+  return (
+    <Dialog aria-labelledby="leaderboard-question-title" onClose={onClose} className="relative p-6 sm:p-8 max-w-md">
+      <IconButton aria-label={COPY.question.close} size="sm" className="absolute right-4 top-4" onClick={onClose}>
+        <CloseIcon />
+      </IconButton>
+      <h2 id="leaderboard-question-title" className="pr-10 font-display text-2xl font-bold text-ink mb-3">
+        {COPY.question.title}
+      </h2>
+      <p className="text-muted mb-8 leading-relaxed font-medium">{COPY.question.description}</p>
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Button variant="neutral" size="sm" disabled={busy} onClick={() => onChoose(false)}>
+          {COPY.question.hide}
+        </Button>
+        <Button size="sm" disabled={busy} onClick={() => onChoose(true)}>
+          {COPY.question.show}
+        </Button>
       </div>
-    </div>,
-    document.querySelector("main") || document.body,
+    </Dialog>
   );
 }
 
@@ -69,7 +42,7 @@ function Row({ row, as: Tag = "li" }) {
         <span className="min-w-0 break-words font-semibold text-ink">{row.name}</span>
         {row.isYou && <Badge tone="info">{COPY.you}</Badge>}
       </span>
-      <span className="shrink-0 text-sm font-semibold text-muted tabular-nums">{COPY.photos(row.photos)}</span>
+      <span className={`shrink-0 text-sm font-semibold tabular-nums ${row.isYou ? "text-body" : "text-muted"}`}>{COPY.photos(row.photos)}</span>
     </Tag>
   );
 }

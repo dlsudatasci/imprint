@@ -45,17 +45,17 @@ export default function UnsubscribeView({ valid, u = null, t = null }) {
           {!valid && <p className="text-sm text-body leading-relaxed text-center">{COPY.invalid}</p>}
 
           {valid && phase === "off" && (
-            <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success border border-success-border text-center">
+            <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success-strong border border-success-border text-center">
               {COPY.done}
             </p>
           )}
           {valid && phase === "on" && (
-            <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success border border-success-border text-center">
+            <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success-strong border border-success-border text-center">
               {COPY.on}
             </p>
           )}
           {error && (
-            <p role="alert" className="text-sm font-medium p-3 bg-warning-soft rounded-control text-warning border border-warning-border text-center">
+            <p role="alert" className="text-sm font-medium p-3 bg-warning-soft rounded-control text-warning-strong border border-warning-border text-center">
               {error}
             </p>
           )}

@@ -21,19 +21,19 @@ export default function TauCard({ tau }) {
         {tau.isDefault ? <Badge tone="warning">Default</Badge> : <Badge tone="success">Set</Badge>}
       </div>
       {tau.isDefault ? (
-        <p className="text-xs text-subtle mt-2">
+        <p className="text-xs text-muted mt-2">
           No threshold is stored, so suggestions at or above {tau.value} are shown. Set the one chosen on the validation set with{" "}
-          <code className="text-xs bg-line rounded px-1 py-0.5">scripts/set-tau.mjs</code>.
+          <code className="text-xs text-ink bg-line rounded px-1 py-0.5">scripts/set-tau.mjs</code>.
         </p>
       ) : (
         <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-          <dt className="text-subtle">Detector</dt>
+          <dt className="text-muted">Detector</dt>
           <dd className="text-body font-medium" data-testid="tau-model">{tau.modelVersion ?? "-"}</dd>
-          <dt className="text-subtle">Chosen</dt>
+          <dt className="text-muted">Chosen</dt>
           <dd className="text-body">{chosen ?? "-"}</dd>
-          <dt className="text-subtle">Validation precision</dt>
+          <dt className="text-muted">Validation precision</dt>
           <dd className="text-body">{twoPlaces(tau.validationPrecision)}</dd>
-          <dt className="text-subtle">Validation recall</dt>
+          <dt className="text-muted">Validation recall</dt>
           <dd className="text-body">{twoPlaces(tau.validationRecall)}</dd>
         </dl>
       )}

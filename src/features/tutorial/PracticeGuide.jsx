@@ -301,7 +301,7 @@ export default function PracticeGuide({ step, total, line, fallbackLine, note = 
         style={{ visibility: placed ? "visible" : "hidden" }}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-subtle">{PRACTICE_COPY.counter(step, total)}</span>
+          <span className="text-xs font-semibold text-muted">{PRACTICE_COPY.counter(step, total)}</span>
           {done && !reducedMotion && (
             <span data-practice-done className="inline-flex items-center text-primary" role="img" aria-label={PRACTICE_COPY.stepDone}>
               <CheckIcon size={18} />

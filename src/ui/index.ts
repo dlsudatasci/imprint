@@ -29,6 +29,9 @@ export type { CardProps, CardElevation, CardPadding } from './Card';
 export { default as AuthCard, AuthScreen } from './AuthCard';
 export type { AuthCardProps } from './AuthCard';
 
+export { default as Dialog } from './Dialog';
+export type { DialogProps } from './Dialog';
+
 export { default as ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps } from './ConfirmDialog';
 

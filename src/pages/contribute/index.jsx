@@ -265,7 +265,7 @@ export default function ContributePage({ session, liveUser = null, accountGone =
           {needsEmail && (
             <p
               role="status"
-              className="mt-8 text-sm font-medium rounded-control border px-4 py-3 bg-warning-soft text-warning border-warning-border"
+              className="mt-8 text-sm font-medium rounded-control border px-4 py-3 bg-warning-soft text-warning-strong border-warning-border"
             >
               {COPY.emailNotice}{" "}
               <Link href="/check-email" className="underline font-semibold">

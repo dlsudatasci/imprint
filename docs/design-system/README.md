@@ -16,12 +16,12 @@ If a screen needs a look that isn't here, add it to `src/ui` instead of styling 
 | `primary-50`, `primary-100` | `#f0f4fa`, `#e0e9f5` | tinted backgrounds |
 | `ink` | `#111827` | headings and main text |
 | `body` | `#4b5563` | running text |
-| `muted` | `#6b7280` | labels and captions |
-| `subtle` | `#9ca3af` | placeholders and disabled text |
+| `muted` | `#6b7280` | labels, captions and placeholders |
+| `subtle` | `#9ca3af` | decoration, and text on the dark footer. Too faint for text on a light background |
 | `surface`, `surface-subtle` | `#ffffff`, `#f9fafb` | cards, and wells inside them |
 | `ground` | `#f8f7f9` | the page background |
 | `line`, `line-card` | `#e5e7eb`, `#f3f4f6` | borders |
-| `danger`, `success`, `warning`, `info` | red, green, amber, blue | messages and statuses, each with a `soft` and a `border` shade |
+| `danger`, `success`, `warning`, `info` | red, green, amber, blue | messages and statuses, each with a `soft` and a `border` shade. Green and amber text uses the `strong` shade |
 
 Never write a hex colour in a class name. ESLint warns about it.
 

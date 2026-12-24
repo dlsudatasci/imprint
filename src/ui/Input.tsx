@@ -42,7 +42,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-describedby={error || hint ? msgId : undefined}
           className={cn(
             'block w-full p-3 font-medium',
-            'bg-surface-subtle text-ink placeholder-subtle',
+            'bg-surface-subtle text-ink placeholder-muted',
             'rounded-control border outline-none',
             'transition-all duration-300 ease-in-out',
             trailing && 'pr-12',

@@ -138,7 +138,7 @@ function Chip({ item, tone, actions }: { item: TrayItem; tone: Tone; actions: Ch
             e.stopPropagation();
             onToggleHidden(item.id);
           }}
-          className={cn("grid place-items-center pl-0.5 pr-2 [@media(pointer:coarse)]:px-2.5 rounded-control text-subtle hover:text-ink transition-colors", FOCUS)}
+          className={cn("grid place-items-center pl-0.5 pr-2 [@media(pointer:coarse)]:px-2.5 rounded-control text-muted hover:text-ink transition-colors", FOCUS)}
         >
           {isHidden ? <EyeOffIcon size={14} /> : <EyeIcon size={14} />}
         </button>
@@ -233,7 +233,7 @@ export default function ObjectTrays({ trays, selectedId, hiddenIds = [], onOpen,
               </ul>
             </>
           ) : total > 0 || removed.length > 0 ? (
-            <span className="text-sm font-semibold text-success">{TRAY_COPY.allAnswered}</span>
+            <span className="text-sm font-semibold text-success-strong">{TRAY_COPY.allAnswered}</span>
           ) : (
             <span className="text-sm text-muted">{pathOnly ? TRAY_COPY.noObjectsPath : TRAY_COPY.noObjects}</span>
           )}
@@ -436,7 +436,7 @@ export function ObjectTraysPeek({ trays, peek, selectedId, onOpen, onNext, scene
             <SheetNextButton onPress={onNext} />
           </>
         ) : total > 0 || removed.length > 0 ? (
-          <span className="text-sm font-semibold text-success">{TRAY_COPY.allAnswered}</span>
+          <span className="text-sm font-semibold text-success-strong">{TRAY_COPY.allAnswered}</span>
         ) : (
           <span className="text-xs text-muted line-clamp-2">{pathOnly ? TRAY_COPY.noObjectsTouchPath : TRAY_COPY.noObjectsTouch}</span>
         )}

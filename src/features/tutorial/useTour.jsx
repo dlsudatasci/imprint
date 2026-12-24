@@ -223,7 +223,7 @@ export function useTour({
       onDismiss={endTour}
       footer={(
         <>
-          <span className="text-xs font-semibold text-subtle">
+          <span className="text-xs font-semibold text-muted">
             Step {index + 1} of {stepCount}
           </span>
           <div className="flex gap-2">

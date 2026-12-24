@@ -11,7 +11,7 @@ const CityMap = dynamic(() => import("./CityMap"), {
   ssr: false,
   loading: () => (
     <div className="w-full h-[280px] sm:h-[320px] lg:h-[380px] bg-surface-subtle animate-pulse motion-reduce:animate-none flex items-center justify-center rounded-card border border-line">
-      <p className="text-sm font-medium text-subtle">Loading map...</p>
+      <p className="text-sm font-medium text-muted">Loading map...</p>
     </div>
   ),
 });

@@ -44,17 +44,19 @@ module.exports = {
         // ---- Semantic ---- By meaning: red for errors, green for success, amber for
         // warnings. Each has a soft background and a border for banners.
         danger: {
-          DEFAULT: "#dc2626",
+          DEFAULT: "#c81e1e",
           soft: "#fef2f2",
           border: "#fecaca",
         },
         success: {
           DEFAULT: "#16a34a",
+          strong: "#15803d", // text
           soft: "#f0fdf4",
           border: "#bbf7d0",
         },
         warning: {
           DEFAULT: "#d97706",
+          strong: "#b45309", // text
           soft: "#fffbeb",
           border: "#fde68a",
         },

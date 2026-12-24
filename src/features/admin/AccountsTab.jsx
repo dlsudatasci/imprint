@@ -143,7 +143,7 @@ export default function AccountsTab() {
       {signupRole === "annotator" && (
         <p
           role="status"
-          className="text-sm font-medium rounded-control border px-4 py-3 bg-warning-soft text-warning border-warning-border"
+          className="text-sm font-medium rounded-control border px-4 py-3 bg-warning-soft text-warning-strong border-warning-border"
         >
           New sign-ups become annotators. Set SIGNUP_ROLE back before contributors open.
         </p>
@@ -153,7 +153,7 @@ export default function AccountsTab() {
       {signupPilot && (
         <p
           role="status"
-          className="text-sm font-medium rounded-control border px-4 py-3 bg-warning-soft text-warning border-warning-border"
+          className="text-sm font-medium rounded-control border px-4 py-3 bg-warning-soft text-warning-strong border-warning-border"
         >
           New contributor sign-ups are marked as pilot accounts. Remove SIGNUP_PILOT when the pilot ends.
         </p>
@@ -165,7 +165,7 @@ export default function AccountsTab() {
           className={cn(
             "text-sm font-medium rounded-control border px-4 py-3",
             notice.tone === "success"
-              ? "bg-success-soft text-success border-success-border"
+              ? "bg-success-soft text-success-strong border-success-border"
               : "bg-danger-soft text-danger border-danger-border"
           )}
         >
@@ -196,8 +196,8 @@ export default function AccountsTab() {
               {accounts.map((a) => (
                 <tr key={a.id} className="border-b border-line-card last:border-0 align-middle">
                   <td className="px-4 py-3 font-medium text-ink">
-                    {a.username || <span className="text-subtle italic">not chosen yet</span>}
-                    {a.isSelf && <span className="text-subtle font-normal"> (you)</span>}
+                    {a.username || <span className="text-muted italic">not chosen yet</span>}
+                    {a.isSelf && <span className="text-muted font-normal"> (you)</span>}
                   </td>
                   <td className="px-4 py-3 text-body break-all">
                     {a.email || "-"}
@@ -220,7 +220,7 @@ export default function AccountsTab() {
                       {a.activeSession && <Badge tone="neutral">Session in progress</Badge>}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-subtle whitespace-nowrap">
+                  <td className="px-4 py-3 text-muted whitespace-nowrap">
                     {a.createdAt ? new Date(a.createdAt).toLocaleDateString("en-US") : "-"}
                   </td>
                   <td className="px-4 py-3 text-body">{a.profileComplete ? "Complete" : "Not finished"}</td>
@@ -247,7 +247,7 @@ export default function AccountsTab() {
                         </Button>
                       </div>
                     ) : (
-                      <p className="text-right text-subtle">-</p>
+                      <p className="text-right text-muted">-</p>
                     )}
                   </td>
                 </tr>
@@ -297,7 +297,7 @@ export default function AccountsTab() {
               <ul className="text-sm text-body list-disc pl-5 space-y-0.5">
                 <li>the account ({delCopy?.expected}{deleteTarget?.email && deleteTarget.email !== delCopy?.expected ? `, ${deleteTarget.email}` : ""})</li>
                 {deletionSummary(preview).map((r) => (
-                  <li key={r.key} className={r.n === 0 ? "text-subtle" : undefined}>
+                  <li key={r.key} className={r.n === 0 ? "text-muted" : undefined}>
                     {r.text}
                   </li>
                 ))}

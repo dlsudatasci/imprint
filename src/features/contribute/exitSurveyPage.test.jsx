@@ -48,6 +48,14 @@ describe("the exit questionnaire page", () => {
     expect(host.querySelector("textarea").value).toBe("Easy to use.");
   });
 
+  it("names each box after its question", async () => {
+    await open(ok(null));
+    for (const box of host.querySelectorAll("textarea")) {
+      expect(host.querySelector(`label[for="${box.id}"]`).textContent).toMatch(/^\d+\. \S/);
+      expect(host.querySelector(`#${box.getAttribute("aria-describedby")}`).textContent).not.toBe("");
+    }
+  });
+
   it("opens a blank form on a first visit", async () => {
     await open(ok(null));
     expect(host.querySelectorAll("textarea")).toHaveLength(QUESTION_KEYS.length);

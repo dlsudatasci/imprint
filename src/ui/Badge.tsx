@@ -15,8 +15,8 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 const tones: Record<BadgeTone, string> = {
   neutral: 'bg-surface-subtle text-body border-line',
   info: 'bg-info-soft text-primary border-info-border',
-  success: 'bg-success-soft text-success border-success-border',
-  warning: 'bg-warning-soft text-warning border-warning-border',
+  success: 'bg-success-soft text-success-strong border-success-border',
+  warning: 'bg-warning-soft text-warning-strong border-warning-border',
   danger: 'bg-danger-soft text-danger border-danger-border',
 };
 

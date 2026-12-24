@@ -198,6 +198,8 @@ export default function AnnotationDone({ data, total }) {
                 <img
                   src={image.url}
                   alt={`Annotated image ${index + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
               </div>

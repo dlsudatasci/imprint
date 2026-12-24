@@ -182,12 +182,12 @@ function PoolTab() {
     <div className="space-y-6">
       {data.exhaustionWarnings.length > 0 && (
         <Card padding="md" className="border-warning">
-          <h4 className="font-bold text-warning-strong text-sm mb-2">Exhaustion Warnings</h4>
+          <h4 className="font-bold text-warning-strong text-sm mb-2">Small Pools</h4>
           <div className="space-y-1">
             {data.exhaustionWarnings.map((w) => (
               <p key={w.city} className="text-sm text-body">
                 <span className="font-medium">{w.city}</span>: only{" "}
-                <span className="font-bold text-warning-strong">{w.served}</span> served images remaining
+                <span className="font-bold text-warning-strong">{w.served}</span> served {w.served === 1 ? "image" : "images"}
               </p>
             ))}
           </div>
@@ -203,6 +203,7 @@ function PoolTab() {
                 <th className="px-4 py-3 font-semibold text-muted">City</th>
                 <th className="px-4 py-3 font-semibold text-muted text-right">Served</th>
                 <th className="px-4 py-3 font-semibold text-muted text-right">Reserve</th>
+                <th className="px-4 py-3 font-semibold text-muted text-right">Other</th>
                 <th className="px-4 py-3 font-semibold text-muted text-right">Total</th>
               </tr>
             </thead>
@@ -212,8 +213,9 @@ function PoolTab() {
                   <td className="px-4 py-3 font-medium text-ink">{c.city}</td>
                   <td className="px-4 py-3 text-right text-body">{c.served}</td>
                   <td className="px-4 py-3 text-right text-body">{c.reserve}</td>
+                  <td className="px-4 py-3 text-right text-body">{c.other}</td>
                   <td className="px-4 py-3 text-right font-medium text-ink">
-                    {c.served + c.reserve}
+                    {c.served + c.reserve + c.other}
                   </td>
                 </tr>
               ))}

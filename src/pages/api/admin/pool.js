@@ -1,6 +1,7 @@
 /**
- * GET /api/admin/pool — images by city: served, in reserve, and by number of annotations,
- * with a warning for cities under 50 served images.
+ * GET /api/admin/pool — images by city: served, in reserve, any other (kept for model
+ * development, or with no status), and by number of annotations. A city with fewer than
+ * 50 served images gets a warning.
  */
 import { requireAdmin } from "@/util/adminAuth";
 
@@ -45,10 +46,9 @@ export default async function handler(req, res) {
   const cities = {};
   for (const row of poolByCity) {
     const city = row._id.city || "unknown";
-    const status = row._id.poolStatus || "served";
-    if (!cities[city]) cities[city] = { city, served: 0, reserve: 0 };
-    if (status === "served") cities[city].served = row.count;
-    else if (status === "reserve") cities[city].reserve = row.count;
+    const status = row._id.poolStatus;
+    if (!cities[city]) cities[city] = { city, served: 0, reserve: 0, other: 0 };
+    cities[city][status === "served" || status === "reserve" ? status : "other"] += row.count;
   }
 
   const cityList = Object.values(cities).sort((a, b) => a.city.localeCompare(b.city));

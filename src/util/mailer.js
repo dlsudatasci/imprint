@@ -2,11 +2,19 @@ import nodemailer from "nodemailer";
 
 /** What the emails share: the account they are sent from, the site's address and the layout. */
 
+/**
+ * How long to wait for a mail server, ms, since someone signing up is waiting too: to
+ * reach it, and for each answer. The second is longer, or a mail already accepted could
+ * be taken for one that failed.
+ */
+export const MAIL_TIMEOUTS = Object.freeze({ connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 30_000 });
+
 /** The connection every email goes out on (EMAIL_SERVICE, EMAIL_USER, EMAIL_PASS). */
 export function createMailTransport() {
   return nodemailer.createTransport({
     service: process.env.EMAIL_SERVICE || "gmail",
     auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS },
+    ...MAIL_TIMEOUTS,
   });
 }
 

@@ -62,11 +62,11 @@ describe("testFilesUnder", () => {
   it("finds .test. and .spec. files of each extension, in any folder", () => {
     tree([
       "api/health.test.js", "api/admin/stats.spec.ts", "api/auth/a.test.jsx",
-      "b.spec.tsx", "api/c.test.mjs", "api/getAnnotation/[id].test.js",
+      "b.spec.tsx", "api/c.test.mjs", "api/photo/[id].test.js",
     ]);
     expect(testFilesUnder(dir)).toEqual([
       "api/admin/stats.spec.ts", "api/auth/a.test.jsx", "api/c.test.mjs",
-      "api/getAnnotation/[id].test.js", "api/health.test.js", "b.spec.tsx",
+      "api/health.test.js", "api/photo/[id].test.js", "b.spec.tsx",
     ]);
   });
 
@@ -78,7 +78,7 @@ describe("testFilesUnder", () => {
   it("leaves routes, pages and styles alone, even with test in the name", () => {
     tree([
       "api/health.js", "api/contest.js", "latest.jsx", "test.jsx", "api/testing/index.ts",
-      "_app/globals.scss", "getAnnotation/[id].js", "api/auth/[...nextauth].js",
+      "_app/globals.scss", "photo/[id].js", "api/auth/[...nextauth].js",
     ]);
     expect(testFilesUnder(dir)).toEqual([]);
   });

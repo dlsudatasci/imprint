@@ -126,6 +126,16 @@ describe("starting a session with onStarted", () => {
   });
 });
 
+describe("the sizes on offer", () => {
+  it("come from the page when it knows them, without asking again", async () => {
+    globalThis.fetch = vi.fn();
+    await act(async () => root.render(<AnnotationSessionSelection sessionSizes={[10, 25, 50]} />));
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain("25");
+    expect(document.body.textContent).not.toContain("40");
+  });
+});
+
 describe("starting a session that cannot go on", () => {
   afterEach(() => vi.restoreAllMocks());
 

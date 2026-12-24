@@ -9,6 +9,7 @@ import { useScrolled } from "@/hooks/useScrolled";
 import { useSession, signOut } from "next-auth/react";
 import { LogOutIcon, MenuIcon, CloseIcon, ChevronDownIcon, AlertIcon, Container } from "@/ui";
 import { clearSession, readTotalCount, readCurrentCount, readTutorialFlag } from "@/util/sessionCache";
+import { askActiveSession } from "@/util/activeSession";
 import { syncCachedSession } from "@/util/syncCachedSession";
 import { NAV_COPY as COPY, PUBLIC_LINKS, annotateShortcut, trayEntries, historyDate, LEADERBOARD_LINK, showsLeaderboardLink } from "./navCopy";
 
@@ -70,14 +71,9 @@ export default function Nav({ sticky = false }) {
 
     let cancelled = false;
 
-    fetch("/api/annotationGet", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (!cancelled) setHasActiveSession(!!data.isExistingSession);
+    askActiveSession()
+      .then(({ data }) => {
+        if (!cancelled) setHasActiveSession(!!data?.isExistingSession);
       })
       .catch((err) => console.error("Failed to check session in navbar", err));
 

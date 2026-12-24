@@ -157,7 +157,8 @@ export default async function handler(req, res) {
     if (activeSession) {
       const activeImageIDs = activeSession.imageIDs || [];
       const sentCount = (activeSession.completedImageIDs || []).length;
-      const totalImages = activeSession.totalCount || activeImageIDs.length;
+      // The photos served, which can be fewer than asked for
+      const totalImages = activeImageIDs.length || activeSession.totalCount;
 
       recentSessions.unshift({
         id: activeSession._id,

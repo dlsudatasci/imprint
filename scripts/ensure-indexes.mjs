@@ -61,7 +61,7 @@ const INDEXES = [
   // cities, so two images shared each ID and annotations (keyed by imageID +
   // userId) could overwrite each other.
   ['Image', { imageID: 1 }, { unique: true, name: 'uniq_imageID' },
-    'annotationSubmit and getAnnotation look images up by this, and it must be unique'],
+    'annotationSubmit looks images up by this, and it must be unique'],
   ['Image', { poolStatus: 1, isReference: 1 }, { name: 'pool_reference' },
     'annotationGet filters served non-reference and reference images'],
   ['Image', { isReference: 1 }, { name: 'isReference' },

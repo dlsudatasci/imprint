@@ -1,4 +1,5 @@
 import { readSessionData, readCurrentCount, writeSession, writeTutorialFlag, clearSession } from "@/util/sessionCache";
+import { askActiveSession } from "@/util/activeSession";
 import { cachedSessionCheck } from "@/util/validators/sessionSync";
 
 /**
@@ -12,12 +13,8 @@ import { cachedSessionCheck } from "@/util/validators/sessionSync";
 export async function syncCachedSession() {
   let server = null;
   try {
-    const res = await fetch("/api/annotationGet", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
-    server = res.ok ? await res.json() : null;
+    const { ok, data } = await askActiveSession();
+    server = ok ? data : null;
   } catch {
     server = null;
   }

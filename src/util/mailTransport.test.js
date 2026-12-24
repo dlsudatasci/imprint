@@ -38,6 +38,7 @@ vi.mock("@/util/mongodb", () => ({ connectToDatabase: vi.fn() }));
 import { connectToDatabase } from "@/util/mongodb";
 import forgotPassword from "@/pages/api/auth/forgot-password";
 import { hashToken } from "@/util/hashToken";
+import { MAIL_TIMEOUTS } from "@/util/mailer";
 import { sendVerificationEmail } from "@/util/verificationEmail";
 
 /** The message as a reader sees it: quoted-printable soft breaks and escapes undone. */
@@ -74,7 +75,7 @@ describe("nodemailer 10", () => {
     await forgotPassword(createMockReq({ body: { email: " User@Example.com " } }), res);
 
     expect(res._status).toBe(200);
-    expect(created[0].options).toEqual({ service: "gmail", auth: { user: "imprint.mailer@example.com", pass: "app-password" } });
+    expect(created[0].options).toEqual({ service: "gmail", auth: { user: "imprint.mailer@example.com", pass: "app-password" }, ...MAIL_TIMEOUTS });
     expect(created[0].real.transporter.options).toMatchObject({ host: "smtp.gmail.com", port: 465, secure: true });
     expect(sent).toHaveLength(1);
     expect(sent[0].envelope).toEqual({ from: "imprint.mailer@example.com", to: ["user@example.com"] });
@@ -89,10 +90,14 @@ describe("nodemailer 10", () => {
     expect(crypto.createHash("sha256").update(link[1]).digest("hex")).toBe(stored);
   });
 
+  it("gives up on a mail server that does not answer, in seconds rather than minutes", () => {
+    expect(MAIL_TIMEOUTS).toEqual({ connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 30_000 });
+  });
+
   it("builds the verification mail with its subject, both parts and the link", async () => {
     await sendVerificationEmail({ to: "new@example.com", username: "newuser", token: "a".repeat(64) });
 
-    expect(created[0].options).toEqual({ service: "gmail", auth: { user: "imprint.mailer@example.com", pass: "app-password" } });
+    expect(created[0].options).toEqual({ service: "gmail", auth: { user: "imprint.mailer@example.com", pass: "app-password" }, ...MAIL_TIMEOUTS });
     expect(sent[0].envelope).toEqual({ from: "imprint.mailer@example.com", to: ["new@example.com"] });
     const raw = decoded(sent[0]);
     expect(raw).toMatch(/^Subject: Confirm your email for IMPRINT$/m);

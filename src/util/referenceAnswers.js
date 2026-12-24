@@ -3,7 +3,7 @@ import { SCENE_SCALE } from "@/util/validators/sceneScale.mjs";
 /**
  * Copies an annotator's answers on reference images onto the Image records
  * (referenceGroundTruth), which contributors are scored against. Called when a session
- * ends. The sidewalk outline is not copied, since contributors are never scored on it.
+ * ends, before it is closed. The sidewalk outline is not copied, since contributors are never scored on it.
  *
  * @param {import("mongodb").Db} db
  * @param {{ userId: string, sessionImageIDs: unknown[], sentImageIDs?: unknown[], submittedAt?: Date }} options
@@ -32,7 +32,8 @@ export async function saveReferenceAnswers(db, { userId, sessionImageIDs, sentIm
   await db.collection("Image").bulkWrite(
     annotations.map((ann) => ({
       updateOne: {
-        filter: { imageID: ann.imageID },
+        // Once per annotator, so a session's end can be tried again
+        filter: { imageID: ann.imageID, "referenceGroundTruth.userId": { $ne: userId } },
         update: {
           $push: {
             referenceGroundTruth: {

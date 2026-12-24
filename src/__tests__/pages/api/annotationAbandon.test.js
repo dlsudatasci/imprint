@@ -29,7 +29,10 @@ function setupMocks({ hasSession = true, activeSession = undefined } = {}) {
     findOne: vi.fn().mockResolvedValue(
       activeSession === undefined ? defaultActiveSession : activeSession
     ),
-    updateOne: vi.fn().mockResolvedValue({ modifiedCount: 1 }),
+    // The session as it was closed
+    findOneAndUpdate: vi.fn().mockResolvedValue(
+      activeSession === undefined ? defaultActiveSession : activeSession
+    ),
   });
 
   const annotationsCol = createMockCollection({
@@ -169,9 +172,10 @@ describe("POST /api/annotationAbandon", () => {
 
     await handler(req, res);
 
-    expect(mocks.sessionsCol.updateOne).toHaveBeenCalledWith(
+    expect(mocks.sessionsCol.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: "session-1", status: "active" },
-      expect.objectContaining({ $set: expect.objectContaining({ status: "abandoned" }) })
+      { $set: { status: "abandoned", abandonedAt: expect.any(Date) } },
+      { returnDocument: "after" }
     );
   });
 
@@ -198,7 +202,8 @@ describe("POST /api/annotationAbandon", () => {
     expect(mocks.annotationsCol.deleteMany).toHaveBeenCalledWith({
       userId: MOCK_USER_ID,
       status: "pending",
-      imageID: { $in: [42, 43, 44] },
+      // Never one that was sent, which may be on its way again
+      imageID: { $in: [42, 43, 44], $nin: [42, 43] },
     });
   });
 
@@ -245,6 +250,11 @@ describe("POST /api/annotationAbandon", () => {
       expect.anything(),
       expect.objectContaining({ $set: { totalAnnotations: 12 } })
     );
+    // A sent photo that is being saved again right now is still counted
+    expect(mocks.annotationsCol.countDocuments).toHaveBeenCalledWith({
+      userId: MOCK_USER_ID,
+      $or: [{ status: "completed" }, { imageID: { $in: [42, 43] } }],
+    });
   });
 
   it("saves the answers before it closes the session, so a stop in between can be tried again", async () => {
@@ -254,15 +264,42 @@ describe("POST /api/annotationAbandon", () => {
     const first = createMockRes();
     await handler(createMockReq({ body: {} }), first);
     expect(first._status).toBe(500);
-    expect(m.sessionsCol.updateOne).not.toHaveBeenCalled();
+    expect(m.sessionsCol.findOneAndUpdate).not.toHaveBeenCalled();
     expect(m.annotationsCol.deleteMany).not.toHaveBeenCalled();
 
     const second = createMockRes();
     await handler(createMockReq({ body: {} }), second);
     expect(second._status).toBe(200);
-    const order = (fn) => fn.mock.invocationCallOrder.at(-1);
-    expect(order(m.annotationsCol.updateMany)).toBeLessThan(order(m.annotationsCol.deleteMany));
-    expect(order(m.annotationsCol.deleteMany)).toBeLessThan(order(m.sessionsCol.updateOne));
+    const closedAt = m.sessionsCol.findOneAndUpdate.mock.invocationCallOrder[0];
+    // The failed try, then before and after the close
+    const [, before, after] = m.annotationsCol.updateMany.mock.invocationCallOrder;
+    expect(before).toBeLessThan(closedAt);
+    expect(after).toBeGreaterThan(closedAt);
+    // Nothing is deleted while a photo can still be sent
+    expect(m.annotationsCol.deleteMany.mock.invocationCallOrder[0]).toBeGreaterThan(after);
+    console.error.mockRestore();
+  });
+
+  it("finishes a photo sent after the session was read", async () => {
+    const m = setupMocks();
+    m.sessionsCol.findOneAndUpdate.mockResolvedValue({ _id: "session-1", completedImageIDs: [42, 43, 44] });
+    await handler(createMockReq({ body: {} }), createMockRes());
+    expect(m.annotationsCol.updateMany).toHaveBeenLastCalledWith(
+      { userId: MOCK_USER_ID, status: "pending", imageID: { $in: [42, 43, 44] } },
+      { $set: { status: "completed" } }
+    );
+    expect(m.imageCol.updateMany).toHaveBeenCalledWith({ imageID: { $in: [42, 43, 44] } }, { $inc: { annotationCount: 1 } });
+  });
+
+  it("can be tried again when saving a reference photo's answers fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const m = setupMocks({ activeSession: { _id: "session-1", userId: MOCK_USER_ID, status: "active", imageIDs: ["ref-oid"], completedImageIDs: [42] } });
+    m.annotationsCol.find.mockReturnValue({ toArray: vi.fn().mockResolvedValue([{ imageID: 42, source: "annotator" }]) });
+    m.imageCol.bulkWrite.mockRejectedValueOnce(new Error("connection lost"));
+    const res = createMockRes();
+    await handler(createMockReq({ body: {} }), res);
+    expect(res._status).toBe(500);
+    expect(m.sessionsCol.findOneAndUpdate).not.toHaveBeenCalled();
     console.error.mockRestore();
   });
 });
@@ -336,7 +373,7 @@ describe("POST /api/annotationAbandon, the retraining-ready email", () => {
 describe("POST /api/annotationAbandon, two requests at once", () => {
   it("counts once: the request that did not close the session counts nothing", async () => {
     const m = setupMocks();
-    m.sessionsCol.updateOne.mockResolvedValue({ modifiedCount: 0 });
+    m.sessionsCol.findOneAndUpdate.mockResolvedValue(null);
     const res = createMockRes();
     await handler(createMockReq({ body: {} }), res);
     expect(res._status).toBe(404);

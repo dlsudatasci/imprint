@@ -81,7 +81,7 @@ describe("POST /api/annotationComplete", () => {
     expect(res._status).toBe(200);
     expect(m.annotationsCol.find.mock.calls[0][0]).toEqual({ userId: MOCK_USER_ID, imageID: { $in: [7] }, source: "annotator" });
     const [op] = m.imageCol.bulkWrite.mock.calls[0][0];
-    expect(op.updateOne.filter).toEqual({ imageID: 7 });
+    expect(op.updateOne.filter).toEqual({ imageID: 7, "referenceGroundTruth.userId": { $ne: MOCK_USER_ID } });
     expect(op.updateOne.update.$push.referenceGroundTruth).toMatchObject({ userId: MOCK_USER_ID, source: "annotator", selectedObjectsID: ann.selectedObjectsID });
   });
 
@@ -192,15 +192,16 @@ describe("POST /api/annotationComplete", () => {
     expect(res._status).toBe(405);
   });
 
-  it("promotes pending annotations to completed", async () => {
+  it("promotes the session's pending annotations to completed", async () => {
     const mocks = setupMocks();
+    mocks.sessionsCol.findOne.mockResolvedValue({ _id: "s1", userId: MOCK_USER_ID, status: "active", imageIDs: ["a", "b"], completedImageIDs: [1, 2] });
     const req = createMockReq({ body: { total: 10 } });
     const res = createMockRes();
 
     await handler(req, res);
 
     expect(mocks.annotationsCol.updateMany).toHaveBeenCalledWith(
-      { userId: MOCK_USER_ID, status: "pending" },
+      { userId: MOCK_USER_ID, status: "pending", imageID: { $in: [1, 2] } },
       { $set: { status: "completed" } }
     );
   });
@@ -351,10 +352,7 @@ describe("POST /api/annotationComplete", () => {
         { _id: new ObjectId("cccccccccccccccccccccccc"), status: "active" },
         expect.objectContaining({ $set: expect.objectContaining({ status: "completed" }) })
       );
-      expect(mocks.annotationsCol.updateMany).toHaveBeenCalledWith(
-        { userId: MOCK_USER_ID, status: "pending" },
-        { $set: { status: "completed" } }
-      );
+      expect(mocks.usersCol.updateOne).toHaveBeenCalled();
     });
   });
 });
@@ -502,7 +500,11 @@ describe("POST /api/annotationComplete, only a finished session", () => {
     const mocks = setupMocks();
     mocks.sessionsCol.findOne.mockResolvedValue(session());
     await finish(mocks);
-    expect(mocks.annotationsCol.updateMany.mock.invocationCallOrder[0]).toBeLessThan(mocks.sessionsCol.updateOne.mock.invocationCallOrder[0]);
+    const closedAt = mocks.sessionsCol.updateOne.mock.invocationCallOrder[0];
+    const [before, after] = mocks.annotationsCol.updateMany.mock.invocationCallOrder;
+    expect(before).toBeLessThan(closedAt);
+    // And once more after, for a photo sent again as it closed
+    expect(after).toBeGreaterThan(closedAt);
   });
 
   it("logs the number of photos the server has, not the one in the request", async () => {

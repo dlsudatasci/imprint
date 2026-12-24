@@ -31,6 +31,7 @@ import {
   validateSidewalkMask,
 } from "@/util/validators/sidewalkMask";
 import { requestBody } from "@/util/requestBody";
+import { finishAnswers } from "@/util/finishAnswers";
 
 /**
  * POST /api/annotationSubmit — saves the work on one image. There is one row per image
@@ -271,13 +272,24 @@ const handler = async (req, res) => {
       // The update returns the session as it was before, which shows whether this photo
       // was already sent (IMAGE_RESUBMITTED below). The position is then capped at the
       // next unfinished photo (validators/sessionPosition.js).
-      const sessionFilter = { userId: userId, status: "active" };
+      const sessionFilter = { _id: activeSession._id, status: "active" };
       const sessionBefore = await db.collection("sessions").findOneAndUpdate(
         sessionFilter,
         { $addToSet: { completedImageIDs: imageID } },
         { returnDocument: "before", projection: { completedImageIDs: 1, imageIDs: 1, totalCount: 1 } }
       );
-      const isResend = wasSent(sessionBefore, imageID);
+      // The session ended while this was being saved. A photo it had already is finished,
+      // like the rest of it. Any other is not part of it, so it is not kept.
+      const ended = sessionBefore ? null : await db.collection("sessions").findOne(
+        { _id: activeSession._id },
+        { projection: { completedImageIDs: 1 } }
+      );
+      if (!sessionBefore && !wasSent(ended, imageID)) {
+        await db.collection("annotations").deleteOne({ userId, imageID, status: "pending" });
+        return res.status(409).json({ message: "This session has ended.", code: SESSION_CHANGED_CODES.noSession });
+      }
+      if (!sessionBefore) await finishAnswers(db, { userId, imageIDs: [imageID] });
+      const isResend = wasSent(sessionBefore ?? ended, imageID);
       if (sessionBefore) {
         const completedAfter = { completedImageIDs: [...(sessionBefore.completedImageIDs || []), imageID] };
         const position = Number(currentAnnotationCount);

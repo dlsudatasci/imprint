@@ -46,6 +46,7 @@ export function createMockCollection(overrides = {}) {
     countDocuments: vi.fn().mockResolvedValue(0),
     insertOne: vi.fn().mockResolvedValue({ insertedId: "mock-id" }),
     deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+    deleteOne: vi.fn().mockResolvedValue({ deletedCount: 0 }),
     aggregate: vi.fn().mockReturnValue({
       toArray: vi.fn().mockResolvedValue([]),
     }),

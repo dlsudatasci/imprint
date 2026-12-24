@@ -4774,7 +4774,8 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
 
     const currentIndex = this.props.currentAnnotationCount - 1;
     const record = localData.imgRecords[currentIndex];
-    if (!record) return;
+    // Another session, or the same photo with updated suggestions, took its place
+    if (!record || record.imageID !== this.props.imageID || record.modelVersion !== this.props.servedModelVersion) return;
 
     record.annotationList = this.tidyMarks(annotations ?? this.currentAnnotationData);
     record.userSliderValue = this.state.sliderValue;

@@ -1,5 +1,6 @@
 /**
- * GET /api/admin/stats — the admin dashboard's figures. "Today" starts at midnight in the
+ * GET /api/admin/stats — the admin dashboard's figures. The totals count contributors'
+ * finished photos, not an annotator's or one in a session still open. "Today" starts at midnight in the
  * Philippines.
  */
 import { requireAdmin } from "@/util/adminAuth";
@@ -18,6 +19,8 @@ export default async function handler(req, res) {
 
   const todayStart = new Date(`${getManilaDateString(new Date())}T00:00:00+08:00`);
 
+  const finished = { source: { $ne: "annotator" }, status: { $ne: "pending" } };
+
   const [
     totalAnnotations,
     contributorStats,
@@ -25,9 +28,10 @@ export default async function handler(req, res) {
     sessionHealth,
     modelStats,
   ] = await Promise.all([
-    db.collection("annotations").countDocuments(),
+    db.collection("annotations").countDocuments(finished),
 
     db.collection("annotations").aggregate([
+      { $match: finished },
       { $group: { _id: null, users: { $addToSet: "$userId" } } },
     ]).toArray(),
 
@@ -58,7 +62,7 @@ export default async function handler(req, res) {
 
     // Contributors' annotations only: an annotator's have no model version
     db.collection("annotations").aggregate([
-      { $match: { servedModelVersion: { $type: "string" } } },
+      { $match: { ...finished, servedModelVersion: { $type: "string" } } },
       { $group: { _id: "$servedModelVersion", count: { $sum: 1 } } },
       { $sort: { count: -1 } },
     ]).toArray(),

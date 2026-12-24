@@ -114,6 +114,16 @@ describe("GET /api/admin/stats", () => {
     expect(res._json).toHaveProperty("modelVersions");
   });
 
+  it("totals only contributors' finished photos", async () => {
+    const { annotationsCol } = setupAdminMocks();
+    await handler(createMockReq({ method: "GET" }), createMockRes());
+    const finished = { source: { $ne: "annotator" }, status: { $ne: "pending" } };
+    expect(annotationsCol.countDocuments).toHaveBeenCalledWith(finished);
+    expect(annotationsCol.aggregate.mock.calls[0][0][0]).toEqual({ $match: finished });
+    // The model versions add up to the same total
+    expect(annotationsCol.aggregate.mock.calls[1][0][0].$match).toMatchObject(finished);
+  });
+
   it("computes session health rates correctly", async () => {
     setupAdminMocks();
     const req = createMockReq({ method: "GET" });

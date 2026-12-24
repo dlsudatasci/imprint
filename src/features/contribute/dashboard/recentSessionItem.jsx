@@ -35,7 +35,7 @@ function Thumbnails({ imageUrls, totalImages }) {
         <div key={idx} className={`${TILE}${idx === 4 ? " hidden lg:block" : ""}`}>
           {url ? (
             /* eslint-disable-next-line @next/next/no-img-element -- remote dataset URLs aren't on a configured next/image domain */
-            <img src={url} alt="" className="h-full w-full object-cover" />
+            <img src={url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           ) : null}
         </div>
       ))}

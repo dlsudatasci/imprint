@@ -62,6 +62,8 @@ describe("GET /api/admin/pool", () => {
       poolByCity: [
         { _id: { city: "Makati", poolStatus: "served" }, count: 200 },
         { _id: { city: "Makati", poolStatus: "reserve" }, count: 50 },
+        { _id: { city: "Makati", poolStatus: null }, count: 3 },
+        { _id: { city: "Makati", poolStatus: "model_dev" }, count: 7 },
         { _id: { city: "Quezon City", poolStatus: "served" }, count: 30 },
       ],
       coverageBuckets: [
@@ -78,7 +80,7 @@ describe("GET /api/admin/pool", () => {
 
     expect(res._status).toBe(200);
     expect(res._json.cities).toHaveLength(2);
-    expect(res._json.cities[0]).toEqual({ city: "Makati", served: 200, reserve: 50 });
+    expect(res._json.cities[0]).toEqual({ city: "Makati", served: 200, reserve: 50, other: 10 });
     expect(res._json.coverage).toEqual({ "0": 100, "1": 80, "2": 50, "3+": 20 });
   });
 

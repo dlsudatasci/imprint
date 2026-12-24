@@ -26,6 +26,7 @@ import {
   readReachedCount,
   writeReachedCount,
 } from "@/util/sessionCache";
+import { askActiveSession } from "@/util/activeSession";
 import { cachedSessionCheck } from "@/util/validators/sessionSync";
 
 // How long the one-time line saying where the tour is stays up, as the
@@ -65,6 +66,8 @@ export default function AnnotatePage() {
   // True until we know whether a session exists. Without it, someone resuming on
   // a new device would briefly see the batch-size picker.
   const [restoring, setRestoring] = React.useState(true);
+  // The sizes this person may choose, from the same answer, so the picker need not ask
+  const [sessionSizes, setSessionSizes] = React.useState(null);
   // The saved copy is checked once per page load: the effect below runs again
   // as the session settles, by when the moving-between-images flag is gone
   const sessionCheckedRef = React.useRef(false);
@@ -154,13 +157,9 @@ export default function AnnotatePage() {
       const firstRun = !sessionCheckedRef.current;
       sessionCheckedRef.current = true;
       if (firstRun && !isNavigating && localCurrent <= localTotal) {
-        fetch("/api/annotationGet", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
-        })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((server) => {
+        askActiveSession()
+          .then(({ ok, data: server }) => {
+            if (!ok || !server) return;
             const decision = cachedSessionCheck(localData, server);
             if (decision === "keep") {
               // The server may know of images reached on another device
@@ -200,14 +199,10 @@ export default function AnnotatePage() {
       // Nothing cached — different browser, cleared storage, or a resume from
       // another device. The server holds the real session, so ask it. An empty
       // body means "just tell me what's active", never "start something new".
-      fetch("/api/annotationGet", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.isExistingSession && data.imgRecords && data.imgRecords.length > 0) {
+      askActiveSession()
+        .then(({ data }) => {
+          setSessionSizes(data?.sessionSizes ?? null);
+          if (data?.isExistingSession && data.imgRecords && data.imgRecords.length > 0) {
             const totalCount = data.imgRecords.length;
             const currentCount = data.currentCount || 1;
 
@@ -249,15 +244,10 @@ export default function AnnotatePage() {
     if (!needsRole) return;
     let cancelled = false;
 
-    fetch("/api/annotationGet", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    })
-      .then((res) => res.json())
-      .then((fresh) => {
+    askActiveSession()
+      .then(({ data: fresh }) => {
         if (cancelled) return;
-        const known = typeof fresh.isAnnotator === "boolean";
+        const known = typeof fresh?.isAnnotator === "boolean";
         setState((prevState) => {
           const data = { ...prevState.annotationSetData, isAnnotator: known ? fresh.isAnnotator : false };
           if (known) writeSession({ data });
@@ -309,7 +299,7 @@ export default function AnnotatePage() {
       !state.annotationTotalCount
     ) {
       return (
-        <AnnotationSessionSelection onStarted={startSession} />
+        <AnnotationSessionSelection onStarted={startSession} sessionSizes={sessionSizes} />
       );
     }
 

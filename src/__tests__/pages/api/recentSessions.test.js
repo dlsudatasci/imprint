@@ -114,6 +114,13 @@ describe("GET /api/recentSessions", () => {
     expect(res._json.sessions.length).toBeGreaterThan(1);
   });
 
+  it("counts the photos the active session has, not the number asked for", async () => {
+    setupMocks({ activeSession: { _id: "a", userId: MOCK_USER_ID, status: "active", imageIDs: [10, 11], completedImageIDs: [], totalCount: 20, createdAt: new Date() } });
+    const res = createMockRes();
+    await handler(createMockReq({ method: "GET" }), res);
+    expect(res._json.sessions[0].totalImages).toBe(2);
+  });
+
   it("returns 401 when not authenticated", async () => {
     setupMocks({ hasSession: false });
     const req = createMockReq({ method: "GET" });

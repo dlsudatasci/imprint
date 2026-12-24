@@ -110,7 +110,9 @@ describe("GET /api/admin/contributors, last active", () => {
   it("reads the date annotations are stored with", async () => {
     const { annotationsCol } = setupAdminMocks([]);
     await handler(createMockReq({ method: "GET" }), createMockRes());
-    const [group] = annotationsCol.aggregate.mock.calls[0][0];
+    const [finished, group] = annotationsCol.aggregate.mock.calls[0][0];
+    // Finished photos only
+    expect(finished).toEqual({ $match: { status: { $ne: "pending" } } });
     expect(group.$group.lastActive).toEqual({ $max: "$date" });
   });
 });

@@ -6,6 +6,7 @@ import { CONTRIBUTOR_OPTIONS, sessionOptionsFor } from "./sessionOptions";
 import SessionSizeOptions, { SESSION_PICKER_COPY as COPY } from "./SessionSizeOptions";
 import { EMAIL_NOT_VERIFIED_CODE } from "@/util/validators/emailVerification.mjs";
 import { prefetchImages } from "./imagePrefetch";
+import { askActiveSession } from "@/util/activeSession";
 import { loginPathFor } from "@/util/loginReturn.mjs";
 
 import { Button, Card, Container } from "@/ui";
@@ -21,11 +22,12 @@ export const STORAGE_FAILED = "Your browser could not keep this session's photos
  * The first screen of a new session: how many images to take, so there is an end in
  * sight.
  *
- * `onStarted` gets the batch, so the first image shows without a reload. Without it the
+ * `sessionSizes` are the sizes this person may choose, asked for here when the page does
+ * not know them. `onStarted` gets the batch, so the first image shows without a reload. Without it the
  * page reloads and reads the batch from the session cache. A contributor whose email is
  * not confirmed is sent to /check-email.
  */
-export default function AnnotationSessionSelection({ onStarted } = {}) {
+export default function AnnotationSessionSelection({ onStarted, sessionSizes = null } = {}) {
   const router = useRouter();
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -33,27 +35,26 @@ export default function AnnotationSessionSelection({ onStarted } = {}) {
   const [options, setOptions] = useState(CONTRIBUTOR_OPTIONS);
 
   useEffect(() => {
+    const offer = (sizes) => {
+      if (!Array.isArray(sizes)) return;
+      const annotator = sizes.join() !== CONTRIBUTOR_OPTIONS.map((o) => o.count).join();
+      setOptions(sessionOptionsFor(sizes, { annotator }));
+      setSelected((prev) => (sizes.includes(prev) ? prev : null));
+    };
+    if (sessionSizes) {
+      offer(sessionSizes);
+      return undefined;
+    }
     let cancelled = false;
-    fetch("/api/annotationGet", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    })
-      .then(async (r) => {
-        if (r.ok) return r.json();
-        const refusal = await r.json().catch(() => null);
-        if (!cancelled && r.status === 403 && refusal?.code === EMAIL_NOT_VERIFIED_CODE) router.replace("/check-email");
-        return null;
-      })
-      .then((json) => {
-        if (cancelled || !json || !Array.isArray(json.sessionSizes)) return;
-        const annotator = json.sessionSizes.join() !== CONTRIBUTOR_OPTIONS.map((o) => o.count).join();
-        setOptions(sessionOptionsFor(json.sessionSizes, { annotator }));
-        setSelected((prev) => (json.sessionSizes.includes(prev) ? prev : null));
+    askActiveSession()
+      .then(({ ok, status, data }) => {
+        if (cancelled) return;
+        if (ok) offer(data?.sessionSizes);
+        else if (status === 403 && data?.code === EMAIL_NOT_VERIFIED_CODE) router.replace("/check-email");
       })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, []);
+  }, [sessionSizes]);
 
   const startSession = async () => {
     if (!selected) return;

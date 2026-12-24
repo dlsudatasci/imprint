@@ -5,6 +5,7 @@ import { signOut, useSession } from "next-auth/react";
 import { connectToDatabase } from "@/util/mongodb";
 import { ObjectId } from "mongodb";
 import { readTotalCount, readCurrentCount, readTutorialFlag, clearSession } from "@/util/sessionCache";
+import { askActiveSession } from "@/util/activeSession";
 import { syncCachedSession } from "@/util/syncCachedSession";
 import { stopSession } from "@/util/sessionRequests";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
@@ -124,16 +125,8 @@ export default function ContributePage({ session, liveUser = null, accountGone =
 
       // 2. Fallback to checking server
       try {
-        const response = await fetch("/api/annotationGet", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
-        });
-        if (!response.ok) {
-          throw new Error("Server returned " + response.status);
-        }
-
-        const data = await response.json();
+        const { ok, status: httpStatus, data } = await askActiveSession();
+        if (!ok || !data) throw new Error("Server returned " + httpStatus);
 
         if (data.isExistingSession) {
           setSessionState({

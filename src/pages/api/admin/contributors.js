@@ -12,6 +12,8 @@ export default async function handler(req, res) {
   const { db } = auth;
 
   const contributors = await db.collection("annotations").aggregate([
+    // Finished photos only, as on the Overview tab
+    { $match: { status: { $ne: "pending" } } },
     {
       $group: {
         _id: "$userId",

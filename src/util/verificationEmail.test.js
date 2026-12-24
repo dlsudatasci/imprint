@@ -13,6 +13,7 @@ import {
   sendVerificationEmail,
 } from "./verificationEmail";
 import { hashToken } from "./hashToken";
+import { MAIL_TIMEOUTS } from "./mailer";
 
 // The verification mail
 beforeEach(() => vi.clearAllMocks());
@@ -72,6 +73,7 @@ describe("the mail", () => {
     expect(mockCreateTransport).toHaveBeenCalledWith({
       service: "gmail",
       auth: { user: "imprint@example.com", pass: "app-password" },
+      ...MAIL_TIMEOUTS,
     });
     const mail = mockSendMail.mock.calls[0][0];
     expect(mail.to).toBe("x@y.z");

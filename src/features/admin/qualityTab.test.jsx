@@ -41,6 +41,7 @@ afterEach(() => {
 async function openQualityTab(ref) {
   // The Overview tab opens first: its request never answers, so it stays loading
   vi.stubGlobal("fetch", vi.fn(async (url) => String(url).includes("/api/admin/stats") ? new Promise(() => {}) : ({
+    ok: true,
     json: async () => (String(url).includes("reference-performance") ? ref
       : String(url).includes("degenerate") ? { flagged: [] }
       : String(url).includes("agreement") ? { pairs: [] }

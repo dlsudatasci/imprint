@@ -23,7 +23,7 @@ export default function Layout({ children }) {
 
   useEffect(() => {
     if (!loading && !session) {
-      // The exit questionnaire comes back here after signing in
+      // Some pages come back here after signing in
       router.push(loginPathFor(router.pathname));
     }
   }, [session, loading, router]);

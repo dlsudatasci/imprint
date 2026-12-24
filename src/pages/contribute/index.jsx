@@ -6,6 +6,7 @@ import { connectToDatabase } from "@/util/mongodb";
 import { ObjectId } from "mongodb";
 import { readTotalCount, readCurrentCount, readTutorialFlag, clearSession } from "@/util/sessionCache";
 import { syncCachedSession } from "@/util/syncCachedSession";
+import { stopSession } from "@/util/sessionRequests";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { needsEmailVerification } from "@/util/validators/emailVerification.mjs";
 import { takesContributorInstruments } from "@/util/validators/contributorInstruments";
@@ -40,6 +41,8 @@ export default function ContributePage({ session, liveUser = null, accountGone =
   });
   const [isTutorialSession, setIsTutorialSession] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const [stopError, setStopError] = useState(null);
 
   // useSession refreshes the token's copy in the background, whose role and
   // progress can be days old. So the database's values come as their own prop,
@@ -280,17 +283,26 @@ export default function ContributePage({ session, liveUser = null, accountGone =
         description={COPY.stopDialog.description}
         confirmLabel={COPY.stopDialog.confirm}
         destructive
-        onCancel={() => setConfirmStop(false)}
-        onConfirm={async () => {
+        error={stopError}
+        confirmDisabled={stopping}
+        onCancel={() => {
+          // Too late to cancel once the request is sent
+          if (stopping) return;
           setConfirmStop(false);
-          try {
-            await fetch("/api/annotationAbandon", { method: "POST" });
-            clearSession();
-            // A full reload, as the session's row does, so the totals below re-read
-            window.location.reload();
-          } catch (e) {
-            console.error(e);
+          setStopError(null);
+        }}
+        onConfirm={async () => {
+          setStopping(true);
+          setStopError(null);
+          const problem = await stopSession();
+          setStopping(false);
+          if (problem) {
+            setStopError(problem);
+            return;
           }
+          clearSession();
+          // A full reload, so the totals below are read again
+          window.location.reload();
         }}
       />
     </Page>

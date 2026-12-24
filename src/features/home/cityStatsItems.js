@@ -17,6 +17,9 @@ export function cityStatsItems(stats) {
   ];
 }
 
+/** In place of the figures when they fail to load */
+export const STATS_FAILED = "These figures could not be loaded. Refresh the page to try again.";
+
 const CATEGORY_LABELS = new Map(CATEGORY_OPTIONS.map((o) => [o.value, o.label]));
 
 /**

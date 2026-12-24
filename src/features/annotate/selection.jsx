@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
-import { writeSession, writeTutorialFlag } from "@/util/sessionCache";
+import { writeSession, writeTutorialFlag, clearSession } from "@/util/sessionCache";
 import { CONTRIBUTOR_OPTIONS, sessionOptionsFor } from "./sessionOptions";
 import SessionSizeOptions, { SESSION_PICKER_COPY as COPY } from "./SessionSizeOptions";
 import { EMAIL_NOT_VERIFIED_CODE } from "@/util/validators/emailVerification.mjs";
 import { prefetchImages } from "./imagePrefetch";
+import { loginPathFor } from "@/util/loginReturn.mjs";
 
 import { Button, Card, Container } from "@/ui";
 
 // The sizes on offer come from /api/annotationGet (sessionSizes), which knows
 // whether this person is an annotator (10, 25, 50) or a contributor (5, 10, 20,
 // 40) and rejects any count not on their list.
+
+/** The browser refused to keep the photos: its storage is full or turned off */
+export const STORAGE_FAILED = "Your browser could not keep this session's photos. Its storage is full or turned off. Free some space or try another browser, then start again.";
 
 /**
  * The first screen of a new session: how many images to take, so there is an end in
@@ -72,6 +76,13 @@ export default function AnnotationSessionSelection({ onStarted } = {}) {
         return;
       }
 
+      if (annotationResponse.status === 401) {
+        // A full page load: the login page would send back anyone this page still counts
+        // as signed in
+        window.location.assign(loginPathFor("/contribute/annotate"));
+        return;
+      }
+
       if (!annotationResponse.ok) {
         console.error("Failed to start session:", annotationJson);
         alert(annotationJson.message || "Failed to start session. Please try again.");
@@ -88,7 +99,16 @@ export default function AnnotationSessionSelection({ onStarted } = {}) {
       // The session's length is the images actually served, which can be fewer
       // than chosen when the pool runs short, as a resume already counts it.
       // Recording the size chosen made the last position point past the end.
-      writeSession({ total: annotationJson.imgRecords.length, current: 1, data: annotationJson });
+      try {
+        writeSession({ total: annotationJson.imgRecords.length, current: 1, data: annotationJson });
+      } catch (err) {
+        // The session is started on the server, so starting again gives it back
+        console.error("Failed to keep the session in this browser:", err);
+        clearSession();
+        alert(STORAGE_FAILED);
+        setLoading(false);
+        return;
+      }
       // A real session, over the tutorial's practice photos if they were there
       writeTutorialFlag(false);
 

@@ -36,7 +36,7 @@ vi.mock("@/hooks/useIsPhone", () => ({ useIsPhone: () => false }));
 vi.mock("@/ui/annotation-tool/index", () => ({ SHEET_EVENT: "imprint:answer-sheet" }));
 
 import Router from "next/router";
-import TutorialPage from "@/pages/contribute/tutorial";
+import TutorialPage, { TUTORIAL_FINISH_COPY } from "@/pages/contribute/tutorial";
 import TUTORIAL_IMAGES from "@/data/tutorialImages";
 import DefaultInputSection from "@/ui/annotation-tool/DefaultInputSection";
 import { ids } from "@/features/home/howItWorks/demoScript";
@@ -583,6 +583,39 @@ describe("the practice on the first image", () => {
       expect(fetchMock.mock.calls.some(([url]) => url === "/api/user/completeTutorial")).toBe(false);
     } finally {
       window.fetch = realFetch;
+    }
+  });
+
+  it("takes the practice off a photo that could not be loaded, and puts it back once it is", async () => {
+    await start();
+    expect(card()).not.toBeNull();
+    act(() => seen.form.onPhotoFailed(true));
+    expect(card()).toBeNull();
+    act(() => seen.form.onPhotoFailed(false));
+    expect(card()).not.toBeNull();
+  });
+
+  it("says when the finished tutorial could not be saved, and Try again saves it", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    fetchMock.mockResolvedValueOnce(new Response("{}", { status: 500 })).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const realFetch = window.fetch;
+    window.fetch = fetchMock;
+    const retry = () => Array.from(host.querySelectorAll("button")).find((b) => b.textContent === TUTORIAL_FINISH_COPY.retry);
+    try {
+      arriveAt(2, 1, { imgRecords: TUTORIAL_IMAGES.slice(0, 1) });
+      await start();
+      for (let i = 0; i < 2; i++) {
+        expect(host.querySelector("[role='alert']").textContent).toBe(TUTORIAL_FINISH_COPY.failed);
+        expect(readSessionData()).not.toBeNull();
+        await act(async () => retry().click());
+      }
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(readSessionData()).toBeNull();
+      for (const line of Object.values(TUTORIAL_FINISH_COPY)) expect(line).not.toMatch(/[—;]/);
+    } finally {
+      window.fetch = realFetch;
+      console.error.mockRestore();
     }
   });
 

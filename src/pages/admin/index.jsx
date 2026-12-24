@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getServerSession } from "next-auth/next";
 import { connectToDatabase } from "@/util/mongodb";
 import { ObjectId } from "mongodb";
@@ -8,6 +8,7 @@ import Page from "@/ui/page";
 import { Card, Container, Badge, Skeleton } from "@/ui";
 import AccountsTab from "@/features/admin/AccountsTab";
 import TauCard from "@/features/admin/TauCard";
+import { useAdminData, LoadError } from "@/features/admin/adminData";
 
 const TABS = [
   { key: "overview", label: "Overview" },
@@ -32,14 +33,9 @@ function StatCard({ label, value, sub }) {
 }
 
 function OverviewTab() {
-  const [data, setData] = useState(null);
+  const { data, error, retry } = useAdminData("/api/admin/stats");
 
-  useEffect(() => {
-    fetch("/api/admin/stats")
-      .then((r) => r.json())
-      .then(setData)
-      .catch(console.error);
-  }, []);
+  if (error) return <LoadError message={error} onRetry={retry} />;
 
   if (!data) {
     return (
@@ -98,14 +94,9 @@ function OverviewTab() {
 }
 
 function ContributorsTab() {
-  const [data, setData] = useState(null);
+  const { data, error, retry } = useAdminData("/api/admin/contributors");
 
-  useEffect(() => {
-    fetch("/api/admin/contributors")
-      .then((r) => r.json())
-      .then(setData)
-      .catch(console.error);
-  }, []);
+  if (error) return <LoadError message={error} onRetry={retry} />;
 
   if (!data) {
     return (
@@ -171,14 +162,9 @@ function ContributorsTab() {
 }
 
 function PoolTab() {
-  const [data, setData] = useState(null);
+  const { data, error, retry } = useAdminData("/api/admin/pool");
 
-  useEffect(() => {
-    fetch("/api/admin/pool")
-      .then((r) => r.json())
-      .then(setData)
-      .catch(console.error);
-  }, []);
+  if (error) return <LoadError message={error} onRetry={retry} />;
 
   if (!data) {
     return (
@@ -248,14 +234,9 @@ function PoolTab() {
 }
 
 function NasaTlxTab() {
-  const [data, setData] = useState(null);
+  const { data, error, retry } = useAdminData("/api/admin/nasa-tlx-summary");
 
-  useEffect(() => {
-    fetch("/api/admin/nasa-tlx-summary")
-      .then((r) => r.json())
-      .then(setData)
-      .catch(console.error);
-  }, []);
+  if (error) return <LoadError message={error} onRetry={retry} />;
 
   if (!data) {
     return (
@@ -320,31 +301,19 @@ function NasaTlxTab() {
   );
 }
 
+const QUALITY_PATHS = [
+  "/api/admin/quality/reference-performance",
+  "/api/admin/quality/degenerate",
+  "/api/admin/quality/agreement",
+  "/api/admin/annotator-reference-progress",
+];
+
 function QualityTab() {
-  const [progressData, setProgressData] = useState(null);
-  const [refData, setRefData] = useState(null);
-  const [degData, setDegData] = useState(null);
-  const [agrData, setAgrData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { data, error, retry } = useAdminData(QUALITY_PATHS);
 
-  useEffect(() => {
-    Promise.all([
-      fetch("/api/admin/quality/reference-performance").then((r) => r.json()),
-      fetch("/api/admin/quality/degenerate").then((r) => r.json()),
-      fetch("/api/admin/quality/agreement").then((r) => r.json()),
-      fetch("/api/admin/annotator-reference-progress").then((r) => r.json()),
-    ])
-      .then(([ref, deg, agr, progress]) => {
-        setProgressData(progress);
-        setRefData(ref);
-        setDegData(deg);
-        setAgrData(agr);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
+  if (error) return <LoadError message={error} onRetry={retry} />;
 
-  if (loading) {
+  if (!data) {
     return (
       <div className="space-y-4">
         {Array.from({ length: 3 }).map((_, i) => (
@@ -353,6 +322,8 @@ function QualityTab() {
       </div>
     );
   }
+
+  const [refData, degData, agrData, progressData] = data;
 
   const FLAG_LABELS = {
     all_obstructs_yes: "All obstructions marked Yes",
@@ -606,14 +577,9 @@ function QualityTab() {
 }
 
 function RetrainingTab() {
-  const [data, setData] = useState(null);
+  const { data, error, retry } = useAdminData("/api/admin/retraining");
 
-  useEffect(() => {
-    fetch("/api/admin/retraining")
-      .then((r) => r.json())
-      .then(setData)
-      .catch(console.error);
-  }, []);
+  if (error) return <LoadError message={error} onRetry={retry} />;
 
   if (!data) {
     return (

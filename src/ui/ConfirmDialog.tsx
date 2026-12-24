@@ -17,6 +17,8 @@ export interface ConfirmDialogProps {
   destructive?: boolean;
   /** Keeps the confirm action disabled, e.g. until a confirmation is typed. */
   confirmDisabled?: boolean;
+  /** Why the last try failed, shown above the actions. */
+  error?: string | null;
   /** Extra content between the description and the actions, e.g. a confirmation field. */
   children?: React.ReactNode;
   onConfirm: () => void;
@@ -31,6 +33,7 @@ export default function ConfirmDialog({
   cancelLabel = 'Cancel',
   destructive,
   confirmDisabled,
+  error,
   children,
   onConfirm,
   onCancel,
@@ -68,6 +71,9 @@ export default function ConfirmDialog({
           <p className="text-muted mb-8 leading-relaxed font-medium">{description}</p>
         )}
         {children && <div className="mb-8 -mt-4">{children}</div>}
+        {error && (
+          <p role="alert" className="mb-6 -mt-4 text-sm font-medium text-danger">{error}</p>
+        )}
         <div className="flex gap-3 justify-end">
           <Button variant="neutral" size="sm" onClick={onCancel}>
             {cancelLabel}

@@ -46,6 +46,7 @@ afterEach(() => {
 async function openRetrainingTab(data) {
   // The Overview tab opens first: its request never answers, so it stays loading
   vi.stubGlobal("fetch", vi.fn(async (url) => String(url).includes("/api/admin/stats") ? new Promise(() => {}) : ({
+    ok: true,
     json: async () => (String(url).includes("/api/admin/retraining") ? data : {}),
   })));
   host = document.createElement("div");

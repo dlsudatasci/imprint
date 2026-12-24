@@ -17,6 +17,7 @@ import { useSession } from "next-auth/react";
 import ContributePage from "@/pages/contribute/index";
 import * as copyModule from "./dashboardCopy";
 import { DASHBOARD_COPY } from "./dashboardCopy";
+import { SESSION_REQUEST_COPY } from "@/util/sessionRequests";
 
 /**
  * The dashboard's own buttons. Stop Session asks first.
@@ -27,7 +28,7 @@ beforeAll(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; });
 beforeEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
-  globalThis.fetch = vi.fn(async () => ({ ok: true, json: async () => ({}) }));
+  globalThis.fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }));
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -40,7 +41,7 @@ afterEach(() => {
 
 // What /api/annotationGet says is active; every other call answers {}
 function serverSession(body) {
-  globalThis.fetch = vi.fn(async (url) => ({ ok: true, json: async () => (url === "/api/annotationGet" ? body : {}) }));
+  globalThis.fetch = vi.fn(async (url) => ({ ok: true, status: 200, json: async () => (url === "/api/annotationGet" ? body : {}) }));
 }
 const user = (extra = {}) => ({ data: { user: { _id: "u1", username: "ana", hasCompletedTutorial: true, ...extra } }, status: "authenticated" });
 const button = (label) => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === label);
@@ -63,9 +64,20 @@ describe("the dashboard's buttons", () => {
     const reload = vi.fn();
     Object.defineProperty(window, "location", { configurable: true, value: { ...window.location, reload } });
     await act(async () => button(DASHBOARD_COPY.stopDialog.confirm).click());
-    expect(globalThis.fetch).toHaveBeenCalledWith("/api/annotationAbandon", { method: "POST" });
+    expect(globalThis.fetch).toHaveBeenCalledWith("/api/annotationAbandon", expect.objectContaining({ method: "POST" }));
     expect(readTotalCount()).toBeNull();
     expect(reload).toHaveBeenCalled();
+  });
+
+  it("says when stopping failed, and keeps the session", async () => {
+    writeSession({ total: 10, current: 3, data: { imgRecords: [{ _id: "a" }] } });
+    serverSession({ isExistingSession: true, currentCount: 3, imgRecords: [{ _id: "a" }] });
+    await mount(user());
+    await act(async () => button(DASHBOARD_COPY.stopSession).click());
+    globalThis.fetch.mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) });
+    await act(async () => button(DASHBOARD_COPY.stopDialog.confirm).click());
+    expect(document.querySelector('[role="dialog"] [role="alert"]').textContent).toBe(SESSION_REQUEST_COPY.stopFailed);
+    expect(readTotalCount()).toBe(10);
   });
 
   // A session finished on a phone must not leave Resume Session on the laptop

@@ -148,6 +148,7 @@ import {
   reachedFor,
   clearSession,
 } from "@/util/sessionCache";
+import { loginPathFor } from "@/util/loginReturn.mjs";
 import { GO_TO_IMAGE_EVENT, answerSignature, leaveAction, FINISH_BEFORE_LEAVING } from "@/util/imageNavigation";
 import { isSessionChanged, SESSION_CHANGED_CODES } from "@/util/validators/sessionSync";
 import { P } from "../Typography";
@@ -185,7 +186,9 @@ const KEEP_IN_VIEW_WAIT_MS = 60;
 export const SESSION_CHANGED_MESSAGE = "This session was changed in another tab or on another device, so this photo can't be saved here. Loading your current session.";
 /** Next was refused because this photo's suggestions were updated after the page loaded it */
 export const MODEL_UPDATED_MESSAGE = "The suggestions on your photos were just updated, so this photo needs a fresh look. Loading the updated photos.";
-/** Long enough to read the message before the current session loads */
+/** Next was refused because the login ended */
+export const LOGIN_ENDED_MESSAGE = "Your login ended. Log in again to go on from this photo. Your answers are kept.";
+/** Long enough to read the message before the next page loads */
 export const SESSION_CHANGED_RELOAD_MS = 3000;
 
 /** The tutorial moves the answers sheet with this window event, detail "collapsed", "half" or "full". */
@@ -423,6 +426,9 @@ interface IReactPictureAnnotationProps {
   // progress strip's upcoming thumbnails until then, and then fetches the
   // next photos
   onPhotoReady?: () => void;
+  // Told when the photo's message with Try again shows and goes: the tutorial
+  // takes its practice's dark layer off it meanwhile
+  onPhotoFailed?: (failed: boolean) => void;
   // Told when the laptop's message pill shows and goes: the tutorial hides
   // its "Click Tour at the top of the page" hint, which sits in the same
   // place, while a message shows
@@ -1107,6 +1113,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
       this.props.onDesktopMessage?.(Boolean(this.state.error));
     }
     if (prevState && prevState.submitting !== this.state.submitting) this.props.onSavingChange?.(this.state.submitting);
+    if (prevState && prevState.photoFailed !== this.state.photoFailed) this.props.onPhotoFailed?.(this.state.photoFailed);
     // Contributors' Step 1 and Step 3 answers are saved as they change, like the boxes
     if (prevState && (prevState.sceneLevel !== this.state.sceneLevel || prevState.hasSidewalk !== this.state.hasSidewalk)) this.scheduleEditSave();
     // A switch between the desktop and sheet layouts (an iPad rotated) builds
@@ -4742,6 +4749,11 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
           clearSession();
           Router.reload();
         }, SESSION_CHANGED_RELOAD_MS);
+        return;
+      }
+      if (res.status === 401) {
+        this.showMessage(LOGIN_ENDED_MESSAGE);
+        window.setTimeout(() => window.location.assign(loginPathFor("/contribute/annotate")), SESSION_CHANGED_RELOAD_MS);
         return;
       }
       this.submitInFlight = false;

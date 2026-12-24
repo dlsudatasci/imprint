@@ -61,9 +61,9 @@ describe("sitePath", () => {
 describe("coming back to the questionnaire after signing in", () => {
   it("sends a signed-out visitor to the questionnaire to sign in with next, and anyone else to plain /login", () => {
     // The leaderboard too, from the leaderboard announcement
-    expect(RETURN_PATHS).toEqual(["/contribute/exit-survey", "/contribute/leaderboard"]);
+    expect(RETURN_PATHS).toEqual(["/contribute/exit-survey", "/contribute/leaderboard", "/contribute/annotate"]);
     expect(loginPathFor("/contribute/exit-survey")).toBe("/login?next=%2Fcontribute%2Fexit-survey");
-    for (const p of ["/contribute", "/contribute/annotate", undefined]) expect(loginPathFor(p)).toBe("/login");
+    for (const p of ["/contribute", "/contribute/tutorial", undefined]) expect(loginPathFor(p)).toBe("/login");
   });
 
   it("returns to the questionnaire after sign-in, and to the dashboard for any other next", () => {

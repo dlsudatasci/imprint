@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import ReactPictureAnnotation, { SESSION_CHANGED_MESSAGE, MODEL_UPDATED_MESSAGE, SESSION_CHANGED_RELOAD_MS, ADD_BOX_COPY, ADD_BOX_HINT_MS } from "./ReactPictureAnnotation";
+import ReactPictureAnnotation, { SESSION_CHANGED_MESSAGE, MODEL_UPDATED_MESSAGE, LOGIN_ENDED_MESSAGE, SESSION_CHANGED_RELOAD_MS, ADD_BOX_COPY, ADD_BOX_HINT_MS } from "./ReactPictureAnnotation";
 import { readSessionData, writeSession, readCurrentCount, writeCurrentCount } from "@/util/sessionCache";
 import { emptySceneLevel } from "@/util/validators/sceneQuestions.mjs";
 import { LOUPE_SIZE_PX, LOUPE_BOX_GAP_PX, LOUPE_MARGIN_PX, LOUPE_FINGER_CLEAR_PX } from "./loupe";
@@ -834,6 +834,24 @@ describe("moving on from an image", () => {
     expect(readSessionData()).toBeNull();
     expect(Router.reload).toHaveBeenCalledTimes(1);
     expect(sessionStorage.getItem("isNavigatingImages")).toBeNull();
+  });
+
+  it("when Next is refused because the login ended, says so, keeps the answers and goes to log in", async () => {
+    const tool = mount();
+    ready(tool);
+    const real = Object.getOwnPropertyDescriptor(window, "location")!;
+    const assign = vi.fn();
+    Object.defineProperty(window, "location", { configurable: true, value: { href: "", assign } });
+    globalThis.fetch = vi.fn(async () => ({ status: 401, ok: false, json: async () => ({ message: "Unauthorized: Please log in." }) })) as unknown as typeof fetch;
+    await act(async () => {
+      await tool.submit();
+    });
+    expect(tool.state.error).toBe(LOGIN_ENDED_MESSAGE);
+    expect(LOGIN_ENDED_MESSAGE).not.toMatch(/[\u2014;]/);
+    act(() => vi.advanceTimersByTime(SESSION_CHANGED_RELOAD_MS));
+    expect(assign).toHaveBeenCalledWith("/login?next=%2Fcontribute%2Fannotate");
+    expect(readSessionData()).not.toBeNull();
+    Object.defineProperty(window, "location", real);
   });
 
   it("keeps the session for any other refusal", async () => {

@@ -21,6 +21,7 @@ vi.mock("@/ui/annotation-tool/index", async () => {
 vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { username: "test" } }, status: "authenticated" }) }));
 
 import AnnotateForm from "./index";
+import { SESSION_REQUEST_COPY } from "@/util/sessionRequests";
 
 /**
  * Pause & Exit keeps the session cache, which holds the current image's
@@ -40,9 +41,9 @@ beforeAll(() => {
 beforeEach(() => {
   window.localStorage.clear();
   writeSession({ total: 3, current: 2, data: { imgRecords: [{ imageID: "A" }, { imageID: "B", annotationList: [{ id: "x", comment: "tree" }] }], isAnnotator: false } });
-  globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+  globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
   // Leaving the page is not implemented in jsdom
-  Object.defineProperty(window, "location", { configurable: true, value: { href: "http://localhost/contribute/annotate" } });
+  Object.defineProperty(window, "location", { configurable: true, value: { href: "http://localhost/contribute/annotate", assign: vi.fn() } });
   host = document.createElement("main");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -83,6 +84,56 @@ describe("Stop Session", () => {
     await clickText("Yes, Stop Session");
     expect(globalThis.fetch).toHaveBeenCalledWith("/api/annotationAbandon", expect.objectContaining({ method: "POST" }));
     expect(readSessionData()).toBeNull();
+  });
+});
+
+describe("Pause and Stop when the server does not answer", () => {
+  const failures = [
+    ["offline", () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["a server error", () => Promise.resolve({ ok: false, status: 500, json: async () => ({}) })],
+  ];
+  it.each(failures)("says so, keeps the answers and can be tried again: %s", async (_name, failure) => {
+    for (const [open, confirm, message] of [
+      ["Pause Session", "Pause & Exit", SESSION_REQUEST_COPY.pauseFailed],
+      ["Stop Session", "Yes, Stop Session", SESSION_REQUEST_COPY.stopFailed],
+    ]) {
+      globalThis.fetch.mockImplementationOnce(failure);
+      await clickText(open);
+      await clickText(confirm);
+      expect(document.querySelector('[role="dialog"] [role="alert"]').textContent).toBe(message);
+      expect(readSessionData()).not.toBeNull();
+      expect(window.location.href).toBe("http://localhost/contribute/annotate");
+      await clickText("Cancel");
+    }
+    await clickText("Stop Session");
+    expect(document.querySelector('[role="dialog"] [role="alert"]')).toBeNull();
+    await clickText("Yes, Stop Session");
+    expect(window.location.href).toBe("/contribute");
+  });
+
+  it("cannot be cancelled once the request is sent, so no message shows up later in the other dialog", async () => {
+    let answer;
+    globalThis.fetch.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+    await clickText("Pause Session");
+    await clickText("Pause & Exit");
+    await clickText("Cancel");
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    await act(async () => answer({ ok: false, status: 500, json: async () => ({}) }));
+    expect(document.querySelector('[role="dialog"] [role="alert"]').textContent).toBe(SESSION_REQUEST_COPY.pauseFailed);
+    await clickText("Cancel");
+    await clickText("Stop Session");
+    expect(document.querySelector('[role="dialog"] [role="alert"]')).toBeNull();
+  });
+
+  it("leaves when the session was already stopped elsewhere, and goes to log in when the login ended", async () => {
+    globalThis.fetch.mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({}) });
+    await clickText("Stop Session");
+    await clickText("Yes, Stop Session");
+    expect(window.location.assign).toHaveBeenCalledWith("/login?next=%2Fcontribute%2Fannotate");
+    expect(readSessionData()).not.toBeNull();
+    globalThis.fetch.mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({}) });
+    await clickText("Yes, Stop Session");
+    expect(window.location.href).toBe("/contribute");
   });
 });
 

@@ -3,12 +3,12 @@ import { signIn, useSession } from "next-auth/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { EyeIcon, EyeOffIcon } from "@/ui";
 import Image from "next/image";
 
 import Page from "@/ui/page";
 import { AuthCard, Button, Input, Checkbox, Container } from "@/ui";
 import GoogleMark from "@/features/auth/GoogleMark";
+import PasswordToggle from "@/features/auth/PasswordToggle";
 import { AUTH_COPY, RESEARCHER_EMAIL } from "@/features/auth/authCopy";
 import { signInRateLimited, TOO_MANY_ATTEMPTS_ERROR } from "@/features/auth/authResponse";
 import { afterLoginPath } from "@/util/loginReturn.mjs";
@@ -166,7 +166,7 @@ export default function Login() {
             {notice ? (
               <p
                 role="alert"
-                className="mb-6 text-sm font-medium p-3 rounded-control border text-center bg-warning-soft text-warning border-warning-border"
+                className="mb-6 text-sm font-medium p-3 rounded-control border text-center bg-warning-soft text-warning-strong border-warning-border"
               >
                 {notice}
               </p>
@@ -194,17 +194,7 @@ export default function Login() {
                   required
                   onFocus={() => fireReaction("nod")}
                   error={loginError ? COPY.invalid : null}
-                  trailing={
-                    // eslint-disable-next-line react/forbid-elements -- affordance inside Input's trailing slot, not a standalone button
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="text-subtle hover:text-body transition-colors duration-300 focus:outline-none"
-                    >
-                      {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
-                    </button>
-                  }
+                  trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />}
                 />
 
                 <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-2">

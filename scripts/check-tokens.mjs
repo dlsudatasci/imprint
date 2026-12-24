@@ -31,7 +31,9 @@ const checks = [
   ['line-card',      c.line.card,       '--c-line-card',      'lineCard'],
   ['danger',         c.danger.DEFAULT,  '--c-danger',         'danger'],
   ['success',        c.success.DEFAULT, '--c-success',        'success'],
+  ['success-strong', c.success.strong,  '--c-success-strong', 'successStrong'],
   ['warning',        c.warning.DEFAULT, '--c-warning',        'warning'],
+  ['warning-strong', c.warning.strong,  '--c-warning-strong', 'warningStrong'],
 ];
 
 const failures = [];

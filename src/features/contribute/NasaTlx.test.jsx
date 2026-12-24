@@ -171,7 +171,7 @@ describe("NasaTlx", () => {
   it("does not dismiss on a click on the backdrop, but Skip and Escape do", async () => {
     const fetchMock = vi.fn(async () => ({ ok: true, status: 200 }));
     globalThis.fetch = fetchMock;
-    const backdrop = document.querySelector("[data-nasa-tlx-backdrop]");
+    const backdrop = document.querySelector("[data-dialog-backdrop]");
     await act(async () => backdrop.dispatchEvent(new MouseEvent("click", { bubbles: true })));
     expect(fetchMock).not.toHaveBeenCalled();
     expect(onComplete).not.toHaveBeenCalled();
@@ -258,6 +258,8 @@ describe("NasaTlx, moves the page does not hear about", () => {
 
   it("stops checking once closed", () => {
     remountWithFakeTimers();
+    // Whatever taking the focus queued goes first
+    act(() => vi.advanceTimersByTime(0));
     expect(vi.getTimerCount()).toBe(1);
     act(() => root.render(<NasaTlx open={false} sessionNumber={1} sessionId={SESSION_ID} onComplete={onComplete} />));
     expect(vi.getTimerCount()).toBe(0);

@@ -83,7 +83,7 @@ export default function CityStats({ selectedCity, onFirstLoad }) {
       <div className="mb-8">
         <h2 className="font-display text-3xl lg:text-4xl font-extrabold text-ink tracking-[-0.02em]">
           {selectedCity || "All Areas"}{" "}
-          <span className="font-medium text-subtle">at a glance</span>
+          <span className="font-medium text-muted">at a glance</span>
         </h2>
         <p className="text-muted mt-1 text-sm">
           {selectedCity
@@ -102,7 +102,7 @@ export default function CityStats({ selectedCity, onFirstLoad }) {
                   {item.value}
                 </p>
                 <p className="text-sm font-bold text-body">{item.label}</p>
-                <p className="text-xs text-subtle mt-0.5">{item.sub}</p>
+                <p className="text-xs text-muted mt-0.5">{item.sub}</p>
               </div>
             ))}
       </div>
@@ -128,7 +128,7 @@ export default function CityStats({ selectedCity, onFirstLoad }) {
                 <p className="text-sm font-bold text-body">
                   {obstructionLabel(obs.type)}
                 </p>
-                <p className="text-xs text-subtle mt-0.5">#{i + 1} most common</p>
+                <p className="text-xs text-muted mt-0.5">#{i + 1} most common</p>
               </div>
             ))}
           </div>

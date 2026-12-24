@@ -146,7 +146,7 @@ export default class DashboardInfo extends React.Component {
         <p className="mt-2 text-sm text-muted">{caption}</p>
       </div>
     );
-    const unit = (text) => <span className="text-2xl font-bold text-subtle tracking-normal"> {text}</span>;
+    const unit = (text) => <span className="text-2xl font-bold text-muted tracking-normal"> {text}</span>;
     const heading = "font-display text-2xl sm:text-3xl font-bold text-ink tracking-[-0.02em]";
 
     return (

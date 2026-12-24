@@ -120,7 +120,7 @@ function StepRail({ active, share = null, children }) {
                 className={cn(
                   "grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums",
                   SETTLE,
-                  open ? "bg-primary text-white" : done ? "bg-primary-100 text-primary" : "bg-line text-muted"
+                  open ? "bg-primary text-white" : done ? "bg-primary-100 text-primary" : "bg-line text-body"
                 )}
               >
                 {done ? <CheckIcon size={16} /> : i + 1}

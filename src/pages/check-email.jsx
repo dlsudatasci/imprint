@@ -45,7 +45,7 @@ export default function CheckEmail({ email = null, confirmed = false }) {
         >
           {confirmed ? (
             <div className="w-full text-center space-y-4 py-2">
-              <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success border border-success-border">
+              <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success-strong border border-success-border">
                 {COPY.confirmed}
               </p>
               <Link href="/contribute" tabIndex={-1} className="flex pt-2">
@@ -58,7 +58,7 @@ export default function CheckEmail({ email = null, confirmed = false }) {
                 {email ? COPY.sentTo(email) : COPY.sentToYou}
               </p>
               {notSent && !resend.message && (
-                <p role="alert" className="text-sm font-medium p-3 bg-warning-soft rounded-control text-warning border border-warning-border text-center">
+                <p role="alert" className="text-sm font-medium p-3 bg-warning-soft rounded-control text-warning-strong border border-warning-border text-center">
                   {COPY.notSent}
                 </p>
               )}
@@ -68,8 +68,8 @@ export default function CheckEmail({ email = null, confirmed = false }) {
                   role="status"
                   className={
                     resend.ok
-                      ? "text-sm font-medium p-3 bg-success-soft rounded-control text-success border border-success-border text-center"
-                      : "text-sm font-medium p-3 bg-warning-soft rounded-control text-warning border border-warning-border text-center"
+                      ? "text-sm font-medium p-3 bg-success-soft rounded-control text-success-strong border border-success-border text-center"
+                      : "text-sm font-medium p-3 bg-warning-soft rounded-control text-warning-strong border border-warning-border text-center"
                   }
                 >
                   {resend.message}

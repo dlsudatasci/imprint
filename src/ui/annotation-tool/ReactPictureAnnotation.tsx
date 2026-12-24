@@ -1921,7 +1921,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
               <SheetNextButton onPress={() => this.selectBoxById(nextId)} />
             </>
           ) : (
-            <span className="text-sm font-semibold text-success">Every box is decided.</span>
+            <span className="text-sm font-semibold text-success-strong">Every box is decided.</span>
           )}
         </div>
         {/* What is left first, so none is out of sight along the row: the suggestions
@@ -3811,7 +3811,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
                   aria-pressed={isHidden}
                   title={eyeLabel}
                   onClick={() => this.toggleBoxHidden(box.id)}
-                  className={`grid place-items-center pl-0.5 pr-2 rounded-control text-subtle hover:text-ink transition-colors${sheet ? " min-w-[44px]" : ""}`}
+                  className={`grid place-items-center pl-0.5 pr-2 rounded-control text-muted hover:text-ink transition-colors${sheet ? " min-w-[44px]" : ""}`}
                 >
                   {isHidden ? <EyeOffIcon size={sheet ? 18 : 14} /> : <EyeIcon size={sheet ? 18 : 14} />}
                 </button>
@@ -3839,7 +3839,7 @@ export default class ReactPictureAnnotation extends React.Component<IReactPictur
           <H2 className="text-lg font-bold text-ink mb-3">What to Box</H2>
           {TAXONOMY_GUIDE.map(({ group, items }) => (
             <div key={group} className="mb-3">
-              <p className="text-xs font-bold text-subtle uppercase tracking-widest mb-1">{group}</p>
+              <p className="text-xs font-bold text-muted uppercase tracking-widest mb-1">{group}</p>
               <ul className="space-y-1">
                 {items.map((item) => (
                   <li key={item.value} className="text-sm leading-snug">

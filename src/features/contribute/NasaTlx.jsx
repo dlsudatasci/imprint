@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { createPortal } from "react-dom";
-import { Button, H3 } from "@/ui";
+import { Button, Dialog, H3 } from "@/ui";
 import { NASA_TLX_SCALES } from "@/util/validators/nasaTlx";
 
 // The keys that move a range input
@@ -75,20 +74,6 @@ export default function NasaTlx({ open, sessionNumber, sessionId, onComplete }) 
     };
   }, [open, answer]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") handleDismiss();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  });
-
   const allTouched = NASA_TLX_SCALES.every((s) => touched[s.key]);
 
   async function postResult(dismissed, data) {
@@ -132,85 +117,80 @@ export default function NasaTlx({ open, sessionNumber, sessionId, onComplete }) 
     postResult(false, responses);
   }
 
-  if (!open || typeof document === "undefined") return null;
+  if (!open) return null;
 
-  return createPortal(
-    <div
-      data-nasa-tlx-backdrop
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm font-sans antialiased"
+  return (
+    // A click beside it does not close it: the answers would be lost
+    <Dialog
+      aria-label="NASA Task Load Index"
+      onClose={handleDismiss}
+      closeOnBackdrop={false}
+      className="p-8 max-w-lg max-h-[90vh] overflow-y-auto"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="NASA Task Load Index"
-        className="bg-surface rounded-modal p-8 max-w-lg w-full shadow-2xl border border-line-card text-left max-h-[90vh] overflow-y-auto"
-      >
-        <H3 className="mb-2">How did that session feel?</H3>
-        <p className="text-muted text-sm mb-2 leading-relaxed">
-          Rate each dimension from your experience. This helps us understand
-          the cognitive demands of the task. You can skip this if you prefer.
-        </p>
-        <p className="text-ink text-sm font-medium mb-6">{NASA_TLX_COPY.hint}</p>
+      <H3 className="mb-2">How did that session feel?</H3>
+      <p className="text-muted text-sm mb-2 leading-relaxed">
+        Rate each dimension from your experience. This helps us understand
+        the cognitive demands of the task. You can skip this if you prefer.
+      </p>
+      <p className="text-ink text-sm font-medium mb-6">{NASA_TLX_COPY.hint}</p>
 
-        <div className="space-y-6">
-          {NASA_TLX_SCALES.map((scale) => (
-            <div key={scale.key}>
-              <label className="block text-ink font-medium text-sm mb-1">
-                {scale.label}
-              </label>
-              <p className="text-muted text-xs mb-2">{scale.description}</p>
-              <input
-                type="range"
-                min={1}
-                max={20}
-                step={1}
-                value={responses[scale.key] ?? MIDDLE}
-                aria-label={scale.label}
-                ref={(el) => {
-                  inputs.current[scale.key] = el;
-                }}
-                // A touch of the scale answers it at the value it shows; the
-                // listeners on the scale itself hear touches and keys. A
-                // change that follows replaces it.
-                onChange={(e) => answer(scale.key, e.target)}
-                className="w-full accent-primary"
-              />
-              <div className="flex justify-between text-xs text-muted mt-1">
-                <span>{scale.lowLabel}</span>
-                <span className="font-medium text-ink">
-                  {touched[scale.key] ? responses[scale.key] : "—"}
-                </span>
-                <span>{scale.highLabel}</span>
-              </div>
+      <div className="space-y-6">
+        {NASA_TLX_SCALES.map((scale) => (
+          <div key={scale.key}>
+            <label className="block text-ink font-medium text-sm mb-1">
+              {scale.label}
+            </label>
+            <p className="text-muted text-xs mb-2">{scale.description}</p>
+            <input
+              type="range"
+              min={1}
+              max={20}
+              step={1}
+              value={responses[scale.key] ?? MIDDLE}
+              aria-label={scale.label}
+              ref={(el) => {
+                inputs.current[scale.key] = el;
+              }}
+              // A touch of the scale answers it at the value it shows; the
+              // listeners on the scale itself hear touches and keys. A
+              // change that follows replaces it.
+              onChange={(e) => answer(scale.key, e.target)}
+              className="w-full accent-primary"
+            />
+            <div className="flex justify-between text-xs text-muted mt-1">
+              <span>{scale.lowLabel}</span>
+              <span className="font-medium text-ink">
+                {touched[scale.key] ? responses[scale.key] : "—"}
+              </span>
+              <span>{scale.highLabel}</span>
             </div>
-          ))}
-        </div>
-
-        {failed && (
-          <p role="alert" className="text-danger text-sm font-medium mt-6 text-right">
-            {NASA_TLX_COPY.failed}
-          </p>
-        )}
-
-        <div className={`flex gap-3 justify-end ${failed ? "mt-3" : "mt-8"}`}>
-          <Button
-            variant="neutral"
-            size="sm"
-            onClick={handleDismiss}
-            disabled={submitting}
-          >
-            Skip
-          </Button>
-          <Button
-            size="sm"
-            onClick={handleSubmit}
-            disabled={!allTouched || submitting}
-          >
-            {submitting ? NASA_TLX_COPY.saving : "Submit"}
-          </Button>
-        </div>
+          </div>
+        ))}
       </div>
-    </div>,
-    document.querySelector("main") || document.body
+
+      {failed && (
+        <p role="alert" className="text-danger text-sm font-medium mt-6 text-right">
+          {NASA_TLX_COPY.failed}
+        </p>
+      )}
+
+      <div className={`flex gap-3 justify-end ${failed ? "mt-3" : "mt-8"}`}>
+        <Button
+          variant="neutral"
+          size="sm"
+          onClick={handleDismiss}
+          disabled={submitting}
+        >
+          Skip
+        </Button>
+        <Button
+          size="sm"
+          onClick={handleSubmit}
+          disabled={!allTouched || submitting}
+        >
+          {submitting ? NASA_TLX_COPY.saving : "Submit"}
+        </Button>
+      </div>
+    </Dialog>
   );
 }

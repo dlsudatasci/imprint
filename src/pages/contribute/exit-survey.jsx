@@ -162,16 +162,18 @@ export default function ExitSurveyPage() {
             <div className="space-y-8">
               {EXIT_SURVEY_QUESTIONS.map((q, i) => (
                 <div key={q.key}>
-                  <label className="block text-ink font-medium mb-1">
+                  <label htmlFor={q.key} className="block text-ink font-medium mb-1">
                     {i + 1}. {q.label}
                   </label>
-                  <p className="text-muted text-sm mb-3">{q.prompt}</p>
+                  <p id={`${q.key}-prompt`} className="text-muted text-sm mb-3">{q.prompt}</p>
                   <textarea
+                    id={q.key}
+                    aria-describedby={`${q.key}-prompt`}
                     value={responses[q.key]}
                     onChange={(e) => setField(q.key, e.target.value)}
                     maxLength={2000}
                     rows={4}
-                    className="w-full rounded-control border border-line bg-surface px-4 py-3 text-body text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-y"
+                    className="w-full rounded-control border border-line bg-surface px-4 py-3 text-body text-sm placeholder-muted focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-y"
                     placeholder="Optional"
                   />
                 </div>

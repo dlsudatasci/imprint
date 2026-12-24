@@ -131,7 +131,7 @@ function Access({ averageScore }) {
   const has = averageScore != null && numericScore > 0;
   const word = has ? accessWord(numericScore) : null;
   // 5 is Unobstructed and 1 Fully obstructed, so higher is better
-  let scoreClass = "bg-surface-subtle text-subtle";
+  let scoreClass = "bg-surface-subtle text-muted";
   if (has && numericScore >= 4) scoreClass = "bg-primary text-white";
   else if (has && numericScore >= 2.5) scoreClass = "bg-primary-100 text-primary";
   else if (has) scoreClass = "bg-line text-ink";

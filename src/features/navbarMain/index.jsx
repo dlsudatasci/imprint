@@ -255,7 +255,7 @@ export default function Nav({ sticky = false }) {
                       className="flex items-start gap-3 rounded-control px-3 py-3 hover:bg-warning-soft transition-colors duration-300"
                       onClick={closeNotifications}
                     >
-                      <AlertIcon size={18} className="text-warning mt-0.5 shrink-0" />
+                      <AlertIcon size={18} className="text-warning-strong mt-0.5 shrink-0" />
                       <span>
                         <span className="block text-sm font-semibold text-ink">{COPY.profileTitle}</span>
                         <span className="block text-xs text-muted mt-0.5">{COPY.profileText}</span>
@@ -375,7 +375,7 @@ export default function Nav({ sticky = false }) {
                   </li>
                   {profileIncomplete && (
                     <li>
-                      <Link href="/complete-profile" onClick={closeMenu} className="flex min-h-[48px] items-center gap-2 text-base font-medium text-warning border-b border-line-card">
+                      <Link href="/complete-profile" onClick={closeMenu} className="flex min-h-[48px] items-center gap-2 text-base font-medium text-warning-strong border-b border-line-card">
                         <AlertIcon size={16} className="shrink-0" />
                         {COPY.profileTitle}
                       </Link>
@@ -461,7 +461,7 @@ function NotificationLists({ unread, earlier, nothingNew, onNavigate, phone = fa
                   <span className="block text-sm font-semibold text-ink">{m.title}</span>
                   {m.text && <span className="block text-xs text-muted mt-0.5">{m.text}</span>}
                 </span>
-                <span className="shrink-0 text-xs text-subtle tabular-nums">{historyDate(m.time)}</span>
+                <span className="shrink-0 text-xs text-muted tabular-nums">{historyDate(m.time)}</span>
               </>
             )))}
           </ul>
@@ -480,7 +480,7 @@ function NotificationLists({ unread, earlier, nothingNew, onNavigate, phone = fa
                   <span className="block text-sm font-medium text-body">{h.title}</span>
                   {h.text && <span className="block text-xs text-muted mt-0.5">{h.text}</span>}
                 </span>
-                <span className="shrink-0 text-xs text-subtle tabular-nums">{historyDate(h.time)}</span>
+                <span className="shrink-0 text-xs text-muted tabular-nums">{historyDate(h.time)}</span>
               </>
             )))}
           </ul>

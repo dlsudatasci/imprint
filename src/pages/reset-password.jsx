@@ -5,11 +5,11 @@ import Link from "next/link";
 import Page from "@/ui/page";
 import { AuthCard, AuthScreen, Button, Input } from "@/ui";
 import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from "@/util/validation";
+import PasswordToggle from "@/features/auth/PasswordToggle";
 import { AUTH_COPY } from "@/features/auth/authCopy";
 import { isRateLimited, readJson, rateLimitMessage } from "@/features/auth/authResponse";
 
 const COPY = AUTH_COPY.reset;
-import { EyeIcon, EyeOffIcon } from "@/ui";
 
 /**
  * Sets a new password from the reset link. The token is checked on opening, so an
@@ -149,7 +149,7 @@ export default function ResetPassword() {
 
                     {pageStatus === "limited" && (
                         <div className="w-full text-center space-y-4 py-4">
-                            <p role="alert" className="text-sm font-medium p-4 bg-warning-soft rounded-control text-warning border border-warning-border">
+                            <p role="alert" className="text-sm font-medium p-4 bg-warning-soft rounded-control text-warning-strong border border-warning-border">
                                 {AUTH_COPY.tooManyAttempts}
                             </p>
                             <Button fullWidth onClick={() => setCheckRun((n) => n + 1)}>{COPY.tryAgain}</Button>
@@ -183,17 +183,7 @@ export default function ResetPassword() {
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     required
-                                    trailing={
-                                        // eslint-disable-next-line react/forbid-elements -- affordance inside Input's trailing slot, not a standalone button
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowPassword(!showPassword)}
-                                            aria-label={showPassword ? "Hide password" : "Show password"}
-                                            className="text-subtle hover:text-body transition-colors duration-300 focus:outline-none"
-                                        >
-                                            {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
-                                        </button>
-                                    }
+                                    trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />}
                                 />
                                 <Input
                                     type={showPassword ? "text" : "password"}
@@ -216,11 +206,11 @@ export default function ResetPassword() {
                     {pageStatus === "valid" && success && (
                         <div className="w-full text-center space-y-4 py-2">
                             <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-success-soft">
-                                <svg className="h-6 w-6 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg className="h-6 w-6 text-success-strong" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>
-                            <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success border border-success-border">
+                            <p role="status" className="text-sm font-medium p-3 bg-success-soft rounded-control text-success-strong border border-success-border">
                                 {message}
                             </p>
                             <Link href="/login" className="block pt-2">

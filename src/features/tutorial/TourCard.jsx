@@ -47,7 +47,7 @@ export default function TourCard({ tooltipProps, title, children, footer, onDism
             onDismiss();
           }}
           aria-label="Dismiss tour"
-          className="text-subtle hover:text-body transition-colors duration-300 bg-surface-subtle hover:bg-line-card rounded-full shrink-0 w-6 h-6 flex items-center justify-center -mr-2 -mt-2"
+          className="text-muted hover:text-body transition-colors duration-300 bg-surface-subtle hover:bg-line-card rounded-full shrink-0 w-6 h-6 flex items-center justify-center -mr-2 -mt-2"
         >
           ×
         </button>

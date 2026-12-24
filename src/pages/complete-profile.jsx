@@ -70,7 +70,7 @@ export default function CompleteProfile() {
             },
         }),
         input: (provided) => ({ ...provided, color: tokens.color.ink, margin: 0, padding: 0 }),
-        placeholder: (provided) => ({ ...provided, color: tokens.color.subtle, margin: 0, padding: 0 }),
+        placeholder: (provided) => ({ ...provided, color: tokens.color.muted, margin: 0, padding: 0 }),
         menu: (provided) => ({ ...provided, zIndex: 10 }),
         multiValue: (provided) => ({
             ...provided,
@@ -212,7 +212,7 @@ export default function CompleteProfile() {
                             onChange={(e) => setOccupation(e.target.value)}
                             maxLength={100}
                             placeholder={PROFILE_QUESTIONS.occupation.placeholder}
-                            className="w-full mb-4 p-3 text-base font-medium rounded-control border border-line bg-surface-subtle text-ink placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                            className="w-full mb-4 p-3 text-base font-medium rounded-control border border-line bg-surface-subtle text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                         />
 
                         {selectField("accessibilityFamiliarity", accessibilityFamiliarity, setAccessibilityFamiliarity)}

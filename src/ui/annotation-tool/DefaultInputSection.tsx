@@ -234,7 +234,7 @@ function CategoryField({ value, isCustom, setIsCustom, onChange, variant = "floa
     return (
       <input
         autoFocus
-        className={`flex-1 min-w-0 bg-surface-subtle border border-line rounded-control px-3 py-2 ${textSize} font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-primary/50 placeholder-gray-400`}
+        className={`flex-1 min-w-0 bg-surface-subtle border border-line rounded-control px-3 py-2 ${textSize} font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-primary/50 placeholder-muted`}
         placeholder="Type label name..."
         maxLength={MAX_LABEL_LENGTH}
         value={value === "---" ? "" : value}

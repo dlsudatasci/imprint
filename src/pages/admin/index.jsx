@@ -27,7 +27,7 @@ function StatCard({ label, value, sub }) {
       <p className="text-3xl font-extrabold text-ink tracking-tight mt-1">
         {value ?? <Skeleton className="h-8 w-20" />}
       </p>
-      {sub && <p className="text-xs text-subtle mt-1">{sub}</p>}
+      {sub && <p className="text-xs text-muted mt-1">{sub}</p>}
     </Card>
   );
 }
@@ -140,7 +140,7 @@ function ContributorsTab() {
                     ? `${(c.avgTimePerImageMs / 1000).toFixed(1)}s`
                     : "-"}
                 </td>
-                <td className="px-4 py-3 text-subtle">
+                <td className="px-4 py-3 text-muted">
                   {c.lastActive
                     ? new Date(c.lastActive).toLocaleDateString()
                     : "-"}
@@ -182,12 +182,12 @@ function PoolTab() {
     <div className="space-y-6">
       {data.exhaustionWarnings.length > 0 && (
         <Card padding="md" className="border-warning">
-          <h4 className="font-bold text-warning text-sm mb-2">Exhaustion Warnings</h4>
+          <h4 className="font-bold text-warning-strong text-sm mb-2">Exhaustion Warnings</h4>
           <div className="space-y-1">
             {data.exhaustionWarnings.map((w) => (
               <p key={w.city} className="text-sm text-body">
                 <span className="font-medium">{w.city}</span>: only{" "}
-                <span className="font-bold text-warning">{w.served}</span> served images remaining
+                <span className="font-bold text-warning-strong">{w.served}</span> served images remaining
               </p>
             ))}
           </div>
@@ -709,7 +709,7 @@ function RetrainingTab() {
         <Card padding="md">
           <p className="text-muted text-sm">
             No retraining cycles recorded yet. Run{" "}
-            <code className="text-xs bg-line rounded px-1 py-0.5">
+            <code className="text-xs text-ink bg-line rounded px-1 py-0.5">
               scripts/update-predictions.mjs
             </code>{" "}
             after each retraining cycle.
